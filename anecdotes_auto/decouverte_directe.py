@@ -1,0 +1,167 @@
+"""Découverte directe dans les sources institutionnelles, indépendante de SPARQL.
+
+Le texte de l'archive est traité comme une donnée non fiable. Seules des
+assertions positives bornées, vérifiées sur deux organismes distincts, peuvent
+alimenter une narration française déterministe. Aucun texte libre n'est publié.
+"""
+import datetime as dt
+import hashlib
+import re
+from urllib.parse import urlparse,urljoin,urldefrag
+from bs4 import BeautifulSoup
+import requests
+from .catalogue import ROOT,STATE,SOURCES,read,write,valid_url,valid_fact,normalized,independent_proofs
+from .preuves_persistantes import load_pending,remember,corroborate
+
+NAME=r"[A-ZÀ-ÖØ-Þ][\w'’.-]*(?: (?:[A-ZÀ-ÖØ-Þ][\w'’.-]*|de|du|des|la|le|of|the|van|von|and|et)){0,7}"
+KIND=r"(?i:comic(?: book| strip)? character|manga character|personnage de (?:manga|bande dessinée)|comic book|comic strip|manga|bande dessinée)"
+RULES=[
+ ('P138',re.compile(r"^(?:(?i:the|le|la) )?(?P<kind>"+KIND+r") (?P<a>"+NAME+r") (?i:was named after|is named after|takes its name from|tire son nom de|doit son nom à) (?P<b>"+NAME+r")$")),
+ ('P144',re.compile(r"^(?:(?i:the|le|la) )?(?P<kind>"+KIND+r") (?P<a>"+NAME+r") (?i:was based on|is based on|is an adaptation of|est une adaptation de|adapte) (?P<b>"+NAME+r")$"))
+]
+UNCERTAIN=re.compile(r"\b(?:not|never|perhaps|possibly|supposedly|allegedly|rumor|rumour|rumeur|probablement|hypoth[eè]se|jamais|aurait|serait|mythe|l[eé]gende|d[eé]menti|incorrect|faux|pas|ne)\b|\?",re.I)
+def fold(s):return ' '.join(normalized(s).replace('’',"'").split())
+def digest(s):return hashlib.sha256(s.encode('utf8')).hexdigest()
+def identity(s):return 'L'+digest(fold(s))[:24]
+def organization(url):
+    h=urlparse(url).hostname or ''
+    if h in ('www.bnf.fr','catalogue.bnf.fr','gallica.bnf.fr'):return 'bnf.fr'
+    if h in ('www.loc.gov','guides.loc.gov'):return 'loc.gov'
+    return h.removeprefix('www.')
+
+def sentences(html):
+    soup=BeautifulSoup(html,'html.parser')
+    for tag in soup(['script','style','nav','footer','header','aside','form','noscript','blockquote']):tag.decompose()
+    blocks=soup.select('article p, main p, article li, main li')
+    if not blocks:blocks=soup.select('p')
+    out=[]
+    for p in blocks[:250]:
+        for sentence in re.split(r'(?<=[.!?])\s+(?=[A-ZÀ-ÖØ-Þ])',p.get_text(' ',strip=True)):
+            sentence=' '.join(sentence.split()).rstrip('.!')
+            if 12<=len(sentence)<=300:out.append(sentence)
+    return out
+
+def extract(html,url,now):
+    if not valid_url(url):return []
+    lines=sentences(html);found={}
+    for line in lines:
+        if UNCERTAIN.search(line):continue
+        for prop,rule in RULES:
+            match=rule.fullmatch(line)
+            if not match:continue
+            a,b,kind=match['a'],match['b'],fold(match['kind'])
+            if (prop=='P138')!=('character' in kind or 'personnage' in kind):continue
+            if not all(4<=len(x)<=65 for x in (a,b)) or fold(a)==fold(b):continue
+            relevant=[x for x in lines if re.search(r'(?<!\w)'+re.escape(a)+r'(?!\w)',x,re.I)]
+            if any(UNCERTAIN.search(x) for x in relevant):continue
+            # Two distinct additional assertions, with the same exact subject.
+            anchor=re.escape(a)
+            creator_pattern=re.compile(r"^"+anchor+r" (?i:was created by|was written by|a été créé par|a été créée par|est signé par|est signée par) (?P<creator>"+NAME+r")$")
+            year_pattern=re.compile(r"^"+anchor+r" (?i:first appeared in|was first published in|a fait sa première apparition en|a été publié pour la première fois en|a été publiée pour la première fois en) (?P<year>(?:18|19|20)\d{2})$")
+            creators=[(m['creator'],x) for x in relevant if (m:=creator_pattern.fullmatch(x))]
+            years=[(int(m['year']),x) for x in relevant if (m:=year_pattern.fullmatch(x))]
+            if len({fold(x[0]) for x in creators})!=1 or len({x[0] for x in years})!=1:continue
+            creator,cs=creators[0];year,ys=years[0]
+            if len(creator)>65 or year>now.year or len({fold(a),fold(b),fold(creator)})!=3:continue
+            # Canonical ID excludes author/year so divergent sources cannot yield
+            # separate versions of the same story.
+            key='direct-'+digest(prop+'|'+fold(a)+'|'+fold(b))[:24]
+            if prop=='P138':
+                hook=f"D'où vient le nom de {a} ?"
+                fait=f"Le personnage {a} tient son nom de {b}."
+                contexte=f"Sa création est signée {creator}."
+                detail=f"Le personnage apparaît pour la première fois en {year}."
+                question="Quel autre nom de personnage t'intrigue ?"
+                theme='PERSONNAGES'
+            else:
+                hook=f"Et si {a} venait d'une autre œuvre ?"
+                fait=f"« {a} » est une adaptation de « {b} »."
+                contexte=f"Cette adaptation est signée {creator}."
+                detail=f"Elle est publiée pour la première fois en {year}."
+                question="Par quelle version commencerais-tu ?"
+                theme='COULISSES'
+            fact={'id':key,'topic':re.sub(r'[^a-z0-9]+','-',fold(a)).strip('-')[:50] or key,
+                  'theme':theme,'hook':hook,'fait':fait,'contexte':contexte,'detail':detail,'question':question,
+                  'url_source':url,'preuve_courte':f'Relation {prop}, auteur et première apparition/parution : {a} / {b} / {creator} / {year}.',
+                  'type_preuve':'SOURCE_INSTITUTIONNELLE_CORROBOREE','controle_editorial':'DIRECT_CANDIDAT',
+                  'controle_date_utc':now.isoformat(),'empreinte_page_sha256':digest(html),
+                  'preuve_structuree':{'mode':'DIRECT','item':identity(a),'target':identity(b),'creator':identity(creator),
+                  'propriete':prop,'subject_label':a,'target_label':b,'creator_label':creator,
+                  'premiere_annee':year,'empreinte_assertions':digest('|'.join(map(fold,(line,cs,ys))))}}
+            if valid_fact(fact):found[key]=fact
+    return list(found.values())
+
+def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8):
+    from .decouverte import html_get,editorial_links
+    from .storytelling import editorial_eligible
+    from .politique_editoriale import accepte
+    fetch_html=fetch_html or html_get
+    state=__import__('pathlib').Path(state)
+    path=state/'decouvertes.json'
+    existing={f['id']:f for f in (read(path,{}) or {}).get('faits',[]) if valid_fact(f)}
+    seed=(read(root/'banque_initiale.json',{}) or {}).get('faits',[])
+    from .catalogue import curated_proofs
+    used={v.get('fact_id') for v in (read(state/'programmes.json',{}) or {}).values() if isinstance(v,dict)}
+    available=lambda f: editorial_eligible(f) and accepte(f) and f['id'] not in used
+    reserve=sum(available(f) and (independent_proofs(f) or curated_proofs(f)) for f in [*seed,*existing.values()])
+    report={'etat':'TERMINE','nouveaux':0,'pages':0,'candidats':0,'reserve_initiale':reserve,'erreurs':[]}
+    if reserve>=30 or len(existing)>=250:
+        report['etat']='RESERVE_SUFFISANTE' if reserve>=30 else 'PLAFOND_ARCHIVE'
+        return report
+    pendpath=state/'preuves_directes_candidates.json'
+    pending=load_pending(read(pendpath,{}) or {},now)
+    tracker=read(state/'collecte_directe_etat.json',{}) or {}
+    visited=tracker.get('visites',{})
+    if not isinstance(visited,dict):visited={}
+    links=(read(state/'pistes_editoriales.json',{}) or {}).get('pistes',[])
+    queue=list(dict.fromkeys([*SOURCES.get('points_entree_editoriaux',[]),*(x.get('url') for x in links if isinstance(x,dict)),*tracker.get('liens',[])]))
+    queue=[u for u in queue if isinstance(u,str) and valid_url(u)]
+    def recent(u):
+        try:
+            age=now-dt.datetime.fromisoformat(visited[u]['date'])
+            return dt.timedelta(0)<=age<dt.timedelta(hours=6 if visited[u].get('erreur') else 24*7)
+        except (KeyError,TypeError,ValueError):return False
+    queue=[u for u in queue if not recent(u)]
+    # Domain round robin, not a long run of generic links from the same site.
+    groups={}
+    for u in queue:groups.setdefault(organization(u),[]).append(u)
+    ordered=[]
+    while any(groups.values()):
+        for values in groups.values():
+            if values:ordered.append(values.pop(0))
+    new_links=[]
+    signatures={(fold(f.get('fait','')),fold(f.get('contexte',''))) for f in [*seed,*existing.values()] if f.get('fait')}
+    for u in ordered[:max(0,min(12,limit))]:
+        if report['nouveaux']>=3 or reserve+report['nouveaux']>=30:break
+        report['pages']+=1
+        try:html=fetch_html(u,session,12)
+        except (requests.RequestException,ValueError,KeyError,TypeError) as exc:
+            visited[u]={'date':now.isoformat(),'erreur':True};report['erreurs'].append(organization(u)+': '+type(exc).__name__);continue
+        visited[u]={'date':now.isoformat(),'erreur':False}
+        new_links.extend(x['url'] for x in editorial_links(html,u)[:8])
+        # Links between authorized institutions are leads only, never evidence.
+        for link in BeautifulSoup(html,'html.parser').select('article a[href], main a[href]')[:100]:
+            target=urldefrag(urljoin(u,link['href']))[0].split('?')[0]
+            if valid_url(target) and organization(target)!=organization(u):new_links.append(target)
+        for f in extract(html,u,now):
+            if report['nouveaux']>=3 or reserve+report['nouveaux']>=30:break
+            report['candidats']+=1
+            if f['id'] in existing or (fold(f['fait']),fold(f['contexte'])) in signatures:continue
+            remember(pending,f)
+            rows=pending[f['id']]
+            # All assertions must agree, including the additional narrative detail.
+            if len({(fold(x['fait']),fold(x['contexte']),fold(x['detail'])) for x in rows})!=1:continue
+            confirmed=None
+            for old in rows[:-1]:
+                if organization(old['url_source'])==organization(f['url_source']):continue
+                confirmed=corroborate([old,f],now)
+                if confirmed:break
+            if not confirmed:continue
+            existing[f['id']]=confirmed
+            signatures.add((fold(f['fait']),fold(f['contexte'])))
+            pending.pop(f['id'],None);report['nouveaux']+=1
+    write(pendpath,pending)
+    write(state/'collecte_directe_etat.json',{'visites':dict(list(visited.items())[-500:]),'liens':list(dict.fromkeys([*new_links,*tracker.get('liens',[])]))[:250]})
+    if report['nouveaux']:write(path,{'faits':list(existing.values())})
+    report['pistes_a_recouper']=len(pending)
+    return report

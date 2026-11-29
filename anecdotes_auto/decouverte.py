@@ -142,7 +142,7 @@ def discover(session=None,*,limit=None,now=None):
     if last.get('controle_date_utc') and last.get('mode')=='PISTES_EDITORIALES' and not last.get('erreurs'):
         try:
             previous=dt.datetime.fromisoformat(last['controle_date_utc'])
-            if previous.tzinfo and dt.timedelta(0)<=now-previous<dt.timedelta(hours=20) and (last.get('decouverte_structuree') or {}).get('objectif_nouveaux')==30 and (last.get('decouverte_structuree') or {}).get('statut')!='INDEX_INDISPONIBLE':
+            if previous.tzinfo and dt.timedelta(0)<=now-previous<dt.timedelta(hours=20) and (last.get('decouverte_structuree') or {}).get('objectif_nouveaux')==30 and (last.get('decouverte_structuree') or {}).get('statut')!='INDEX_INDISPONIBLE' and last.get('decouverte_directe') and (now-previous)<dt.timedelta(hours=6):
                 return {**last,'rapport_reutilise':True}
         except (TypeError,ValueError):pass
     cfg=CONFIG['collecte']
@@ -167,7 +167,10 @@ def discover(session=None,*,limit=None,now=None):
     write(STATE/'pistes_editoriales.json',{'note':'Pistes à lire et vérifier. Jamais publiées directement.', 'pistes':ranked})
     from .decouverte_structuree import enrich
     structured=enrich(session=session,now=now,state=STATE)
-    report={'mode':'PISTES_EDITORIALES','pages_consultees':pages,'nouveaux_faits':structured.get('nouveaux',0),
+    from .decouverte_directe import run as direct_discover
+    direct=direct_discover(session=session,now=now,state=STATE,root=ROOT,fetch_html=html_get)
+    report={'mode':'PISTES_EDITORIALES','pages_consultees':pages,'nouveaux_faits':structured.get('nouveaux',0)+direct.get('nouveaux',0),
+            'decouverte_directe':direct,
             'decouverte_structuree':structured,
             'nouvelles_pistes':len(set(candidates)-before),'total_pistes':len(ranked),
             'portail_suivant':(offset+pages)%max(1,len(portals)),

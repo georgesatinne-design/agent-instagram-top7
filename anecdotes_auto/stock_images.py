@@ -45,7 +45,8 @@ def limiter_cache_images(directory=None,*,max_photos=180,max_total_mb=130):
 def preparer_stock(*,limit=5,now=None,resolver=resolve_avance):
     now=now or dt.datetime.now(dt.timezone.utc)
     from .recherche_images import reinitialiser_quota
-    from .catalogue import CONFIG
+    from .catalogue import CONFIG,independent_proofs
+    from .stock_reutilisable import pack,restore
     reinitialiser_quota(28)
     book=read(STOCK,{}) or {}
     registry=read(STATE/'programmes.json',{}) or {}
@@ -61,7 +62,7 @@ def preparer_stock(*,limit=5,now=None,resolver=resolve_avance):
             age=now-dt.datetime.fromisoformat(rec['date_controle'])
         except (ValueError,KeyError,TypeError):age=dt.timedelta(days=1000)
         # A successful set lives in the shared image-cache; refresh on new week.
-        if rec.get('statut')=='PRET' and age<dt.timedelta(days=CONFIG.get('stock_validite_jours',21)):
+        if rec.get('statut')=='PRET' and dt.timedelta(0)<=age<dt.timedelta(days=CONFIG.get('stock_validite_jours',21)) and restore(f,STATE,rec):
             ready_count+=1;continue
         if rec.get('statut')=='INDISPONIBLE' and age<dt.timedelta(days=min(7,2**min(int(rec.get('echecs',0)),3))):continue
         if rec.get('statut')=='A_REPORTER' and age<dt.timedelta(hours=4):continue
@@ -90,9 +91,17 @@ def preparer_stock(*,limit=5,now=None,resolver=resolve_avance):
             files,proofs=resolver(f)
             if len(files)<3 or len({p.get('page') for p in proofs})<3:
                 raise PhotosIndisponibles('Moins de 3 scènes photographiques')
-            # Images already cached: the pipeline will verify them again at use.
+            packed=pack(f,files,proofs,STATE)
+            if packed is None:raise PhotosIndisponibles('Fichiers ou preuves du stock non vérifiables')
+            # Vérifier le vrai rendu, sans publication ni réservation Buffer.
+            import tempfile
+            from .visuels import render
+            from media_integrite import verify_pages
+            with tempfile.TemporaryDirectory() as td:
+                pages=render(f,td,photos=files,scenes=proofs)
+                verify_pages(td,pages,count=5)
             book[f['id']]={'statut':'PRET','date_controle':now.isoformat(),
-                           'photos':len(proofs),'pages_illustrees':[p.get('page') for p in proofs]}
+                           'photos':len(proofs),'pages_illustrees':[p.get('page') for p in proofs],**packed}
             ready_count+=1
             attempts.append({'fait':f['id'],'statut':'PRET','photos':len(proofs)})
         except (PhotosIndisponibles,ValueError,KeyError,OSError) as exc:
@@ -105,9 +114,17 @@ def preparer_stock(*,limit=5,now=None,resolver=resolve_avance):
         write(STOCK,book)
     write(STOCK,book)
     purges=limiter_cache_images()
+    # Le nettoyage ne doit pas laisser de faux stock prêt.
+    for f in eligible:
+        rec=book.get(f['id'],{})
+        if rec.get('statut')=='PRET' and not restore(f,STATE,rec):rec['statut']='A_REVALIDER'
+    write(STOCK,book)
+    ready_count=sum(book.get(f['id'],{}).get('statut')=='PRET' for f in eligible)
     from .catalogue import curated_proofs
     report={'date':now.isoformat(),'fichiers_cache_purges':purges,
       'nouveaux_recoupes_editorialement':sum(curated_proofs(f) for f in eligible),
+      'nouveaux_decouverts_automatiquement':sum(independent_proofs(f) for f in eligible),
+      'nouveaux_automatiques_prets':sum(independent_proofs(f) and book.get(f['id'],{}).get('statut')=='PRET' for f in eligible),
       'nouveaux_recoupes_photos_pretes':sum(curated_proofs(f) and book.get(f['id'],{}).get('statut')=='PRET' for f in eligible),'nombre_en_banque':len(eligible),
       'prets_en_stock':ready_count,'stock_cible':target,
       'tentatives':attempts}

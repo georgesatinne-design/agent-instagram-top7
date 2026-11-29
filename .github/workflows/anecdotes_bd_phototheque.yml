@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/anecdotes_bd_phototheque.yml','anecdotes_auto/banque_initiale.json']
+    paths: ['.github/workflows/anecdotes_bd_phototheque.yml','anecdotes_auto/decouverte_directe.py','anecdotes_auto/stock_reutilisable.py','anecdotes_auto/banque_initiale.json']
   schedule:
     - cron: '43 5,14 * * *'
       timezone: 'Europe/Paris'
