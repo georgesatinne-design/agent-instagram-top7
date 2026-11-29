@@ -198,7 +198,7 @@ def auditer(classement: dict, preuves: dict, *, cache: dict | None=None,
         cached=cache.get(ean) if isinstance(cache.get(ean),dict) else None
         fresh=False
         if cached and cached.get('statut') in ('MANGA','NON_MANGA'):
-            try:fresh=(now-dt.date.fromisoformat(cached.get('verifie_le',''))).days<=90
+            try:fresh=0<=(now-dt.date.fromisoformat(cached.get('verifie_le',''))).days<=90
             except ValueError:pass
         bede_evidence=genre_bede(book,bede_rows)
         result=merger(ean,[bede_evidence, resolver(book)]) if bede_evidence and not fresh else (cached if fresh else resolver(book))
@@ -230,6 +230,11 @@ def auditer(classement: dict, preuves: dict, *, cache: dict | None=None,
         top=sorted(unique.values(),key=lambda x:x['rang_general_livres'])[:7]
         for index,item in enumerate(top,1):item['rang']=index
         classement['titres']=top
+    # Une découverte plus haut dans le Top200 réduit le périmètre de l'audit.
+    # Ne pas déclarer incertains des ouvrages situés après le nouveau septième.
+    last_rank=classement['titres'][-1]['rang_general_livres']
+    details=[x for x in details if x['rang_general_livres']<last_rank and x['ean'] not in {b['ean'] for b in classement['titres']}]
+    unresolved=[x for x in details if x['statut']=='INCERTAIN']
     if unresolved:
         status='A_VERIFIER'
         reason=f'{len(unresolved)} ouvrage(s) avant le rang 7 restent non classifiés avec certitude'

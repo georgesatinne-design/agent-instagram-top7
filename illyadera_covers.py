@@ -211,7 +211,12 @@ def _candidates(book,get,diagnostics=None):
     title=book.get('titre') or book.get('title') or ''
     if ean and (ean in PUBLISHER_PAGES or book.get('publisher_url')):
         yield from publisher_candidates(book,get)
-    if ean in RETAIL_PAGES:
+    if ean and os.environ.get('ILLYADERA_ISBN_DYNAMIC')=='1':
+        from isbn_catalogues import candidates,IMAGE_HOSTS
+        SAFE_IMAGE_HOSTS.update(IMAGE_HOSTS)
+        extra=tuple(x for x in (PUBLISHER_PAGES.get(ean),book.get('publisher_url')) if x)+RETAIL_PAGES.get(ean,())
+        yield from candidates(book,get,extra,diagnostics)
+    elif ean in RETAIL_PAGES:
         yield from retail_candidates(book,get,diagnostics=diagnostics)
     if ean:
         # Vérification bibliographique avant même de demander une image à Open Library.

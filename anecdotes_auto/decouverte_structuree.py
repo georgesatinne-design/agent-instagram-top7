@@ -140,7 +140,7 @@ def enrich(*,session=None,now=None,root=None,state=None,fetch_html=None):
     fetch_html=fetch_html or html_get
     path=state/'decouvertes.json';cursor_path=state/'decouverte_structuree_rapport.json'
     previous=read(cursor_path,{}) or {}
-    if previous.get('jour')==now.date().isoformat():return previous
+    if previous.get('jour')==now.date().isoformat() and previous.get('objectif_nouveaux')==30:return previous
     old=(read(path,{}) or {}).get('faits',[])
     existing={f['id']:f for f in old if valid_fact(f)}
     seed=(read(root/'banque_initiale.json',{}) or {}).get('faits',[])
@@ -152,8 +152,10 @@ def enrich(*,session=None,now=None,root=None,state=None,fetch_html=None):
     offset=max(0,int(previous.get('offset_suivant',0)))%600
     result={'jour':now.date().isoformat(),'nouveaux':0,'pages':0,'offset_suivant':offset,'faits_inutilises':unused,'nouveaux_doublement_confirmes_inutilises':new_unused,'objectif_nouveaux':30}
     # Ne pas stocker de milliers de textes. La recherche reprend sous le seuil.
-    if new_unused>=30 or len(existing)>=250:
+    if new_unused>=30:
         result['statut']='RESERVE_SUFFISANTE';write(cursor_path,result);return result
+    if len(existing)>=250:
+        result['statut']='PLAFOND_ARCHIVE_A_CONTROLER';write(cursor_path,result);return result
     try:
         response=session.get(ENDPOINT,params={'query':QUERY%offset,'format':'json'},headers={'User-Agent':UA,'Accept':'application/sparql-results+json'},timeout=22)
         response.raise_for_status()

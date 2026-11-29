@@ -14,6 +14,7 @@ def priorities(result,path,now):
     if result.get('production',{}).get('etat')!='LECTURE_DIRECTE':actions.append('CONTROLER_ACCES_SUPERVISION')
     elif any(x.get('etat') in ('A_CONTROLER','RETARD_A_CONTROLER') or x.get('succes_en_retard') for x in result['production'].get('workflows',{}).values()):actions.append('EXAMINER_INCIDENTS_SANS_RELANCE_AVEUGLE')
     if report and report.get('coherence',{}).get('posts_sans_recu_futur_identifie'):actions.append('EXAMINER_POSTS_NON_RAPPROCHES_SANS_SUPPRESSION')
+    if result.get('continuite_tops',{}).get('alertes'):actions.append('CONTROLER_CRENEAUX_TOPS_NON_CONFIRMES')
     if result.get('diffusion_tops',{}).get('etat')=='ECARTS_A_EXAMINER':actions.append('EXAMINER_DIFFUSIONS_TOPS_SANS_RENVOI')
     if result.get('status')!='MESURES_DISPONIBLES':actions.append('RETABLIR_MESURES_MARKETING')
     else:

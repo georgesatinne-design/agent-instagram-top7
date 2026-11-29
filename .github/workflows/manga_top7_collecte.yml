@@ -52,6 +52,7 @@ jobs:
       - name: Collecter et contrôler la dernière période de ventes manga
         env:
           ILLYADERA_MULTI_COVER_ON: '1'
+          ILLYADERA_ISBN_DYNAMIC: '1'
         run: |
           python manga_pipeline_auto.py --sortie sorties/manga_production \
             --precedent manga_history/dernier_classement.json \

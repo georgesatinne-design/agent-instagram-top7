@@ -55,6 +55,7 @@ jobs:
       - name: Vérifier séparément les deux classements et produire les visuels
         env:
           ILLYADERA_MULTI_COVER_ON: '1'
+          ILLYADERA_ISBN_DYNAMIC: '1'
         run: |
           CADENCE=HEBDO
           if [ "${{ github.event_name }}" = workflow_dispatch ] || [ "${{ github.event_name }}" = push ]; then CADENCE=TOUS; fi
