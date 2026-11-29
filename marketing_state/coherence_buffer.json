@@ -1,12 +1,11 @@
 {
   "lecture": "BUFFER_DIRECT",
-  "total": 10,
+  "total": 8,
   "limite_gratuite": 10,
   "par_categorie": {
-    "ANECDOTE": 6,
-    "STORY": 1,
     "ACTUS": 1,
     "MANGA": 1,
+    "ANECDOTE": 5,
     "COMICS_HEBDO": 1
   },
   "jours_avec_plusieurs_posts": 0,
@@ -26,8 +25,8 @@
         "coherent": 1
       },
       "ANECDOTE": {
-        "echeance_passee_non_verifiee": 2,
-        "coherent": 6
+        "echeance_passee_non_verifiee": 3,
+        "coherent": 5
       },
       "BD": {
         "echeance_passee_non_verifiee": 2
@@ -44,13 +43,12 @@
         "coherent": 1
       },
       "STORY": {
-        "echeance_passee_non_verifiee": 2,
-        "coherent": 1
+        "echeance_passee_non_verifiee": 3
       }
     },
     "posts_sans_recu_futur_identifie": {},
     "conflits_attribution": 0,
     "limite": "File programmée uniquement; ni preuve de diffusion Instagram ni preuve du média exact. Aucun renvoi automatique."
   },
-  "date_utc": "2026-11-29T12:59:18.639401+00:00"
+  "date_utc": "2026-11-29T20:52:13.892012+00:00"
 }
