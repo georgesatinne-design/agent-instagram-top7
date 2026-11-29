@@ -70,3 +70,41 @@ def health():
     readable=sum(r['etat']!='ACCES_NON_CONFIRME' for r in report.values())
     return {'etat':'LECTURE_DIRECTE' if readable==len(report) else ('LECTURE_PARTIELLE' if readable else 'ACCES_NON_CONFIRME'),
             'workflows':report,'politique':'Un succès technique ne prouve pas une publication. Pas de relance après mutation incertaine sans réconciliation des reçus. Aucun secret ni log brut conservé.'}
+
+def documentary_health(root, now):
+    """Indicateurs locaux sans accès Buffer ni déclenchement de publication."""
+    import json
+    root=Path(root)
+    def load(name):
+        try:
+            value=json.loads((root/'anecdotes_state'/name).read_text(encoding='utf8'))
+            return value if isinstance(value,dict) else {}
+        except (OSError,ValueError):
+            return {}
+    def age(value):
+        try:
+            delta=(now-dt.datetime.fromisoformat(value.replace('Z','+00:00'))).total_seconds()/3600
+            return round(delta,1) if delta>=0 else None
+        except (AttributeError,TypeError,ValueError):
+            return None
+    stock=load('stock_photos_rapport.json')
+    collect=load('collecte_rapport.json')
+    ready,target=stock.get('prets_en_stock'),stock.get('stock_cible')
+    stock_age=age(stock.get('date'))
+    collect_age=age(collect.get('controle_date_utc'))
+    valid=type(ready) is int and type(target) is int and ready>=0 and target>0
+    status='INCONNU' if not valid or stock_age is None else (
+        'RAPPORT_ANCIEN' if stock_age>40 else ('RESERVE_INSUFFISANTE' if ready<target else 'OBJECTIF_ATTEINT'))
+    direct=collect.get('decouverte_directe')
+    structured=collect.get('decouverte_structuree')
+    direct=direct if isinstance(direct,dict) else {}
+    structured=structured if isinstance(structured,dict) else {}
+    return {'phototheque':{'etat':status,'prets':ready if valid else None,
+                           'cible':target if valid else None,'age_heures':stock_age},
+            'decouverte':{'age_heures':collect_age,
+                          'etat':'INCONNU' if collect_age is None else ('RAPPORT_ANCIEN' if collect_age>40 else 'RAPPORT_DISPONIBLE'),
+                          'nouveaux_directs':direct.get('nouveaux'),
+                          'nouveaux_structures':structured.get('nouveaux'),
+                          'index':structured.get('statut')},
+            'limite':'Rapports locaux historiques, aucune preuve de diffusion Instagram.'}
+
