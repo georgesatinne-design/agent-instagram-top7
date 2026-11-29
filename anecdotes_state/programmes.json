@@ -248,7 +248,7 @@
   "2026-12-01": {
     "fact_id": "fenouillard-feuilleton",
     "sujet": "fenouillard",
-    "etat": "LIBERATION_EN_COURS",
+    "etat": "LIBERE_POUR_MANGA",
     "date": "2026-12-01",
     "due_at": "2026-12-01T17:00:00.000Z",
     "dossier": "public_media/anecdotes_bd/2026-12-01/fenouillard-feuilleton_487039cd1ac47a0717",
@@ -273,6 +273,9 @@
       "priorite": "MANGA",
       "cible": "2026-12-01",
       "date_utc": "2026-11-29T04:14:25.735056+00:00"
-    }
+    },
+    "date_liberation_utc": "2026-11-29T04:14:25.735056+00:00",
+    "raison_liberation": "Priorité MANGA pour 2026-12-01",
+    "ancien_id_buffer": "6b0a395eeada83daa6b98a0f"
   }
 }
