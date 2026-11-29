@@ -10,6 +10,7 @@ Aucune génération IA, aucun clonage de photo d'une page à l'autre :
 from __future__ import annotations
 import hashlib, io, json, math, re
 from pathlib import Path
+from functools import lru_cache
 from PIL import Image, ImageColor, ImageDraw, ImageFont, ImageOps
 from .catalogue import ROOT_REPO
 from .storytelling import story
@@ -24,6 +25,7 @@ FONT_NORM=['/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',
 VERSION='BD_ANECDOTE_V5_IMAGES_SCENARISEES'
 
 
+@lru_cache(maxsize=192)
 def font(size,bold=True):
     for file in (FONT_BOLD if bold else FONT_NORM):
         if Path(file).is_file():return ImageFont.truetype(file,size)

@@ -10,6 +10,7 @@ from __future__ import annotations
 import datetime as dt
 import re
 from urllib.parse import urlparse
+from manga_sources_hebdo import palmares_correspond
 
 SEUIL=70.0
 COUVERTURE_MIN=0.20
@@ -40,8 +41,8 @@ def evaluer(classement:dict,preuves:dict,couvertures:list[dict]) -> dict:
         debut=dt.date.fromisoformat(classement['debut_ventes'])
         fin=dt.date.fromisoformat(classement['fin_ventes'])
         parution=dt.date.fromisoformat(classement['date_publication'])
-        date_bede=dt.datetime.strptime(preuves['date_palmares_bede'],'%d/%m/%Y').date()
-        bon_calendrier=(fin-debut).days==6 and debut.weekday()==0 and 0 <= (parution-fin).days <= 14 and date_bede==parution
+        bon_calendrier=((fin-debut).days==6 and debut.weekday()==0 and 0 <= (parution-fin).days <= 14
+                        and palmares_correspond(parution,fin.isoformat(),preuves['date_palmares_bede']))
     except (ValueError,KeyError,TypeError):
         bon_calendrier=False
     source_ok=(src.scheme=='https' and src.hostname in ('actualitte.com','www.actualitte.com')
@@ -57,9 +58,9 @@ def evaluer(classement:dict,preuves:dict,couvertures:list[dict]) -> dict:
         and len(set(positions))==7 and all(type(v) is int and 1<=v<=200 for v in positions)
         and positions==sorted(positions)
         and all(x.get('preuve_genre') in allowed for x in books))
-    allowed_cover_eans=set(eans)
-    cover_set={x.get('ean') for x in couvertures if x.get('ok') and x.get('ean') in allowed_cover_eans}
-    couverture_ok=bool(candidats_ok and len(cover_set)==7 and len(couvertures)==7)
+    expected_covers=set(zip(ranks,eans))
+    cover_set={(x.get('rang'),x.get('ean')) for x in couvertures if x.get('ok') is True}
+    couverture_ok=bool(candidats_ok and len(couvertures)==7 and cover_set==expected_covers)
     # N'utiliser le décompte que si l'audit décrit bien la même population
     # de livres : le TOP7 et tous les ouvrages incertains situés avant le #7.
     # L'ordre de grandeur de l'incertitude ne sera jamais masqué.

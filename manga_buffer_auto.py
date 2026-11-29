@@ -15,6 +15,7 @@ from urllib.parse import urlparse,quote
 from zoneinfo import ZoneInfo
 import requests
 from PIL import Image
+from media_integrite import verify_pages,local_file
 from manga_score_publication import evaluer, SEUIL
 from calendrier_editorial import next_weekly, frozen_slot, assert_arbitrated
 
@@ -84,12 +85,10 @@ def construire(folder,base_url,channel_id,*,now=None):
     if u.scheme!='https' or u.hostname not in ('raw.githubusercontent.com',) or not base_url.endswith('/'):
         raise ValueError('Les médias doivent être servis depuis GitHub public HTTPS')
     media=[]
+    verify_pages(folder,pages,count=8)
     for name in pages:
-        path=folder/name
-        with Image.open(path) as im:
-            if im.format!='PNG' or im.size!=(1080,1350):raise ValueError('Visuel Instagram incorrect : '+name)
         media.append({'image':{'url':base_url+quote(name)}})
-    caption=(folder/m['caption_file']).read_text(encoding='utf8').strip()
+    caption=local_file(folder,m['caption_file']).read_text(encoding='utf8').strip()
     if not MANGA_HEADER.match(caption) or len(caption)>2200:raise ValueError('Légende manga absente/incorrecte')
     if SOURCE_PUBLIQUE.search(caption):
         raise ValueError('La légende publique contient un nom de source ou une mention technique')

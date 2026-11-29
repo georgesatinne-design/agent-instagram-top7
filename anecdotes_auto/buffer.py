@@ -6,6 +6,7 @@ import datetime as dt,os,time
 from urllib.parse import quote,urlparse
 import requests
 from PIL import Image
+from media_integrite import verify_pages
 
 ENDPOINT='https://api.buffer.com'
 ORG_QUERY='query Organizations { account { organizations { id } } }'
@@ -115,11 +116,10 @@ class Buffer:
         p=urlparse(base_url)
         if p.scheme!='https' or p.hostname!='raw.githubusercontent.com' or not base_url.endswith('/'):
             raise BufferError('Images GitHub publiques HTTPS requises')
-        if len(names)!=5:raise BufferError('Carrousel anecdote: cinq images obligatoires')
+        try:verify_pages(folder,names,count=5)
+        except (ValueError,OSError) as exc:raise BufferError('Carrousel anecdote invalide') from exc
         assets=[]
         for name in names:
-            with Image.open(folder/name) as img:
-                if img.size!=(1080,1350) or img.format!='PNG':raise BufferError('Image incorrecte: '+name)
             url=base_url+quote(name);ok=False
             for k in range(6):
                 try:

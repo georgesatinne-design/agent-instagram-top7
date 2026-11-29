@@ -11,7 +11,8 @@ def calculer(data,preuves,couvertures,*,today=None):
     distinct=len({str(r.get('titre','')).strip().casefold() for r in rows})==n
     valid=all(r.get('titre') and r.get('preuve_genre') in ('mdcu_palmares_comics','bdfugue_rubrique_comics') for r in rows)
     publisher=all(2<len(str(r.get('editeur') or ''))<=85 for r in rows)
-    covers_ok=len(couvertures)==n and all(r.get('ok') for r in couvertures)
+    covers_ok=(len(couvertures)==n and all(r.get('ok') is True for r in couvertures)
+               and {r.get('rang') for r in couvertures}==set(range(1,n+1)))
     time_ok=False
     try:
         if data.get('mode_interne')=='BDFUGUE_30J':
@@ -32,7 +33,10 @@ def calculer(data,preuves,couvertures,*,today=None):
         'methode_non_melangee':10 if preuves.get('mode_interne')==data.get('mode_interne') else 0,
     }
     total=sum(points.values())
-    gates=ranks and distinct and valid and publisher and covers_ok and time_ok and provenance and period
+    mode=data.get('mode_interne')
+    mode_ok=(cad=='HEBDO' and mode=='MDCU_HEBDO') or (cad=='MENSUEL' and mode in ('MDCU_MENSUEL','BDFUGUE_30J'))
+    gates=(ranks and distinct and valid and publisher and covers_ok and time_ok and provenance and period
+           and mode_ok and preuves.get('mode_interne')==mode)
     return {'valeur':round(total,2),'seuil':SEUIL,'unite':'points_sur_100_non_probabiliste',
             'autorise_publication':bool(total>=SEUIL and gates),
             'points':points,'n':n,'cadence':cad,'limite':'Classement de ventes au sein d une enseigne, pas un Top national France'}
