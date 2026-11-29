@@ -61,14 +61,18 @@ def key(s):
     return ''.join(c for c in unicodedata.normalize('NFKD',str(s).lower()) if not unicodedata.combining(c) and c.isalnum())
 def metrics(post):
     aliases={'reach':'reach','accountsreached':'reach','portee':'reach','impressions':'views','views':'views','likes':'likes','likecount':'likes','comments':'comment','commentcount':'comment','shares':'share','sharecount':'share','saves':'save','saved':'save','savecount':'save','savedcount':'save','follows':'follows','followersgained':'follows','followscount':'follows','nonfollowersreach':'nonfollowers_reach','nonfollowerreach':'nonfollowers_reach','sends':'sends','sendcount':'sends','profilevisits':'profile_visits','plays':'plays','averagewatchtime':'watch_time','avgwatchtime':'watch_time','averagetimewatched':'watch_time','viewthroughrate':'completion'}
-    out={}
+    out={};conflicting=set()
     for item in post.get('metrics') or []:
+        if not isinstance(item,dict):continue
         k=aliases.get(key(item.get('type',''))) or aliases.get(key(item.get('name','')))
-        if not k:continue
+        if not k or isinstance(item.get('value'),bool):continue
+        if k not in ('watch_time','completion') and key(item.get('unit') or '') in ('percent','percentage','ratio','seconds','milliseconds'):continue
         try:v=float(item.get('value'))
         except (ValueError,TypeError):continue
-        if math.isfinite(v) and v>=0:out[k]=v
-    return out
+        if math.isfinite(v) and v>=0:
+            if k in out and out[k]!=v:conflicting.add(k)
+            out[k]=v
+    return {k:v for k,v in out.items() if k not in conflicting}
 def classify(post):
     from audit_buffer import category
     kind=(post.get('metadata') or {}).get('type','').lower()
@@ -117,16 +121,21 @@ def summarize(posts,now):
             'formats':formats,'experience_anecdotes':evaluate(experiment),'calendrier':'INCHANGE',
             'notes':'Réels, stories et carrousels séparés. Mesures absentes non assimilées à zéro. Aucun chiffre individuel publié.'}
 def collect(buffer):
-    cursor=None;out=[]
+    cursor=None;out=[];cursors=set();seen={}
     for i in range(5):
         r=buffer.call(QUERY,{'org':buffer.organization(),'channel':buffer.channel_id,'cursor':cursor}).get('posts')
         if not isinstance(r,dict) or not isinstance(r.get('edges'),list):raise RuntimeError('Réponse métriques incomplète')
-        out.extend(x['node'] for x in r['edges'] if x.get('node',{}).get('channelId')==buffer.channel_id)
+        for edge in r['edges']:
+            node=edge.get('node') if isinstance(edge,dict) else None
+            if not isinstance(node,dict) or not node.get('id') or not node.get('channelId'):raise RuntimeError('Publication métrique illisible')
+            if node['channelId']!=buffer.channel_id:continue
+            if node['id'] in seen and seen[node['id']]!=node:raise RuntimeError('Mesures changeantes pendant la pagination')
+            if node['id'] not in seen:out.append(node);seen[node['id']]=node
         p=r.get('pageInfo') or {}
         if p.get('hasNextPage') is False:return out
-        if p.get('hasNextPage') is not True or not p.get('endCursor') or p['endCursor']==cursor:raise RuntimeError('Pagination incomplète')
-        cursor=p['endCursor']
-    return out
+        if p.get('hasNextPage') is not True or not p.get('endCursor') or p['endCursor'] in cursors:raise RuntimeError('Pagination incomplète')
+        cursor=p['endCursor'];cursors.add(cursor)
+    raise RuntimeError('Limite de pagination marketing atteinte; échantillon incomplet')
 def main():
     from anecdotes_auto.buffer import Buffer
     now=dt.datetime.now(dt.timezone.utc)
@@ -137,6 +146,8 @@ def main():
     from pilotage_illyadera import health
     result['veille']=collect_watch()
     result['production']=health()
+    from marketing_decisions import priorities
+    result['priorites']=priorities(result,ROOT/'marketing_state'/'coherence_buffer.json',now)
     STATE.parent.mkdir(parents=True,exist_ok=True)
     tmp=STATE.with_suffix('.tmp');tmp.write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf8');tmp.replace(STATE)
     print('MARKETING',result['status'],'formats',[(k,v['echantillon'],v['cta']) for k,v in result['formats'].items()])

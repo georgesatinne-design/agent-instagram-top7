@@ -2,7 +2,7 @@ name: Marketing Illyadera - analyse des performances réelles
 on:
   push:
     branches: [main]
-    paths: ['marketing_illyadera.py', 'marketing_veille.py', 'marketing_experiences.py', 'pilotage_illyadera.py', '.github/workflows/marketing_illyadera.yml']
+    paths: ['marketing_illyadera.py', 'marketing_veille.py', 'marketing_experiences.py', 'marketing_decisions.py', 'pilotage_illyadera.py', '.github/workflows/marketing_illyadera.yml']
   workflow_dispatch:
   schedule:
     - cron: '13 7 * * 1'
@@ -43,6 +43,5 @@ jobs:
           git add marketing_state/strategie.json
           if ! git diff --cached --quiet; then
             git commit -m 'Marketing - stratégie hebdomadaire fondée sur les mesures disponibles'
-            git pull --rebase origin main
-            git push origin HEAD:main
+            python -m journal_publication
           fi

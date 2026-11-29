@@ -30,7 +30,10 @@ DELETE='''mutation DeletePost($input: DeletePostInput!) {deletePost(input:$input
 class BufferError(RuntimeError):pass
 
 def utc(t):return t.astimezone(dt.timezone.utc).isoformat(timespec='milliseconds').replace('+00:00','Z')
-def parse(s):return dt.datetime.fromisoformat(str(s).replace('Z','+00:00')).astimezone(dt.timezone.utc)
+def parse(s):
+    value=dt.datetime.fromisoformat(str(s).replace('Z','+00:00'))
+    if value.tzinfo is None or value.utcoffset() is None:raise ValueError('Date Buffer sans fuseau')
+    return value.astimezone(dt.timezone.utc)
 
 def graphql(query,variables=None,*,post=requests.post,api_key=None):
     api_key=api_key or os.getenv('BUFFER_API_KEY','')
@@ -41,8 +44,9 @@ def graphql(query,variables=None,*,post=requests.post,api_key=None):
         delay=response.headers.get('Retry-After','inconnu')
         raise BufferError('Limite API Buffer atteinte (429), réessayer après '+str(delay)+' secondes; vérifier la file avant toute nouvelle mutation')
     response.raise_for_status();data=response.json()
-    if not isinstance(data,dict) or data.get('errors'):
-        raise BufferError('GraphQL erreur: '+str(data.get('errors','réponse illisible'))[:400].replace(api_key,'[CLE]'))
+    if not isinstance(data,dict):raise BufferError('GraphQL réponse illisible')
+    if data.get('errors'):
+        raise BufferError('GraphQL erreur: '+str(data['errors']).replace(api_key,'[CLE]')[:400])
     if not isinstance(data.get('data'),dict):raise BufferError('GraphQL sans data')
     return data['data']
 
@@ -75,7 +79,7 @@ class Buffer:
             edges {node {id text dueAt status channelId metadata { ... on InstagramPostMetadata { type } }}}
           }
         }"""
-        items=[];cursor=None;seen=set()
+        items=[];cursor=None;seen={};cursors=set()
         for _ in range(15):
             result=self.call(query,{'organizationId':self.organization(),
                                     'channelId':self.channel_id,'cursor':cursor}).get('posts')
@@ -86,14 +90,17 @@ class Buffer:
                 if not all(node.get(k) for k in ('id','dueAt','status','channelId')) or not isinstance(node.get('text'),str):
                     raise BufferError('Publication Buffer incomplète : aucune création autorisée')
                 if node['status']!='scheduled' or node['channelId']!=self.channel_id:continue
-                if node['id'] not in seen:
-                    items.append(node);seen.add(node['id'])
+                parse(node['dueAt'])
+                if node['id'] in seen:
+                    if seen[node['id']]!=node:raise BufferError('Publication changeante pendant la lecture')
+                else:
+                    items.append(node);seen[node['id']]=node
             page=result.get('pageInfo') or {}
             if page.get('hasNextPage') is False:
                 return sorted(items,key=lambda p:parse(p['dueAt']))
-            if page.get('hasNextPage') is not True or not page.get('endCursor') or page['endCursor']==cursor:
+            if page.get('hasNextPage') is not True or not page.get('endCursor') or page['endCursor'] in cursors:
                 raise BufferError('Pagination Buffer incohérente : aucune création autorisée')
-            cursor=page['endCursor']
+            cursor=page['endCursor'];cursors.add(cursor)
         raise BufferError('La pagination Buffer dépasse la limite de sécurité')
 
     def day(self,day):
