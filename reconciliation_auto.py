@@ -11,7 +11,7 @@ from collections import Counter
 from calendrier_editorial import parse_due,validate_slot
 from historique_editions import edition_key
 from intentions_tops import fingerprint
-from journal_publication import reconcile_intents
+from journal_publication import reconcile_intents,reconcile_anecdotes
 from audit_buffer import category,report
 
 def read_json(path):
@@ -78,8 +78,11 @@ def run(*,root=Path('.'),buffer=None,now=None):
     registry_path=root/'anecdotes_state'/'programmes.json'
     registry=read_json(registry_path)
     repaired=reconcile_intents(registry,posts,now)
-    if repaired:save_json(registry_path,registry)
+    recovered=reconcile_anecdotes(registry,posts,now)
+    if repaired or recovered:save_json(registry_path,registry)
     result['reconciliation_liberations']=len(repaired)
+    result['reconciliation_anecdotes']=len(recovered)
+    result['anecdotes_envoi_incertain']=sum(bool(r.get('intention_envoi')) for r in registry.values() if isinstance(r,dict))
     return result
 
 def main():

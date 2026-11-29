@@ -148,7 +148,7 @@ def prepare(repo,*,now=None,buffer=None,collect=True):
     registry=get_registry()
     # Les plans dont le créneau est passé ne sont jamais reprogrammés à un autre jour.
     for key,rec in registry.items():
-        if isinstance(rec,dict) and rec.get('etat')=='EN_ATTENTE' and rec.get('due_at') and parse(rec['due_at'])<=now:
+        if isinstance(rec,dict) and not rec.get('intention_envoi') and rec.get('etat')=='EN_ATTENTE' and rec.get('due_at') and parse(rec['due_at'])<=now:
             rec['etat']='EXPIRE_INCERTAIN'
     facts_by_id={fact['id']:fact for fact in all_facts}
     dayposts={}
@@ -157,8 +157,8 @@ def prepare(repo,*,now=None,buffer=None,collect=True):
         if byday is not None:
             dayposts={d.isoformat():list(byday.get(d.isoformat(),[])) for d in next_days(now)}
             scheduled_count=len(all_scheduled)  # y compris au-delà de l'horizon éditorial
-            from journal_publication import reconcile_intents
-            if reconcile_intents(registry,all_scheduled,now):persist(registry)
+            from journal_publication import reconcile_intents,reconcile_anecdotes
+            if reconcile_intents(registry,all_scheduled,now)+reconcile_anecdotes(registry,all_scheduled,now):persist(registry)
         else:
             for day in next_days(now):
                 dayposts[day.isoformat()]=buffer.day(day)
@@ -189,6 +189,8 @@ def prepare(repo,*,now=None,buffer=None,collect=True):
     for day in next_days(now):
         key=day.isoformat();posts=dayposts[key]
         item=registry.get(key) or {}
+        if item.get('intention_envoi'):
+            results['jours'].append({'date':key,'resultat':'ENVOI_INCERTAIN_SANS_REPETITION'});continue
         if item.get('etat')=='PROGRAMME' and item.get('version_visuelle') not in VERSIONS_DEJA_VALIDES:
             # Un post ancien peut être remplacé par une anecdote mieux illustrable.
             # Sécurité : seul l'identifiant connu + notre légende exacte autorisent editPost.
@@ -345,7 +347,7 @@ def _is_our_exact(post,rec):
 
 def reconcile(buffer,registry,now,results,dayposts=None):
     for key,rec in registry.items():
-        if rec.get('etat') not in ('PROGRAMME','EN_ATTENTE_MAJ'):continue
+        if rec.get('intention_envoi') or rec.get('etat') not in ('PROGRAMME','EN_ATTENTE_MAJ'):continue
         day=dt.date.fromisoformat(key)
         if dt.datetime.combine(day,dt.time(23,59),tzinfo=PARIS)<now.astimezone(PARIS):continue
         posts=(dayposts.get(key,[]) if dayposts is not None else buffer.day(day))
@@ -388,8 +390,11 @@ def send(*,now=None,buffer=None):
     try:
         snapshot,dayposts=_day_snapshot(buffer,now)
         if snapshot is not None:
-            from journal_publication import reconcile_intents
-            if reconcile_intents(registry,snapshot,now):persist(registry)
+            from journal_publication import reconcile_intents,reconcile_anecdotes,checkpoint
+            if reconcile_intents(registry,snapshot,now)+reconcile_anecdotes(registry,snapshot,now):
+                persist(registry);checkpoint(REGISTRY)
+        elif os.environ.get('ILLYADERA_DURABLE_JOURNAL')=='1':
+            raise RuntimeError('Lecture complète Buffer obligatoire')
     except Exception as exc:
         results['erreurs'].append('QUEUE_BUFFER: '+str(exc)[:260])
         persist(registry)
@@ -401,7 +406,7 @@ def send(*,now=None,buffer=None):
     attempted=0
     for key in sorted(registry):
         rec=registry[key]
-        if rec.get('etat') not in ('EN_ATTENTE','EN_ATTENTE_MAJ'):continue
+        if rec.get('intention_envoi') or rec.get('etat') not in ('EN_ATTENTE','EN_ATTENTE_MAJ'):continue
         day=dt.date.fromisoformat(key)
         if day<now.astimezone(PARIS).date():
             rec['etat']='EXPIRE_INCERTAIN';continue
@@ -427,7 +432,13 @@ def send(*,now=None,buffer=None):
                     final_guard('ANECDOTE',existing[0]['dueAt'],api_key='',channel_id='',post=None,buffer=buffer,expected_id=rec['id_buffer'])
                     live=buffer.list_scheduled()
                     if existing[0] not in live:raise RuntimeError('Anecdote modifiée avant édition')
+                if os.environ.get('ILLYADERA_DURABLE_JOURNAL')=='1':
+                    from journal_publication import reserve_anecdote,checkpoint
+                    if parse(rec['due_at'])!=parse(existing[0]['dueAt']):raise RuntimeError('Créneau modifié')
+                    reserve_anecdote(rec,now=now,operation='edit',identifier=rec['id_buffer'])
+                    persist(registry);checkpoint(REGISTRY)
                 updated=buffer.edit_own(rec['id_buffer'],rec['texte_public'],existing[0]['dueAt'],assets)
+                rec.pop('intention_envoi',None)
                 rec.update({'etat':'PROGRAMME','date_confirmation':now.isoformat(),
                             'due_at':updated.get('dueAt') or existing[0]['dueAt'],
                             'version_visuelle':VERSION_VISUELLE})
@@ -477,7 +488,12 @@ def send(*,now=None,buffer=None):
             if os.environ.get('ILLYADERA_DURABLE_JOURNAL')=='1':
                 from controle_file import final_guard
                 final_guard('ANECDOTE',rec['due_at'],api_key='',channel_id='',post=None,buffer=buffer)
+            if os.environ.get('ILLYADERA_DURABLE_JOURNAL')=='1':
+                from journal_publication import reserve_anecdote,checkpoint
+                reserve_anecdote(rec,now=now,operation='create')
+                persist(registry);checkpoint(REGISTRY)
             post=buffer.create(rec['texte_public'],rec['due_at'],assets)
+            rec.pop('intention_envoi',None)
             if dayposts is not None:
                 dayposts.setdefault(key,[]).append({'id':post['id'],'status':'scheduled',
                     'channelId':getattr(buffer,'channel_id',''), 'dueAt':post.get('dueAt') or rec['due_at'],

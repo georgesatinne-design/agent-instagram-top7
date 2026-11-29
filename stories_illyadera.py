@@ -34,14 +34,7 @@ def read(p,default=None):
 def write(p,v):
     p.parent.mkdir(parents=True,exist_ok=True)
     t=p.with_suffix('.tmp');t.write_text(json.dumps(v,ensure_ascii=False,indent=2)+'\n',encoding='utf8');t.replace(p)
-def checkpoint(p):
-    if os.environ.get('ILLYADERA_DURABLE_JOURNAL')!='1':return
-    if os.environ.get('GITHUB_REF')!='refs/heads/main':raise RuntimeError('Journal hors main')
-    rel=p.relative_to(ROOT).as_posix()
-    def git(*args):return subprocess.run(['git',*args],cwd=ROOT,check=True,capture_output=True,text=True,timeout=60)
-    git('add','--',rel)
-    if git('status','--porcelain','--',rel).stdout.strip():git('commit','--only','-m','Journal story Illyadera','--',rel)
-    git('push','origin','HEAD:main')
+from journal_publication import checkpoint
 def today_posts(buffer,day):
     start=dt.datetime.combine(day,dt.time.min,tzinfo=PARIS)
     result=buffer.call(QUERY,{'organizationId':buffer.organization(),'channelId':buffer.channel_id,'start':utc(start),'end':utc(start+dt.timedelta(days=1))}).get('posts')
