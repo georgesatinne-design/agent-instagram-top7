@@ -22,6 +22,7 @@ from manga_score_publication import evaluer
 from sources.couvertures import download_cover,search_google_books,cover_path, GOOGLE_API
 from illyadera_covers import resolve_cover
 from media_integrite import valid_cover,save_png
+from memoire_couvertures import archive_candidate,restore,remember
 from visual_top7 import render_top7
 
 ROOT=Path(__file__).resolve().parent
@@ -53,11 +54,14 @@ def _cover_openlibrary(book:dict, folder:Path, *, getter=requests.get) -> tuple[
 
 
 def verifier_couvertures(data:dict, folder:Path, *, downloader=download_cover,
-                         google=search_google_books, ol=_cover_openlibrary) -> list[dict]:
+                         google=search_google_books, ol=_cover_openlibrary, archive=None) -> list[dict]:
     folder=Path(folder);folder.mkdir(parents=True,exist_ok=True)
     checks=[]
     for row in data['titres']:
         target=cover_path(folder,row['titre'])
+        if archive is not None and restore(row,archive,target):
+            checks.append({'rang':row['rang'],'ean':row.get('ean'),'ok':True,'origine':'Mémoire ISBN vérifiée'})
+            continue
         if valid_cover(target,max_pixels=17_000_000):
             checks.append({'rang':row['rang'],'ean':row.get('ean'), 'ok':True,'origine':'cache local'})
             continue
@@ -65,7 +69,18 @@ def verifier_couvertures(data:dict, folder:Path, *, downloader=download_cover,
         if row.get('couverture_candidate_url') and row.get('couverture_reference'):
             selected[row['rang']]={'url':row['couverture_candidate_url'],'reference':row['couverture_reference']}
         success,info=downloader(row,selected,folder)
+        provenance=None
+        if success and selected:
+            candidate=selected[row['rang']]
+            if urlparse(candidate['url']).hostname=='cdn.bede.fr' and '/media/manga/' in candidate['url']:
+                provenance={'url':candidate['url'],'reference':candidate['reference'],'mode':'candidat classement ISBN'}
         attempts=[{'source':'catalogue initial','ok':bool(success),'raison':str(info)[:180]}]
+        if not success and archive is not None:
+            historical=archive_candidate(row,archive)
+            if historical:
+                success,info=downloader(row,{row['rang']:historical},folder)
+                attempts.append({'source':'historique ISBN','ok':bool(success),'raison':str(info)[:180]})
+                if success:provenance={**historical,'mode':'historique classement ISBN'}
         if not success:
             # La recherche par titre existante exige la correspondance exacte
             # titre/tome, et ne force pas un candidat approximatif.
@@ -78,8 +93,15 @@ def verifier_couvertures(data:dict, folder:Path, *, downloader=download_cover,
         if not success and os.environ.get('ILLYADERA_MULTI_COVER_ON') == '1':
             result=resolve_cover(row,folder)
             attempts.extend(result.get('essais',[]))
-            if result['ok']:success,info=True,result['source']
+            if result['ok']:
+                success,info=True,result['source']
+                if result.get('preuve',{}).get('ean')==row.get('ean') and result.get('url') and not result['preuve'].get('attribution'):
+                    provenance={'url':result['url'],'preuve':result['preuve'],'mode':result['source']}
             else:info='; '.join(str(a.get('source'))+': '+str(a.get('raison')) for a in result['essais'])[:450]
+        if success and not valid_cover(target,max_pixels=17_000_000):
+            success=False;info='Image absente ou invalide après récupération'
+        if success and archive is not None and provenance:
+            remember(row,archive,target,provenance)
         checks.append({'rang':row['rang'],'ean':row.get('ean'),'titre':row['titre'],'ok':success,'origine':info,'essais':attempts})
     return checks
 
@@ -148,7 +170,7 @@ def produire(*,root=ROOT, sortie=Path('sorties/manga_production'),
     # L'audit conserve ses incertitudes : il n'est JAMAIS converti en « certifié ».
     write_json(dest/'preuves_manga.json',proofs)
     write_json(dest/'cache_genre_a_conserver.json',new_cache)
-    results=covers(data,dest/'MANGA'/'couvertures') if covers else verifier_couvertures(data,dest/'MANGA'/'couvertures')
+    results=covers(data,dest/'MANGA'/'couvertures') if covers else verifier_couvertures(data,dest/'MANGA'/'couvertures',archive=root/'manga_history'/'couvertures_isbn')
     score=evaluer(data,proofs,results)
     data['qualite_editoriale']=score
     compute_movements(data,previous if score['autorise_publication'] else None)

@@ -49,6 +49,7 @@ jobs:
           python -m unittest discover -s tests -p 'test_manga_sources_hebdo.py' -v
           python -m unittest discover -s tests -p 'test_manga_production_auto.py' -v
           python -m unittest discover -s tests -p 'test_manga_publication_70.py' -v
+          python -m unittest discover -s tests -p 'test_memoire_couvertures.py' -v
       - name: Collecter et contrôler la dernière période de ventes manga
         env:
           ILLYADERA_MULTI_COVER_ON: '1'
