@@ -1,36 +1,36 @@
 {
-  "date": "2026-11-29T04:50:05.358245+00:00",
+  "date": "2026-11-29T05:40:11.815910+00:00",
   "fichiers_cache_purges": 0,
   "nouveaux_recoupes_editorialement": 8,
   "nouveaux_recoupes_photos_pretes": 0,
   "nombre_en_banque": 19,
-  "prets_en_stock": 0,
+  "prets_en_stock": 1,
   "stock_cible": 10,
   "tentatives": [
     {
-      "fait": "asterix-cachets-pilote",
+      "fait": "peanuts-nom-refuse",
       "statut": "INDISPONIBLE",
-      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour asterix-cachets-pilote (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante po"
+      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour peanuts-nom-refuse (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour p"
     },
     {
-      "fait": "blackjack-cinq-chapitres",
+      "fait": "wonderwoman-psychologue",
       "statut": "INDISPONIBLE",
-      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour blackjack-cinq-chapitres (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante "
+      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour wonderwoman-psychologue (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante p"
     },
     {
-      "fait": "peanuts-niche-incendie",
+      "fait": "tintin-reportage-naissance",
       "statut": "INDISPONIBLE",
-      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour peanuts-niche-incendie (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante po"
+      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour tintin-reportage-naissance (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisant"
     },
     {
-      "fait": "superman-avant-action",
+      "fait": "spiderman-planches-anonymes",
       "statut": "INDISPONIBLE",
-      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour superman-avant-action (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pou"
+      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour spiderman-planches-anonymes (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisan"
     },
     {
-      "fait": "little-nemo-reves-journal",
-      "statut": "INDISPONIBLE",
-      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour little-nemo-reves-journal (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante"
+      "fait": "fenouillard-feuilleton",
+      "statut": "PRET",
+      "photos": 3
     }
   ]
 }
