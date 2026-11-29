@@ -28,5 +28,35 @@
     "date_controle": "2026-11-28T05:39:21.606370+00:00",
     "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour zigpuce-reprise-greg (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour zigpuce-reprise-greg: 0/3 photographies distinctes ; commons p1: HTTPError | loc p1: HTTPError | p1: image pertinente introuvable | commons p3: HTTPError | loc p3: HTTPError | p3: image pertinente introuvable | commons ",
     "echecs": 1
+  },
+  "asterix-cachets-pilote": {
+    "statut": "INDISPONIBLE",
+    "date_controle": "2026-11-29T04:50:05.358245+00:00",
+    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour asterix-cachets-pilote (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour asterix-cachets-pilote: 1/3 photographies distinctes ; p1: image pertinente introuvable | commons p3: PhotosIndisponibles Licence sans attribution publique non prouvée : public domain | commons p3: PhotosIndisponibles",
+    "echecs": 1
+  },
+  "blackjack-cinq-chapitres": {
+    "statut": "INDISPONIBLE",
+    "date_controle": "2026-11-29T04:50:05.358245+00:00",
+    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour blackjack-cinq-chapitres (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour blackjack-cinq-chapitres: 0/3 photographies distinctes ; loc p1: ReadTimeout | p1: image pertinente introuvable | loc p3: ReadTimeout | p3: image pertinente introuvable | loc p4: ReadTimeout | p4: image pertinente i",
+    "echecs": 1
+  },
+  "peanuts-niche-incendie": {
+    "statut": "INDISPONIBLE",
+    "date_controle": "2026-11-29T04:50:05.358245+00:00",
+    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour peanuts-niche-incendie (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour peanuts-niche-incendie: 0/3 photographies distinctes ; openverse p1: PhotosIndisponibles Origine image hors liste autorisée | p1: image pertinente introuvable | loc p3: ReadTimeout | p3: image pertinente introuvable |",
+    "echecs": 1
+  },
+  "superman-avant-action": {
+    "statut": "INDISPONIBLE",
+    "date_controle": "2026-11-29T04:50:05.358245+00:00",
+    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour superman-avant-action (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour superman-avant-action: 0/3 photographies distinctes ; loc p1: ReadTimeout | p1: image pertinente introuvable | loc p3: ReadTimeout | p3: image pertinente introuvable | commons p4: PhotosIndisponibles Licence sans attri",
+    "echecs": 1
+  },
+  "little-nemo-reves-journal": {
+    "statut": "INDISPONIBLE",
+    "date_controle": "2026-11-29T04:50:05.358245+00:00",
+    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour little-nemo-reves-journal (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour little-nemo-reves-journal: 0/3 photographies distinctes ; commons p1: PhotosIndisponibles Licence sans attribution publique non prouvée : public domain | commons p1: PhotosIndisponibles Licence sans attribution pub",
+    "echecs": 1
   }
 }

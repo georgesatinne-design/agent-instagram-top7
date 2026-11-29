@@ -7,13 +7,17 @@
     "nouveaux": 0,
     "pages": 0,
     "offset_suivant": 0,
-    "faits_inutilises": 36,
-    "statut": "RESERVE_SUFFISANTE"
+    "faits_inutilises": 45,
+    "nouveaux_doublement_confirmes_inutilises": 0,
+    "objectif_nouveaux": 30,
+    "nouveaux_recoupes_editorialement_inutilises": 8,
+    "statut": "INDEX_INDISPONIBLE"
   },
   "nouvelles_pistes": 0,
   "total_pistes": 16,
+  "portail_suivant": 0,
   "erreurs": [
     "www.loc.gov: HTTPError"
   ],
-  "controle_date_utc": "2026-11-29T02:27:13.152050+00:00"
+  "controle_date_utc": "2026-11-29T04:49:31.687262+00:00"
 }

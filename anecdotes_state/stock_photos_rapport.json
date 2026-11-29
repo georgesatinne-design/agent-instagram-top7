@@ -1,34 +1,36 @@
 {
-  "date": "2026-11-28T05:39:21.606370+00:00",
+  "date": "2026-11-29T04:50:05.358245+00:00",
   "fichiers_cache_purges": 0,
-  "nombre_en_banque": 10,
+  "nouveaux_recoupes_editorialement": 8,
+  "nouveaux_recoupes_photos_pretes": 0,
+  "nombre_en_banque": 19,
   "prets_en_stock": 0,
   "stock_cible": 10,
   "tentatives": [
     {
-      "fait": "asterix-idefix-lecteurs",
+      "fait": "asterix-cachets-pilote",
       "statut": "INDISPONIBLE",
-      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour asterix-idefix-lecteurs (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante p"
+      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour asterix-cachets-pilote (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante po"
     },
     {
-      "fait": "peanuts-spike-snoopy",
+      "fait": "blackjack-cinq-chapitres",
       "statut": "INDISPONIBLE",
-      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour peanuts-spike-snoopy (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour"
+      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour blackjack-cinq-chapitres (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante "
     },
     {
-      "fait": "astro-figurant-vedette",
+      "fait": "peanuts-niche-incendie",
       "statut": "INDISPONIBLE",
-      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour astro-figurant-vedette (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante po"
+      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour peanuts-niche-incendie (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante po"
     },
     {
-      "fait": "tintin-chromos-savoirs",
+      "fait": "superman-avant-action",
       "statut": "INDISPONIBLE",
-      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour tintin-chromos-savoirs (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante po"
+      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour superman-avant-action (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pou"
     },
     {
-      "fait": "zigpuce-reprise-greg",
+      "fait": "little-nemo-reves-journal",
       "statut": "INDISPONIBLE",
-      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour zigpuce-reprise-greg (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour"
+      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour little-nemo-reves-journal (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante"
     }
   ]
 }
