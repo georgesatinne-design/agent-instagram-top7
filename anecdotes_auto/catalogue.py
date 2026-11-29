@@ -45,7 +45,18 @@ def valid_fact(a):
         if not isinstance(meta,dict) or meta.get('propriete') not in ('P138','P144'):return False
         if not all(re.fullmatch(r'Q[1-9]\d*',str(meta.get(k,''))) for k in ('item','target','creator')):return False
         if not re.fullmatch(r'[0-9a-f]{64}',str(meta.get('empreinte_assertions',''))):return False
+    if str(a.get('controle_editorial','')).startswith('RECOUPEMENT_DOCUMENTAIRE_MANUEL_'):
+        if not curated_proofs(a):return False
     return True
+
+def curated_proofs(fact):
+    proofs=fact.get('preuves_documentaires')
+    if not isinstance(proofs,list) or len(proofs)<2:return False
+    hosts=set()
+    for p in proofs:
+        if not isinstance(p,dict) or not valid_url(p.get('url')) or not isinstance(p.get('assertions'),str) or len(p['assertions'].strip())<15:return False
+        hosts.add(urlparse(p['url']).hostname.removeprefix('www.'))
+    return len(hosts)>=2 and fact.get('url_source') in {p['url'] for p in proofs}
 
 def independent_proofs(fact):
     proofs=fact.get('preuves_independantes')

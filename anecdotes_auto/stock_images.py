@@ -101,7 +101,10 @@ def preparer_stock(*,limit=5,now=None,resolver=resolve_avance):
         write(STOCK,book)
     write(STOCK,book)
     purges=limiter_cache_images()
-    report={'date':now.isoformat(),'fichiers_cache_purges':purges,'nombre_en_banque':len(eligible),
+    from .catalogue import curated_proofs
+    report={'date':now.isoformat(),'fichiers_cache_purges':purges,
+      'nouveaux_recoupes_editorialement':sum(curated_proofs(f) for f in eligible),
+      'nouveaux_recoupes_photos_pretes':sum(curated_proofs(f) and book.get(f['id'],{}).get('statut')=='PRET' for f in eligible),'nombre_en_banque':len(eligible),
       'prets_en_stock':ready_count,'stock_cible':target,
       'tentatives':attempts}
     write(STATE/'stock_photos_rapport.json',report)

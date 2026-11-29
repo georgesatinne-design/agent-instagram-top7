@@ -693,6 +693,206 @@
       "type_preuve": "SOURCE_PRIMAIRE_OFFICIELLE",
       "controle_editorial": "ARCHIVE_INSTITUTIONNELLE_VERIFIEE_2026_11_26",
       "controle_date_utc": "2026-11-26"
+    },
+    {
+      "id": "blackjack-cinq-chapitres",
+      "topic": "blackjack",
+      "theme": "COULISSES",
+      "hook": "Black Jack devait-il disparaître après cinq épisodes ?",
+      "fait": "En 1973, Black Jack est conçu comme une courte série de cinq histoires indépendantes.",
+      "contexte": "Osamu Tezuka crée ce chirurgien pour un projet célébrant trois décennies de carrière.",
+      "detail": "Le projet se prolonge bien au-delà de ces cinq épisodes : les dernières histoires paraissent en 1983.",
+      "question": "Quel manga aurais-tu aimé voir continuer ?",
+      "url_source": "https://tezukaosamu.net/en/manga/438.html",
+      "preuve_courte": "Archives Tezuka : projet initial de cinq épisodes et chronologie 1973–1983.",
+      "type_preuve": "SOURCE_PRIMAIRE_OFFICIELLE",
+      "controle_editorial": "RECOUPEMENT_DOCUMENTAIRE_MANUEL_2026-11-29",
+      "preuves_documentaires": [
+        {
+          "url": "https://tezukaosamu.net/en/manga/438.html",
+          "assertions": "Archives Tezuka : projet initial de cinq épisodes et chronologie 1973–1983."
+        },
+        {
+          "url": "https://www.ebsco.com/research-starters/literature-and-writing/black-jack-manga/",
+          "assertions": "EBSCO : projet anniversaire et publication de 1973 à 1983."
+        }
+      ],
+      "controle_date_utc": "2026-11-29"
+    },
+    {
+      "id": "superman-avant-action",
+      "topic": "superman",
+      "theme": "COULISSES",
+      "hook": "Avant de conquérir les kiosques, Superman ne trouvait pas de journal !",
+      "fait": "Jerry Siegel et Joe Shuster tentent d’abord de faire publier Superman sous forme de comic strip, sans succès.",
+      "contexte": "Leurs efforts finissent par déboucher sur un comic book : Action Comics numéro 1, en 1938.",
+      "detail": "Cette première apparition du héros en comic book contribue à lancer le genre des super-héros.",
+      "question": "Quel héros aurait mérité une seconde chance ?",
+      "url_source": "https://www.si.edu/object/archives/sova-nmah-ac-0274",
+      "preuve_courte": "Smithsonian : tentative de strip infructueuse, publication en 1938.",
+      "type_preuve": "SOURCE_PRIMAIRE_OFFICIELLE",
+      "controle_editorial": "RECOUPEMENT_DOCUMENTAIRE_MANUEL_2026-11-29",
+      "preuves_documentaires": [
+        {
+          "url": "https://www.si.edu/object/archives/sova-nmah-ac-0274",
+          "assertions": "Smithsonian : tentative de strip infructueuse, publication en 1938."
+        },
+        {
+          "url": "https://www.loc.gov/exhibitions/comic-art/about-this-exhibition/mid-twentieth-century-1930s-to-1960s/superman/",
+          "assertions": "Library of Congress : Siegel, Shuster et Action Comics no 1 en 1938."
+        }
+      ],
+      "controle_date_utc": "2026-11-29"
+    },
+    {
+      "id": "spiderman-planches-anonymes",
+      "topic": "spiderman",
+      "theme": "PATRIMOINE",
+      "hook": "Qui a offert les premières planches de Spider-Man à une bibliothèque ?",
+      "fait": "En 2008, un donateur anonyme remet à la Library of Congress les dessins originaux de Steve Ditko pour Amazing Fantasy numéro 15.",
+      "contexte": "Ce comic de 1962 introduit Spider-Man, imaginé par Stan Lee et Steve Ditko.",
+      "detail": "La bibliothèque conserve les 24 dessins originaux du numéro, dont les pages racontant la naissance du héros.",
+      "question": "Quelle planche de comics rêverais-tu de voir en vrai ?",
+      "url_source": "https://www.loc.gov/exhibitions/treasures-from-the-library-of-congress/about-this-exhibition/personal-narrative/spider-mans-origin-story/",
+      "preuve_courte": "Library of Congress : acquisition de 24 dessins de Ditko en 2008; don anonyme confirmé par le communiqué du 30 avril.",
+      "type_preuve": "SOURCE_PRIMAIRE_OFFICIELLE",
+      "controle_editorial": "RECOUPEMENT_DOCUMENTAIRE_MANUEL_2026-11-29",
+      "preuves_documentaires": [
+        {
+          "url": "https://www.loc.gov/exhibitions/treasures-from-the-library-of-congress/about-this-exhibition/personal-narrative/spider-mans-origin-story/",
+          "assertions": "Library of Congress : acquisition de 24 dessins de Ditko en 2008; don anonyme confirmé par le communiqué du 30 avril."
+        },
+        {
+          "url": "https://www.si.edu/object/peter-parker-spectacular-spider-man-no-51%3Anmah_1323387",
+          "assertions": "Smithsonian : créateurs et première apparition dans Amazing Fantasy no 15 en 1962."
+        }
+      ],
+      "controle_date_utc": "2026-11-29"
+    },
+    {
+      "id": "wonderwoman-psychologue",
+      "topic": "wonderwoman",
+      "theme": "COULISSES",
+      "hook": "Quel rapport entre la psychologie et la naissance de Wonder Woman ?",
+      "fait": "Wonder Woman voit le jour en 1941, imaginée notamment par le psychologue William Moulton Marston.",
+      "contexte": "Marston, qui écrit sous le nom de Charles Moulton, veut proposer aux jeunes filles une héroïne forte et indépendante.",
+      "detail": "Le dessinateur Harry G. Peter participe à la création de cette héroïne, devenue une figure majeure des comics.",
+      "question": "Quelle héroïne de comics t’a le plus marqué ?",
+      "url_source": "https://guides.loc.gov/american-women-serials/popular-culture/comic-books",
+      "preuve_courte": "Library of Congress : profession de Marston, pseudonyme et intention.",
+      "type_preuve": "SOURCE_PRIMAIRE_OFFICIELLE",
+      "controle_editorial": "RECOUPEMENT_DOCUMENTAIRE_MANUEL_2026-11-29",
+      "preuves_documentaires": [
+        {
+          "url": "https://guides.loc.gov/american-women-serials/popular-culture/comic-books",
+          "assertions": "Library of Congress : profession de Marston, pseudonyme et intention."
+        },
+        {
+          "url": "https://www.si.edu/object/wonder-woman-no-159%3Anmah_1836825",
+          "assertions": "Smithsonian : année, profession et participation de Harry G. Peter."
+        }
+      ],
+      "controle_date_utc": "2026-11-29"
+    },
+    {
+      "id": "little-nemo-reves-journal",
+      "topic": "little-nemo",
+      "theme": "HISTOIRE",
+      "hook": "Et si une page de journal entière devenait un rêve ?",
+      "fait": "En octobre 1905, Winsor McCay commence à raconter les rêves de Little Nemo dans le New York Herald.",
+      "contexte": "Le petit garçon voyage la nuit dans un univers imaginaire, Slumberland, où il rencontre des situations fantastiques.",
+      "detail": "Ces grandes planches du dimanche permettent au dessinateur de transformer le journal en terrain d’expérimentation visuelle.",
+      "question": "Quelle BD t’a déjà donné l’impression de rêver ?",
+      "url_source": "https://www.loc.gov/item/2004672673/",
+      "preuve_courte": "Library of Congress : début en octobre 1905, journal et voyages oniriques.",
+      "type_preuve": "SOURCE_PRIMAIRE_OFFICIELLE",
+      "controle_editorial": "RECOUPEMENT_DOCUMENTAIRE_MANUEL_2026-11-29",
+      "preuves_documentaires": [
+        {
+          "url": "https://www.loc.gov/item/2004672673/",
+          "assertions": "Library of Congress : début en octobre 1905, journal et voyages oniriques."
+        },
+        {
+          "url": "https://gallica.bnf.fr/selections/fr/html/new-york-herald",
+          "assertions": "Gallica : Little Nemo de McCay, publié en 1905 dans le New York Herald."
+        }
+      ],
+      "controle_date_utc": "2026-11-29"
+    },
+    {
+      "id": "asterix-cachets-pilote",
+      "topic": "asterix",
+      "theme": "COULISSES",
+      "hook": "Pourquoi des cachets et des traces d’épingles sur les premières planches d’Astérix ?",
+      "fait": "Les planches originales d’Astérix le Gaulois conservées à la BnF portent des cachets indiquant leur place dans Pilote.",
+      "contexte": "Uderzo dessine la première aventure écrite par Goscinny, publiée dès le numéro du 29 octobre 1959.",
+      "detail": "Les annotations de réduction et les marques matérielles rappellent le travail nécessaire pour transformer un original en page imprimée.",
+      "question": "Aimerais-tu voir les originaux avant impression ?",
+      "url_source": "https://catalogue.bnf.fr/ark:/12148/cb42609813h",
+      "preuve_courte": "Notice BnF : cachets manuscrits, réduction, traces d’épingles, 38 premiers numéros.",
+      "type_preuve": "SOURCE_PRIMAIRE_OFFICIELLE",
+      "controle_editorial": "RECOUPEMENT_DOCUMENTAIRE_MANUEL_2026-11-29",
+      "preuves_documentaires": [
+        {
+          "url": "https://catalogue.bnf.fr/ark:/12148/cb42609813h",
+          "assertions": "Notice BnF : cachets manuscrits, réduction, traces d’épingles, 38 premiers numéros."
+        },
+        {
+          "url": "https://www.institut-goscinny.org/bibliographie/asterix-dans-pilote/",
+          "assertions": "Institut : auteurs, premier numéro de Pilote et date."
+        }
+      ],
+      "controle_date_utc": "2026-11-29"
+    },
+    {
+      "id": "peanuts-sept-journaux",
+      "topic": "peanuts",
+      "theme": "HISTOIRE",
+      "hook": "Peanuts a commencé dans seulement sept journaux !",
+      "fait": "Le 2 octobre 1950, Charles Schulz lance Peanuts sous forme de bande quotidienne de quatre cases dans sept journaux américains.",
+      "contexte": "Parmi ces titres figure la presse de Minneapolis, où le premier strip paraît avec un article sur Schulz.",
+      "detail": "Au fil des décennies, cette petite bande quotidienne devient une série diffusée jusqu’en 2000.",
+      "question": "Quel personnage de Peanuts préfères-tu ?",
+      "url_source": "https://schulzmuseum.org/timeline/",
+      "preuve_courte": "Musée Schulz : date, sept journaux, format quatre cases.",
+      "type_preuve": "SOURCE_PRIMAIRE_OFFICIELLE",
+      "controle_editorial": "RECOUPEMENT_DOCUMENTAIRE_MANUEL_2026-11-29",
+      "preuves_documentaires": [
+        {
+          "url": "https://schulzmuseum.org/timeline/",
+          "assertions": "Musée Schulz : date, sept journaux, format quatre cases."
+        },
+        {
+          "url": "https://libguides.mnhs.org/schulz",
+          "assertions": "Minnesota Historical Society : date et sept journaux, dont Minneapolis."
+        }
+      ],
+      "controle_date_utc": "2026-11-29"
+    },
+    {
+      "id": "tintin-reportage-naissance",
+      "topic": "tintin",
+      "theme": "HISTOIRE",
+      "hook": "Avant ses albums, Tintin était déjà reporter… dans un journal !",
+      "fait": "Tintin et Milou font leurs débuts le 10 janvier 1929 dans Le Petit Vingtième.",
+      "contexte": "Hergé donne à son héros le métier de reporter, point de départ de ses aventures.",
+      "detail": "Le jeune reporter et son chien parcourent ensuite le monde au fil de la série.",
+      "question": "Dans quel pays préférerais-tu suivre Tintin ?",
+      "url_source": "https://www.tintin.com/fr/news/6500/tintin-reporter-sans-stylo",
+      "preuve_courte": "Archives Tintin : date, journal et profession.",
+      "type_preuve": "SOURCE_PRIMAIRE_OFFICIELLE",
+      "controle_editorial": "RECOUPEMENT_DOCUMENTAIRE_MANUEL_2026-11-29",
+      "preuves_documentaires": [
+        {
+          "url": "https://www.tintin.com/fr/news/6500/tintin-reporter-sans-stylo",
+          "assertions": "Archives Tintin : date, journal et profession."
+        },
+        {
+          "url": "https://catalogue.bnf.fr/ark:/12148/cb14578636m",
+          "assertions": "BnF : série de 1929, reporter du Petit Vingtième et Milou."
+        }
+      ],
+      "controle_date_utc": "2026-11-29"
     }
   ]
 }
