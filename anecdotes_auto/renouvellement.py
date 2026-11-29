@@ -12,6 +12,7 @@ from .buffer import Buffer,is_story,is_anecdote,parse
 from calendrier_editorial import validate_slot
 from controle_file import final_guard
 from journal_publication import checkpoint
+from .edition_durable import reserve_edit,recover_edit
 
 DATES={
  '2026-11-28':('topffer-geneve','saphir-theatre-takarazuka'),
@@ -81,7 +82,10 @@ def send(*,buffer=None,now=None):
         date,old,new=row['date'],row['old'],row['new']
         try:
             registry=run.get_registry()
-            p=match(buffer.list_scheduled(),date,old)
+            posts=buffer.list_scheduled()
+            if recover_edit(registry,date,posts,now,persist=run.persist,path=run.REGISTRY):
+                continue
+            p=match(posts,date,old)
             if not p:raise RuntimeError('Identité/heure non confirmée')
             if p['text'].strip()!=new['texte_public'].strip():
                 if p['text'].strip()!=old['texte_public'].strip():raise RuntimeError('Ancien texte différent')
@@ -90,11 +94,13 @@ def send(*,buffer=None,now=None):
                 assets=buffer.verify_images(new['base_url'],new['images'],run.ROOT_REPO/new['dossier'])
                 final_guard('ANECDOTE',new['due_at'],api_key='',channel_id='',post=None,buffer=buffer,expected_id=old['id_buffer'],now=now)
                 if match(buffer.list_scheduled(),date,old)!=p:raise RuntimeError('File modifiée')
-                new['renouvellement_original']=old
-                registry[date]=new;run.persist(registry);checkpoint(run.REGISTRY)
+                reserve_edit(registry,date,old,new,now,persist=run.persist,path=run.REGISTRY)
                 buffer.edit_own(old['id_buffer'],new['texte_public'],new['due_at'],assets)
                 p=match(buffer.list_scheduled(),date,old)
                 if not p or p['text'].strip()!=new['texte_public'].strip():raise RuntimeError('Relecture Buffer non confirmée')
+            if registry.get(date,{}).get('revision') not in (old.get('revision'),new.get('revision')):
+                raise RuntimeError('Registre plus récent : aucune réécriture')
+            new.pop('intention_envoi',None)
             new.update(etat='PROGRAMME',date_confirmation=dt.datetime.now(dt.timezone.utc).isoformat())
             new.pop('renouvellement_original',None);new.pop('ancien_texte_public',None)
             registry[date]=new;run.persist(registry);checkpoint(run.REGISTRY)

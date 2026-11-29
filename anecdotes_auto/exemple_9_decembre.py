@@ -12,6 +12,7 @@ from .storytelling import editorial_eligible
 from .buffer import Buffer,is_story,parse,is_anecdote
 from calendrier_editorial import validate_slot
 from controle_file import final_guard
+from .edition_durable import reserve_edit,recover_edit
 
 DATE='2026-12-09'
 DUE='2026-12-09T17:00:00.000Z'
@@ -58,6 +59,7 @@ def send(*,buffer=None,now=None):
     if plan.get('already'):print('Exemple déjà programmé');return
     old,new=plan['old'],plan['new']
     registry=run.get_registry()
+    if recover_edit(registry,DATE,buffer.list_scheduled(),now,persist=run.persist,path=run.REGISTRY):return
     if registry.get(DATE)!=old:raise RuntimeError('Registre modifié depuis la préparation')
     p=matching(buffer,old)
     if p['text'].strip()!=old['texte_public'].strip():raise RuntimeError('Ancien texte modifié')
@@ -67,14 +69,13 @@ def send(*,buffer=None,now=None):
     if matching(buffer,old)['text'].strip()!=old['texte_public'].strip():raise RuntimeError('Ancien texte modifié')
     # Persist the recovery intent before the remote edit.
     from journal_publication import checkpoint
-    registry[DATE]=new
-    run.persist(registry)
-    checkpoint(run.REGISTRY)
+    reserve_edit(registry,DATE,old,new,now,persist=run.persist,path=run.REGISTRY)
     result=buffer.edit_own(POST_ID,new['texte_public'],DUE,assets)
     live=matching(buffer,old)
     if live['text'].strip()!=new['texte_public'].strip():raise RuntimeError('Nouveau texte non confirmé dans Buffer')
     new.update(etat='PROGRAMME',date_confirmation=now.isoformat(),due_at=DUE)
     new.pop('ancien_texte_public',None)
+    new.pop('intention_envoi',None)
     run.persist(registry)
     checkpoint(run.REGISTRY)
     print('POST_PROGRAMME',DATE,TARGET,'5 pages, même identifiant et même horaire')
