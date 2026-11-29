@@ -25,4 +25,13 @@ def score(fact):
     if any(x in hook for x in ('trois details','pages','date de sortie','cette edition','ce tome')):score-=22
     if body.count('pages')>=1 and 'para' in body:score-=7
     if len(hook)<15:score-=6
+    from .storytelling import story
+    try:
+        narrative=story(fact)
+        chunks=[set(re.findall(r'[a-z]{4,}',_norm(narrative[k]))) for k in ('revelation','contexte','detail')]
+        if any(not x for x in chunks):score-=12
+        for i,j in ((0,1),(0,2),(1,2)):
+            if chunks[i] and chunks[j] and len(chunks[i]&chunks[j])/len(chunks[i]|chunks[j])>.75:score-=14
+        if len(chunks[2]-chunks[0]-chunks[1])>=4:score+=6
+    except (ValueError,KeyError,TypeError):score-=15
     return max(0,min(100,score))

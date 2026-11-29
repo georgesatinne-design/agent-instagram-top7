@@ -63,9 +63,21 @@ def tidy(s, max_len=170):
 TRANSITIONS={'HISTOIRE':'Revenons au contexte de cette histoire…','COULISSES':'Regardons les coulisses de cette création…',
              'PERSONNAGES':'Replaçons ce personnage dans son contexte…','PATRIMOINE':'Revenons à ce témoignage du passé…'}
 
+def sentence_case(value):
+    # Ne pas mettre en minuscules les noms propres et les sigles d'une phrase.
+    return value[0].upper()+value[1:] if value else value
+
 def story(fact):
     curated=SCRIPTS.get(fact['id'],{})
     hook=tidy(curated.get('hook') or fact['hook'],95)
+    meta=fact.get('preuve_structuree') or {}
+    question=curated.get('question') or fact.get('question')
+    if meta.get('propriete')=='P138' and meta.get('subject_label'):
+        hook=tidy(f"D'où vient le nom de {meta['subject_label']} ?",95)
+        question=f"Quel autre personnage aimerais-tu découvrir ?"
+    elif meta.get('propriete')=='P144' and meta.get('subject_label'):
+        hook=tidy(f"Connais-tu l'œuvre à l'origine de {meta['subject_label']} ?",95)
+        question='Tu commencerais par la BD ou par son œuvre d’origine ?'
     # Source facts are retained verbatim; no claims invented by the layout engine.
     return {
        'hook':hook,
@@ -73,5 +85,5 @@ def story(fact):
        'transition':tidy(curated.get('transition') or fact.get('transition') or TRANSITIONS.get(fact.get('theme'),'Remettons cette histoire dans son contexte…'),95),
        'contexte':tidy(fact['contexte'],270),
        'detail':tidy(fact['detail'],270),
-       'question':tidy(curated.get('question') or fact.get('question') or 'Tu le savais, toi ?',100),
+       'question':tidy(question or 'Tu le savais, toi ?',100),
     }

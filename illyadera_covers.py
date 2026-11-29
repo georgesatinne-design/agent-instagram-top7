@@ -36,16 +36,22 @@ OFFICIAL_PUBLISHERS = {'www.dargaud.com','www.dupuis.com','www.urban-comics.com'
 SAFE_IMAGE_HOSTS.update(OFFICIAL_PUBLISHERS)
 # Fiches libraires utilisées exclusivement pour l'identification et les visuels,
 # jamais pour déduire un palmarès national ou le volume de ventes.
-RETAIL_HOSTS={'www.cultura.com','www.maisondelapresse.com','www.eyrolles.com','www.mollat.com','www.hachette.fr'}
+RETAIL_HOSTS={'www.cultura.com','www.maisondelapresse.com','www.eyrolles.com','www.mollat.com','www.hachette.fr','www.fnac.com','www.comics-zone.com','www.bdfugue.com'}
 SAFE_IMAGE_HOSTS.update(RETAIL_HOSTS|{'cdn.cultura.com','media.cultura.com'})
 RETAIL_PAGES={
- '9782749958200':('https://www.maisondelapresse.com/instinct-tome-3-9782749958200-c.html',
+ '9782749958200':('https://www.fnac.com/a23181608/Instinct-Instinct-Tome-3-Inoxtag',
+                  'https://www.eyrolles.com/BD-Jeunesse/Livre/instinct-tome-3-9782749958200/',
+                  'https://www.maisondelapresse.com/instinct-tome-3-9782749958200-c.html',
                   'https://www.cultura.com/p-x-9782749958200.html',
                   'https://www.mollat.com/livres/3551246/charles-compain-instinct-vol-3'),
- '9791032723531':('https://www.maisondelapresse.com/les-carnets-de-l-apothicaire-t17-9791032723531-c.html',
+ '9791032723531':('https://www.fnac.com/a23181611/Les-Carnets-De-L-Apothicaire-Les-Carnets-de-l-apothicaire-T17-Natsu-Hyuga',
+                  'https://www.comics-zone.com/fr/seinen/182156-les-carnets-de-l-apothicaire-t17-9791032723531.html',
+                  'https://www.maisondelapresse.com/les-carnets-de-l-apothicaire-t17-9791032723531-c.html',
                   'https://www.cultura.com/p-les-carnets-de-l-apothicaire-t17-9791032723531.html',
                   'https://www.eyrolles.com/BD-Jeunesse/Livre/les-carnets-de-l-apothicaire-tome-17-9791032723531/'),
- '9782384967643':('https://www.maisondelapresse.com/minecraft-le-manga-officiel-voyage-au-bout-du-monde-t11-9782384967643-c.html',
+ '9782384967643':('https://www.eyrolles.com/BD-Jeunesse/Livre/minecraft-le-manga-officiel-voyage-au-bout-du-monde-tome-11-9782384967643/',
+                  'https://www.bdfugue.com/minecraft-le-manga-officiel-voyage-au-bout-du-monde-tome-11',
+                  'https://www.maisondelapresse.com/minecraft-le-manga-officiel-voyage-au-bout-du-monde-t11-9782384967643-c.html',
                   'https://www.hachette.fr/livre/minecraft-le-manga-officiel-voyage-au-bout-du-monde-t11-9782384967643/'),
 }
 # Fiches officielles vérifiées par EAN, non des URL d'images supposées.
@@ -161,7 +167,7 @@ def publisher_candidates(book,get):
                 yield ('Editeur officiel — EAN et tome vérifiés',url,{'ean':ean,'reference':heading,'page':page})
     except (requests.RequestException,ValueError,TypeError,AttributeError):return
 
-def retail_candidates(book,get):
+def retail_candidates(book,get,*,diagnostics=None):
     """Un produit structuré précis, pas une image trouvée dans les suggestions."""
     ean=isbn13(book);title=book.get('titre') or book.get('title') or ''
     if not ean:return
@@ -173,6 +179,7 @@ def retail_candidates(book,get):
             if '@graph' in obj:yield from records(obj['@graph'])
             if 'mainEntity' in obj:yield from records(obj['mainEntity'])
     for page in RETAIL_PAGES.get(ean,()):
+        emitted=False
         try:
             response=_get(get,page)
             if urlparse(response.url).scheme!='https' or urlparse(response.url).hostname not in RETAIL_HOSTS or len(response.content)>5_000_000:continue
@@ -191,17 +198,21 @@ def retail_candidates(book,get):
                         if not isinstance(image,str):continue
                         url=urljoin(response.url,image)
                         if _safe(url) and not re.search(r'placeholder|no.image|default.image',url,re.I):
+                            emitted=True
                             yield ('Libraire — produit ISBN exact',url,{'ean':ean,'reference':name,'page':page})
-        except (requests.RequestException,ValueError,TypeError,AttributeError):continue
+            if not emitted and diagnostics is not None:diagnostics.append({'source':urlparse(page).hostname,'raison':'Aucun produit structuré avec ISBN, titre, tome et image autorisée'})
+        except (requests.RequestException,ValueError,TypeError,AttributeError) as exc:
+            if diagnostics is not None:diagnostics.append({'source':urlparse(page).hostname,'raison':type(exc).__name__})
+            continue
 
-def _candidates(book,get):
+def _candidates(book,get,diagnostics=None):
     """Renvoie (fournisseur, url, preuve). Google vérifie le n° d'édition."""
     ean=isbn13(book)
     title=book.get('titre') or book.get('title') or ''
     if ean and (ean in PUBLISHER_PAGES or book.get('publisher_url')):
         yield from publisher_candidates(book,get)
     if ean in RETAIL_PAGES:
-        yield from retail_candidates(book,get)
+        yield from retail_candidates(book,get,diagnostics=diagnostics)
     if ean:
         # Vérification bibliographique avant même de demander une image à Open Library.
         try:
@@ -275,7 +286,7 @@ def resolve_cover(book,folder,*,get=requests.get):
     if valid_cover(output,max_pixels=17_000_000):
         return {'ok':True,'rang':book.get('rang'),'ean':isbn13(book),'source':'cache local','chemin':str(output),'essais':[]}
     attempts=[]
-    for provider,url,proof in _candidates(book,get):
+    for provider,url,proof in _candidates(book,get,attempts):
         if not _safe(url):
             attempts.append({'source':provider,'raison':'hôte non autorisé'});continue
         try:

@@ -65,18 +65,22 @@ def verifier_couvertures(data:dict, folder:Path, *, downloader=download_cover,
         if row.get('couverture_candidate_url') and row.get('couverture_reference'):
             selected[row['rang']]={'url':row['couverture_candidate_url'],'reference':row['couverture_reference']}
         success,info=downloader(row,selected,folder)
+        attempts=[{'source':'catalogue initial','ok':bool(success),'raison':str(info)[:180]}]
         if not success:
             # La recherche par titre existante exige la correspondance exacte
             # titre/tome, et ne force pas un candidat approximatif.
             try:alt=google(row)
             except Exception:alt=None
             if alt:success,info=downloader(row,{row['rang']:alt},folder)
-        if not success:success,info=ol(row,folder)
+        if not success:
+            success,info=ol(row,folder)
+            attempts.append({'source':'Open Library ISBN','ok':bool(success),'raison':str(info)[:180]})
         if not success and os.environ.get('ILLYADERA_MULTI_COVER_ON') == '1':
             result=resolve_cover(row,folder)
+            attempts.extend(result.get('essais',[]))
             if result['ok']:success,info=True,result['source']
             else:info='; '.join(str(a.get('source'))+': '+str(a.get('raison')) for a in result['essais'])[:450]
-        checks.append({'rang':row['rang'],'ean':row.get('ean'),'ok':success,'origine':info})
+        checks.append({'rang':row['rang'],'ean':row.get('ean'),'titre':row['titre'],'ok':success,'origine':info,'essais':attempts})
     return checks
 
 
@@ -172,6 +176,8 @@ def produire(*,root=ROOT, sortie=Path('sorties/manga_production'),
         raise ValueError('Sources ou mentions techniques dans la légende publique Manga')
     manifest.write_text(json.dumps(m,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
     write_json(folder/'AUDIT_COUVERTURES.json',{'controles':results})
+    for item in results:
+        print('CONTROLE_COUVERTURE',json.dumps({k:item.get(k) for k in ('rang','ean','ok','origine','essais')},ensure_ascii=False))
     write_json(dest/'SCORE_PUBLICATION.json',score)
     (folder/'A_VALIDER.md').write_text(
         '# MANGA — décision éditoriale\n\n'

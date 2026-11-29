@@ -214,7 +214,7 @@ def page(fact,number,photos=None,*,allocation=None,scene_labels=None):
         _sticker(im,'LE SAVAIS-TU ?', (41,882),fill=CORAL,color=NIGHT,size=32)
         text_fit(ImageDraw.Draw(im),s['hook'],(48,975,990,229),size=75,min_size=38,max_lines=4,color=CREAM)
         d=ImageDraw.Draw(im)
-        d.text((51,1227),'LA SUITE VA TE SURPRENDRE   →',font=font(23),fill=YELLOW)
+        d.text((51,1227),'DÉCOUVRE LA SUITE   →',font=font(23),fill=YELLOW)
     elif number==2:
         # RÉVÉLATION : rupture graphique nette ; photo supplémentaire seulement si unique.
         d.rectangle((0,0,W,H),fill=YELLOW)
@@ -232,7 +232,7 @@ def page(fact,number,photos=None,*,allocation=None,scene_labels=None):
         _sticker(im,'LA RÉVÉLATION', (80,563),fill=CREAM,size=34)
         text_fit(ImageDraw.Draw(im),s['revelation'],(88,700,904,385),size=77,min_size=35,max_lines=6,color=CREAM)
         d=ImageDraw.Draw(im)
-        d.text((91,1149),'MAIS POURQUOI ?   →',font=font(29),fill=MINT)
+        d.text((91,1149),'REVENONS AU CONTEXTE   →',font=font(29),fill=MINT)
         _mini_brand(im,2,'LE FAIT')
     elif number==3:
         # CONTEXTE : une AUTRE photo réelle, sinon un encart éditorial graphique.
@@ -358,8 +358,9 @@ def render(fact,folder,photos=None,*,audit_path=None,scenes=None):
 def caption(fact,day=None):
     from marketing_illyadera import cta,tags,read_policy
     from marketing_experiences import experiment_caption
+    from .storytelling import sentence_case
     s=story(fact)
     return ('📚 ANECDOTE DU 9e ART — LE SAVAIS-TU ?\n\n'+
-            s['hook'].capitalize().rstrip(' .')+'\n\n'+
-            s['revelation']+'\n\n'+
+            sentence_case(s['hook']).rstrip(' .')+'\n\n'+
+            s['revelation']+'\n\n'+s['contexte']+'\n\n'+s['detail']+'\n\n'+
             (experiment_caption(day,read_policy()) or cta('ANECDOTE',s['question']))+' 👇\n\n'+tags('ANECDOTE'))

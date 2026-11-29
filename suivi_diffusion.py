@@ -11,7 +11,7 @@ from audit_buffer import category
 from anecdotes_auto.buffer import is_story
 
 def audit_sent_tops(root,posts,now):
-    root=Path(root);counts=Counter();index={}
+    root=Path(root);counts=Counter();index={};details=[]
     for p in posts:
         if p.get('id'):index.setdefault(p['id'],[]).append(p)
     for folder in ('buffer_receipts','manga_buffer_receipts','comics_buffer_receipts'):
@@ -28,8 +28,12 @@ def audit_sent_tops(root,posts,now):
                     p=matches[0]
                     if not is_story(p) and category(p.get('text',''))==kind and parse_due(p['dueAt'])==due:
                         counts['envoye_confirme_par_buffer']+=1
-                    else:counts['discordance']+=1
-                else:counts['diffusion_non_confirmee']+=1
+                    else:
+                        counts['discordance']+=1
+                        details.append({'edition':r['edition'],'motifs':[name for name,ok in [('format',not is_story(p) and category(p.get('text',''))==kind),('date',parse_due(p['dueAt'])==due)] if not ok]})
+                else:
+                    counts['diffusion_non_confirmee']+=1
+                    details.append({'edition':r['edition'],'motifs':['absence_ou_identifiant_ambigu']})
             except (OSError,ValueError,TypeError,KeyError,AttributeError):counts['recu_non_interpretable']+=1
     return {'etat':'ECARTS_A_EXAMINER' if any(counts[k] for k in ('discordance','diffusion_non_confirmee','recu_non_interpretable')) else 'CONTROLE_TERMINE',
-            'totaux':dict(counts),'fenetre_jours':14,'limite':'Buffer sent, pas preuve directe Instagram; aucun renvoi automatique.'}
+            'totaux':dict(counts),'ecarts':details,'fenetre_jours':14,'limite':'Buffer sent, pas preuve directe Instagram; aucun renvoi automatique.'}
