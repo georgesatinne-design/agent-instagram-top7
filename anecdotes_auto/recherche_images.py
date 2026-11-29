@@ -45,6 +45,9 @@ MIN_DISTINCTES = 3
 # Catégories très ciblées. Les images de contexte contemporain sont présentées comme
 # telles; elles ne sont jamais légendées comme témoignages photographiques d'époque.
 SCENES = {
+ "hogarth-gravures-incendie": [[1,"L’ŒUVRE","William Hogarth A Harlot's Progress plate",["william hogarth"],["harlot"]],[3,"LA SUITE DU RÉCIT","William Hogarth A Harlot's Progress plate",["william hogarth"],["harlot"]],[4,"UNE AUTRE PLANCHE","William Hogarth A Harlot's Progress plate",["william hogarth"],["harlot"]]],
+ "hogarth-heritage-huit-images": [[1,"L’ŒUVRE","William Hogarth A Rake's Progress plate",["william hogarth"],["rake"]],[3,"LA SUITE DU RÉCIT","William Hogarth A Rake's Progress plate",["william hogarth"],["rake"]],[4,"UNE AUTRE PLANCHE","William Hogarth A Rake's Progress plate",["william hogarth"],["rake"]]],
+
  "phoenix-oeuvre-inachevee": [[1,"LE CRÉATEUR","Osamu Tezuka portrait",["osamu tezuka","tezuka osamu"],["tezuka"]],[3,"LE MANGA - CONTEXTE","Phoenix Hi no Tori Osamu Tezuka exhibition",["phoenix","hi no tori"],["tezuka"]],[4,"LE LIEU - CONTEXTE","Osamu Tezuka manga museum Takarazuka",["tezuka"],["museum","takarazuka"]]],
  "mad-changement-format": [[1,"LE MAGAZINE","MAD magazine Harvey Kurtzman exhibition",["mad magazine"],["kurtzman","exhibition"]],[3,"LE CRÉATEUR","Harvey Kurtzman portrait",["harvey kurtzman"],["kurtzman"]],[4,"L’ÉDITEUR","William Gaines EC Comics portrait",["william gaines","bill gaines"],["gaines"]]],
 

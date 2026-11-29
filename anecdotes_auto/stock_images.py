@@ -64,13 +64,17 @@ def preparer_stock(*,limit=5,now=None,resolver=resolve_avance):
         if rec.get('statut')=='PRET' and age<dt.timedelta(days=CONFIG.get('stock_validite_jours',21)):
             ready_count+=1;continue
         if rec.get('statut')=='INDISPONIBLE' and age<dt.timedelta(days=min(7,2**min(int(rec.get('echecs',0)),3))):continue
+        if rec.get('statut')=='A_REPORTER' and age<dt.timedelta(hours=4):continue
         pending.append(f)
     # Priority to facts already scenarized / and those with broad public-domain corpus.
     from .catalogue import ROOT
     scenarios=(read(ROOT/'photos_scenes.json',{}) or {}).get('scenarios',{})
     from .qualite_editoriale import score
     from .catalogue import topic
-    pending.sort(key=lambda f:(-score(f), f['id'] not in scenarios, f['id']))
+    from .archives_institutionnelles import FACTS as archive_ids
+    # La qualité reste un filtre d'éligibilité ; essayer d'abord les corpus
+    # documentaires identifiés plutôt que des photos hypothétiques.
+    pending.sort(key=lambda f:(f['id'] not in archive_ids,-score(f), f['id'] not in scenarios, f['id']))
     # Un premier tour par univers avant de réessayer un deuxième sujet du même univers.
     first=[]; rest=[]; seen_topics=set()
     for f in pending:
@@ -92,11 +96,11 @@ def preparer_stock(*,limit=5,now=None,resolver=resolve_avance):
             ready_count+=1
             attempts.append({'fait':f['id'],'statut':'PRET','photos':len(proofs)})
         except (PhotosIndisponibles,ValueError,KeyError,OSError) as exc:
-            waiting='Budget de recherches atteint' in str(exc)
+            waiting='Budget de recherches atteint' in str(exc) or 'ReadTimeout' in str(exc) or 'temporairement indisponible' in str(exc)
             book[f['id']]={'statut':'A_REPORTER' if waiting else 'INDISPONIBLE',
                            'date_controle':now.isoformat(),'raison':str(exc)[:400],
                            'echecs':0 if waiting else min(4,int(book.get(f['id'],{}).get('echecs',0))+1)}
-            attempts.append({'fait':f['id'],'statut':'INDISPONIBLE','raison':str(exc)[:180]})
+            attempts.append({'fait':f['id'],'statut':book[f['id']]['statut'],'raison':str(exc)[:700]})
         # Persistence after each attempt, even if a subsequent API times out.
         write(STOCK,book)
     write(STOCK,book)

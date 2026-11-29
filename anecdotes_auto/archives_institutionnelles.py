@@ -18,7 +18,11 @@ CACHE=STATE/'photos_authentiques'/'archives_institutionnelles'
 UA='Illyadera/2.0 (public GitHub repository; archival research)'
 ALLOWED={'images.metmuseum.org','collectionapi.metmuseum.org','www.metmuseum.org','api.nga.gov',
          'tile.loc.gov','cdn.loc.gov','upload.wikimedia.org','www.loc.gov'}
-FACTS={'mccay-pseudonyme-silas','hokusai-manga-carnets','dore-cinq-cents-gravures'}
+MET_CORPORA={
+    'hogarth-gravures-incendie':('harlot',[(399540,1),(399542,2),(399545,3),(399547,4),(399551,6)]),
+    'hogarth-heritage-huit-images':('rake',[(401576,1),(401573,2),(399561,8)]),
+}
+FACTS={'mccay-pseudonyme-silas','hokusai-manga-carnets','dore-cinq-cents-gravures'}|set(MET_CORPORA)
 def commons(title):
     # Standard Wikimedia original path, from the exact file title in the notice.
     name=title.replace(' ','_');key=hashlib.md5(name.encode('utf8')).hexdigest()
@@ -47,20 +51,34 @@ def request(session,url):
 def file_for(session,url,notice,licence,author,label,cache):
     key=hashlib.sha256(url.encode()).hexdigest()[:24]
     dest=cache/(key+'.jpg');proof=cache/(key+'.json')
-    meta=read(proof,{}) or {}
-    if dest.exists() and meta.get('sha256')==hashlib.sha256(dest.read_bytes()).hexdigest() and meta.get('url_commons')==notice and meta.get('licence')==licence:
-        return dest,meta
+    from media_integrite import read_photo_cache,atomic_bytes
+    meta=read_photo_cache(dest,proof,expected_notice=notice)
+    if meta is not None and meta.get('licence')==licence:return dest,meta
     raw=request(session,url)
     with Image.open(io.BytesIO(raw)) as src:
         if min(src.size)<340 or src.width*src.height>85_000_000:raise PhotosIndisponibles('Résolution inadmissible')
         im=ImageOps.exif_transpose(src).convert('RGB');im.thumbnail((1800,1800),Image.Resampling.LANCZOS)
         out=io.BytesIO();im.save(out,'JPEG',quality=88,optimize=True)
-    data=out.getvalue();dest.write_bytes(data)
+    data=out.getvalue();atomic_bytes(dest,data)
     meta={'titre_commons':label,'url_commons':notice,'image_url':url,'licence':licence,'auteur':author,
           'description':label,'sha256':hashlib.sha256(data).hexdigest(),'illustration_IA':False}
     write(proof,meta);return dest,meta
 def sources(fact_id,session):
-    if fact_id=='hokusai-manga-carnets':
+    if fact_id in MET_CORPORA:
+        import json,re
+        series,objects=MET_CORPORA[fact_id]
+        for oid,plate in objects:
+            notice='https://www.metmuseum.org/art/collection/search/'+str(oid)
+            try:
+                obj=json.loads(request(session,'https://collectionapi.metmuseum.org/public/collection/v1/objects/'+str(oid)))
+                title=str(obj.get('title',''))
+                if obj.get('objectID')!=oid or obj.get('isPublicDomain') is not True or 'William Hogarth' not in obj.get('artistDisplayName',''):continue
+                if series not in title.casefold() or not re.search(r'plate\s+'+str(plate)+r'\b',title,re.I):continue
+                for url in dict.fromkeys(x for x in (obj.get('primaryImageSmall'),obj.get('primaryImage')) if x):
+                    if safe(url):yield url,notice,'Domaine public — Met Open Access (CC0)','William Hogarth (1697–1764)',title
+            except (requests.RequestException,ValueError,TypeError,PhotosIndisponibles) as exc:
+                print('NOTICE_ARCHIVE_INDISPONIBLE',oid,type(exc).__name__,flush=True)
+    elif fact_id=='hokusai-manga-carnets':
         import json
         for oid,vol,direct in [
             (57679,1,'https://collectionapi.metmuseum.org/api/collection/v1/iiif/57679/165413/main-image'),

@@ -125,6 +125,18 @@
       "domaine": "www.cincinnatiartmuseum.org",
       "usage": "notices d'exposition et histoire du comic",
       "decouverte": false
+    },
+    {
+      "nom": "Hampshire Cultural Trust",
+      "domaine": "collections.hampshireculture.org.uk",
+      "usage": "notices de collections et histoire des récits en images",
+      "decouverte": false
+    },
+    {
+      "nom": "Sir John Soane’s Museum",
+      "domaine": "collections.soane.org",
+      "usage": "notices de collections et histoire des récits en images",
+      "decouverte": false
     }
   ],
   "points_entree_decouverte": [
