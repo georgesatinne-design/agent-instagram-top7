@@ -192,7 +192,7 @@
   "2026-12-09": {
     "fact_id": "yellowkid-guerre-journaux",
     "sujet": "yellowkid",
-    "etat": "LIBERATION_EN_COURS",
+    "etat": "LIBERE_POUR_REMPLISSAGE",
     "date": "2026-12-09",
     "due_at": "2026-12-09T17:00:00.000Z",
     "dossier": "public_media/anecdotes_bd/2026-12-09/yellowkid-guerre-journaux_297ae6c22ad20481ce",
@@ -218,7 +218,10 @@
       "priorite": "REMPLISSAGE",
       "cible": "2026-12-04",
       "date_utc": "2026-11-29T15:28:42.250053+00:00"
-    }
+    },
+    "date_liberation_utc": "2026-11-29T15:28:42.250053+00:00",
+    "raison_liberation": "Priorité REMPLISSAGE pour 2026-12-04",
+    "ancien_id_buffer": "6b080d9ab56cc066e5bdbba3"
   },
   "2026-12-12": {
     "fact_id": "lucky-luke-goscinny",
