@@ -16,6 +16,7 @@ from anecdotes_auto.buffer import Buffer,CREATE,EDIT,is_story,parse
 from audit_buffer import category
 from calendrier_editorial import aware,PARIS,utc,slot_on
 from media_preflight import verify_public_assets
+from media_integrite import verify_png
 
 ROOT=Path(__file__).resolve().parent
 STATE=ROOT/'stories_state'
@@ -174,8 +175,7 @@ def send(*,buffer=None,now=None):
     assets=[{'image':{'url':plan['url']}}]
     src=PUBLIC/day.isoformat()/revision/'story.png'
     if src.relative_to(ROOT).as_posix()!=plan['file']:raise RuntimeError('Visuel source modifié')
-    with Image.open(src) as im:
-        if im.size!=(1080,1920):raise ValueError('Format story incorrect')
+    verify_png(src.parent,src.name,size=(1080,1920))
     verify_public_assets(assets)
     previous=plan.get('previous')
     if previous:

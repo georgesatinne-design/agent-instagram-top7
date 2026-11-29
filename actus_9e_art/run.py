@@ -15,6 +15,7 @@ from illyadera_queue import free_capacity_for_priority,read_registry,save_regist
 from journal_publication import checkpoint
 from controle_file import final_guard
 from media_preflight import verify_public_assets
+from media_integrite import verify_pages
 from .collecte import collect
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -100,10 +101,7 @@ def send(*,buffer=None,now=None):
         print('POST_PROGRAMME ACTUS',date);return
     if prior.get('etat')=='EN_COURS':raise RuntimeError('Mutation incertaine, aucune répétition')
     assets=[{'image':{'url':plan['base_url']+n}} for n in plan['names']]
-    if len(assets)!=6:raise ValueError('Six pages requises')
-    for n in plan['names']:
-        with Image.open(ROOT/plan['folder']/n) as im:
-            if im.size!=(1080,1350) or im.format!='PNG':raise ValueError('Image invalide')
+    verify_pages(ROOT/plan['folder'],plan['names'],count=6)
     verify_public_assets(assets)
     registry=read_registry()
     target=registry.get(date,{})

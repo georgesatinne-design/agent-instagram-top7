@@ -16,6 +16,7 @@ from urllib.parse import quote, urlparse
 
 import requests
 from PIL import Image
+from media_integrite import verify_pages,local_file
 
 from calendrier import prochain_creneau
 from calendrier_editorial import next_weekly,frozen_slot,assert_arbitrated
@@ -79,15 +80,10 @@ def construct_draft(folder, public_base_url):
     if u.scheme != 'https' or not u.netloc or u.username or u.password or not public_base_url.endswith('/'):
         raise ValueError('URL de médias publique HTTPS et terminée par / obligatoire')
     media = []
+    verify_pages(folder,slides,count=8)
     for name in slides:
-        p = folder / name
-        if not p.is_file():
-            raise FileNotFoundError(p)
-        with Image.open(p) as im:
-            if im.size != (1080, 1350) or im.format != 'PNG':
-                raise ValueError(f'Fichier PNG Instagram invalide : {name}')
         media.append({'image': {'url': public_base_url + quote(name)}})
-    caption = (folder / manifest['caption_file']).read_text(encoding='utf-8').strip()
+    caption = local_file(folder,manifest['caption_file']).read_text(encoding='utf-8').strip()
     if not caption or len(caption) > 2200:
         raise ValueError('Légende manquante ou trop longue pour Instagram')
     payload = {

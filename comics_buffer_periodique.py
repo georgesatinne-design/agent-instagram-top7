@@ -8,6 +8,7 @@ from urllib.parse import quote,urlparse
 from zoneinfo import ZoneInfo
 import requests
 from PIL import Image
+from media_integrite import verify_pages,local_file
 from buffer_client import _graphql,_mutation_result,_parse_due,MUTATION,EDIT_MUTATION,ORG_QUERY,SLOT_QUERY
 from comics_score_periodique import calculer,SEUIL
 from comics_visual_periodique import ordered_names
@@ -46,11 +47,10 @@ def construire(folder,base_url,channel_id,*,now=None):
     if p.scheme!='https' or p.hostname!='raw.githubusercontent.com' or not base_url.endswith('/'):
         raise ValueError('Hébergement public des images Github requis')
     assets=[]
+    verify_pages(folder,files,count=n+1)
     for file in files:
-        with Image.open(folder/file) as im:
-            if im.format!='PNG' or im.size!=(1080,1350):raise ValueError('PNG de format invalide')
         assets.append({'image':{'url':base_url+quote(file)}})
-    text=(folder/'legende_instagram.txt').read_text(encoding='utf8').strip()
+    text=local_file(folder,'legende_instagram.txt').read_text(encoding='utf8').strip()
     if not HEADER.match(text) or PUBLIC_SOURCE.search(text) or data['periode_label'] not in text or len(text)>2200:
         raise ValueError('Légende publique interdite ou incomplète')
     if not channel_id:raise ValueError('Identifiant canal Buffer manquant')

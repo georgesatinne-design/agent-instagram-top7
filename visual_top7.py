@@ -6,6 +6,7 @@ import datetime as dt
 import hashlib
 import json
 import re
+from functools import lru_cache
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 from sources.couvertures import cover_path
@@ -16,6 +17,7 @@ BACKGROUND = ROOT/'assets'/'fond_bd_original.jpeg'  # Alias compatibilité tests
 DESIGN = ROOT/'templates'/'charte_top7.json'
 W,H=1080,1350
 
+@lru_cache(maxsize=192)
 def font(sz,bold=False):
     opts=('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', '/usr/share/fonts/truetype/lato/Lato-Heavy.ttf') if bold else ('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf','/usr/share/fonts/truetype/lato/Lato-Regular.ttf')
     for p in opts:
@@ -94,11 +96,17 @@ def date_label(data):
         return f'DU {a:%d/%m} AU {b:%d/%m/%Y}'
     return str(data.get('date_palmares') or data.get('periode_label') or '')
 
-def base_image(background):
-    path=Path(background)
-    if not path.is_file(): raise FileNotFoundError('Fond original absent; génération refusée')
-    b=Image.open(path).convert('RGB')
+@lru_cache(maxsize=4)
+def _base_cached(path,mtime,size):
+    with Image.open(path) as original:
+        b=original.convert('RGB')
     return ImageOps.fit(b,(W,H),method=Image.Resampling.LANCZOS,centering=(0.5,0.5))
+
+def base_image(background):
+    path=Path(background).resolve()
+    if not path.is_file(): raise FileNotFoundError('Fond original absent; génération refusée')
+    stat=path.stat()
+    return _base_cached(path,stat.st_mtime_ns,stat.st_size).copy()
 
 def draw_text_center(d,xy,value,sz,color,bold=True):
     d.text(xy,value,font=font(sz,bold),fill=color,anchor='mm',stroke_width=0)

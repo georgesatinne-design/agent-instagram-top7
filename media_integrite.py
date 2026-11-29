@@ -43,3 +43,32 @@ def read_photo_cache(path,proof,*,expected_title=None,expected_notice=None):
             im.load()
         return meta
     except (OSError,ValueError,TypeError,Image.DecompressionBombError):return None
+
+
+def local_file(folder,name):
+    """Un manifeste ne peut pas lire hors de son dossier de livraison."""
+    folder=Path(folder).resolve()
+    if not isinstance(name,str) or not name or Path(name).name!=name or name in ('.','..') or '\\' in name:
+        raise ValueError('Nom de fichier de livraison invalide')
+    path=folder/name
+    if path.is_symlink() or path.resolve().parent!=folder:
+        raise ValueError('Fichier de livraison hors dossier')
+    if not path.is_file():raise FileNotFoundError(path)
+    return path
+
+def verify_png(folder,name,*,size=(1080,1350)):
+    """Contrôle complet, y compris les données compressées et les CRC PNG."""
+    path=local_file(folder,name)
+    try:
+        with Image.open(path) as im:
+            if im.format!='PNG' or im.size!=size:raise ValueError('Dimensions ou format incorrect')
+            im.verify()
+        with Image.open(path) as im:im.load()
+    except (OSError,ValueError,Image.DecompressionBombError,SyntaxError) as exc:
+        raise ValueError('PNG Instagram invalide : '+name) from exc
+    return path
+
+def verify_pages(folder,names,*,count,size=(1080,1350)):
+    if not isinstance(names,list) or len(names)!=count or not all(isinstance(n,str) for n in names) or len(set(names))!=count:
+        raise ValueError('Liste de pages incorrecte ou dupliquée')
+    return [verify_png(folder,n,size=size) for n in names]
