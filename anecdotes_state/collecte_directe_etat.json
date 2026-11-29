@@ -31,21 +31,57 @@
     "https://www.cbbd.be/fr/": {
       "date": "2026-11-29T14:04:28.557231+00:00",
       "erreur": false
+    },
+    "https://www.dupuis.com/": {
+      "date": "2026-11-29T14:26:36.271502+00:00",
+      "erreur": false
+    },
+    "https://www.bnf.fr/fr/bnf-archives-et-manuscrits": {
+      "date": "2026-11-29T14:26:36.271502+00:00",
+      "erreur": false
+    },
+    "https://schulzmuseum.org/visit/adult-tours/research-center-tour/": {
+      "date": "2026-11-29T14:26:36.271502+00:00",
+      "erreur": false
+    },
+    "https://www.citebd.org/agenda/lgbtqomics-lettres-damour-la-bande-dessinee": {
+      "date": "2026-11-29T14:26:36.271502+00:00",
+      "erreur": false
+    },
+    "https://www.institut-goscinny.org/geo-histoire-hors-serie-celebre-les-100-ans-de-goscinny/": {
+      "date": "2026-11-29T14:26:36.271502+00:00",
+      "erreur": false
+    },
+    "https://www.dupuis.com/les-secrets-des-soeurs-gremillet/bd/les-secrets-des-soeurs-gremillet-reves-chats-et-princesses/143558": {
+      "date": "2026-11-29T14:26:36.271502+00:00",
+      "erreur": false
+    },
+    "https://www.bnf.fr/fr/les-archives-institutionnelles-de-la-bnf": {
+      "date": "2026-11-29T14:26:36.271502+00:00",
+      "erreur": false
+    },
+    "https://www.citebd.org/agenda/visite-waou-guidee-distance-interactive-lhistoire-et-patrimoine-du-9e-art": {
+      "date": "2026-11-29T14:26:36.271502+00:00",
+      "erreur": false
     }
   },
   "liens": [
-    "https://www.institut-goscinny.org/geo-histoire-hors-serie-celebre-les-100-ans-de-goscinny/",
-    "https://www.institut-goscinny.org/retour-sur-la-ceremonie-dhommage-a-rene-goscinny-a-linstitut-de-france-et-remise-de-prix-rene-goscinny-pour-le-centieme-anniversaire-de-sa-naissance/",
-    "https://schulzmuseum.org/timeline/",
-    "https://schulzmuseum.org/visit/adult-tours/research-center-tour/",
+    "https://www.dupuis.com/les-secrets-des-soeurs-gremillet/bd/les-secrets-des-soeurs-gremillet-reves-chats-et-princesses/143558",
+    "https://www.dupuis.com/actualites/FR/gagnants-du-concours-kid-paddle/6028",
+    "https://www.dupuis.com/seriebd/les-secrets-des-soeurs-gremillet/33457",
     "https://www.bnf.fr/fr/bnf-archives-et-manuscrits",
     "https://www.bnf.fr/fr/les-archives-institutionnelles-de-la-bnf",
     "https://www.bnf.fr/fr/comite-dhistoire-de-la-bnf",
     "https://www.bnf.fr/fr/departement-philosophie-histoire-sciences-homme",
     "https://www.bnf.fr/fr/histoire-de-la-bibliotheque-nationale-de-france",
-    "https://www.bnf.fr/fr/pour-une-histoire-de-la-bande-dessinee",
     "https://www.bnf.fr/fr/utiliser-le-studio-de-creation-audiovisuelle",
+    "https://schulzmuseum.org/visit/adult-tours/research-center-tour/",
     "https://www.citebd.org/agenda/lgbtqomics-lettres-damour-la-bande-dessinee",
-    "https://www.citebd.org/agenda/visite-waou-guidee-distance-interactive-lhistoire-et-patrimoine-du-9e-art"
+    "https://www.institut-goscinny.org/geo-histoire-hors-serie-celebre-les-100-ans-de-goscinny/",
+    "https://www.institut-goscinny.org/retour-sur-la-ceremonie-dhommage-a-rene-goscinny-a-linstitut-de-france-et-remise-de-prix-rene-goscinny-pour-le-centieme-anniversaire-de-sa-naissance/",
+    "https://www.dupuis.com/actualites/FR/a-gagner-les-secrets-de-soeurs-gremillet/6088",
+    "https://www.citebd.org/agenda/visite-waou-guidee-distance-interactive-lhistoire-et-patrimoine-du-9e-art",
+    "https://schulzmuseum.org/timeline/",
+    "https://www.bnf.fr/fr/pour-une-histoire-de-la-bande-dessinee"
   ]
 }

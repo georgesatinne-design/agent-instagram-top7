@@ -1,5 +1,5 @@
 {
-  "date": "2026-11-29T14:04:42.712605+00:00",
+  "date": "2026-11-29T14:26:52.779197+00:00",
   "fichiers_cache_purges": 0,
   "nouveaux_recoupes_editorialement": 12,
   "nouveaux_decouverts_automatiquement": 0,
@@ -8,21 +8,5 @@
   "nombre_en_banque": 23,
   "prets_en_stock": 3,
   "stock_cible": 10,
-  "tentatives": [
-    {
-      "fait": "hogarth-gravures-incendie",
-      "statut": "PRET",
-      "photos": 3
-    },
-    {
-      "fait": "fenouillard-feuilleton",
-      "statut": "PRET",
-      "photos": 3
-    },
-    {
-      "fait": "hogarth-heritage-huit-images",
-      "statut": "PRET",
-      "photos": 3
-    }
-  ]
+  "tentatives": []
 }
