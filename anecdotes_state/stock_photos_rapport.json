@@ -1,36 +1,36 @@
 {
-  "date": "2026-11-29T05:40:11.815910+00:00",
+  "date": "2026-11-29T12:52:05.183443+00:00",
   "fichiers_cache_purges": 0,
-  "nouveaux_recoupes_editorialement": 8,
+  "nouveaux_recoupes_editorialement": 10,
   "nouveaux_recoupes_photos_pretes": 0,
-  "nombre_en_banque": 19,
-  "prets_en_stock": 1,
+  "nombre_en_banque": 20,
+  "prets_en_stock": 0,
   "stock_cible": 10,
   "tentatives": [
     {
-      "fait": "peanuts-nom-refuse",
+      "fait": "mad-changement-format",
       "statut": "INDISPONIBLE",
-      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour peanuts-nom-refuse (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour p"
+      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour mad-changement-format (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pou"
     },
     {
-      "fait": "wonderwoman-psychologue",
+      "fait": "phoenix-oeuvre-inachevee",
       "statut": "INDISPONIBLE",
-      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour wonderwoman-psychologue (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante p"
+      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour phoenix-oeuvre-inachevee (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante "
     },
     {
-      "fait": "tintin-reportage-naissance",
+      "fait": "peanuts-woodstock-festival",
       "statut": "INDISPONIBLE",
-      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour tintin-reportage-naissance (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisant"
+      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour peanuts-woodstock-festival (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisant"
     },
     {
-      "fait": "spiderman-planches-anonymes",
+      "fait": "franklin-lettres-glickman",
       "statut": "INDISPONIBLE",
-      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour spiderman-planches-anonymes (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisan"
+      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour franklin-lettres-glickman (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante"
     },
     {
-      "fait": "fenouillard-feuilleton",
-      "statut": "PRET",
-      "photos": 3
+      "fait": "tezuka-premier-livre",
+      "statut": "INDISPONIBLE",
+      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour tezuka-premier-livre (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour"
     }
   ]
 }

@@ -83,14 +83,34 @@
     "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour spiderman-planches-anonymes (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour spiderman-planches-anonymes: 1/3 photographies distinctes ; commons p1: HTTPError | loc p1: HTTPError | p1: image pertinente introuvable | commons p3: HTTPError | loc p3: HTTPError | p3: image pertinente introuva",
     "echecs": 1
   },
-  "fenouillard-feuilleton": {
-    "statut": "PRET",
-    "date_controle": "2026-11-29T05:40:11.815910+00:00",
-    "photos": 3,
-    "pages_illustrees": [
-      1,
-      3,
-      4
-    ]
+  "mad-changement-format": {
+    "statut": "INDISPONIBLE",
+    "date_controle": "2026-11-29T12:52:05.183443+00:00",
+    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour mad-changement-format (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour mad-changement-format: 0/3 photographies distinctes ; p1: image pertinente introuvable | p3: image pertinente introuvable | p4: image pertinente introuvable",
+    "echecs": 1
+  },
+  "phoenix-oeuvre-inachevee": {
+    "statut": "INDISPONIBLE",
+    "date_controle": "2026-11-29T12:52:05.183443+00:00",
+    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour phoenix-oeuvre-inachevee (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour phoenix-oeuvre-inachevee: 0/3 photographies distinctes ; p1: image pertinente introuvable | p3: image pertinente introuvable | p4: image pertinente introuvable",
+    "echecs": 1
+  },
+  "peanuts-woodstock-festival": {
+    "statut": "INDISPONIBLE",
+    "date_controle": "2026-11-29T12:52:05.183443+00:00",
+    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour peanuts-woodstock-festival (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour peanuts-woodstock-festival: 0/3 photographies distinctes ; p1: image pertinente introuvable | commons p3: PhotosIndisponibles Licence sans attribution publique non prouvée : public domain | commons p3: PhotosIndis",
+    "echecs": 1
+  },
+  "franklin-lettres-glickman": {
+    "statut": "INDISPONIBLE",
+    "date_controle": "2026-11-29T12:52:05.183443+00:00",
+    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour franklin-lettres-glickman (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour franklin-lettres-glickman: 1/3 photographies distinctes ; commons p1: HTTPError | p1: image pertinente introuvable | openverse p3: PhotosIndisponibles Origine image hors liste autorisée | p3: image pertinente intro",
+    "echecs": 1
+  },
+  "tezuka-premier-livre": {
+    "statut": "INDISPONIBLE",
+    "date_controle": "2026-11-29T12:52:05.183443+00:00",
+    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour tezuka-premier-livre (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour tezuka-premier-livre: 0/3 photographies distinctes ; p1: image pertinente introuvable | commons p3: HTTPError | p3: image pertinente introuvable | p4: image pertinente introuvable",
+    "echecs": 1
   }
 }
