@@ -8,6 +8,8 @@ on:
     branches: [main]
     paths:
       - 'reconciliation_auto.py'
+      - 'audit_coherence.py'
+      - 'audit_buffer.py'
       - '.github/workflows/audit_buffer_lecture_seule.yml'
 permissions:
   contents: write
@@ -41,7 +43,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          for p in anecdotes_state/programmes.json anecdotes_state/intentions_tops.json buffer_receipts manga_buffer_receipts comics_buffer_receipts; do
+          for p in anecdotes_state/programmes.json anecdotes_state/intentions_tops.json buffer_receipts manga_buffer_receipts comics_buffer_receipts marketing_state/coherence_buffer.json; do
             if [ -e "$p" ]; then git add -- "$p"; fi
           done
           if ! git diff --cached --quiet; then

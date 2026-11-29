@@ -112,6 +112,10 @@ def run(*,root=Path('.'),buffer=None,now=None):
     result['reconciliation_liberations']=len(repaired)
     result['reconciliation_anecdotes']=len(recovered)
     result['anecdotes_envoi_incertain']=sum(bool(r.get('intention_envoi')) for r in registry.values() if isinstance(r,dict))
+    from audit_coherence import audit_receipts
+    result['coherence']=audit_receipts(root,posts,now)
+    result['date_utc']=now.isoformat()
+    save_json(root/'marketing_state'/'coherence_buffer.json',result)
     return result
 
 def main():
