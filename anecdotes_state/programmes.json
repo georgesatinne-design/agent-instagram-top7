@@ -281,7 +281,7 @@
   "2026-12-03": {
     "fact_id": "fenouillard-feuilleton",
     "sujet": "fenouillard",
-    "etat": "EN_ATTENTE",
+    "etat": "PROGRAMME",
     "date": "2026-12-03",
     "due_at": "2026-12-03T17:00:00.000Z",
     "dossier": "public_media/anecdotes_bd/2026-12-03/fenouillard-feuilleton_b061e14e08e1819b7b",
@@ -297,14 +297,8 @@
     "date_preparation": "2026-11-29T08:31:18.008475+00:00",
     "texte_public": "📚 ANECDOTE DU 9e ART — LE SAVAIS-TU ?\n\nUne famille de BD née dans un journal pour enfants\n\nChristophe fait vivre les aventures de la Famille Fenouillard en feuilleton à partir de 1889.\n\nLes personnages apparaissent d'abord dans le Journal de la jeunesse, puis dans Le Petit Français illustré.\n\nLes aventures de cette famille sont dessinées et écrites entre 1889 et 1893, bien avant la BD franco-belge moderne.\n\nTu connaissais déjà cette histoire du 9e art ? 👇\n\n#BandeDessinee #BD #9eArt #PassionBD",
     "empreinte_fait": "d6cfdf85a18df97d7e",
-    "intention_envoi": {
-      "operation": "create",
-      "id_buffer": null,
-      "due_at": "2026-12-03T17:00:00.000Z",
-      "texte_public": "📚 ANECDOTE DU 9e ART — LE SAVAIS-TU ?\n\nUne famille de BD née dans un journal pour enfants\n\nChristophe fait vivre les aventures de la Famille Fenouillard en feuilleton à partir de 1889.\n\nLes personnages apparaissent d'abord dans le Journal de la jeunesse, puis dans Le Petit Français illustré.\n\nLes aventures de cette famille sont dessinées et écrites entre 1889 et 1893, bien avant la BD franco-belge moderne.\n\nTu connaissais déjà cette histoire du 9e art ? 👇\n\n#BandeDessinee #BD #9eArt #PassionBD",
-      "revision": "b061e14e08e1819b7b",
-      "ancien_texte": null,
-      "date_utc": "2026-11-29T08:35:01.304035+00:00"
-    }
+    "id_buffer": "6b0be3b9c7ca1e95efb87165",
+    "date_confirmation": "2026-11-29T08:35:01.304035+00:00",
+    "version_visuelle": "BD_STORY_PHOTOS_V7_MULTI_SOURCES_2026_11_9E_ART"
   }
 }
