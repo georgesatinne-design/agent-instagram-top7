@@ -1,10 +1,12 @@
 {
   "date": "2026-11-29",
   "due": "2026-11-29T19:00:00.000Z",
-  "etat": "EN_COURS",
+  "etat": "PROGRAMME",
   "id_post_principal": "6b05551e428d2546b7f84066",
   "revision": "127b6e1dca1c450d66",
   "text": "📲 STORY ILLYADERA — 2026-11-29 — ANECDOTE DU 9e ART — image entière",
   "file": "public_media/stories_illyadera/2026-11-29/127b6e1dca1c450d66/story.png",
-  "url": "https://raw.githubusercontent.com/georgesatinne-design/agent-instagram-top7/main/public_media/stories_illyadera/2026-11-29/127b6e1dca1c450d66/story.png"
+  "url": "https://raw.githubusercontent.com/georgesatinne-design/agent-instagram-top7/main/public_media/stories_illyadera/2026-11-29/127b6e1dca1c450d66/story.png",
+  "id_buffer": "6b0b81521a50ad40508356f5",
+  "confirmation_utc": "2026-11-29T01:35:14.370601+00:00"
 }
