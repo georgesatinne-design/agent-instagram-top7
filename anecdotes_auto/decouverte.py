@@ -119,13 +119,26 @@ SIGNALS = ('coulisse','secret','origine','histoire','naissance','archive','anecd
            'creation','personnage','concours','inspiration','portrait','chronologie',
            'behind','history','origin','archive','inspiration','character','timeline')
 
+def documentary_url(url):
+    """Écarter les pistes manifestement commerciales, sans changer les preuves."""
+    if not valid_url(url):
+        return False
+    p=urlparse(url)
+    path=normalized(p.path)
+    if re.search(r'(?:^|[/_-])(?:concours|gagnants|gagner|boutique|panier|checkout|newsletter)(?:[/_-]|$)',path):
+        return False
+    if p.hostname in PUBLISHERS and ('/bd/' in path or '/seriebd/' in path or '/catalogue/' in path):
+        return False
+    return True
+
+
 def editorial_links(html, base):
     """Ne retourne que des pistes ; jamais des faits ou des textes publiables."""
     soup=BeautifulSoup(html,'html.parser')
     out={}
     for a in soup.select('a[href]'):
         url=urldefrag(urljoin(base,a['href']))[0].split('?')[0]
-        if not valid_url(url) or urlparse(url).hostname!=urlparse(base).hostname:continue
+        if not documentary_url(url) or urlparse(url).hostname!=urlparse(base).hostname:continue
         title=' '.join(a.stripped_strings)
         if not 15<=len(title)<=160:continue
         raw=normalized(title+' '+urlparse(url).path)
