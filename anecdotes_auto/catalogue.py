@@ -1,6 +1,7 @@
 """Banque éditoriale, validation stricte et sélection sans réutilisation."""
 from __future__ import annotations
 import hashlib,json,re,unicodedata
+from media_integrite import atomic_bytes
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -14,7 +15,7 @@ def read(path,default=None):
 
 def write(path,value):
     p=Path(path);p.parent.mkdir(parents=True,exist_ok=True)
-    p.write_text(json.dumps(value,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
+    atomic_bytes(p,(json.dumps(value,ensure_ascii=False,indent=2)+'\n').encode('utf8'))
 
 CONFIG=read(ROOT/'config.json',{})
 SOURCES=read(ROOT/'sources_autorisees.json',{})

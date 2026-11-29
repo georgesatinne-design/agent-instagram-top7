@@ -25,6 +25,9 @@ def fetch(url, *, session=None, timeout=25):
         raise SourceError(f'Domaine de collecte non autorisé: {url}')
     response=(session or requests).get(url,headers=HEADERS,timeout=timeout)
     response.raise_for_status()
+    final=urlparse(getattr(response,'url',url))
+    if final.scheme!='https' or final.hostname not in {'www.bdzoom.com','bdzoom.com','www.bede.fr','bede.fr','mdcu-comics.fr','www.mdcu-comics.fr','www.mdcu.fr','mdcu.fr'} or final.username or final.password:
+        raise SourceError('Redirection de collecte non autorisée')
     if len(response.content)>8_000_000: raise SourceError('Page HTML trop volumineuse')
     return response.text
 

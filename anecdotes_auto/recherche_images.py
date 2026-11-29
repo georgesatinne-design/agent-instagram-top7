@@ -26,6 +26,7 @@ import requests
 from PIL import Image, ImageOps
 
 from .catalogue import STATE, read, write
+from media_integrite import atomic_bytes, read_photo_cache
 from .photos_reelles import (_fetch_file, _phash, PhotosIndisponibles, _valid_image_url)
 
 COMMONS_API = 'https://commons.wikimedia.org/w/api.php'
@@ -321,10 +322,8 @@ def _file_from_candidate(item,session,cache):
         title=item['title']
         key=hashlib.sha256(('commons:'+title).encode()).hexdigest()[:24]
         file=cache/(key+'.jpg');proof_file=cache/(key+'.json')
-        if file.is_file() and proof_file.is_file():
-            meta=read(proof_file,{})
-            if meta.get('sha256')==hashlib.sha256(file.read_bytes()).hexdigest() and meta.get('licence'):
-                return file,meta
+        meta=read_photo_cache(file,proof_file,expected_title=title)
+        if meta is not None:return file,meta
         # This checks Commons metadata afresh before first download.
         # Les reproductions d'oeuvres de Rodolphe Töpffer sont aussi
         # éligibles lorsqu'il EST identifié comme artiste sur la notice Commons.
@@ -335,13 +334,11 @@ def _file_from_candidate(item,session,cache):
     else:
         key=hashlib.sha256((item['provider']+':'+item['page_url']).encode()).hexdigest()[:24]
         file=cache/(key+'.jpg');proof_file=cache/(key+'.json')
-        if file.is_file() and proof_file.is_file():
-            meta=read(proof_file,{})
-            if meta.get('sha256')==hashlib.sha256(file.read_bytes()).hexdigest() and meta.get('licence'):
-                return file,meta
+        meta=read_photo_cache(file,proof_file,expected_notice=item['page_url'])
+        if meta is not None:return file,meta
         blob,meta=_download_external(item,session)
     meta['sha256']=hashlib.sha256(blob).hexdigest()
-    file.write_bytes(blob);write(proof_file,meta)
+    atomic_bytes(file,blob);write(proof_file,meta)
     return file,meta
 
 
@@ -360,12 +357,13 @@ def _match_candidate(candidate,scene):
 def _cached_search(provider,query,session,cache):
     key=hashlib.sha256((provider+'|'+query).encode()).hexdigest()[:24]
     path=cache/'recherches'/(key+'.json')
-    saved=read(path,{}) or {}
-    if saved.get('when'):
-        try:
+    try:
+        saved=read(path,{}) or {}
+        results=saved.get('results')
+        if isinstance(results,list) and all(isinstance(x,dict) and x.get('provider')==provider and x.get('title') and isinstance(x.get('meta_text'),str) for x in results):
             age=dt.datetime.now(dt.timezone.utc)-dt.datetime.fromisoformat(saved['when'])
-            if age.total_seconds()<(7 if saved.get('results') else 1)*24*3600:return saved.get('results',[])
-        except ValueError:pass
+            if 0<=age.total_seconds()<(7 if results else 1)*24*3600:return results
+    except (ValueError,KeyError,TypeError,AttributeError,OSError):pass
     global _requetes_faites
     if _requetes_faites>=REQUETES_MAX_PAR_EXECUTION:
         raise PhotosIndisponibles('Budget de recherches atteint; continuer au prochain lancement')
@@ -434,6 +432,9 @@ def resolve_avance(fact,*,session=None,cache=None):
     If a curated scenario is incomplete, the system does not publish it; an
     independently verified alternative is searched and audited separately.
     """
+    if session is None:
+        with requests.Session() as shared:
+            return resolve_avance(fact,session=shared,cache=cache)
     from .archives_institutionnelles import FACTS,resolve as resolve_institution
     if fact['id'] in FACTS:
         try:return resolve_institution(fact,session=session)

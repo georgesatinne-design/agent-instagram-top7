@@ -17,6 +17,7 @@ from urllib.parse import urlparse, urljoin
 
 import requests
 from PIL import Image
+from media_integrite import valid_cover,save_png
 from bs4 import BeautifulSoup
 
 GOOGLE = 'https://www.googleapis.com/books/v1/volumes'
@@ -87,14 +88,13 @@ def _save_image(response, target):
         raise ValueError('Image absente, miniature fictive ou taille excessive')
     if not response.headers.get('Content-Type','').lower().startswith('image/'):
         raise ValueError('La réponse n’est pas une image')
-    image=Image.open(io.BytesIO(raw)); image.load()
-    if image.width<180 or image.height<250 or not 1.1 < image.height/image.width < 2.6:
-        raise ValueError('Dimensions et forme incompatibles avec une couverture')
-    if image.width*image.height>17_000_000:
-        raise ValueError('Image trop grande')
-    target=Path(target);target.parent.mkdir(parents=True,exist_ok=True)
-    image.convert('RGB').save(target,format='PNG',optimize=True)
-    return {'width':image.width,'height':image.height,'sha256':hashlib.sha256(raw).hexdigest()}
+    with Image.open(io.BytesIO(raw)) as image:
+        if image.width<180 or image.height<250 or not 1.1 < image.height/image.width < 2.6:
+            raise ValueError('Dimensions et forme incompatibles avec une couverture')
+        if image.width*image.height>17_000_000:
+            raise ValueError('Image trop grande')
+        save_png(image,target)
+        return {'width':image.width,'height':image.height,'sha256':hashlib.sha256(raw).hexdigest()}
 
 
 def _candidates(book,get):
@@ -171,13 +171,8 @@ def resolve_cover(book,folder,*,get=requests.get):
     from sources.couvertures import cover_path
     title=book.get('titre') or book.get('title') or ''
     output=cover_path(folder,title)
-    if output.is_file():
-        try:
-            with Image.open(output) as image:
-                if image.width>=180 and image.height>=250:
-                    return {'ok':True,'rang':book.get('rang'),'ean':isbn13(book),'source':'cache local','chemin':str(output),'essais':[]}
-        except OSError:
-            pass
+    if valid_cover(output,max_pixels=17_000_000):
+        return {'ok':True,'rang':book.get('rang'),'ean':isbn13(book),'source':'cache local','chemin':str(output),'essais':[]}
     attempts=[]
     for provider,url,proof in _candidates(book,get):
         if not _safe(url):
