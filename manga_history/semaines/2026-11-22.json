@@ -7,7 +7,7 @@
   "date_palmares_bede": "28/11/2026",
   "source": "ActuaLitté / Edistat, contrôlé avec Bédé.fr",
   "url_source": "https://actualitte.com/article/135514/meilleures-ventes/la-bataille-au-sommet-melenchon-reprend-les-renes-des-ventes",
-  "variations_verifiees": false,
+  "variations_verifiees": true,
   "certification": "A_VERIFIER",
   "methode": "Extraction Top 200, ISBN exact, classement des 7 premiers manga, vérification bibliographique des ouvrages précédents",
   "titres": [
@@ -17,8 +17,10 @@
       "ean": "9782749958200",
       "editeur": "Michel Lafon",
       "preuve_genre": "ean_identifie",
-      "mouvement": "NON DOCUMENTÉ",
-      "rang": 1
+      "mouvement": "STABLE",
+      "rang": 1,
+      "mouvement_general": "STABLE",
+      "rang_general_precedent": 3
     },
     {
       "rang_general_livres": 8,
@@ -26,11 +28,13 @@
       "ean": "9791042021870",
       "editeur": "Kurokawa",
       "preuve_genre": "ean_identifie",
-      "mouvement": "NON DOCUMENTÉ",
+      "mouvement": "STABLE",
       "rang_bd_manga_comics": 4,
       "couverture_candidate_url": "https://cdn.bede.fr/box/208x285/media/manga/69746.jpg?v2-1787221076",
       "couverture_reference": "Spy x Family - tome 17 - Kurokawa Eds",
-      "rang": 2
+      "rang": 2,
+      "mouvement_general": "STABLE",
+      "rang_general_precedent": 8
     },
     {
       "rang_general_livres": 14,
@@ -38,8 +42,9 @@
       "ean": "9791032723531",
       "editeur": "Editions Ki-oon",
       "preuve_genre": "editeur_manga",
-      "mouvement": "NON DOCUMENTÉ",
-      "rang": 3
+      "mouvement": "ENTRÉE TOP",
+      "rang": 3,
+      "mouvement_general": "ENTRÉE TOP 200"
     },
     {
       "rang_general_livres": 36,
@@ -47,8 +52,9 @@
       "ean": "9782384967643",
       "editeur": "",
       "preuve_genre": "bede_categorie_manga",
-      "mouvement": "NON DOCUMENTÉ",
-      "rang": 4
+      "mouvement": "ENTRÉE TOP",
+      "rang": 4,
+      "mouvement_general": "ENTRÉE TOP 200"
     },
     {
       "rang_general_livres": 53,
@@ -56,11 +62,13 @@
       "ean": "9782344071120",
       "editeur": "Glénat",
       "preuve_genre": "ean_identifie",
-      "mouvement": "NON DOCUMENTÉ",
+      "mouvement": "−1 PL.",
       "rang_bd_manga_comics": 22,
       "couverture_candidate_url": "https://cdn.bede.fr/box/208x285/media/manga/68264.jpg?v2-1779952341",
       "couverture_reference": "One Piece - Édition originale - Tome 113 - Glénat",
-      "rang": 5
+      "rang": 5,
+      "mouvement_general": "−15 PL.",
+      "rang_general_precedent": 38
     },
     {
       "rang_general_livres": 93,
@@ -68,11 +76,12 @@
       "ean": "9782344072202",
       "editeur": "",
       "preuve_genre": "bede_categorie_manga",
-      "mouvement": "NON DOCUMENTÉ",
+      "mouvement": "ENTRÉE TOP",
       "rang_bd_manga_comics": 31,
       "couverture_candidate_url": "https://cdn.bede.fr/box/208x285/media/manga/70456.jpg?v2-1791924046",
       "couverture_reference": "Shangri-la Frontier - Tome 22 - Glénat",
-      "rang": 6
+      "rang": 6,
+      "mouvement_general": "ENTRÉE TOP 200"
     },
     {
       "rang_general_livres": 99,
@@ -80,11 +89,13 @@
       "ean": "9791043306617",
       "editeur": "Pika",
       "preuve_genre": "ean_identifie",
-      "mouvement": "NON DOCUMENTÉ",
+      "mouvement": "−1 PL.",
       "rang_bd_manga_comics": 34,
       "couverture_candidate_url": "https://cdn.bede.fr/box/208x285/media/manga/69485.jpg?v2-1785395703",
       "couverture_reference": "Blue Lock T35 - Pika",
-      "rang": 7
+      "rang": 7,
+      "mouvement_general": "−44 PL.",
+      "rang_general_precedent": 55
     }
   ],
   "controle_genre_complet": false,
@@ -107,5 +118,809 @@
       "controle_genre": 6.67
     },
     "limite": "Indice de contrôle éditorial, PAS une probabilité de rangs exacts ou un Top manga national exhaustif"
-  }
+  },
+  "perimetre_variations": "SELECTIONS_TOP7",
+  "rangs_generaux": [
+    {
+      "ean": "9782843033681",
+      "rang": 1
+    },
+    {
+      "ean": "9782080490896",
+      "rang": 2
+    },
+    {
+      "ean": "9782749958200",
+      "rang": 3
+    },
+    {
+      "ean": "9782889880003",
+      "rang": 4
+    },
+    {
+      "ean": "9782808513821",
+      "rang": 5
+    },
+    {
+      "ean": "9782266364522",
+      "rang": 6
+    },
+    {
+      "ean": "9782259326957",
+      "rang": 7
+    },
+    {
+      "ean": "9791042021870",
+      "rang": 8
+    },
+    {
+      "ean": "9782213733135",
+      "rang": 9
+    },
+    {
+      "ean": "9782505142676",
+      "rang": 10
+    },
+    {
+      "ean": "9782213736464",
+      "rang": 11
+    },
+    {
+      "ean": "9782290422632",
+      "rang": 12
+    },
+    {
+      "ean": "9782870973400",
+      "rang": 13
+    },
+    {
+      "ean": "9791032723531",
+      "rang": 14
+    },
+    {
+      "ean": "9782073159212",
+      "rang": 15
+    },
+    {
+      "ean": "9782228942942",
+      "rang": 16
+    },
+    {
+      "ean": "9782824624570",
+      "rang": 17
+    },
+    {
+      "ean": "9782494678828",
+      "rang": 18
+    },
+    {
+      "ean": "9782382333709",
+      "rang": 19
+    },
+    {
+      "ean": "9782344073971",
+      "rang": 20
+    },
+    {
+      "ean": "9782073161925",
+      "rang": 21
+    },
+    {
+      "ean": "9782213736495",
+      "rang": 22
+    },
+    {
+      "ean": "9782021650952",
+      "rang": 23
+    },
+    {
+      "ean": "9782226470102",
+      "rang": 24
+    },
+    {
+      "ean": "9782266363709",
+      "rang": 25
+    },
+    {
+      "ean": "9782385790998",
+      "rang": 26
+    },
+    {
+      "ean": "9782385295622",
+      "rang": 27
+    },
+    {
+      "ean": "9782808218504",
+      "rang": 28
+    },
+    {
+      "ean": "9782820301871",
+      "rang": 29
+    },
+    {
+      "ean": "9782358723374",
+      "rang": 30
+    },
+    {
+      "ean": "9782824624488",
+      "rang": 31
+    },
+    {
+      "ean": "9782073170651",
+      "rang": 32
+    },
+    {
+      "ean": "9791033929109",
+      "rang": 33
+    },
+    {
+      "ean": "9782266355490",
+      "rang": 34
+    },
+    {
+      "ean": "9782501198554",
+      "rang": 35
+    },
+    {
+      "ean": "9782384967643",
+      "rang": 36
+    },
+    {
+      "ean": "9782266359900",
+      "rang": 37
+    },
+    {
+      "ean": "9782205217391",
+      "rang": 38
+    },
+    {
+      "ean": "9782221243626",
+      "rang": 39
+    },
+    {
+      "ean": "9782344058817",
+      "rang": 40
+    },
+    {
+      "ean": "9782203296305",
+      "rang": 41
+    },
+    {
+      "ean": "9782370736383",
+      "rang": 42
+    },
+    {
+      "ean": "9782228942829",
+      "rang": 43
+    },
+    {
+      "ean": "9791036396526",
+      "rang": 44
+    },
+    {
+      "ean": "9782203296602",
+      "rang": 45
+    },
+    {
+      "ean": "9782021619713",
+      "rang": 46
+    },
+    {
+      "ean": "9782755688740",
+      "rang": 47
+    },
+    {
+      "ean": "9791041117956",
+      "rang": 48
+    },
+    {
+      "ean": "9782385772192",
+      "rang": 49
+    },
+    {
+      "ean": "9782330226251",
+      "rang": 50
+    },
+    {
+      "ean": "9782226480811",
+      "rang": 51
+    },
+    {
+      "ean": "9782808218535",
+      "rang": 52
+    },
+    {
+      "ean": "9782344071120",
+      "rang": 53
+    },
+    {
+      "ean": "9782221281765",
+      "rang": 54
+    },
+    {
+      "ean": "9782415016722",
+      "rang": 55
+    },
+    {
+      "ean": "9782253238027",
+      "rang": 56
+    },
+    {
+      "ean": "9782221289853",
+      "rang": 57
+    },
+    {
+      "ean": "9782344074398",
+      "rang": 58
+    },
+    {
+      "ean": "9782213735016",
+      "rang": 59
+    },
+    {
+      "ean": "9782253263500",
+      "rang": 60
+    },
+    {
+      "ean": "9782330225575",
+      "rang": 61
+    },
+    {
+      "ean": "9782228940627",
+      "rang": 62
+    },
+    {
+      "ean": "9782302099531",
+      "rang": 63
+    },
+    {
+      "ean": "9791039562539",
+      "rang": 64
+    },
+    {
+      "ean": "9782203310537",
+      "rang": 65
+    },
+    {
+      "ean": "9782494678750",
+      "rang": 66
+    },
+    {
+      "ean": "9782226517289",
+      "rang": 67
+    },
+    {
+      "ean": "9782258203662",
+      "rang": 68
+    },
+    {
+      "ean": "9782263196232",
+      "rang": 69
+    },
+    {
+      "ean": "9782290422649",
+      "rang": 70
+    },
+    {
+      "ean": "9782749962795",
+      "rang": 71
+    },
+    {
+      "ean": "9791043311710",
+      "rang": 72
+    },
+    {
+      "ean": "9782253256830",
+      "rang": 73
+    },
+    {
+      "ean": "9791042902018",
+      "rang": 74
+    },
+    {
+      "ean": "9782205208078",
+      "rang": 75
+    },
+    {
+      "ean": "9782863749029",
+      "rang": 76
+    },
+    {
+      "ean": "9782290415627",
+      "rang": 77
+    },
+    {
+      "ean": "9782073168986",
+      "rang": 78
+    },
+    {
+      "ean": "9782387211774",
+      "rang": 79
+    },
+    {
+      "ean": "9782221286807",
+      "rang": 80
+    },
+    {
+      "ean": "9782266356961",
+      "rang": 81
+    },
+    {
+      "ean": "9791039580809",
+      "rang": 82
+    },
+    {
+      "ean": "9791042902001",
+      "rang": 83
+    },
+    {
+      "ean": "9782226513045",
+      "rang": 84
+    },
+    {
+      "ean": "9782226505149",
+      "rang": 85
+    },
+    {
+      "ean": "9782246847069",
+      "rang": 86
+    },
+    {
+      "ean": "9782253917007",
+      "rang": 87
+    },
+    {
+      "ean": "9782365901772",
+      "rang": 88
+    },
+    {
+      "ean": "9782203222830",
+      "rang": 89
+    },
+    {
+      "ean": "9782203302341",
+      "rang": 90
+    },
+    {
+      "ean": "9782253913870",
+      "rang": 91
+    },
+    {
+      "ean": "9791039580113",
+      "rang": 92
+    },
+    {
+      "ean": "9782344072202",
+      "rang": 93
+    },
+    {
+      "ean": "9782302093690",
+      "rang": 94
+    },
+    {
+      "ean": "9782290391174",
+      "rang": 95
+    },
+    {
+      "ean": "9782344070383",
+      "rang": 96
+    },
+    {
+      "ean": "9782232149610",
+      "rang": 97
+    },
+    {
+      "ean": "9791039584081",
+      "rang": 98
+    },
+    {
+      "ean": "9791043306617",
+      "rang": 99
+    },
+    {
+      "ean": "9782505127444",
+      "rang": 100
+    },
+    {
+      "ean": "9782266260770",
+      "rang": 101
+    },
+    {
+      "ean": "9782505143062",
+      "rang": 102
+    },
+    {
+      "ean": "9791039583763",
+      "rang": 103
+    },
+    {
+      "ean": "9782266359245",
+      "rang": 104
+    },
+    {
+      "ean": "9782075155793",
+      "rang": 105
+    },
+    {
+      "ean": "9782290439128",
+      "rang": 106
+    },
+    {
+      "ean": "9782290415634",
+      "rang": 107
+    },
+    {
+      "ean": "9782505144816",
+      "rang": 108
+    },
+    {
+      "ean": "9782808217958",
+      "rang": 109
+    },
+    {
+      "ean": "9782017396116",
+      "rang": 110
+    },
+    {
+      "ean": "9791041429189",
+      "rang": 111
+    },
+    {
+      "ean": "9782755671193",
+      "rang": 112
+    },
+    {
+      "ean": "9782290391198",
+      "rang": 113
+    },
+    {
+      "ean": "9791033929260",
+      "rang": 114
+    },
+    {
+      "ean": "9782092570494",
+      "rang": 115
+    },
+    {
+      "ean": "9782755688757",
+      "rang": 116
+    },
+    {
+      "ean": "9791041428205",
+      "rang": 117
+    },
+    {
+      "ean": "9782702192979",
+      "rang": 118
+    },
+    {
+      "ean": "9782493184139",
+      "rang": 119
+    },
+    {
+      "ean": "9782226486349",
+      "rang": 120
+    },
+    {
+      "ean": "9791041428519",
+      "rang": 121
+    },
+    {
+      "ean": "9782221289327",
+      "rang": 122
+    },
+    {
+      "ean": "9782808514682",
+      "rang": 123
+    },
+    {
+      "ean": "9782092581315",
+      "rang": 124
+    },
+    {
+      "ean": "9782931300855",
+      "rang": 125
+    },
+    {
+      "ean": "9782221285091",
+      "rang": 126
+    },
+    {
+      "ean": "9782253106654",
+      "rang": 127
+    },
+    {
+      "ean": "9782330208684",
+      "rang": 128
+    },
+    {
+      "ean": "9791033929673",
+      "rang": 129
+    },
+    {
+      "ean": "9782810206087",
+      "rang": 130
+    },
+    {
+      "ean": "9782070360024",
+      "rang": 131
+    },
+    {
+      "ean": "9782824629421",
+      "rang": 132
+    },
+    {
+      "ean": "9782808513616",
+      "rang": 133
+    },
+    {
+      "ean": "9782095029319",
+      "rang": 134
+    },
+    {
+      "ean": "9791023521474",
+      "rang": 135
+    },
+    {
+      "ean": "9782723488525",
+      "rang": 136
+    },
+    {
+      "ean": "9791043311772",
+      "rang": 137
+    },
+    {
+      "ean": "9782386433467",
+      "rang": 138
+    },
+    {
+      "ean": "9791033929970",
+      "rang": 139
+    },
+    {
+      "ean": "9791033929246",
+      "rang": 140
+    },
+    {
+      "ean": "9782017386537",
+      "rang": 141
+    },
+    {
+      "ean": "9791039583077",
+      "rang": 142
+    },
+    {
+      "ean": "9782330227708",
+      "rang": 143
+    },
+    {
+      "ean": "9782205217001",
+      "rang": 144
+    },
+    {
+      "ean": "9782073036797",
+      "rang": 145
+    },
+    {
+      "ean": "9782505144786",
+      "rang": 146
+    },
+    {
+      "ean": "9782330226794",
+      "rang": 147
+    },
+    {
+      "ean": "9791039580083",
+      "rang": 148
+    },
+    {
+      "ean": "9791042901721",
+      "rang": 149
+    },
+    {
+      "ean": "9791043301445",
+      "rang": 150
+    },
+    {
+      "ean": "9782707358233",
+      "rang": 151
+    },
+    {
+      "ean": "9782401113459",
+      "rang": 152
+    },
+    {
+      "ean": "9782749958194",
+      "rang": 153
+    },
+    {
+      "ean": "9782889730889",
+      "rang": 154
+    },
+    {
+      "ean": "9791033926993",
+      "rang": 155
+    },
+    {
+      "ean": "9782505144656",
+      "rang": 156
+    },
+    {
+      "ean": "9791039577373",
+      "rang": 157
+    },
+    {
+      "ean": "9782226503831",
+      "rang": 158
+    },
+    {
+      "ean": "9782213736822",
+      "rang": 159
+    },
+    {
+      "ean": "9782413094388",
+      "rang": 160
+    },
+    {
+      "ean": "9791035817404",
+      "rang": 161
+    },
+    {
+      "ean": "9782259325271",
+      "rang": 162
+    },
+    {
+      "ean": "9782302104228",
+      "rang": 163
+    },
+    {
+      "ean": "9782714405555",
+      "rang": 164
+    },
+    {
+      "ean": "9782387215109",
+      "rang": 165
+    },
+    {
+      "ean": "9782226513779",
+      "rang": 166
+    },
+    {
+      "ean": "9791039500715",
+      "rang": 167
+    },
+    {
+      "ean": "9782401105423",
+      "rang": 168
+    },
+    {
+      "ean": "9782073142412",
+      "rang": 169
+    },
+    {
+      "ean": "9791036394553",
+      "rang": 170
+    },
+    {
+      "ean": "9782226517586",
+      "rang": 171
+    },
+    {
+      "ean": "9782266366434",
+      "rang": 172
+    },
+    {
+      "ean": "9782749965659",
+      "rang": 173
+    },
+    {
+      "ean": "9782095066413",
+      "rang": 174
+    },
+    {
+      "ean": "9791043311758",
+      "rang": 175
+    },
+    {
+      "ean": "9782808201292",
+      "rang": 176
+    },
+    {
+      "ean": "9782221280263",
+      "rang": 177
+    },
+    {
+      "ean": "9782324039973",
+      "rang": 178
+    },
+    {
+      "ean": "9782386433504",
+      "rang": 179
+    },
+    {
+      "ean": "9791037516152",
+      "rang": 180
+    },
+    {
+      "ean": "9791033929253",
+      "rang": 181
+    },
+    {
+      "ean": "9782019114756",
+      "rang": 182
+    },
+    {
+      "ean": "9782072878497",
+      "rang": 183
+    },
+    {
+      "ean": "9782501185387",
+      "rang": 184
+    },
+    {
+      "ean": "9782384968497",
+      "rang": 185
+    },
+    {
+      "ean": "9782413091950",
+      "rang": 186
+    },
+    {
+      "ean": "9782820355591",
+      "rang": 187
+    },
+    {
+      "ean": "9782266360166",
+      "rang": 188
+    },
+    {
+      "ean": "9782755679540",
+      "rang": 189
+    },
+    {
+      "ean": "9782205215595",
+      "rang": 190
+    },
+    {
+      "ean": "9782012903807",
+      "rang": 191
+    },
+    {
+      "ean": "9782080510655",
+      "rang": 192
+    },
+    {
+      "ean": "9782073143167",
+      "rang": 193
+    },
+    {
+      "ean": "9782266361491",
+      "rang": 194
+    },
+    {
+      "ean": "9782811650254",
+      "rang": 195
+    },
+    {
+      "ean": "9782266360234",
+      "rang": 196
+    },
+    {
+      "ean": "9782808217972",
+      "rang": 197
+    },
+    {
+      "ean": "9782266357777",
+      "rang": 198
+    },
+    {
+      "ean": "9782494678804",
+      "rang": 199
+    },
+    {
+      "ean": "9782290436943",
+      "rang": 200
+    }
+  ],
+  "variations_generales_completes": true
 }
