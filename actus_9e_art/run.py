@@ -130,12 +130,7 @@ def send(*,buffer=None,now=None):
                    metadata={'instagram':{'type':'post','shouldShareToFeed':True}})
     plan.update(etat='EN_COURS');write(path,plan)
     # Persist intent in main before contacting Buffer.
-    import subprocess
-    def git(*args):subprocess.run(['git',*args],cwd=ROOT,check=True,timeout=60)
-    if os.environ.get('ILLYADERA_DURABLE_JOURNAL')=='1':
-        git('add','--',str(path.relative_to(ROOT)))
-        git('commit','-m','Réservation actus '+date)
-        git('push','origin','HEAD:main')
+    checkpoint(path)
     result=(buffer.call(query,{'input':payload}).get(key) or {})
     post=result.get('post') or {}
     if result.get('message') or not post.get('id') or post.get('status')!='scheduled' or parse(post['dueAt'])!=parse(due):raise RuntimeError('Buffer sans confirmation')
