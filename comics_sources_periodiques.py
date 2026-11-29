@@ -43,7 +43,7 @@ def safe_url(raw,base,allowed=ALL_HOSTS):
     if raw.startswith('//'):raw='https:'+raw
     url=urljoin(base,raw)
     p=urlparse(url)
-    return url if p.scheme=='https' and p.hostname in allowed else ''
+    return url if p.scheme=='https' and p.hostname in allowed and not p.username and not p.password and p.port in (None,443) else ''
 
 def image_url(raw,base):return safe_url(raw,base,IMAGE_HOSTS)
 
@@ -241,6 +241,9 @@ def collect_one(cadence,*,now=None,fetcher=fetch):
         except (SourceError,requests.RequestException,ValueError) as exc:errors.append(f'MDCU {url}: {str(exc)[:160]}')
     if valid:
         data,url=max(valid,key=lambda row:(row[0]['date_article'],row[0]['edition']))
+        signature=lambda item:tuple((b['rang'],normal(b['titre'])) for b in item['titres'])
+        if any(other['edition']==data['edition'] and signature(other)!=signature(data) for other,_ in valid):
+            raise SourceError('Palmarès contradictoires pour la même édition')
         return data,{'source_principale':url,'echelle':'ventes dune enseigne francaise','mode_interne':data['mode_interne'],'erreurs_sources':errors}
     if not urls:errors.append('Aucun lien de palmarès trouvé dans les index autorisés')
     if cadence=='MENSUEL':

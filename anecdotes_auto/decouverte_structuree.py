@@ -133,6 +133,8 @@ def enrich(*,session=None,now=None,root=None,state=None,fetch_html=None):
     """Au plus une requête SPARQL et huit pages par jour, réserve documentaire bornée."""
     from .decouverte import html_get
     from .storytelling import editorial_eligible
+    from .catalogue import independent_proofs
+    from .preuves_persistantes import load_pending,remember,corroborate
     session=session or requests.Session();now=now or dt.datetime.now(dt.timezone.utc)
     root=ROOT if root is None else root;state=STATE if state is None else state
     fetch_html=fetch_html or html_get
@@ -145,7 +147,7 @@ def enrich(*,session=None,now=None,root=None,state=None,fetch_html=None):
     registry=read(state/'programmes.json',{}) or {}
     used={r.get('fact_id') for r in registry.values() if isinstance(r,dict) and r.get('etat') in
           ('PROGRAMME','EN_ATTENTE','EN_ATTENTE_MAJ','EXPIRE_INCERTAIN')}
-    unused=sum(editorial_eligible(f) and f['id'] not in used for f in [*seed,*existing.values()])
+    unused=sum(editorial_eligible(f) and f['id'] not in used for f in [*seed,*[f for f in existing.values() if independent_proofs(f)]])
     offset=max(0,int(previous.get('offset_suivant',0)))%600
     result={'jour':now.date().isoformat(),'nouveaux':0,'pages':0,'offset_suivant':offset,'faits_inutilises':unused}
     # Ne pas stocker de milliers de textes. La recherche reprend sous le seuil.
@@ -159,7 +161,9 @@ def enrich(*,session=None,now=None,root=None,state=None,fetch_html=None):
     except (requests.RequestException,ValueError,KeyError,TypeError):
         result['statut']='INDEX_INDISPONIBLE';write(cursor_path,result);return result
     # Les pistes non corroborées restent hors de la banque publiable.
-    pending={};cache={};seen={(fold(f.get('fait','')),fold(f.get('contexte',''))) for f in [*seed,*existing.values()]}
+    pending_path=state/'preuves_candidates.json'
+    pending=load_pending(read(pending_path,{}) or {},now)
+    cache={};seen={(fold(f.get('fait','')),fold(f.get('contexte',''))) for f in [*seed,*[f for f in existing.values() if independent_proofs(f)]]}
     consumed=0
     for row in rows[:60]:
         if result['nouveaux']>=MAX_FACTS:break
@@ -175,16 +179,16 @@ def enrich(*,session=None,now=None,root=None,state=None,fetch_html=None):
             except (requests.RequestException,ValueError,KeyError):cache[url]=''
         if not cache[url]:continue
         fact=fact_from_row(row,cache[url],now)
-        if not fact or fact['id'] in existing:continue
+        if not fact or (fact['id'] in existing and independent_proofs(existing[fact['id']])):continue
         key=(fold(fact['fait']),fold(fact['contexte']))
         if key in seen:continue
-        pending.setdefault(fact['id'],[]).append(fact)
-        sources=pending[fact['id']]
-        independent=next((f for f in sources if urlparse(f['url_source']).hostname.removeprefix('www.')!=urlparse(fact['url_source']).hostname.removeprefix('www.') and f['fait']==fact['fait'] and f['contexte']==fact['contexte']),None)
-        if independent is None:continue
-        fact['preuves_independantes']=[{'url':f['url_source'],'page_sha256':f['empreinte_page_sha256'],'assertions_sha256':f['preuve_structuree']['empreinte_assertions']} for f in (fact,independent)]
-        fact['controle_editorial']='DEUX_SOURCES_INDEPENDANTES'
-        existing[fact['id']]=fact;seen.add(key);result['nouveaux']+=1
+        remember(pending,fact)
+        confirmed=corroborate(pending[fact['id']],now)
+        if confirmed is None:continue
+        existing[fact['id']]=confirmed;seen.add(key);result['nouveaux']+=1
+        pending.pop(fact['id'],None)
+    write(pending_path,pending)
+    result['pistes_en_attente']=len(pending)
     # Ne pas sauter les lignes non examinées lorsque le budget de pages est atteint.
     result['offset_suivant']=(offset+consumed)%600 if consumed<len(rows) or len(rows)>=60 else 0
     result['statut']='TERMINE'
