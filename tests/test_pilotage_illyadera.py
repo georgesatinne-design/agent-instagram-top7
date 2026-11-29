@@ -2,7 +2,7 @@ import datetime as dt
 import unittest
 from unittest.mock import patch,Mock
 import requests
-from pilotage_illyadera import inspect_runs,health,EXPECTED
+from pilotage_illyadera import inspect_runs,health,EXPECTED,MANUAL
 
 class PilotageTests(unittest.TestCase):
     def test_derniers_resultats_et_retard(self):
@@ -27,4 +27,4 @@ class PilotageTests(unittest.TestCase):
         self.assertEqual(result['etat'],'LECTURE_PARTIELLE')
         self.assertEqual(result['workflows']['stories_illyadera.yml']['etat'],'ACCES_NON_CONFIRME')
         self.assertEqual(result['workflows']['comics_top7_auto.yml']['etat'],'AUCUNE_EXECUTION_TERMINEE_VISIBLE')
-        self.assertEqual(get.call_count,len(EXPECTED))
+        self.assertEqual(get.call_count,len(EXPECTED)+len(MANUAL))

@@ -1,18 +1,41 @@
 """Supervision lecture seule : état par workflow, jamais de relance aveugle."""
 import os,datetime as dt
+import statistics
+from pathlib import Path
 import requests
 EXPECTED={'anecdotes_bd_auto.yml':36,'anecdotes_bd_phototheque.yml':40,'stories_illyadera.yml':30,
           'reels_illyadera.yml':48,'audit_buffer_lecture_seule.yml':18,'manga_top7_collecte.yml':96,
           'hebdomadaire.yml':96,'comics_top7_auto.yml':144,'actus_9e_art.yml':192,
-          'audit_manga_sources.yml':48}
+          'audit_manga_sources.yml':96,'marketing_illyadera.yml':192}
+MANUAL=('exemple_anecdote_9_decembre.yml','renouvellement_anecdotes.yml','validation.yml')
 
 def _age(run,now):
     return (now-dt.datetime.fromisoformat(run['created_at'].replace('Z','+00:00'))).total_seconds()/3600
 
+def duration_summary(runs):
+    durations=[];waiting=[]
+    for r in runs:
+        if r.get('status')!='completed' or r.get('conclusion')=='cancelled':continue
+        try:
+            start=dt.datetime.fromisoformat(r['run_started_at'].replace('Z','+00:00'))
+            end=dt.datetime.fromisoformat(r['updated_at'].replace('Z','+00:00'))
+            created=dt.datetime.fromisoformat(r['created_at'].replace('Z','+00:00'))
+            duration=(end-start).total_seconds()
+            if duration>=0:durations.append(duration)
+            wait=(start-created).total_seconds()
+            if wait>=0:waiting.append(wait)
+        except (KeyError,ValueError,TypeError,AttributeError):continue
+    return {'effectif':len(durations),'duree_mediane_s':round(statistics.median(durations),1) if durations else None,
+            'duree_max_s':round(max(durations),1) if durations else None,
+            'attente_mediane_s':round(statistics.median(waiting),1) if waiting else None,
+            'limite':'Durée observée du run, pas minutes facturées'}
+
 def inspect_runs(runs,limit,now):
     completed=[r for r in runs if r.get('status')=='completed']
     active=[r for r in runs if r.get('status') in ('queued','in_progress','waiting','requested','pending')]
-    result={'en_cours':len(active)}
+    result={'en_cours':len(active),'performance':duration_summary(runs),
+            'annulations_recentes':sum(r.get('conclusion')=='cancelled' for r in completed),
+            'effectif_termine':len(completed)}
     if not completed:
         return dict(result,etat='AUCUNE_EXECUTION_TERMINEE_VISIBLE')
     last=max(completed,key=lambda r:r['created_at'])
@@ -20,7 +43,7 @@ def inspect_runs(runs,limit,now):
     success=[r for r in completed if r.get('conclusion')=='success']
     last_ok=max(success,key=lambda r:r['created_at']) if success else None
     state='OK' if last.get('conclusion')=='success' else 'A_CONTROLER'
-    if age>limit:state='RETARD_A_CONTROLER'
+    if limit is not None and age>limit:state='RETARD_A_CONTROLER'
     result.update(etat=state,resultat=last.get('conclusion'),age_heures=round(age,1),run_id=last['id'],
                   dernier_succes_id=last_ok['id'] if last_ok else None,
                   dernier_succes_age_heures=round(_age(last_ok,now),1) if last_ok else None,
@@ -33,13 +56,14 @@ def health():
     now=dt.datetime.now(dt.timezone.utc);report={}
     # Une liste globale de 100 runs masque les agents peu fréquents quand
     # les agents quotidiens se multiplient. Interroger chaque workflow séparément.
-    for file,limit in EXPECTED.items():
+    for file,limit in {**EXPECTED,**dict.fromkeys(MANUAL)}.items():
         try:
             url='https://api.github.com/repos/'+repo+'/actions/workflows/'+file+'/runs'
-            r=requests.get(url,params={'branch':'main','per_page':10},headers={'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json'},timeout=(3,8))
+            r=requests.get(url,params={'per_page':10,**({} if file=='validation.yml' else {'branch':'main'})},headers={'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json'},timeout=(3,8))
             r.raise_for_status();runs=r.json()['workflow_runs']
             if not isinstance(runs,list):raise ValueError('Liste invalide')
             report[file]=inspect_runs(runs,limit,now)
+            report[file]['cadence']='MANUEL_OU_EVENEMENT' if limit is None else 'PLANIFIE'
         except (requests.RequestException,ValueError,KeyError,TypeError,AttributeError):
             report[file]={'etat':'ACCES_NON_CONFIRME'}
     readable=sum(r['etat']!='ACCES_NON_CONFIRME' for r in report.values())

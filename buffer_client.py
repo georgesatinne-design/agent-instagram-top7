@@ -15,6 +15,7 @@ from pathlib import Path
 from urllib.parse import quote, urlparse
 
 import requests
+from reseau_illyadera import graphql_request
 from PIL import Image
 from media_integrite import verify_pages,local_file
 
@@ -126,8 +127,8 @@ def _graphql(post, api_key, query, variables=None):
     request = {'query': query}
     if variables is not None:
         request['variables'] = variables
-    response = post(
-        API_URL, json=request,
+    response = graphql_request(post,
+        API_URL, query=query, json=request,
         headers={'Content-Type': 'application/json', 'Authorization': f'Bearer {api_key}'},
         timeout=35,
     )
