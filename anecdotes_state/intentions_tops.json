@@ -9,5 +9,15 @@
       "empreinte_classement": "398ecda881aa46bcb1bf0bc8f1312c96b52755d0a367b87bf7ac0274697fc79a"
     },
     "id_buffer": "6b08495702d874faa50589d4"
+  },
+  "MANGA_2026-11-22": {
+    "etat": "CREATION_EN_COURS",
+    "edition": "MANGA_2026-11-22",
+    "due_at": "2026-12-01T17:00:00.000Z",
+    "empreinte_texte": "8f6dde31d4cf0ec4816a6d1e7ee7c304b1e7184c176053f10584927c0c3522a4",
+    "date_utc": "2026-11-29T04:14:29.800091+00:00",
+    "recu": {
+      "version_contenu": "manga_sans_sources_v1"
+    }
   }
 }
