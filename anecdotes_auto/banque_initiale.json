@@ -893,6 +893,56 @@
         }
       ],
       "controle_date_utc": "2026-11-29"
+    },
+    {
+      "id": "phoenix-oeuvre-inachevee",
+      "topic": "phoenix",
+      "theme": "COULISSES",
+      "hook": "Pourquoi le grand récit de Tezuka sur l’immortalité n’a-t-il jamais eu de fin ?",
+      "fait": "Osamu Tezuka a travaillé pendant des décennies sur Phénix, un manga consacré à la vie et à la mort.",
+      "contexte": "Il reprend et redessine notamment le premier récit, Aube, pour sa série destinée à un public plus adulte.",
+      "detail": "Tezuka poursuit cette œuvre jusqu’à sa mort en 1989. Le récit qui devait relier les époques reste inachevé.",
+      "question": "Quelle saga inachevée aurais-tu voulu voir se terminer ?",
+      "url_source": "https://tezukaosamu.net/en/manga/656.html",
+      "preuve_courte": "Archives Tezuka : œuvre de toute une vie, alternance du passé et du futur, rencontre prévue dans le présent.",
+      "preuves_documentaires": [
+        {
+          "url": "https://tezukaosamu.net/en/manga/656.html",
+          "assertions": "Projet de relier les récits du passé et du futur dans le présent."
+        },
+        {
+          "url": "https://www.ebsco.com/research-starters/history/phoenix-manga",
+          "assertions": "Aube réécrit et redessiné, travail jusqu'à la mort de Tezuka en 1989, série inachevée."
+        }
+      ],
+      "type_preuve": "SOURCE_PRIMAIRE_OFFICIELLE",
+      "controle_editorial": "RECOUPEMENT_DOCUMENTAIRE_MANUEL_2026-11-29",
+      "controle_date_utc": "2026-11-29"
+    },
+    {
+      "id": "mad-changement-format",
+      "topic": "mad",
+      "theme": "COULISSES",
+      "hook": "Comment MAD a-t-il échappé aux restrictions qui ont bouleversé les comics ?",
+      "fait": "En 1955, à partir de son numéro 24, MAD abandonne le format comic book pour celui de magazine.",
+      "contexte": "Harvey Kurtzman voulait travailler dans ce format. Son éditeur William Gaines accepte le changement pour conserver son collaborateur.",
+      "detail": "Le nouveau format échappe aussi aux règles du Comics Code, qui frappent les autres séries d’EC Comics. MAD peut poursuivre sa satire.",
+      "question": "Quelle BD satirique conseillerais-tu aujourd’hui ?",
+      "url_source": "https://www.loc.gov/exhibitions/comic-art/about-this-exhibition/comic-books-and-beyond-1940s-to-2000s/humor-in-a-jugular-vein/",
+      "preuve_courte": "Library of Congress : création en 1952, passage au format magazine après l'introduction du Comics Code.",
+      "preuves_documentaires": [
+        {
+          "url": "https://www.loc.gov/exhibitions/comic-art/about-this-exhibition/comic-books-and-beyond-1940s-to-2000s/humor-in-a-jugular-vein/",
+          "assertions": "MAD était un comic book avant de devenir un magazine ; contexte du Comics Code."
+        },
+        {
+          "url": "https://www.cincinnatiartmuseum.org/media/hsvpbucr/25_mad_largeprintlabels_final.pdf",
+          "assertions": "Numéro 24 en 1955, volonté de Kurtzman et décision de Gaines de le conserver, évitement du Code."
+        }
+      ],
+      "type_preuve": "SOURCE_PRIMAIRE_OFFICIELLE",
+      "controle_editorial": "RECOUPEMENT_DOCUMENTAIRE_MANUEL_2026-11-29",
+      "controle_date_utc": "2026-11-29"
     }
   ]
 }

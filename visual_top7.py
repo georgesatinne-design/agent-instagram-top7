@@ -208,20 +208,9 @@ def render_top7(data,destination,cover_directory,*,use_watermark=False):
         # Évolution : couleur de l'indicateur (flèche ET nombre) selon la direction.
         move,compact,status=movement_state(book,move_ok)
         move_color=evolution_colors[status]
-        if data['categorie']=='MANGA' and 'mouvement_general' in book:
-            pill(im,(16,1158,518,1240),white,stroke=move_color,radius=19)
-            draw_text_center(d,(267,1178),'TOP MANGA',20,purple)
-            draw_text_center(d,(267,1214),move,24 if len(move)<20 else 19,move_color)
-            general,_,gstate=movement_state({'mouvement':book['mouvement_general']},True)
-            if book['mouvement_general']=='ENTRÉE TOP 200':general='ENTRÉE TOP 200';gstate='nouveau'
-            gcolor=evolution_colors[gstate]
-            pill(im,(530,1158,1064,1240),white,stroke=gcolor,radius=19)
-            draw_text_center(d,(797,1178),f'VENTES LIVRES • RANG {book["rang_general_livres"]}',20,purple)
-            draw_text_center(d,(797,1214),general,24 if len(general)<20 else 19,gcolor)
-        else:
-            pill(im,(540,1158,1064,1240),white,stroke=move_color,radius=19)
-            move_size=32 if len(move)<20 else 24
-            draw_text_center(ImageDraw.Draw(im),(802,1198),move,move_size,move_color)
+        pill(im,(540,1158,1064,1240),white,stroke=move_color,radius=19)
+        move_size=32 if len(move)<20 else 24
+        draw_text_center(ImageDraw.Draw(im),(802,1198),move,move_size,move_color)
         foot(im,idx)
         target_file=target/f'{idx:02d}_rang_{rank}.png'
         im.save(target_file,optimize=True)
@@ -250,13 +239,7 @@ def render_top7(data,destination,cover_directory,*,use_watermark=False):
         pill(im,indicator,white,stroke=indicator_color,radius=14)
         d=ImageDraw.Draw(im)
         badge_size=26 if len(long_short)<=6 else 19
-        if data['categorie']=='MANGA' and 'mouvement_general' in book:
-            draw_text_center(d,(900,y+44),long_short,20,indicator_color)
-            gm=book['mouvement_general']
-            _,short,gs=movement_state({'mouvement':gm},True)
-            if gm=='ENTRÉE TOP 200':short='ENTRÉE';gs='nouveau'
-            draw_text_center(d,(900,y+70),f'G #{book["rang_general_livres"]} {short}',16,evolution_colors[gs])
-        else:draw_text_center(d,(900,y+58),long_short,badge_size,indicator_color)
+        draw_text_center(d,(900,y+58),long_short,badge_size,indicator_color)
     foot(im,8)
     path=target/'08_recapitulatif.png';im.save(path,optimize=True);slides.append(path)
     caption=f'📚 TOP 7 {data["categorie"]} — Les meilleures ventes\n📅 Ventes {period}\n\n'
@@ -272,19 +255,16 @@ def render_top7(data,destination,cover_directory,*,use_watermark=False):
             caption+=f' — {publisher}'
         if mv!='ÉVOLUTION NON DISPONIBLE':
             caption+=f' ({mv})'
-        if data['categorie']=='MANGA' and 'mouvement_general' in book:
-            caption+=f' | Livres #{book["rang_general_livres"]} : {book["mouvement_general"]}'
         caption+='\n'
-    if data['categorie']=='MANGA' and any('mouvement_general' in b for b in top):
-        caption+='\nLivres = rang général des ventes de livres papier, évolution sur une semaine. Entrée Top 200 ne signifie pas nouvelle parution.\n'
     from marketing_illyadera import cta,tags
     kind=data['categorie'] if data['categorie'] in ('BD','MANGA') else 'COMICS_MENSUEL'
     caption+='\n'+cta(kind)+' 👇\n\n'+tags(kind)
     (target/'legende_instagram.txt').write_text(caption,encoding='utf-8')
     # Dossier de publication : aucune référence bibliographique ou URL n'est exposée.
-    public_data={key:value for key,value in data.items() if key not in ('source','url_source','perimetre','rangs_generaux')}
+    public_data={key:value for key,value in data.items() if key not in ('source','url_source','perimetre','rangs_generaux','variations_generales_completes')}
     public_data['titres']=[
-        {key:value for key,value in book.items() if 'url' not in key.lower() and 'source' not in key.lower()}
+        {key:value for key,value in book.items() if 'url' not in key.lower() and 'source' not in key.lower()
+         and not (data['categorie']=='MANGA' and key in ('rang_general_livres','rang_general_precedent','mouvement_general'))}
         for book in data['titres']
     ]
     (target/'classement_donnees.json').write_text(json.dumps(public_data,ensure_ascii=False,indent=2),encoding='utf-8')

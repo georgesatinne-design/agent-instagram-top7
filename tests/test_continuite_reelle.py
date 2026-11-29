@@ -27,6 +27,8 @@ class ContinuityRealTests(unittest.TestCase):
         from evolutions_ventes import general_movements
         old=json.loads((ROOT/'manga_history/semaines/2026-11-15.json').read_text())
         current=json.loads((ROOT/'manga_history/semaines/2026-11-22.json').read_text())
+        # L'archive de production évolue : simuler explicitement la perte du Top 200.
+        old.pop('rangs_generaux',None)
         def offline(url):raise ValueError('archive inaccessible')
         general_movements(current,old,getter=offline)
         self.assertEqual([b['mouvement_general'] for b in current['titres']],['STABLE','STABLE','NON DOCUMENTÉ','NON DOCUMENTÉ','−15 PL.','NON DOCUMENTÉ','−44 PL.'])
@@ -44,3 +46,17 @@ class ContinuityRealTests(unittest.TestCase):
         general_movements(d,p)
         self.assertEqual([b['mouvement_general'] for b in d['titres']],['+40 PL.','ENTRÉE TOP 200'])
         self.assertTrue(d['variations_generales_completes'])
+
+    def test_comics_rolling_secondary_access(self):
+        from comics_sources_periodiques import rolling_chart,BDFUGUE_CHART_ALTERNATE,SourceError
+        calls=[]
+        def getter(url):
+            calls.append(url)
+            if url==BDFUGUE_CHART:raise SourceError('HTTP indisponible')
+            return '<html>palmarès</html>'
+        rows=[{'titre':f'Comic {i}'} for i in range(5)]
+        with patch('comics_sources_hebdo.parse_bdfugue',return_value=rows):
+            _,actual,url=rolling_chart(getter,count=5)
+        self.assertEqual(actual,rows)
+        self.assertEqual(url,BDFUGUE_CHART_ALTERNATE)
+        self.assertEqual(calls,[BDFUGUE_CHART,BDFUGUE_CHART_ALTERNATE])

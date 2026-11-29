@@ -119,6 +119,12 @@
       "domaine": "www.ebsco.com",
       "usage": "recoupement documentaire ciblé, aucune déduction automatique de licence image",
       "decouverte": false
+    },
+    {
+      "nom": "Cincinnati Art Museum",
+      "domaine": "www.cincinnatiartmuseum.org",
+      "usage": "notices d'exposition et histoire du comic",
+      "decouverte": false
     }
   ],
   "points_entree_decouverte": [

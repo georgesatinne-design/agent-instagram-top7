@@ -141,7 +141,12 @@ def enrich(*,session=None,now=None,root=None,state=None,fetch_html=None):
     fetch_html=fetch_html or html_get
     path=state/'decouvertes.json';cursor_path=state/'decouverte_structuree_rapport.json'
     previous=read(cursor_path,{}) or {}
-    if previous.get('jour')==now.date().isoformat() and previous.get('objectif_nouveaux')==30:return previous
+    if previous.get('jour')==now.date().isoformat() and previous.get('objectif_nouveaux')==30:
+        if previous.get('statut')!='INDEX_INDISPONIBLE':return previous
+        try:
+            last=dt.datetime.fromisoformat(previous['tentative_utc'])
+            if dt.timedelta(0)<=now-last<dt.timedelta(hours=4):return previous
+        except (KeyError,ValueError,TypeError):pass
     old=(read(path,{}) or {}).get('faits',[])
     existing={f['id']:f for f in old if valid_fact(f)}
     seed=(read(root/'banque_initiale.json',{}) or {}).get('faits',[])
@@ -152,7 +157,7 @@ def enrich(*,session=None,now=None,root=None,state=None,fetch_html=None):
     new_unused=sum(editorial_eligible(f) and f['id'] not in used and independent_proofs(f) for f in existing.values())
     curated_unused=sum(editorial_eligible(f) and f['id'] not in used and valid_fact(f) and curated_proofs(f) for f in seed)
     offset=max(0,int(previous.get('offset_suivant',0)))%600
-    result={'jour':now.date().isoformat(),'nouveaux':0,'pages':0,'offset_suivant':offset,'faits_inutilises':unused,'nouveaux_doublement_confirmes_inutilises':new_unused,'objectif_nouveaux':30,'nouveaux_recoupes_editorialement_inutilises':curated_unused}
+    result={'jour':now.date().isoformat(),'tentative_utc':now.isoformat(),'nouveaux':0,'pages':0,'offset_suivant':offset,'faits_inutilises':unused,'nouveaux_doublement_confirmes_inutilises':new_unused,'objectif_nouveaux':30,'nouveaux_recoupes_editorialement_inutilises':curated_unused}
     # Ne pas stocker de milliers de textes. La recherche reprend sous le seuil.
     if new_unused+curated_unused>=30:
         result['statut']='RESERVE_SUFFISANTE';write(cursor_path,result);return result
@@ -163,8 +168,8 @@ def enrich(*,session=None,now=None,root=None,state=None,fetch_html=None):
         response.raise_for_status()
         rows=response.json()['results']['bindings']
         if not isinstance(rows,list):raise ValueError('Résultat non structuré')
-    except (requests.RequestException,ValueError,KeyError,TypeError):
-        result['statut']='INDEX_INDISPONIBLE';write(cursor_path,result);return result
+    except (requests.RequestException,ValueError,KeyError,TypeError) as exc:
+        result['statut']='INDEX_INDISPONIBLE';result['cause_index']=type(exc).__name__;write(cursor_path,result);return result
     # Les pistes non corroborées restent hors de la banque publiable.
     pending_path=state/'preuves_candidates.json'
     pending=load_pending(read(pending_path,{}) or {},now)

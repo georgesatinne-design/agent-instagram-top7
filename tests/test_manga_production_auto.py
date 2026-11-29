@@ -139,6 +139,10 @@ class MangaProductionTests(unittest.TestCase):
                            'instagram-test',now=dt.datetime(2026,11,23,18,tzinfo=dt.timezone.utc))
             self.assertFalse(out['needsApproval'])
             self.assertEqual(len(out['assets']),8)
+            self.assertNotIn('Livres #',out['text'])
+            self.assertNotIn('Entrée Top 200',out['text'])
+            public=json.loads((folder/'MANGA'/'classement_donnees.json').read_text())
+            self.assertTrue(all('rang_general_livres' not in row and 'mouvement_general' not in row for row in public['titres']))
             self.assertEqual(out['mode'],'customScheduled')
             self.assertEqual(out['dueAt'],'2026-11-24T17:00:00.000Z')
             # Buffer ne doit pas être appelé lors d'une simulation.

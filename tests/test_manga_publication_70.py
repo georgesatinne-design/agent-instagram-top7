@@ -80,7 +80,7 @@ class Publication70Tests(unittest.TestCase):
             slides=[f'{i:02d}_rang_{8-i}.png' for i in range(1,8)]+['08_recapitulatif.png']
             for f in slides:Image.new('RGB',(1080,1350),(255,255,255)).save(folder/f)
             m={'category':'MANGA','ready_to_stage':True,'qualite_editoriale':score,
-               'mode_publication':'RECONSTITUE','version_contenu':'manga_sans_sources_v2',
+               'mode_publication':'RECONSTITUE','version_contenu':'manga_sans_sources_v3',
                'pages':slides,'caption_file':'legende_instagram.txt'}
             (folder/'post_manifest.json').write_text(json.dumps(m),encoding='utf8')
             (folder/'legende_instagram.txt').write_text(
@@ -132,7 +132,7 @@ class Publication70Tests(unittest.TestCase):
             self.assertEqual(res['action'],'CORRECTION_PROGRAMMEE')
             self.assertEqual(res['id_buffer'],'buffer-conserve')
             self.assertEqual(res['date_programmee_utc'],due)
-            self.assertEqual(res['version_contenu'],'manga_sans_sources_v2')
+            self.assertEqual(res['version_contenu'],'manga_sans_sources_v3')
             self.assertEqual(len(seen),1)
             self.assertEqual(seen[0]['dueAt'],due)
             self.assertIn('Les meilleures ventes',seen[0]['text'])

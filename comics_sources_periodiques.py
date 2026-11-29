@@ -21,6 +21,7 @@ MDCU_NEWS='https://mdcu-comics.fr/news'
 MDCU_LISTINGS=(MDCU_INDEX,MDCU_NEWS,'https://mdcu.fr/franchises/site','https://www.mdcu.fr/news','https://www.mdcu-comics.fr/news')
 VERIFIED_ARTICLES=('https://mdcu.fr/news/42518-meilleures-ventes-comics-bdfugue-semaine-47',)
 BDFUGUE_CHART='https://www.bdfugue.com/meilleures-ventes/comics'
+BDFUGUE_CHART_ALTERNATE='https://api.bdfugue.com/meilleures-ventes/comics'
 IMAGE_HOSTS=ALL_HOSTS|{'cdn.bede.fr','static.fnac-static.com'}
 HEADERS={'User-Agent':'Mozilla/5.0 (compatible; TopComicsHebdoFrance/1.0; lecture de classements publics)','Accept-Language':'fr-FR,fr;q=0.9'}
 PUBLISHERS=['Urban Comics','Panini Comics','Delcourt','Hi Comics','Bliss Comics','Black River',
@@ -211,6 +212,19 @@ def parse_monthly_bdfugue(html,*,as_of):
             'date_releve':as_of.isoformat(),'annee':previous.year,'mois':previous.month,
             'titres':titles,'variations_verifiees':False}
 
+def rolling_chart(fetcher,*,count):
+    """Deux accès publics à la même enseigne, jamais deux panels indépendants."""
+    from comics_sources_hebdo import parse_bdfugue,CollectError
+    errors=[]
+    for url in (BDFUGUE_CHART,BDFUGUE_CHART_ALTERNATE):
+        try:
+            html=fetcher(url)
+            rows=parse_bdfugue(html,min_count=count)
+            return html,rows,url
+        except (SourceError,CollectError,requests.RequestException,ValueError) as exc:
+            errors.append(url+': '+str(exc)[:150])
+    raise SourceError('Palmarès glissant inaccessible: '+' ; '.join(errors))
+
 def collect_one(cadence,*,now=None,fetcher=fetch):
     if cadence not in ('HEBDO','MENSUEL'):raise ValueError('cadence inconnue')
     now=now or dt.datetime.now(ZoneInfo('Europe/Paris'))
@@ -256,18 +270,20 @@ def collect_one(cadence,*,now=None,fetcher=fetch):
     if cadence=='HEBDO' and today.weekday()==3:
         try:
             from comics_sources_hebdo import parse_bdfugue,CollectError
-            rows=parse_bdfugue(fetcher(BDFUGUE_CHART),min_count=5)[:5]
+            _,rows,chart_url=rolling_chart(fetcher,count=5)
+            rows=rows[:5]
             for i,row in enumerate(rows,1):row.update(rang=i,preuve_genre='bdfugue_rubrique_comics')
             data={'categorie':'COMICS','cadence':'HEBDO','mode_interne':'BDFUGUE_HEBDO_30J','edition':f'COMICS_HEBDO_{expected.year}_W{expected.week:02d}',
-                'annee':expected.year,'semaine':expected.week,'source':'BDFugue, 30 jours glissants','url_source':BDFUGUE_CHART,
+                'annee':expected.year,'semaine':expected.week,'source':'BDFugue, 30 jours glissants','url_source':chart_url,
                 'date_releve':today.isoformat(),'periode_label':f'30 JOURS • RELEVÉ DU {today:%d/%m/%Y}', 'titres':rows,'variations_verifiees':False}
-            return data,{'source_principale':BDFUGUE_CHART,'echelle':'ventes 30 jours enseigne','mode_interne':data['mode_interne'],'erreurs_sources':errors}
+            return data,{'source_principale':chart_url,'echelle':'ventes 30 jours enseigne','mode_interne':data['mode_interne'],'erreurs_sources':errors}
         except (SourceError,CollectError,requests.RequestException,ValueError) as exc:errors.append('BDFugue secours: '+str(exc)[:160])
     if cadence=='MENSUEL':
         # Dernier recours seulement si le palmarès comporte une fenêtre de 30 jours attestée.
         try:
-            html=fetcher(BDFUGUE_CHART)
+            html,_,chart_url=rolling_chart(fetcher,count=7)
             data=parse_monthly_bdfugue(html,as_of=today)
-            return data,{'source_principale':BDFUGUE_CHART,'echelle':'ventes 30 jours enseigne','mode_interne':'BDFUGUE_30J','erreurs_sources':errors}
+            data['url_source']=chart_url
+            return data,{'source_principale':chart_url,'echelle':'ventes 30 jours enseigne','mode_interne':'BDFUGUE_30J','erreurs_sources':errors}
         except (SourceError,requests.RequestException,ValueError) as exc:errors.append('BDFugue 30 jours: '+str(exc)[:160])
     raise SourceError('Aucun classement '+cadence+' exploitable; '+' ; '.join(errors[:7]))
