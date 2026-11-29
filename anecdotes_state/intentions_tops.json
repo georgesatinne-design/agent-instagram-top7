@@ -20,5 +20,16 @@
       "version_contenu": "manga_sans_sources_v1"
     },
     "id_buffer": "6b0ba6a75d4376bde301fc5a"
+  },
+  "COMICS_HEBDO_2026_W48": {
+    "etat": "CREATION_EN_COURS",
+    "edition": "COMICS_HEBDO_2026_W48",
+    "due_at": "2026-12-03T17:00:00.000Z",
+    "empreinte_texte": "b0428dff17b1d67df530d16b4a95591b2df160027634d08cf7941dc685948eea",
+    "date_utc": "2026-11-29T12:53:31.166248+00:00",
+    "recu": {
+      "version_contenu": "comics_top5_top7_2026_v1",
+      "cadence": "HEBDO"
+    }
   }
 }
