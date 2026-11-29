@@ -18,6 +18,8 @@ BDFUGUE_HOSTS=('www.bdfugue.com','bdfugue.com','api.bdfugue.com')
 ALL_HOSTS=set(MDCU_HOSTS+BDFUGUE_HOSTS)
 MDCU_INDEX='https://mdcu-comics.fr/'
 MDCU_NEWS='https://mdcu-comics.fr/news'
+MDCU_LISTINGS=(MDCU_INDEX,MDCU_NEWS,'https://mdcu.fr/franchises/site','https://www.mdcu.fr/news','https://www.mdcu-comics.fr/news')
+VERIFIED_ARTICLES=('https://mdcu.fr/news/42518-meilleures-ventes-comics-bdfugue-semaine-47',)
 BDFUGUE_CHART='https://www.bdfugue.com/meilleures-ventes/comics'
 IMAGE_HOSTS=ALL_HOSTS|{'cdn.bede.fr','static.fnac-static.com'}
 HEADERS={'User-Agent':'Mozilla/5.0 (compatible; TopComicsHebdoFrance/1.0; lecture de classements publics)','Accept-Language':'fr-FR,fr;q=0.9'}
@@ -60,8 +62,8 @@ def article_urls(html,base=MDCU_INDEX,mode='HEBDO'):
         title=fold(a.get_text(' ',strip=True));href=a.get('href','')
         url=safe_url(href,base,set(MDCU_HOSTS))
         if not url:continue
-        combined=fold(title+' '+url)
-        if 'meilleures ventes comics bdfugue' not in combined.replace('-',' '):continue
+        combined=normal(title+' '+url)
+        if not re.search(r'meilleures ventes comics bd\s*fugue',combined):continue
         if mode=='HEBDO' and 'semaine' not in combined:continue
         if mode=='MENSUEL' and ('semaine' in combined or not re.search(r'(?:janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre)\W*20\d{2}',combined)):
             continue
@@ -114,7 +116,7 @@ def parse_mdcu_article(html,url,*,cadence):
     """
     soup=BeautifulSoup(html,'html.parser');h1=soup.find('h1')
     headline=fold(h1.get_text(' ',strip=True) if h1 else '')
-    if 'meilleures ventes comics bdfugue' not in headline:raise SourceError('Article sans palmarès comics MDCU')
+    if not re.search(r'meilleures ventes comics bd\s*fugue',normal(headline)):raise SourceError('Article sans palmarès comics MDCU')
     if cadence=='HEBDO' and 'semaine' not in headline:raise SourceError('Pas un palmarès de semaine')
     if cadence=='MENSUEL' and 'semaine' in headline:raise SourceError('Pas un palmarès mensuel')
     published=date_article(soup)
@@ -144,7 +146,7 @@ def parse_mdcu_article(html,url,*,cadence):
         m,y=months[mm.group(1)],int(mm.group(2))
         period={'annee':y,'mois':m,'periode_label':f'{mm.group(1).upper()} {y}'}
     # Section seulement, avant les commentaires et les recommandations.
-    sections=[h for h in soup.find_all(['h2','h3']) if 'meilleures ventes bdfugue' in fold(h.get_text(' ',strip=True))]
+    sections=[h for h in soup.find_all(['h2','h3']) if re.search(r'meilleures ventes bd\s*fugue',normal(h.get_text(' ',strip=True)))]
     if not sections:raise SourceError('Section classée introuvable')
     section=sections[0]
     pieces=[]
@@ -217,12 +219,15 @@ def collect_one(cadence,*,now=None,fetcher=fetch):
         from cadence_collecte import monthly_open
         if not monthly_open(now):raise SourceError('Mensuel: fenêtre du deuxième dimanche terminée')
     urls=[]
-    for listing in (MDCU_INDEX,MDCU_NEWS):
+    for listing in MDCU_LISTINGS:
         try:
             for candidate in article_urls(fetcher(listing),listing,cadence):
                 if candidate not in urls:urls.append(candidate)
         except (requests.RequestException,SourceError) as exc:errors.append(f'Index MDCU: {str(exc)[:110]}')
-    for url in urls[:12]:
+    if cadence=='HEBDO':
+        urls.extend(u for u in VERIFIED_ARTICLES if u not in urls)
+    valid=[]
+    for url in urls[:16]:
         try:
             data=parse_mdcu_article(fetcher(url),url,cadence=cadence)
             date=dt.date.fromisoformat(data['date_article'])
@@ -232,8 +237,12 @@ def collect_one(cadence,*,now=None,fetcher=fetch):
                 last= (today.replace(day=1)-dt.timedelta(days=1))
                 if (data['annee'],data['mois'])!=(last.year,last.month):continue
                 if not -1<=(date-last).days<=13:continue
-            return data,{'source_principale':url,'echelle':'ventes dune enseigne francaise','mode_interne':data['mode_interne'],'erreurs_sources':errors}
+            valid.append((data,url))
         except (SourceError,requests.RequestException,ValueError) as exc:errors.append(f'MDCU {url}: {str(exc)[:160]}')
+    if valid:
+        data,url=max(valid,key=lambda row:(row[0]['date_article'],row[0]['edition']))
+        return data,{'source_principale':url,'echelle':'ventes dune enseigne francaise','mode_interne':data['mode_interne'],'erreurs_sources':errors}
+    if not urls:errors.append('Aucun lien de palmarès trouvé dans les index autorisés')
     if cadence=='MENSUEL':
         # Dernier recours seulement si le palmarès comporte une fenêtre de 30 jours attestée.
         try:

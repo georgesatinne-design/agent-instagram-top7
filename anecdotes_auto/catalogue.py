@@ -47,12 +47,24 @@ def valid_fact(a):
         if not re.fullmatch(r'[0-9a-f]{64}',str(meta.get('empreinte_assertions',''))):return False
     return True
 
+def independent_proofs(fact):
+    proofs=fact.get('preuves_independantes')
+    if not isinstance(proofs,list) or len(proofs)<2:return False
+    hosts=set()
+    for p in proofs:
+        if not isinstance(p,dict) or not valid_url(p.get('url')):return False
+        if not all(re.fullmatch(r'[0-9a-f]{64}',str(p.get(k,''))) for k in ('page_sha256','assertions_sha256')):return False
+        hosts.add(urlparse(p['url']).hostname.removeprefix('www.'))
+    return len(hosts)>=2 and fact.get('url_source') in {p['url'] for p in proofs}
+
 def bank():
     data=(read(ROOT/'banque_initiale.json',{}) or {}).get('faits',[])
     discovered=(read(STATE/'decouvertes.json',{}) or {}).get('faits',[])
     out={}
     for a in [*discovered,*data]:
-        if valid_fact(a):out[a['id']]=a
+        if valid_fact(a):
+            if a.get('type_preuve')=='SOURCE_INSTITUTIONNELLE_CORROBOREE' and not independent_proofs(a):continue
+            out[a['id']]=a
     return sorted(out.values(),key=lambda x:x['id'])
 
 def topic(a):
