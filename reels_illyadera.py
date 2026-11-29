@@ -98,7 +98,8 @@ def synthesize(voice,text,dest):
 def scene_script(fact):
     s=story(fact)
     if fact['id']=='krazykat-brique-amour':return ['Et si une brique était une déclaration d’amour ?', 'Dans Krazy Kat, la souris Ignatz lance des briques à Krazy. Pour Krazy, c’est une preuve d’affection.', 'George Herriman fait de ce malentendu le ressort comique de sa bande dessinée.', 'Le policier Offisa Pup protège Krazy et tente d’enfermer Ignatz.', 'Tu connaissais ce drôle de triangle ?']
-    return [s['hook'].capitalize() if s['hook'].isupper() else s['hook'],s['revelation'],s['contexte'],s['detail'],s['question']]
+    from anecdotes_auto.storytelling import sentence_case
+    return [sentence_case(s['hook']),s['revelation'],s['contexte'],s['detail'],s['question']]
 def canvas(src,subtitle):
     im=Image.new('RGB',(1080,1920),NIGHT)
     with Image.open(src) as raw:art=ImageOps.contain(raw.convert('RGB'),(870,1088))

@@ -94,14 +94,14 @@ def fact_from_row(row,html,now):
         hook=f"D'où vient le nom de {subject} ?"
         fait=f"Le personnage {subject} tient son nom de {target}."
         contexte=f"Ce personnage a été créé par {creator}."
-        detail="Le lien attesté concerne le nom du personnage, et non nécessairement son apparence ou toute sa biographie."
+        detail=f"C'est le nom de {subject} qui renvoie à {target} ; rien ne permet ici d'affirmer que son apparence s'en inspire."
         question="Quel autre nom de personnage t'intrigue ?"
         theme='PERSONNAGES'
     elif prop=='P144':
         hook=f"Et si {subject} venait d'une autre œuvre ?"
         fait=f"« {subject} » est une adaptation de « {target} »."
         contexte=f"Le créateur de cette bande dessinée est {creator}."
-        detail="Le récit dessiné a donc une œuvre de départ : les deux versions peuvent être comparées pour retrouver ce qui a changé."
+        detail=f"Pour remonter à l'origine de cette BD, il faut donc retrouver « {target} » et comparer les deux œuvres."
         question="Préfères-tu découvrir une adaptation ou son œuvre d'origine ?"
         theme='COULISSES'
     else:return None
@@ -194,5 +194,6 @@ def enrich(*,session=None,now=None,root=None,state=None,fetch_html=None):
     result['offset_suivant']=(offset+consumed)%600 if consumed<len(rows) or len(rows)>=60 else 0
     result['statut']='TERMINE'
     if result['nouveaux']:write(path,{'faits':list(existing.values())})
+    result['nouveaux_doublement_confirmes_inutilises']=sum(editorial_eligible(f) and f['id'] not in used and independent_proofs(f) for f in existing.values())
     write(cursor_path,result)
     return result
