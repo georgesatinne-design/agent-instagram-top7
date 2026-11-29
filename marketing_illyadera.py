@@ -151,9 +151,10 @@ def main():
         result=summarize([],now);result['status']='ACCES_METRIQUES_NON_CONFIRME';result['cause']=type(exc).__name__
         result['diffusion_tops']={'etat':'LECTURE_NON_CONFIRMEE'}
     from marketing_veille import collect_watch
-    from pilotage_illyadera import health
+    from pilotage_illyadera import health, documentary_health
     result['veille']=collect_watch()
     result['production']=health()
+    result['production']['documentation']=documentary_health(ROOT,now)
     from continuite_editoriale import check_slots
     result['continuite_tops']=check_slots(ROOT,now)
     from marketing_decisions import priorities
