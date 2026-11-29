@@ -194,7 +194,7 @@ def _candidates(book,get):
                 soup=BeautifulSoup(html,'html.parser')
                 h=soup.find('h1')
                 product_title=h.get_text(' ',strip=True) if h else ''
-                if title_agrees(title,product_title) and (not ean or ean in html.replace(' ','').replace('-','')):
+                if title_agrees(title,product_title) and (_tome(title) is None or _tome(title)==_tome(product_title)) and (not ean or ean in html.replace(' ','').replace('-','')):
                     meta=soup.find('meta',attrs={'property':'og:image'})
                     image=urljoin(page_url,meta.get('content','')) if meta else ''
                     if _safe(image):

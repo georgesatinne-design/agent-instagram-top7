@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse,datetime as dt,hashlib,os,re,traceback
 from pathlib import Path
 from zoneinfo import ZoneInfo
-from .catalogue import ROOT_REPO,STATE,CONFIG,bank,read,write,select,topic,fingerprint,ROOT
+from .catalogue import ROOT_REPO,STATE,CONFIG,bank,read,write,select,topic,fingerprint,ROOT,independent_proofs
 from .qualite_editoriale import score as score_anecdote
 from .calendrier import PARIS,next_days,eligible,reserved_kind,target_date_time
 from .visuels import render,caption
@@ -32,7 +32,7 @@ def persist(registry):write(REGISTRY,registry)
 
 def proof(fact,now):
     output={k:fact.get(k) for k in ('id','url_source','preuve_courte','type_preuve',
-        'controle_editorial','empreinte_page_sha256','controle_date_utc','preuve_structuree') if fact.get(k)}
+        'controle_editorial','empreinte_page_sha256','controle_date_utc','preuve_structuree','preuves_independantes') if fact.get(k)}
     output.update({'consultation_interne':now.isoformat(),'note':'Les sources ne sont jamais envoyées dans les images ou légendes.'})
     write(STATE/'preuves'/f'{fact["id"]}.json',output)
 
@@ -80,6 +80,8 @@ def sujets_par_disponibilite(facts,registry,day,exclude_ids=()):
 
 
 def stage_fact(fact,day,repo,now):
+    if fact.get('type_preuve')=='SOURCE_INSTITUTIONNELLE_CORROBOREE' and not independent_proofs(fact):
+        raise ValueError('Deux preuves documentaires requises avant création')
     if not re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+',repo):
         raise RuntimeError('GITHUB_REPOSITORY invalide')
     folder=PUBLIC/day.isoformat()/fact['id']
