@@ -339,7 +339,16 @@
     "revision": "17b75910b6d1358e97",
     "date_preparation": "2026-11-29T15:28:22.529723+00:00",
     "texte_public": "📚 ANECDOTE DU 9e ART — LE SAVAIS-TU ?\n\nUne famille de BD née dans un journal pour enfants\n\nChristophe fait vivre les aventures de la Famille Fenouillard en feuilleton à partir de 1889.\n\nLes personnages apparaissent d'abord dans le Journal de la jeunesse, puis dans Le Petit Français illustré.\n\nLes aventures de cette famille sont dessinées et écrites entre 1889 et 1893, bien avant la BD franco-belge moderne.\n\nÀ quel passionné du 9e art raconterais-tu cette histoire ? 👇\n\n#BandeDessinee #BD #9eArt #PassionBD",
-    "empreinte_fait": "d6cfdf85a18df97d7e"
+    "empreinte_fait": "d6cfdf85a18df97d7e",
+    "intention_envoi": {
+      "operation": "create",
+      "id_buffer": null,
+      "due_at": "2026-12-04T16:00:00.000Z",
+      "texte_public": "📚 ANECDOTE DU 9e ART — LE SAVAIS-TU ?\n\nUne famille de BD née dans un journal pour enfants\n\nChristophe fait vivre les aventures de la Famille Fenouillard en feuilleton à partir de 1889.\n\nLes personnages apparaissent d'abord dans le Journal de la jeunesse, puis dans Le Petit Français illustré.\n\nLes aventures de cette famille sont dessinées et écrites entre 1889 et 1893, bien avant la BD franco-belge moderne.\n\nÀ quel passionné du 9e art raconterais-tu cette histoire ? 👇\n\n#BandeDessinee #BD #9eArt #PassionBD",
+      "revision": "17b75910b6d1358e97",
+      "ancien_texte": null,
+      "date_utc": "2026-11-29T15:28:42.250053+00:00"
+    }
   },
   "2026-12-08": {
     "fact_id": "hogarth-heritage-huit-images",
