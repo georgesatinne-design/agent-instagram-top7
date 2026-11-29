@@ -17,6 +17,7 @@ from urllib.parse import urlparse, urljoin
 import requests
 from bs4 import BeautifulSoup
 from PIL import Image, ImageDraw, ImageOps
+from media_integrite import save_png
 
 SOURCE_HOSTS = frozenset({
     "www.michel-lafon.fr", "www.pika.fr", "www.kana.fr", "www.glenat.com",
@@ -156,14 +157,12 @@ def enregistrer_couverture(url: str, dest: Path, *, getter=requests.get) -> tupl
         if not r.headers.get('Content-Type', '').lower().startswith('image/'):
             return False, 'La reponse ne contient pas une image'
         with Image.open(io.BytesIO(r.content)) as im:
-            im.load()
             if im.width < 180 or im.height < 250 or im.width * im.height > 12_000_000:
                 return False, 'Dimensions incompatibles avec une couverture'
             ratio = im.width / im.height
             if not 0.48 <= ratio <= 0.90:
                 return False, 'Image non portrait (probablement une banniere ou une maquette)'
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            im.convert('RGB').save(dest, format='PNG', optimize=True)
+            save_png(im,dest)
         return True, 'Couverture candidate issue de la fiche EAN — controle visuel conseille'
     except (requests.RequestException, ValueError, OSError) as exc:
         return False, f'{type(exc).__name__}: {str(exc)[:110]}'

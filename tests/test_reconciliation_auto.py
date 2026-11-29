@@ -36,6 +36,23 @@ class ReconciliationAutoTests(unittest.TestCase):
         self.assertEqual(reconcile_tops(self.intents,[{**self.post,'text':'Autre texte'}],root=self.root,now=NOW)['en_attente'],1)
         self.assertFalse((self.root/'manga_buffer_receipts').exists())
 
+    def test_intention_invalid_does_not_block_other(self):
+        self.intents={'BAD':{},'MANGA_2026-11-15':{'due_at':'bad'},**self.intents}
+        result=reconcile_tops(self.intents,[self.post],root=self.root,now=NOW)
+        self.assertEqual(result['intentions_invalides'],2)
+        self.assertEqual(result['reconstitues'],1)
+        self.assertEqual(self.intents['BAD'],{})
+    def test_same_post_cannot_confirm_two_editions(self):
+        self.intents['MANGA_2026-11-15']=dict(self.intents[EDITION])
+        result=reconcile_tops(self.intents,[self.post],root=self.root,now=NOW)
+        self.assertEqual(result['ambigus'],2)
+        self.assertFalse((self.root/'manga_buffer_receipts').exists())
+    def test_invalid_receipt_not_overwritten(self):
+        p=self.root/'manga_buffer_receipts'/(EDITION+'.json')
+        p.parent.mkdir();p.write_text('broken')
+        result=reconcile_tops(self.intents,[self.post],root=self.root,now=NOW)
+        self.assertEqual(result['recus_invalides'],1)
+        self.assertEqual(p.read_text(),'broken')
     def test_workflows_automatiques(self):
         root=Path(__file__).resolve().parents[1]/'.github'/'workflows'
         for file in ('audit_manga_sources.yml','audit_buffer_lecture_seule.yml'):

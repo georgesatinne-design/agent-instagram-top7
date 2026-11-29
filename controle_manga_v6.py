@@ -18,6 +18,7 @@ from urllib.parse import urlparse
 import requests
 from bs4 import BeautifulSoup
 from PIL import Image
+from media_integrite import valid_cover,save_png
 
 REPORT_DIR = Path('rapports_manga')
 STATE_PATH = Path('.cache_manga_v6/etat_manga_v6.json')
@@ -220,11 +221,9 @@ def openlibrary_cover(ean: str, dest: Path, *, getter=requests.get) -> dict:
         if len(r.content)>MAX_COVER_BYTES or not r.headers.get('Content-Type','').lower().startswith('image/'):
             raise ValueError('Format de réponse invalide')
         with Image.open(io.BytesIO(r.content)) as picture:
-            picture.load()
             if not (200<=picture.width<=2500 and 290<=picture.height<=3500 and .48<=picture.width/picture.height<=.90):
                 raise ValueError('Dimensions incompatibles')
-            dest.parent.mkdir(parents=True,exist_ok=True)
-            picture.convert('RGB').save(dest,'PNG')
+            save_png(picture,dest)
         return {'ok':True,'motif':'Image fournie par Open Library via EAN exact; contrôler l’édition française', 'url':url}
     except (requests.RequestException, ValueError, OSError) as exc:
         return {'ok':False,'motif':type(exc).__name__}
@@ -243,11 +242,11 @@ def cover_summary(v5: dict, root: Path, *, getter=requests.get) -> dict:
         ean=ed['ean']; actual=existing.get(ean,{})
         dest=root/'couvertures'/f'{ean}.png'
         rescue=None
-        if not dest.is_file() and not actual.get('couverture_disponible'):
+        if not valid_cover(dest,max_pixels=12_000_000):
             rescue=openlibrary_cover(ean,dest,getter=getter)
             if rescue.get('ok'):
                 rescued_any=True
-        good=dest.is_file()
+        good=valid_cover(dest,max_pixels=12_000_000)
         item={'rang_provisoire':(list(all_refs).index(ed)+1),'titre':ed['titre'], 'ean':ean,
               'couverture_presente':good, 'origine':('V5' if actual.get('couverture_disponible') else 'OPEN_LIBRARY' if rescue and rescue.get('ok') else 'ABSENTE')}
         if rescue and not rescue.get('ok'): item['diagnostic_repli']=rescue.get('motif')

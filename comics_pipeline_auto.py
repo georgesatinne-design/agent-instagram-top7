@@ -18,6 +18,7 @@ from PIL import Image,ImageDraw
 from manga_sources_hebdo import match_titles
 from sources.couvertures import cover_path,download_cover,search_google_books,meme_livre
 from illyadera_covers import resolve_cover
+from media_integrite import valid_cover,save_png,atomic_bytes
 from visual_top7 import render_top7,font,pill
 from comics_sources_hebdo import collect_live,build_candidate,validate_cover_url,fetch,CollectError
 from comics_score_publication import calculer
@@ -27,7 +28,7 @@ VERSION='comics_auto_v1'
 
 def save(path,obj):
     p=Path(path);p.parent.mkdir(parents=True,exist_ok=True)
-    p.write_text(json.dumps(obj,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
+    atomic_bytes(p,(json.dumps(obj,ensure_ascii=False,indent=2)+'\n').encode('utf8'))
 
 def read(path):
     try:return json.loads(Path(path).read_text(encoding='utf8'))
@@ -121,7 +122,7 @@ def _download_comics_cover(book,found,directory,*,getter=requests.get):
     if not validate_cover_url(url):return False,'URL couverture non autorisée'
     if not meme_livre(book['titre'],item['reference']):return False,'Titre / édition discordants'
     path=cover_path(directory,book['titre'])
-    if path.exists():return True,'Cache comics vérifié'
+    if valid_cover(path,max_pixels=15_000_000):return True,'Cache comics vérifié'
     try:
         response=getter(url,headers={'User-Agent':'Mozilla/5.0'},timeout=22)
         response.raise_for_status()
@@ -130,11 +131,10 @@ def _download_comics_cover(book,found,directory,*,getter=requests.get):
         if not response.headers.get('Content-Type','').lower().startswith('image/'):
             return False,'Ressource non image'
         if len(response.content)>3_500_000:return False,'Couverture trop lourde'
-        im=Image.open(io.BytesIO(response.content));im.load()
-        if im.width<180 or im.height<250 or im.width*im.height>15_000_000:
-            return False,'Résolution de couverture invalide'
-        directory=Path(directory);directory.mkdir(parents=True,exist_ok=True)
-        im.convert('RGB').save(path,optimize=True)
+        with Image.open(io.BytesIO(response.content)) as im:
+            if im.width<180 or im.height<250 or im.width*im.height>15_000_000:
+                return False,'Résolution de couverture invalide'
+            save_png(im,path)
         return True,url
     except (requests.RequestException,OSError,ValueError) as exc:
         return False,str(exc)[:110]
@@ -151,7 +151,7 @@ def covers_get(data,folder,*,downloader=download_cover,google=search_google_book
     res=[]
     for b in data['titres']:
         p=cover_path(folder,b['titre'])
-        if p.exists():
+        if valid_cover(p,max_pixels=15_000_000):
             res.append({'rang':b['rang'],'ok':True,'origine':'cache_versionne'});continue
         cand=validate_cover_url(b.get('couverture_candidate_url',''))
         if not cand and b.get('url_produit'):

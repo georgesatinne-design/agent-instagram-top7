@@ -15,6 +15,7 @@ from urllib.parse import urlparse,quote
 from zoneinfo import ZoneInfo
 import requests
 from PIL import Image
+from media_integrite import verify_pages,local_file
 from buffer_client import (_graphql,_mutation_result,_parse_due,
                            MUTATION,EDIT_MUTATION,ORG_QUERY,SLOT_QUERY)
 from comics_score_publication import calculer,SEUIL
@@ -59,13 +60,10 @@ def construire(folder,base_url,channel_id,*,now=None):
     if u.scheme!='https' or u.hostname!='raw.githubusercontent.com' or not base_url.endswith('/'):
         raise ValueError('Médias publiquement accessibles via GitHub requis')
     media=[]
+    verify_pages(folder,PAGES,count=8)
     for filename in PAGES:
-        p=folder/filename
-        with Image.open(p) as im:
-            if im.format!='PNG' or im.size!=(1080,1350):
-                raise ValueError('Visuel comics incorrect '+filename)
         media.append({'image':{'url':base_url+quote(filename)}})
-    caption=(folder/'legende_instagram.txt').read_text(encoding='utf8').strip()
+    caption=local_file(folder,'legende_instagram.txt').read_text(encoding='utf8').strip()
     if not HEADER.match(caption) or len(caption)>2200 or PUBLIC_SOURCE.search(caption):
         raise ValueError('Légende comics invalide, trop longue ou avec source publique')
     try:
