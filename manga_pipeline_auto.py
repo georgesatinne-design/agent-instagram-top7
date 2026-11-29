@@ -124,8 +124,11 @@ def produire(*,root=ROOT, sortie=Path('sorties/manga_production'),
     if skip_finalized and previous and article_url is None and html_actualitte is None:
         from manga_sources_hebdo import get_html,parse_bede_current,BEDE
         if html_bede is None:html_bede=get_html(BEDE)
-        date=dt.datetime.strptime(parse_bede_current(html_bede)['date_palmares'],'%d/%m/%Y').date().isoformat()
-        if previous.get('date_publication')==date:
+        observed=parse_bede_current(html_bede)['date_palmares']
+        date=dt.datetime.strptime(observed,'%d/%m/%Y').date().isoformat()
+        same_observation=(previous.get('date_palmares_bede')==observed
+                          if previous.get('date_palmares_bede') else previous.get('date_publication')==date)
+        if same_observation:
             reason=finalized('MANGA_'+previous['fin_ventes'],root=root,version=VERSION_PUBLIQUE)
             if reason:return skipped(previous,reason)
     dest=collect(root,sortie,article_url=article_url,actualitte_html=html_actualitte,
