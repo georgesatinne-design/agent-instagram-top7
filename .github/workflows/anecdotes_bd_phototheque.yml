@@ -6,7 +6,7 @@ on:
     branches: [main]
     paths: ['.github/workflows/anecdotes_bd_phototheque.yml','anecdotes_auto/banque_initiale.json']
   schedule:
-    - cron: '43 5 * * *'
+    - cron: '43 5,14 * * *'
       timezone: 'Europe/Paris'
 
 permissions:
@@ -46,7 +46,7 @@ jobs:
       - name: Constituer la réserve documentaire sans Buffer
         run: python -c "from anecdotes_auto.decouverte import discover; print(discover())"
       - name: Préqualifier des anecdotes avec photos réelles distinctes
-        run: python -m anecdotes_auto.stock_images --limit 5
+        run: python -m anecdotes_auto.stock_images --limit 8
       - name: Enregistrer le stock d'images et les preuves
         run: |
           git config user.name 'github-actions[bot]'

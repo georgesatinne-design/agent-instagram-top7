@@ -943,6 +943,56 @@
       "type_preuve": "SOURCE_PRIMAIRE_OFFICIELLE",
       "controle_editorial": "RECOUPEMENT_DOCUMENTAIRE_MANUEL_2026-11-29",
       "controle_date_utc": "2026-11-29"
+    },
+    {
+      "id": "hogarth-gravures-incendie",
+      "topic": "hogarth",
+      "theme": "PATRIMOINE",
+      "hook": "Comment une histoire en six images a-t-elle survécu à un incendie ?",
+      "fait": "En 1732, William Hogarth diffuse en gravures une histoire en six scènes, A Harlot’s Progress.",
+      "contexte": "Le récit suit le destin tragique d’une jeune femme arrivée à Londres. Les images successives racontent son parcours, bien avant les bandes dessinées modernes.",
+      "detail": "Les tableaux originaux disparaissent dans un incendie en 1755. Les gravures, elles, permettent encore de suivre le récit.",
+      "question": "Connais-tu d’autres histoires sauvées grâce à leurs reproductions ?",
+      "url_source": "https://collections.hampshireculture.org.uk/object/harlots-progress-i-vi-william-hogarth",
+      "preuve_courte": "Hampshire Cultural Trust : suite de six gravures, tableaux détruits en 1755.",
+      "preuves_documentaires": [
+        {
+          "url": "https://collections.hampshireculture.org.uk/object/harlots-progress-i-vi-william-hogarth",
+          "assertions": "Suite de six scènes et destruction des tableaux lors d’un incendie en 1755."
+        },
+        {
+          "url": "https://www.metmuseum.org/art/collection/search/399542",
+          "assertions": "Gravure de Hogarth, deuxième planche de A Harlot’s Progress, datée de 1732."
+        }
+      ],
+      "type_preuve": "SOURCE_PRIMAIRE_OFFICIELLE",
+      "controle_editorial": "RECOUPEMENT_DOCUMENTAIRE_MANUEL_2026-11-29",
+      "controle_date_utc": "2026-11-29"
+    },
+    {
+      "id": "hogarth-heritage-huit-images",
+      "topic": "hogarth",
+      "theme": "HISTOIRE",
+      "hook": "Un héritage, huit images… et une fortune qui disparaît ?",
+      "fait": "Dans A Rake’s Progress, William Hogarth raconte en huit tableaux le destin de Tom Rakewell, un jeune héritier.",
+      "contexte": "Tom reçoit la fortune de son père et la dilapide. Chaque scène montre une nouvelle étape de sa chute, avec des détails qui relient les épisodes.",
+      "detail": "La dernière scène le montre interné à Bedlam. Les gravures de cette série transmettent aussi ce récit en images successives.",
+      "question": "Aimes-tu les histoires racontées uniquement par les images ?",
+      "url_source": "https://collections.soane.org/object-p47",
+      "preuve_courte": "Musée Soane : huit tableaux, parcours de Tom Rakewell et dernière scène.",
+      "preuves_documentaires": [
+        {
+          "url": "https://collections.soane.org/object-p47",
+          "assertions": "Huit tableaux ; destin du fils d’un marchand ; dernière scène dans l’asile."
+        },
+        {
+          "url": "https://www.metmuseum.org/art/collection/search/399561",
+          "assertions": "A Rake’s Progress, huitième planche gravée par William Hogarth."
+        }
+      ],
+      "type_preuve": "SOURCE_PRIMAIRE_OFFICIELLE",
+      "controle_editorial": "RECOUPEMENT_DOCUMENTAIRE_MANUEL_2026-11-29",
+      "controle_date_utc": "2026-11-29"
     }
   ]
 }

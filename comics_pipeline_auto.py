@@ -69,14 +69,14 @@ def enrich_product(book,*,fetcher=fetch):
     """
     u=book.get('url_produit','')
     host=urlparse(u).hostname
-    if host not in ('www.fnac.com','fnac.com','www.bdfugue.com','bdfugue.com'):
+    if host not in ('www.fnac.com','fnac.com','www.bdfugue.com','bdfugue.com','api.bdfugue.com'):
         return book
     try:soup=BeautifulSoup(fetcher(u),'html.parser')
     except (requests.RequestException,CollectError):return book
     title_tag=soup.select_one('h1')
     page_title=title_tag.get_text(' ',strip=True) if title_tag else ''
-    if page_title and not match_titles(book['titre'],page_title):return book
-    if host in ('bdfugue.com','www.bdfugue.com'):
+    if not page_title or not match_titles(book['titre'],page_title):return book
+    if host in ('bdfugue.com','www.bdfugue.com','api.bdfugue.com'):
         # Sur les fiches BDFugue, on trouve « Éditeur Urban Comics » et « Référence 979... ».
         root=soup.select_one('main') or soup
         texts=[t.strip() for t in root.stripped_strings]
@@ -100,7 +100,7 @@ def enrich_product(book,*,fetcher=fetch):
         for el in soup.select(sel):nums+=re.findall(r'\b(?:978|979)\d{10}\b',el.get('content',''))
     for script in soup.select('script[type="application/ld+json"]'):
         nums+=re.findall(r'\b(?:978|979)\d{10}\b',script.get_text())[:5]
-    if host in ('bdfugue.com','www.bdfugue.com'):
+    if host in ('bdfugue.com','www.bdfugue.com','api.bdfugue.com'):
         nums+=re.findall(r'(?:R[ée]f[ée]rence|SKU)[.\s:]*((?:978|979)\d{10})',
                          soup.get_text(' ',strip=True),re.I)[:5]
     if len(set(nums))==1:book['ean']=nums[0]

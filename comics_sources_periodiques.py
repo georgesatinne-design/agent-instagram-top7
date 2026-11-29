@@ -225,6 +225,13 @@ def rolling_chart(fetcher,*,count):
             errors.append(url+': '+str(exc)[:150])
     raise SourceError('Palmarès glissant inaccessible: '+' ; '.join(errors))
 
+def probe_rolling_chart(fetcher=fetch):
+    """Diagnostic réel, sans réservation de publication ni classement fabriqué."""
+    try:
+        _,rows,url=rolling_chart(fetcher,count=7)
+        return {'etat':'SOURCE_ACCESSIBLE','source':url,'titres_reconnus':len(rows),'fenetre':'30 jours glissants'}
+    except SourceError as exc:return {'etat':'SOURCE_INDISPONIBLE','cause':str(exc)}
+
 def collect_one(cadence,*,now=None,fetcher=fetch):
     if cadence not in ('HEBDO','MENSUEL'):raise ValueError('cadence inconnue')
     now=now or dt.datetime.now(ZoneInfo('Europe/Paris'))
@@ -264,6 +271,7 @@ def collect_one(cadence,*,now=None,fetcher=fetch):
         if any(other['edition']==data['edition'] and signature(other)!=signature(data) for other,_ in valid):
             raise SourceError('Palmarès contradictoires pour la même édition')
         return data,{'source_principale':url,'echelle':'ventes dune enseigne francaise','mode_interne':data['mode_interne'],'erreurs_sources':errors}
+    if not valid:errors.append('Aucun article ne couvre la dernière période attendue')
     if not urls:errors.append('Aucun lien de palmarès trouvé dans les index autorisés')
     # Relevé hebdomadaire de secours le jeudi seulement, lorsque le Top 7 jours manque.
     # La fenêtre réelle de 30 jours est affichée, jamais renommée en ventes sur 7 jours.
