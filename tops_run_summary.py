@@ -29,6 +29,9 @@ def main():
     kind,root=sys.argv[1:]
     results=summarize(root)
     print(json.dumps(results,ensure_ascii=False))
+    for item in results:
+        if item['etat'] in ('NON_ENVOYE','PRET_SANS_CONFIRMATION','AUCUN_RAPPORT_DE_COLLECTE','RAPPORT_ILLISIBLE','RECUS_AMBIGUS') and item.get('action') not in ('EDITION_DEJA_PROGRAMMEE','EDITION_DEPASSEE','EDITION_RESERVEE'):
+            print('::warning::Résultat fonctionnel non confirmé : '+str(item['edition'])+' '+item['etat'])
     path=os.environ.get('GITHUB_STEP_SUMMARY')
     if path:
         with open(path,'a',encoding='utf8') as f:

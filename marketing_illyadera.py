@@ -154,6 +154,8 @@ def main():
     from pilotage_illyadera import health
     result['veille']=collect_watch()
     result['production']=health()
+    from continuite_editoriale import check_slots
+    result['continuite_tops']=check_slots(ROOT,now)
     from marketing_decisions import priorities
     result['priorites']=priorities(result,ROOT/'marketing_state'/'coherence_buffer.json',now)
     from marketing_croissance import plan_growth

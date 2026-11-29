@@ -142,7 +142,7 @@ def discover(session=None,*,limit=None,now=None):
     if last.get('controle_date_utc') and last.get('mode')=='PISTES_EDITORIALES' and not last.get('erreurs'):
         try:
             previous=dt.datetime.fromisoformat(last['controle_date_utc'])
-            if previous.tzinfo and dt.timedelta(0)<=now-previous<dt.timedelta(hours=20):
+            if previous.tzinfo and dt.timedelta(0)<=now-previous<dt.timedelta(hours=20) and (last.get('decouverte_structuree') or {}).get('objectif_nouveaux')==30:
                 return {**last,'rapport_reutilise':True}
         except (TypeError,ValueError):pass
     cfg=CONFIG['collecte']
