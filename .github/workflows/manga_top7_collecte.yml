@@ -2,6 +2,9 @@ name: Manga - agent complet Top 7 ventes France vers Buffer
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/manga_top7_collecte.yml']
   schedule:
     # ActuaLitté/Edistat publie le vendredi ; secours samedi/lundi/mardi.
     - cron: '17 13,19 * * 5'
@@ -116,8 +119,7 @@ jobs:
           git add manga_history
           if [ -n "$(git diff --cached --name-only)" ]; then
             git commit -m 'Manga - observation hebdomadaire et catalogues bibliographiques'
-            git pull --rebase origin main
-            git push origin HEAD:main
+            python -m journal_publication
           fi
       - name: Mettre en ligne les huit images du carrousel vérifié
         if: steps.publication.outputs.ready == 'true'
@@ -149,8 +151,7 @@ jobs:
           git add public_media
           if [ -n "$(git diff --cached --name-only)" ]; then
             git commit -m "Manga - visuels contrôlés ${EDITION}"
-            git pull --rebase origin main
-            git push origin HEAD:main
+            python -m journal_publication
           fi
       - name: Préparer la capacité Buffer pour le Top manga validé
         if: steps.publication.outputs.ready == 'true'
@@ -169,8 +170,7 @@ jobs:
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
             git add anecdotes_state
             git commit -m 'Queue Illyadera - place au Top manga'
-            git pull --rebase origin main
-            git push origin HEAD:main
+            python -m journal_publication
           fi
 
       - name: Déposer le Top 7 manga à la date programmée dans Buffer
@@ -198,9 +198,11 @@ jobs:
           git add manga_buffer_receipts
           if [ -n "$(git diff --cached --name-only)" ]; then
             git commit -m "Manga - reçu Buffer ${EDITION}"
-            git pull --rebase origin main
-            git push origin HEAD:main
+            python -m journal_publication
           fi
+      - name: Résumer le résultat réel Manga
+        if: always()
+        run: python tops_run_summary.py MANGA sorties/manga_production
       - name: Livrer les preuves et les huit pages, même si non publiables
         if: always()
         uses: actions/upload-artifact@v4

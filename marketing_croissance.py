@@ -28,5 +28,9 @@ def plan_growth(result):
         if f:
             dominant=max(f,key=f.get)
             if f[dominant]>0:signals.append({'segment':segment,'format_visible':dominant,'sources':row['pages'],'usage':'HYPOTHESE_A_TESTER_NON_PREUVE_DE_DEMANDE'})
+    trial=result.get('experience_anecdotes',{});mature=result.get('experience_anecdotes_maturite_14_28j',{})
+    confirmed=bool(trial.get('choix') and trial.get('choix')==mature.get('choix') and trial.get('etat')==mature.get('etat')=='SIGNAL_EXPLORATOIRE')
     return {'par_format':plans,'hypotheses_veille':signals,
+            'experience_cta':{'etat':'SIGNAL_CONCORDANT_A_CONFIRMER' if confirmed else 'COLLECTE_OU_SIGNAL_NON_CONFIRME',
+                              'variante_candidate':trial.get('choix') if confirmed else None,'application':'AUCUN_CHANGEMENT_EN_COURS_ESSAI'},
             'regle':'Ne pas confondre portée, partages, enregistrements et abonnements; aucun changement de calendrier ni de CTA sans preuve comparable.'}

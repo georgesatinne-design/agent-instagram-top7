@@ -20,7 +20,8 @@ VERSION='comics_top5_top7_2026_v1'
 
 def save(path,data):
     p=Path(path);p.parent.mkdir(parents=True,exist_ok=True)
-    p.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
+    from media_integrite import atomic_bytes
+    atomic_bytes(p,(json.dumps(data,ensure_ascii=False,indent=2)+'\n').encode('utf8'))
 
 def load(path):
     try:return json.loads(Path(path).read_text(encoding='utf8'))
