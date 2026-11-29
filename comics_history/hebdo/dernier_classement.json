@@ -3,18 +3,18 @@
   "cadence": "HEBDO",
   "mode_interne": "MDCU_HEBDO",
   "source": "MDCU / BDFugue",
-  "url_source": "https://mdcu-comics.fr/news/42518-meilleures-ventes-comics-bdfugue-semaine-47",
-  "date_article": "2026-11-22",
+  "url_source": "https://mdcu-comics.fr/news/42559-meilleures-ventes-comics-bdfugue-semaine-48",
+  "date_article": "2026-11-29",
   "titres": [
     {
       "rang": 1,
-      "titre": "Hellboy - Petits contes de Noël",
+      "titre": "Les affamés du crépuscule - coffret tomes 1 et 2",
       "editeur": "Delcourt",
-      "couverture_candidate_url": "https://www.mdcu-comics.fr/upload/comics/covers/fr/img_comics_21888_hellboy-petits-contes-de-noel.jpg?v=1793541604",
-      "couverture_reference": "Hellboy - Petits contes de Noël",
+      "couverture_candidate_url": "https://www.mdcu-comics.fr/upload/comics/covers/fr/img_comics_22043_les-affames-du-crepuscule-coffret-tomes-1-et-2.png?v=1795946464",
+      "couverture_reference": "Les affamés du crépuscule - coffret tomes 1 et 2",
       "preuve_genre": "mdcu_palmares_comics",
-      "source_url": "https://mdcu-comics.fr/news/42518-meilleures-ventes-comics-bdfugue-semaine-47",
-      "mouvement": "NON DOCUMENTÉ"
+      "source_url": "https://mdcu-comics.fr/news/42559-meilleures-ventes-comics-bdfugue-semaine-48",
+      "mouvement": "NOUVEAU"
     },
     {
       "rang": 2,
@@ -23,47 +23,47 @@
       "couverture_candidate_url": "https://www.mdcu-comics.fr/upload/comics/covers/fr/img_comics_21984_les-affames-du-crepuscule-t02.jpg?v=1793541604",
       "couverture_reference": "Les Affamés du crépuscule T02",
       "preuve_genre": "mdcu_palmares_comics",
-      "source_url": "https://mdcu-comics.fr/news/42518-meilleures-ventes-comics-bdfugue-semaine-47",
-      "mouvement": "NON DOCUMENTÉ"
+      "source_url": "https://mdcu-comics.fr/news/42559-meilleures-ventes-comics-bdfugue-semaine-48",
+      "mouvement": "STABLE"
     },
     {
       "rang": 3,
+      "titre": "Hellboy - Petits contes de Noël",
+      "editeur": "Delcourt",
+      "couverture_candidate_url": "https://www.mdcu-comics.fr/upload/comics/covers/fr/img_comics_21888_hellboy-petits-contes-de-noel.jpg?v=1793541604",
+      "couverture_reference": "Hellboy - Petits contes de Noël",
+      "preuve_genre": "mdcu_palmares_comics",
+      "source_url": "https://mdcu-comics.fr/news/42559-meilleures-ventes-comics-bdfugue-semaine-48",
+      "mouvement": "-2 PL."
+    },
+    {
+      "rang": 4,
+      "titre": "CONAN THE BARBARIAN COLOSSAL",
+      "editeur": "Panini Comics",
+      "couverture_candidate_url": "https://www.mdcu-comics.fr/upload/comics/covers/fr/img_comics_21811_conan-the-barbarian-colossal.jpg?v=1793541604",
+      "couverture_reference": "CONAN THE BARBARIAN COLOSSAL",
+      "preuve_genre": "mdcu_palmares_comics",
+      "source_url": "https://mdcu-comics.fr/news/42559-meilleures-ventes-comics-bdfugue-semaine-48",
+      "mouvement": "NOUVEAU"
+    },
+    {
+      "rang": 5,
       "titre": "Absolute Superman Tome 3",
       "editeur": "Urban Comics",
       "couverture_candidate_url": "https://www.mdcu-comics.fr/upload/comics/covers/fr/img_comics_21640_absolute-superman-tome-3.webp?v=1793541724",
       "couverture_reference": "Absolute Superman Tome 3",
       "preuve_genre": "mdcu_palmares_comics",
-      "source_url": "https://mdcu-comics.fr/news/42518-meilleures-ventes-comics-bdfugue-semaine-47",
-      "mouvement": "NON DOCUMENTÉ"
-    },
-    {
-      "rang": 4,
-      "titre": "Absolute Wonder Woman Tome 3",
-      "editeur": "Urban Comics",
-      "couverture_candidate_url": "https://www.mdcu-comics.fr/upload/comics/covers/fr/img_comics_21641_absolute-wonder-woman-tome-3.webp?v=1793098717",
-      "couverture_reference": "Absolute Wonder Woman Tome 3",
-      "preuve_genre": "mdcu_palmares_comics",
-      "source_url": "https://mdcu-comics.fr/news/42518-meilleures-ventes-comics-bdfugue-semaine-47",
-      "mouvement": "NON DOCUMENTÉ"
-    },
-    {
-      "rang": 5,
-      "titre": "IMMORTAL HULK T02 (de 5)",
-      "editeur": "Panini Comics",
-      "couverture_candidate_url": "https://www.mdcu-comics.fr/upload/comics/covers/fr/img_comics_21832_immortal-hulk-t02-de-5.webp?v=1793542445",
-      "couverture_reference": "IMMORTAL HULK T02 (de 5)",
-      "preuve_genre": "mdcu_palmares_comics",
-      "source_url": "https://mdcu-comics.fr/news/42518-meilleures-ventes-comics-bdfugue-semaine-47",
-      "mouvement": "NON DOCUMENTÉ"
+      "source_url": "https://mdcu-comics.fr/news/42559-meilleures-ventes-comics-bdfugue-semaine-48",
+      "mouvement": "-2 PL."
     }
   ],
-  "variations_verifiees": false,
+  "variations_verifiees": true,
   "annee": 2026,
-  "semaine": 47,
-  "debut_ventes": "2026-11-16",
-  "fin_ventes": "2026-11-22",
-  "periode_label": "SEMAINE 47 • 2026",
-  "edition": "COMICS_HEBDO_2026_W47",
+  "semaine": 48,
+  "debut_ventes": "2026-11-23",
+  "fin_ventes": "2026-11-29",
+  "periode_label": "SEMAINE 48 • 2026",
+  "edition": "COMICS_HEBDO_2026_W48",
   "qualite_editoriale": {
     "valeur": 100,
     "seuil": 70.0,
