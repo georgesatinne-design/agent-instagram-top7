@@ -9,7 +9,7 @@ from . import run
 from .catalogue import bank
 from .storytelling import editorial_eligible
 from .buffer import Buffer,is_story,is_anecdote,parse
-from calendrier_editorial import validate_slot
+from calendrier_editorial import validate_slot,slot_on,aware
 from controle_file import final_guard
 from journal_publication import checkpoint
 from .edition_durable import reserve_edit,recover_edit
@@ -33,6 +33,9 @@ def match(posts,date,old):
     if parse(p['dueAt'])!=parse(old['due_at']):return None
     return p
 
+def expired(date,now):
+    return slot_on(dt.date.fromisoformat(date))<=aware(now)
+
 def prepare(repo,*,buffer=None,now=None):
     now=now or dt.datetime.now(dt.timezone.utc);buffer=buffer or Buffer()
     registry=run.get_registry();posts=buffer.list_scheduled()
@@ -42,6 +45,8 @@ def prepare(repo,*,buffer=None,now=None):
     from .recherche_images import reinitialiser_quota
     reinitialiser_quota(50)
     for date,(original,preferred) in DATES.items():
+        if expired(date,now):
+            print('CRENEAU_PASSE_NON_MODIFIABLE',date);continue
         old=registry.get(date,{})
         if old.get('fact_id')!=original:
             if old.get('etat')=='PROGRAMME' and old.get('fact_id') in CANDIDATES:
@@ -80,6 +85,7 @@ def send(*,buffer=None,now=None):
     report=run.read(PLAN);errors=list(report['erreurs']);done=[]
     for row in report['plans']:
         date,old,new=row['date'],row['old'],row['new']
+        if expired(date,now):continue
         try:
             registry=run.get_registry()
             posts=buffer.list_scheduled()
@@ -109,6 +115,7 @@ def send(*,buffer=None,now=None):
     registry=run.get_registry();posts=buffer.list_scheduled()
     remaining=[]
     for date,(original,preferred) in DATES.items():
+        if expired(date,now):continue
         r=registry.get(date,{})
         if r.get('etat','').startswith(('SUPPLANTE','LIBERE_')):continue
         p=match(posts,date,r)

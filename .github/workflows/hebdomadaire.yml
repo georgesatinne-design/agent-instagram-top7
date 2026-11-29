@@ -21,6 +21,7 @@ on:
 concurrency:
   group: illyadera-buffer-operations
   cancel-in-progress: false
+  queue: max
 
 permissions:
   contents: write
