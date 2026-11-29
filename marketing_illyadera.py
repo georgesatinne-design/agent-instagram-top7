@@ -40,7 +40,7 @@ QUERY="""query Marketing($org: OrganizationId!, $channel: ChannelId!, $cursor: S
 def read_policy():
     try:
         p=json.loads(STATE.read_text(encoding='utf8'))
-        age=(dt.date.today()-dt.date.fromisoformat(p['date'])).days
+        age=(dt.datetime.now(ZoneInfo('Europe/Paris')).date()-dt.date.fromisoformat(p['date'])).days
         return p if 0<=age<=14 and p.get('status')=='MESURES_DISPONIBLES' else {}
     except (OSError,ValueError,KeyError,TypeError):return {}
 def action(kind,policy=None):
@@ -75,10 +75,12 @@ def metrics(post):
     return {k:v for k,v in out.items() if k not in conflicting}
 def classify(post):
     from audit_buffer import category
-    kind=(post.get('metadata') or {}).get('type','').lower()
+    metadata=post.get('metadata') or {}
+    kind=str(metadata.get('type') or '').lower() if isinstance(metadata,dict) else ''
     if kind=='story':return 'STORY'
     k=category(post.get('text') or '')
-    return 'REEL' if k=='ANECDOTE' and kind in ('reel','reels') else k
+    if kind in ('reel','reels'):return 'REEL' if k=='ANECDOTE' else 'AUTRE'
+    return k
 def summarize(posts,now):
     from marketing_experiences import evaluate,variant,assignment,START
     groups=defaultdict(list);seen=set();experiment=[]
@@ -148,6 +150,8 @@ def main():
     result['production']=health()
     from marketing_decisions import priorities
     result['priorites']=priorities(result,ROOT/'marketing_state'/'coherence_buffer.json',now)
+    from marketing_croissance import plan_growth
+    result['croissance']=plan_growth(result)
     STATE.parent.mkdir(parents=True,exist_ok=True)
     tmp=STATE.with_suffix('.tmp');tmp.write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf8');tmp.replace(STATE)
     print('MARKETING',result['status'],'formats',[(k,v['echantillon'],v['cta']) for k,v in result['formats'].items()])

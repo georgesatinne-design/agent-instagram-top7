@@ -69,7 +69,7 @@ def audit_receipts(root,posts,now):
     unmatched=Counter(live_kind(p) for p in posts if p['id'] not in known)
     conflicts=sum(len(kinds)>1 for kinds in claims.values())
     alerts=sum(c.get(k,0) for c in counts.values() for k in ('absent_file_future','discordance','ambigu','recu_invalide','mutation_incertaine'))+conflicts
-    return {'etat':'ECARTS_A_CONTROLER' if alerts else 'AUCUN_ECART_SUR_RECUS_CONTROLES',
+    return {'etat':'ECARTS_A_CONTROLER' if alerts or unmatched else 'AUCUN_ECART_SUR_RECUS_CONTROLES',
             'par_format':{k:dict(v) for k,v in sorted(counts.items())},
             'posts_sans_recu_futur_identifie':dict(unmatched),'conflits_attribution':conflicts,
             'limite':'File programmée uniquement; ni preuve de diffusion Instagram ni preuve du média exact. Aucun renvoi automatique.'}

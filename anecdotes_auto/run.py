@@ -57,12 +57,14 @@ def sujets_par_disponibilite(facts,registry,day,exclude_ids=()):
     reserve=read(STATE/'stock_photos_verifiees.json',{}) or {}
     scenarios=(read(ROOT/'photos_scenes.json',{}) or {}).get('scenarios',{})
     excluded=set(exclude_ids)
-    used_topics=[]
+    used_topics=[];topic_frequency={}
     for date_s,record in registry.items():
         if not isinstance(record,dict) or record.get('etat') not in ('PROGRAMME','EN_ATTENTE','EN_ATTENTE_MAJ'):
             continue
-        if record.get('sujet') and abs((dt.date.fromisoformat(date_s)-day).days)<CONFIG.get('intervalle_sujet_jours',5):
-            used_topics.append(record['sujet'])
+        if record.get('sujet'):
+            distance=abs((dt.date.fromisoformat(date_s)-day).days)
+            if distance<CONFIG.get('intervalle_sujet_jours',5):used_topics.append(record['sujet'])
+            if distance<=28:topic_frequency[record['sujet']]=topic_frequency.get(record['sujet'],0)+1
     known_fingerprints={fingerprint(f) for f in facts if f['id'] in excluded}
     known_fingerprints.update(r['empreinte_fait'] for r in registry.values()
         if isinstance(r,dict) and r.get('etat') in ('PROGRAMME','EN_ATTENTE','EN_ATTENTE_MAJ','EXPIRE_INCERTAIN') and r.get('empreinte_fait'))
@@ -71,6 +73,7 @@ def sujets_par_disponibilite(facts,registry,day,exclude_ids=()):
         reserve.get(f['id'],{}).get('statut')!='PRET',
         topic(f) in used_topics,
         f['id'] not in scenarios,
+        topic_frequency.get(topic(f),0),
         -score_anecdote(f),
         hashlib.sha256((day.isoformat()+f['id']).encode()).hexdigest()))
     return candidates

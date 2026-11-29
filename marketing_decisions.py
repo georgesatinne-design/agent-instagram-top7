@@ -12,7 +12,8 @@ def priorities(result,path,now):
     elif (report.get('coherence',{}).get('etat')!='AUCUN_ECART_SUR_RECUS_CONTROLES' or report.get('plafond_depasse') or report.get('contenus_hors_calendrier') or report.get('jours_avec_plusieurs_posts') or report.get('jours_avec_plusieurs_stories')):
         actions.append('RECONCILIER_AVANT_TOUTE_NOUVELLE_MUTATION')
     if result.get('production',{}).get('etat')!='LECTURE_DIRECTE':actions.append('CONTROLER_ACCES_SUPERVISION')
-    elif any(x.get('etat') in ('A_CONTROLER','RETARD_A_CONTROLER') for x in result['production'].get('workflows',{}).values()):actions.append('EXAMINER_INCIDENTS_SANS_RELANCE_AVEUGLE')
+    elif any(x.get('etat') in ('A_CONTROLER','RETARD_A_CONTROLER') or x.get('succes_en_retard') for x in result['production'].get('workflows',{}).values()):actions.append('EXAMINER_INCIDENTS_SANS_RELANCE_AVEUGLE')
+    if report and report.get('coherence',{}).get('posts_sans_recu_futur_identifie'):actions.append('EXAMINER_POSTS_NON_RAPPROCHES_SANS_SUPPRESSION')
     if result.get('status')!='MESURES_DISPONIBLES':actions.append('RETABLIR_MESURES_MARKETING')
     else:
         lacking=[k for k,v in result.get('formats',{}).items() if v.get('echantillon',0)<4]

@@ -13,6 +13,7 @@ class PilotageTests(unittest.TestCase):
         result=inspect_runs(runs,36,now)
         self.assertEqual(result['etat'],'A_CONTROLER')
         self.assertEqual(result['dernier_succes_id'],1)
+        self.assertTrue(result['succes_en_retard'])
         self.assertEqual(result['echecs_recents'],1)
         self.assertEqual(result['en_cours'],1)
         self.assertEqual(inspect_runs(runs,12,now)['etat'],'RETARD_A_CONTROLER')

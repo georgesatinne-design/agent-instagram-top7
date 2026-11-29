@@ -43,8 +43,8 @@ def inspect_runs(runs,limit,now):
     success=[r for r in completed if r.get('conclusion')=='success']
     last_ok=max(success,key=lambda r:r['created_at']) if success else None
     state='OK' if last.get('conclusion')=='success' else 'A_CONTROLER'
-    if limit is not None and (age>limit or (last_ok and _age(last_ok,now)>limit)):
-        state='RETARD_A_CONTROLER'
+    if limit is not None and age>limit:state='RETARD_A_CONTROLER'
+    result['succes_en_retard']=bool(limit is not None and (last_ok is None or _age(last_ok,now)>limit))
     result.update(etat=state,resultat=last.get('conclusion'),age_heures=round(age,1),run_id=last['id'],
                   dernier_succes_id=last_ok['id'] if last_ok else None,
                   dernier_succes_age_heures=round(_age(last_ok,now),1) if last_ok else None,

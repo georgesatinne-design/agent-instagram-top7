@@ -133,7 +133,11 @@ def select(items,day,used=()):
     chosen=[];counts={};themes={};seen=set(used)
     def words(s):return set(re.findall(r'[a-z0-9]{4,}',fold(s)))-{'dans','pour','avec','bande','dessinee','manga','comics','nouvelle','prix','edition','2026','2027'}
     def rank(x):return (x['theme'] not in ('MANGA','COMICS','PRIX','EXPOSITION','PATRIMOINE'),not x.get('official',False),-dt.date.fromisoformat(x['date']).toordinal(),x['url'])
-    for x in sorted(items,key=rank):
+    # Diversité des sources d'abord, puis la priorité éditoriale existante.
+    remaining=sorted(items,key=rank)
+    while remaining:
+        x=min(remaining,key=lambda item:(counts.get(item['source'],0),themes.get(item['theme'],0),rank(item)))
+        remaining.remove(x)
         if not allowed(x['url']) or x['url'] in seen or not broad_interest(x['title']):continue
         age=(day-dt.date.fromisoformat(x['date'])).days
         if age<0 or age>14:continue
