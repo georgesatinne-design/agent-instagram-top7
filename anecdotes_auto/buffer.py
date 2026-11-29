@@ -5,6 +5,7 @@ from __future__ import annotations
 import datetime as dt,os,time
 from urllib.parse import quote,urlparse
 import requests
+from reseau_illyadera import graphql_request
 from PIL import Image
 from media_integrite import verify_pages
 
@@ -34,11 +35,11 @@ def parse(s):return dt.datetime.fromisoformat(str(s).replace('Z','+00:00')).asti
 def graphql(query,variables=None,*,post=requests.post,api_key=None):
     api_key=api_key or os.getenv('BUFFER_API_KEY','')
     if not api_key:raise BufferError('BUFFER_API_KEY absent')
-    response=post(ENDPOINT,json={'query':query,'variables':variables or {}},
+    response=graphql_request(post,ENDPOINT,query=query,json={'query':query,'variables':variables or {}},
                   headers={'Content-Type':'application/json','Authorization':'Bearer '+api_key},timeout=35)
     if getattr(response,'status_code',200)==429:
         delay=response.headers.get('Retry-After','inconnu')
-        raise BufferError('Limite API Buffer atteinte (429), réessayer après '+str(delay)+' secondes; aucune création tentée')
+        raise BufferError('Limite API Buffer atteinte (429), réessayer après '+str(delay)+' secondes; vérifier la file avant toute nouvelle mutation')
     response.raise_for_status();data=response.json()
     if not isinstance(data,dict) or data.get('errors'):
         raise BufferError('GraphQL erreur: '+str(data.get('errors','réponse illisible'))[:400].replace(api_key,'[CLE]'))
