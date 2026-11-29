@@ -50,6 +50,7 @@ jobs:
           python -m unittest discover -s tests -p 'test_manga_production_auto.py' -v
           python -m unittest discover -s tests -p 'test_manga_publication_70.py' -v
           python -m unittest discover -s tests -p 'test_memoire_couvertures.py' -v
+          python -m unittest discover -s tests -p 'test_continuite_reelle.py' -v
       - name: Collecter et contrôler la dernière période de ventes manga
         env:
           ILLYADERA_MULTI_COVER_ON: '1'
@@ -119,6 +120,12 @@ jobs:
               if past.get('fin_ventes') and not (archive/(past['fin_ventes']+'.json')).exists():
                   shutil.copy2(history,archive/(past['fin_ventes']+'.json'))
           shutil.copy2(f/'classement_manga.json',archive/(curr['fin_ventes']+'.json'))
+          enriched=f/'historique_precedent_enrichi.json'
+          if enriched.is_file():
+              prior=json.loads(enriched.read_text(encoding='utf8'))
+              from datetime import date,timedelta
+              if prior['fin_ventes']!=(date.fromisoformat(curr['debut_ventes'])-timedelta(days=1)).isoformat():raise SystemExit('Historique enrichi hors période')
+              shutil.copy2(enriched,archive/(prior['fin_ventes']+'.json'))
           old=json.loads(history.read_text(encoding='utf8')) if history.exists() else {}
           if old.get('fin_ventes','')<=curr['fin_ventes']:
               shutil.copy2(f/'classement_manga.json',history)

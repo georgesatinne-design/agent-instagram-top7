@@ -191,6 +191,13 @@ def produire(*,root=ROOT, sortie=Path('sorties/manga_production'),
         rec=json.loads(prior_receipt.read_text(encoding='utf8'))
         published=bool(rec.get('statut')=='POST_PROGRAMME' and rec.get('edition')==f'MANGA_{prior_end}' and rec.get('id_buffer'))
     compute_movements(data,previous if score['autorise_publication'] else None,published_previous=published)
+    from evolutions_ventes import general_movements,full_ranks
+    if full_ranks(proofs.get('rangs_generaux')) is not None:data['rangs_generaux']=proofs['rangs_generaux']
+    # Réseau historique borné à une page, seulement en production ou si la source est réelle.
+    if score['autorise_publication']:
+        general_movements(data,previous,getter=(lambda url: (_ for _ in ()).throw(EvidenceError('Fixture sans réseau'))) if html_actualitte is not None else __import__('manga_sources_hebdo').get_html)
+        if previous and full_ranks(previous.get('rangs_generaux')) is not None:
+            write_json(dest/'historique_precedent_enrichi.json',previous)
     write_json(dest/'classement_manga.json',data)
     # Le filigrane « PAS POUR PUBLICATION » ne peut jamais être diffusé vers Buffer.
     visual=render_top7(data,dest/'MANGA',dest/'MANGA'/'couvertures',
