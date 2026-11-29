@@ -148,10 +148,11 @@ def enrich(*,session=None,now=None,root=None,state=None,fetch_html=None):
     used={r.get('fact_id') for r in registry.values() if isinstance(r,dict) and r.get('etat') in
           ('PROGRAMME','EN_ATTENTE','EN_ATTENTE_MAJ','EXPIRE_INCERTAIN')}
     unused=sum(editorial_eligible(f) and f['id'] not in used for f in [*seed,*[f for f in existing.values() if independent_proofs(f)]])
+    new_unused=sum(editorial_eligible(f) and f['id'] not in used and independent_proofs(f) for f in existing.values())
     offset=max(0,int(previous.get('offset_suivant',0)))%600
-    result={'jour':now.date().isoformat(),'nouveaux':0,'pages':0,'offset_suivant':offset,'faits_inutilises':unused}
+    result={'jour':now.date().isoformat(),'nouveaux':0,'pages':0,'offset_suivant':offset,'faits_inutilises':unused,'nouveaux_doublement_confirmes_inutilises':new_unused,'objectif_nouveaux':30}
     # Ne pas stocker de milliers de textes. La recherche reprend sous le seuil.
-    if unused>=30 or len(existing)>=250:
+    if new_unused>=30 or len(existing)>=250:
         result['statut']='RESERVE_SUFFISANTE';write(cursor_path,result);return result
     try:
         response=session.get(ENDPOINT,params={'query':QUERY%offset,'format':'json'},headers={'User-Agent':UA,'Accept':'application/sparql-results+json'},timeout=22)

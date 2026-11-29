@@ -34,6 +34,20 @@ USER_AGENT = 'Illyadera-CoverResearch/1.0 (metadata cross-check; modest requests
 OFFICIAL_PUBLISHERS = {'www.dargaud.com','www.dupuis.com','www.urban-comics.com','www.editions-delcourt.fr',
     'www.michel-lafon.fr','ki-oon.com','www.ki-oon.com','www.nobi-nobi.fr','www.hachette.fr'}
 SAFE_IMAGE_HOSTS.update(OFFICIAL_PUBLISHERS)
+# Fiches libraires utilisées exclusivement pour l'identification et les visuels,
+# jamais pour déduire un palmarès national ou le volume de ventes.
+RETAIL_HOSTS={'www.cultura.com','www.maisondelapresse.com','www.eyrolles.com','www.mollat.com','www.hachette.fr'}
+SAFE_IMAGE_HOSTS.update(RETAIL_HOSTS|{'cdn.cultura.com','media.cultura.com'})
+RETAIL_PAGES={
+ '9782749958200':('https://www.maisondelapresse.com/instinct-tome-3-9782749958200-c.html',
+                  'https://www.cultura.com/p-x-9782749958200.html',
+                  'https://www.mollat.com/livres/3551246/charles-compain-instinct-vol-3'),
+ '9791032723531':('https://www.maisondelapresse.com/les-carnets-de-l-apothicaire-t17-9791032723531-c.html',
+                  'https://www.cultura.com/p-les-carnets-de-l-apothicaire-t17-9791032723531.html',
+                  'https://www.eyrolles.com/BD-Jeunesse/Livre/les-carnets-de-l-apothicaire-tome-17-9791032723531/'),
+ '9782384967643':('https://www.maisondelapresse.com/minecraft-le-manga-officiel-voyage-au-bout-du-monde-t11-9782384967643-c.html',
+                  'https://www.hachette.fr/livre/minecraft-le-manga-officiel-voyage-au-bout-du-monde-t11-9782384967643/'),
+}
 # Fiches officielles vérifiées par EAN, non des URL d'images supposées.
 PUBLISHER_PAGES={
     '9782749958200': 'https://www.michel-lafon.fr/books/instinct---tome-3',
@@ -78,7 +92,7 @@ def title_agrees(expected, discovered):
 
 def _safe(url):
     p = urlparse(url)
-    return p.scheme == 'https' and p.hostname in SAFE_IMAGE_HOSTS and not p.username and not p.password
+    return p.scheme == 'https' and p.hostname in SAFE_IMAGE_HOSTS and not p.username and not p.password and p.port in (None,443)
 
 
 def _get(get, url, *, params=None, timeout=12):
@@ -147,12 +161,47 @@ def publisher_candidates(book,get):
                 yield ('Editeur officiel — EAN et tome vérifiés',url,{'ean':ean,'reference':heading,'page':page})
     except (requests.RequestException,ValueError,TypeError,AttributeError):return
 
+def retail_candidates(book,get):
+    """Un produit structuré précis, pas une image trouvée dans les suggestions."""
+    ean=isbn13(book);title=book.get('titre') or book.get('title') or ''
+    if not ean:return
+    def records(obj):
+        if isinstance(obj,list):
+            for item in obj:yield from records(item)
+        elif isinstance(obj,dict):
+            yield obj
+            if '@graph' in obj:yield from records(obj['@graph'])
+            if 'mainEntity' in obj:yield from records(obj['mainEntity'])
+    for page in RETAIL_PAGES.get(ean,()):
+        try:
+            response=_get(get,page)
+            if urlparse(response.url).scheme!='https' or urlparse(response.url).hostname not in RETAIL_HOSTS or len(response.content)>5_000_000:continue
+            soup=BeautifulSoup(response.content,'html.parser')
+            for script in soup.find_all('script',type='application/ld+json'):
+                try:rows=list(records(json.loads(script.string or script.get_text())))
+                except (ValueError,TypeError):continue
+                for row in rows:
+                    ids=[re.sub(r'[- ]','',str(row.get(k,''))) for k in ('isbn','gtin13','gtin','ean','sku')]
+                    name=row.get('name') or row.get('title') or ''
+                    if ean not in ids or not title_agrees(title,name) or (_tome(title) is not None and _tome(title)!=_tome(name)):continue
+                    if re.search(r'\b(?:collector|limitee|coffret)\b',_norm(name)) and not re.search(r'\b(?:collector|limitee|coffret)\b',_norm(title)):continue
+                    images=row.get('image')
+                    for image in images if isinstance(images,list) else [images]:
+                        if isinstance(image,dict):image=image.get('url') or image.get('contentUrl')
+                        if not isinstance(image,str):continue
+                        url=urljoin(response.url,image)
+                        if _safe(url) and not re.search(r'placeholder|no.image|default.image',url,re.I):
+                            yield ('Libraire — produit ISBN exact',url,{'ean':ean,'reference':name,'page':page})
+        except (requests.RequestException,ValueError,TypeError,AttributeError):continue
+
 def _candidates(book,get):
     """Renvoie (fournisseur, url, preuve). Google vérifie le n° d'édition."""
     ean=isbn13(book)
     title=book.get('titre') or book.get('title') or ''
     if ean and (ean in PUBLISHER_PAGES or book.get('publisher_url')):
         yield from publisher_candidates(book,get)
+    if ean in RETAIL_PAGES:
+        yield from retail_candidates(book,get)
     if ean:
         # Vérification bibliographique avant même de demander une image à Open Library.
         try:
