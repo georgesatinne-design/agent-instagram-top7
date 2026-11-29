@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse,datetime as dt,json,math,statistics,re,unicodedata
 from pathlib import Path
 from collections import defaultdict
+from zoneinfo import ZoneInfo
 ROOT=Path(__file__).resolve().parent
 STATE=ROOT/'marketing_state'/'strategie.json'
 KINDS=('BD','MANGA','COMICS_HEBDO','COMICS_MENSUEL','ACTUS','ANECDOTE','REEL','STORY')
@@ -75,8 +76,9 @@ def classify(post):
     k=category(post.get('text') or '')
     return 'REEL' if k=='ANECDOTE' and kind in ('reel','reels') else k
 def summarize(posts,now):
-    from marketing_experiences import evaluate,variant,START
+    from marketing_experiences import evaluate,variant,assignment,START
     groups=defaultdict(list);seen=set();experiment=[]
+    cohorts=defaultdict(lambda: defaultdict(list))
     for post in posts:
         if not post.get('id') or post['id'] in seen:continue
         seen.add(post['id']);k=classify(post)
@@ -86,10 +88,13 @@ def summarize(posts,now):
             age=(now-date).total_seconds()/86400
         except (ValueError,TypeError,KeyError):continue
         m=metrics(post)
-        if 3<=age<=56 and date.date()>=START and k=='ANECDOTE' and m.get('reach',0)>0 and 'share' in m:
+        local_day=date.astimezone(ZoneInfo('Europe/Paris')).date()
+        if 3<=age<=56 and local_day>=START and k=='ANECDOTE' and m.get('reach',0)>0 and 'share' in m:
             arm=variant(post.get('text'))
-            if arm:experiment.append((arm,m['share']/m['reach']))
-        if 2<=age<=28 and m:groups[k].append(m)
+            if arm and arm==assignment(local_day):experiment.append((arm,m['share']/m['reach']))
+        if 2<=age<=28 and m:
+            groups[k].append(m)
+            cohorts[k]['2_14j' if age<14 else '14_28j'].append(m)
     formats={}
     for k in KINDS:
         rows=groups[k];counts={};rates={}
@@ -99,10 +104,16 @@ def summarize(posts,now):
             if len(ratios)>=4:rates[metric]=round(statistics.median(ratios),5)
         for metric in ('reach','views','plays','watch_time','completion'):
             counts[metric]=sum(metric in m for m in rows)
-        formats[k]={'cta':DEFAULT[k],'echantillon':len(rows),'preuve':'REGLE_EDITORIALE',
+        age_groups={}
+        for bucket,observations in cohorts[k].items():
+            reach=[m['reach'] for m in observations if m.get('reach',0)>0]
+            follows=[m['follows']/m['reach'] for m in observations if 'follows' in m and m.get('reach',0)>0]
+            age_groups[bucket]={'effectif':len(observations),'mediane_portee':round(statistics.median(reach)) if len(reach)>=4 else None,
+                'effectif_abonnements':len(follows),'mediane_abonnements_par_portee':round(statistics.median(follows),5) if len(follows)>=4 else None}
+        formats[k]={'cohortes_age':age_groups,'cta':DEFAULT[k],'echantillon':len(rows),'preuve':'REGLE_EDITORIALE',
                     'mesures_comparables':counts,'medianes_par_portee':rates,
                     'mediane_portee':round(statistics.median([m['reach'] for m in rows if 'reach' in m])) if counts['reach']>=4 else None}
-    return {'date':now.date().isoformat(),'status':'MESURES_DISPONIBLES' if any(groups.values()) else 'AUCUNE_MESURE_EXPLOITABLE',
+    return {'date':now.date().isoformat(),'statut_decision':'OBSERVATION_SANS_CHANGEMENT','status':'MESURES_DISPONIBLES' if any(groups.values()) else 'AUCUNE_MESURE_EXPLOITABLE',
             'formats':formats,'experience_anecdotes':evaluate(experiment),'calendrier':'INCHANGE',
             'notes':'Réels, stories et carrousels séparés. Mesures absentes non assimilées à zéro. Aucun chiffre individuel publié.'}
 def collect(buffer):

@@ -60,6 +60,20 @@ def observe(session,name,url,domain):
     if status!=200:return {'source':name,'url':url,'segment':domain,'etat':'HTTP_'+str(status)}
     n,features=counts(html)
     return {'source':name,'url':url,'segment':domain,'etat':'OBSERVE' if n else 'NON_LISIBLE','titres_analyses':n,'formats_visibles':features}
+def balanced_summary(results):
+    """Une grande page ne doit pas écraser tout un secteur.
+    Pages minuscules exclues des comparaisons; aucun score de performance.
+    """
+    usable=[r for r in results if r.get('etat')=='OBSERVE' and r.get('titres_analyses',0)>=5]
+    segments={}
+    for segment in sorted({r['segment'] for r in usable}):
+        pages=[r for r in usable if r['segment']==segment]
+        segments[segment]={'pages':len(pages),'titres':sum(r['titres_analyses'] for r in pages),
+            'frequence_moyenne_par_page':{k:round(sum(r['formats_visibles'].get(k,0)/r['titres_analyses'] for r in pages)/len(pages),4) for k in PATTERNS}}
+    return {'etat':'COUVERTURE_PARTIELLE' if len(usable)<len(results) else 'COUVERTURE_COMPLETE',
+            'pages_comparables':len(usable),'minimum_titres_par_page':5,
+            'segments':segments,'limite':'Fréquences de mots dans les titres, non mesures de performance ou de demande.'}
+
 def collect_watch():
     results=[]
     with requests.Session() as session:
@@ -71,6 +85,7 @@ def collect_watch():
     for r in observed:totals.update(r['formats_visibles'])
     return {'date':dt.date.today().isoformat(),'etat':'OBSERVATIONS_PUBLIQUES' if observed else 'INDISPONIBLE',
             'sources_observees':len(observed),'sources':results,'formats_visibles':dict(totals),
+            'comparaison_par_segment':balanced_summary(results),
             'limites':'Pages éditoriales publiques, pas de statistiques privées, pas de prétention à mesurer la performance Instagram des concurrents.',
             'positionnement':'Découvrir, comprendre et choisir ses lectures BD, manga et comics. Des faits sourcés, des classements avec périmètre exact et des récits courts originaux.',
             'pistes': [{'format':'classements','objectif':'aide au choix et enregistrement'},
