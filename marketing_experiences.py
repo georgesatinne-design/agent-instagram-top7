@@ -11,13 +11,14 @@ def assignment(day):
     if isinstance(day,str):day=dt.date.fromisoformat(day)
     if day<START:return None
     # Rotate within each weekday across weeks, independent of the subject.
-    return 'A' if (day.isocalendar().week+day.weekday())%2==0 else 'B'
+    return 'A' if (((day-START).days+START.weekday())//7+day.weekday())%2==0 else 'B'
 def experiment_caption(day,policy=None):
     if not day:return None
     arm=assignment(day)
     if not arm:return None
-    winner=((policy or {}).get('experience_anecdotes') or {}).get('choix')
-    return VARIANTS[winner if winner in VARIANTS else arm]
+    # Keep the prospective cohort balanced. Adopting a winner mid-trial
+    # would contaminate its own evidence and cause oscillating decisions.
+    return VARIANTS[arm]
 def variant(text):
     matches=[a for a,v in VARIANTS.items() if v in (text or '').splitlines() or v+' 👇' in (text or '').splitlines()]
     return matches[0] if len(matches)==1 else None
