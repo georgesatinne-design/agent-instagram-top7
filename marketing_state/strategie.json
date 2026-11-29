@@ -1,8 +1,17 @@
 {
   "date": "2026-11-29",
+  "statut_decision": "OBSERVATION_SANS_CHANGEMENT",
   "status": "MESURES_DISPONIBLES",
   "formats": {
     "BD": {
+      "cohortes_age": {
+        "2_14j": {
+          "effectif": 1,
+          "mediane_portee": null,
+          "effectif_abonnements": 1,
+          "mediane_abonnements_par_portee": null
+        }
+      },
       "cta": "save",
       "echantillon": 1,
       "preuve": "REGLE_EDITORIALE",
@@ -25,6 +34,14 @@
       "mediane_portee": null
     },
     "MANGA": {
+      "cohortes_age": {
+        "2_14j": {
+          "effectif": 1,
+          "mediane_portee": null,
+          "effectif_abonnements": 1,
+          "mediane_abonnements_par_portee": null
+        }
+      },
       "cta": "comment",
       "echantillon": 1,
       "preuve": "REGLE_EDITORIALE",
@@ -47,6 +64,14 @@
       "mediane_portee": null
     },
     "COMICS_HEBDO": {
+      "cohortes_age": {
+        "2_14j": {
+          "effectif": 1,
+          "mediane_portee": null,
+          "effectif_abonnements": 1,
+          "mediane_abonnements_par_portee": null
+        }
+      },
       "cta": "comment",
       "echantillon": 1,
       "preuve": "REGLE_EDITORIALE",
@@ -69,6 +94,7 @@
       "mediane_portee": null
     },
     "COMICS_MENSUEL": {
+      "cohortes_age": {},
       "cta": "save",
       "echantillon": 0,
       "preuve": "REGLE_EDITORIALE",
@@ -91,6 +117,7 @@
       "mediane_portee": null
     },
     "ACTUS": {
+      "cohortes_age": {},
       "cta": "share",
       "echantillon": 0,
       "preuve": "REGLE_EDITORIALE",
@@ -113,6 +140,14 @@
       "mediane_portee": null
     },
     "ANECDOTE": {
+      "cohortes_age": {
+        "2_14j": {
+          "effectif": 1,
+          "mediane_portee": null,
+          "effectif_abonnements": 1,
+          "mediane_abonnements_par_portee": null
+        }
+      },
       "cta": "comment",
       "echantillon": 1,
       "preuve": "REGLE_EDITORIALE",
@@ -135,6 +170,7 @@
       "mediane_portee": null
     },
     "REEL": {
+      "cohortes_age": {},
       "cta": "share",
       "echantillon": 0,
       "preuve": "REGLE_EDITORIALE",
@@ -157,6 +193,7 @@
       "mediane_portee": null
     },
     "STORY": {
+      "cohortes_age": {},
       "cta": "comment",
       "echantillon": 0,
       "preuve": "REGLE_EDITORIALE",
@@ -259,6 +296,38 @@
       "video": 1,
       "curiosite": 1
     },
+    "comparaison_par_segment": {
+      "etat": "COUVERTURE_PARTIELLE",
+      "pages_comparables": 2,
+      "minimum_titres_par_page": 5,
+      "segments": {
+        "comics": {
+          "pages": 1,
+          "titres": 31,
+          "frequence_moyenne_par_page": {
+            "selection": 0.0323,
+            "analyse": 0.0,
+            "entretien": 0.1935,
+            "actualite": 0.129,
+            "video": 0.0323,
+            "curiosite": 0.0323
+          }
+        },
+        "manga": {
+          "pages": 1,
+          "titres": 6,
+          "frequence_moyenne_par_page": {
+            "selection": 0.1667,
+            "analyse": 0.0,
+            "entretien": 0.0,
+            "actualite": 0.3333,
+            "video": 0.0,
+            "curiosite": 0.0
+          }
+        }
+      },
+      "limite": "Fréquences de mots dans les titres, non mesures de performance ou de demande."
+    },
     "limites": "Pages éditoriales publiques, pas de statistiques privées, pas de prétention à mesurer la performance Instagram des concurrents.",
     "positionnement": "Découvrir, comprendre et choisir ses lectures BD, manga et comics. Des faits sourcés, des classements avec périmètre exact et des récits courts originaux.",
     "pistes": [
@@ -287,100 +356,100 @@
         "en_cours": 0,
         "etat": "OK",
         "resultat": "success",
-        "age_heures": 16.7,
+        "age_heures": 16.8,
         "run_id": 46126197139,
         "dernier_succes_id": 46126197139,
-        "dernier_succes_age_heures": 16.7,
+        "dernier_succes_age_heures": 16.8,
         "echecs_recents": 2
       },
       "anecdotes_bd_phototheque.yml": {
         "en_cours": 0,
         "etat": "OK",
         "resultat": "success",
-        "age_heures": 19.5,
+        "age_heures": 19.7,
         "run_id": 46113068824,
         "dernier_succes_id": 46113068824,
-        "dernier_succes_age_heures": 19.5,
+        "dernier_succes_age_heures": 19.7,
         "echecs_recents": 1
       },
       "stories_illyadera.yml": {
         "en_cours": 0,
         "etat": "OK",
         "resultat": "success",
-        "age_heures": 6.3,
+        "age_heures": 6.4,
         "run_id": 46178514070,
         "dernier_succes_id": 46178514070,
-        "dernier_succes_age_heures": 6.3,
+        "dernier_succes_age_heures": 6.4,
         "echecs_recents": 0
       },
       "reels_illyadera.yml": {
         "en_cours": 0,
         "etat": "OK",
         "resultat": "success",
-        "age_heures": 8.7,
+        "age_heures": 8.8,
         "run_id": 46165585650,
         "dernier_succes_id": 46165585650,
-        "dernier_succes_age_heures": 8.7,
+        "dernier_succes_age_heures": 8.8,
         "echecs_recents": 0
       },
       "audit_buffer_lecture_seule.yml": {
         "en_cours": 0,
         "etat": "OK",
         "resultat": "success",
-        "age_heures": 4.4,
+        "age_heures": 4.5,
         "run_id": 46188449733,
         "dernier_succes_id": 46188449733,
-        "dernier_succes_age_heures": 4.4,
+        "dernier_succes_age_heures": 4.5,
         "echecs_recents": 0
       },
       "manga_top7_collecte.yml": {
         "en_cours": 0,
         "etat": "A_CONTROLER",
         "resultat": "failure",
-        "age_heures": 15.2,
+        "age_heures": 15.3,
         "run_id": 46133010084,
         "dernier_succes_id": 46055014736,
-        "dernier_succes_age_heures": 30.0,
+        "dernier_succes_age_heures": 30.1,
         "echecs_recents": 1
       },
       "hebdomadaire.yml": {
         "en_cours": 0,
         "etat": "OK",
         "resultat": "success",
-        "age_heures": 15.0,
+        "age_heures": 15.1,
         "run_id": 46134265015,
         "dernier_succes_id": 46134265015,
-        "dernier_succes_age_heures": 15.0,
+        "dernier_succes_age_heures": 15.1,
         "echecs_recents": 4
       },
       "comics_top7_auto.yml": {
         "en_cours": 0,
         "etat": "A_CONTROLER",
         "resultat": "failure",
-        "age_heures": 58.6,
+        "age_heures": 58.8,
         "run_id": 45840432816,
         "dernier_succes_id": 45785427210,
-        "dernier_succes_age_heures": 64.5,
+        "dernier_succes_age_heures": 64.6,
         "echecs_recents": 2
       },
       "actus_9e_art.yml": {
         "en_cours": 0,
         "etat": "OK",
         "resultat": "success",
-        "age_heures": 23.5,
+        "age_heures": 23.7,
         "run_id": 46094217709,
         "dernier_succes_id": 46094217709,
-        "dernier_succes_age_heures": 23.5,
+        "dernier_succes_age_heures": 23.7,
         "echecs_recents": 0
       },
       "audit_manga_sources.yml": {
         "en_cours": 0,
         "etat": "OK",
         "resultat": "success",
-        "age_heures": 28.0,
+        "age_heures": 28.1,
         "run_id": 46068876237,
         "dernier_succes_id": 46068876237,
-        "dernier_succes_age_heures": 28.0,
+        "dernier_succes_age_heures": 28.1,
         "echecs_recents": 0
       }
     },
