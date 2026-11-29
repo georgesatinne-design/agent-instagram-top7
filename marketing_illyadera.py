@@ -143,9 +143,13 @@ def collect(buffer):
 def main():
     from anecdotes_auto.buffer import Buffer
     now=dt.datetime.now(dt.timezone.utc)
-    try:result=summarize(collect(Buffer()),now)
+    from suivi_diffusion import audit_sent_tops
+    try:
+        sent=collect(Buffer());result=summarize(sent,now)
+        result['diffusion_tops']=audit_sent_tops(ROOT,sent,now)
     except Exception as exc:
         result=summarize([],now);result['status']='ACCES_METRIQUES_NON_CONFIRME';result['cause']=type(exc).__name__
+        result['diffusion_tops']={'etat':'LECTURE_NON_CONFIRMEE'}
     from marketing_veille import collect_watch
     from pilotage_illyadera import health
     result['veille']=collect_watch()

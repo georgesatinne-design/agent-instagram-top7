@@ -9,7 +9,9 @@ on:
     # ActuaLitté/Edistat publie le vendredi ; secours samedi/lundi/mardi.
     - cron: '17 13,19 * * 5'
       timezone: 'Europe/Paris'
-    - cron: '17 10 * * 1,6'
+    - cron: '17 10 * * 1,6,0'
+      timezone: 'Europe/Paris'
+    - cron: '17 13 * * 1,2'
       timezone: 'Europe/Paris'
     - cron: '17 10,15 * * 2'
       timezone: 'Europe/Paris'

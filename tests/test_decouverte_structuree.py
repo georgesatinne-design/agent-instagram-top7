@@ -34,7 +34,13 @@ class DiscoveryTests(unittest.TestCase):
     def test_reserve_suffisante_sans_requete(self):
         with tempfile.TemporaryDirectory() as td:
             root=Path(td);state=root/'state';state.mkdir()
-            write(root/'banque_initiale.json',{'faits':[{'id':str(i)} for i in range(30)]})
+            # La banque historique ne suffit plus à déclarer la réserve nouvelle pleine.
+            facts=[]
+            for i in range(30):
+                f=fact_from_row(row(),HTML,NOW);f['id']=f'archive-test-{i:03d}'
+                f['preuves_independantes']=[{'url':f['url_source'],'page_sha256':'a'*64,'assertions_sha256':'b'*64},{'url':'https://www.bnf.fr/test','page_sha256':'c'*64,'assertions_sha256':'d'*64}]
+                facts.append(f)
+            write(state/'decouvertes.json',{'faits':facts})
             class NoNetwork:
                 def get(self,*a,**k):raise AssertionError('Réseau inutile')
             result=enrich(root=root,state=state,now=NOW,session=NoNetwork())
