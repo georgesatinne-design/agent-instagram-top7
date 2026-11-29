@@ -11,3 +11,12 @@ class CoordinationTests(unittest.TestCase):
                 self.assertIn('cache-dependency-path: requirements.txt',src)
                 self.assertIn('python -m journal_publication',src)
                 self.assertNotIn('git push origin HEAD:main',src)
+
+    def test_queue_extended_on_all_shared_workflows(self):
+        paths=list((ROOT/'.github/workflows').glob('*.yml'))
+        shared=[p for p in paths if 'group: illyadera-buffer-operations' in p.read_text()]
+        self.assertEqual(len(shared),11)
+        for p in shared:
+            with self.subTest(workflow=p.name):
+                self.assertIn('queue: max',p.read_text())
+                self.assertIn('cancel-in-progress: false',p.read_text())

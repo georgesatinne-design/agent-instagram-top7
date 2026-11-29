@@ -1,0 +1,6 @@
+# Audit des incidents — 29 novembre 2026
+- Manga run 46133010084 : rejet du décalage de date des sources. Correctifs de collecte et de score déjà fusionnés ; exécution réelle à confirmer.
+- Comics run 45840432816 : module illiyadera_queue mal orthographié. Le workflow actuel utilise comics_deployer_periodique send --arbitrate ; aucune réservation si aucune édition prête. Exécution réelle à confirmer.
+- Renouvellement run 46215287014 : tentative de traiter le 28 novembre après son échéance. Les créneaux échus sont maintenant exclus de prepare, send et du bilan des restants, sans modifier le registre ni prétendre à une publication.
+- Quatre runs annulés lors de la fusion #13 malgré cancel-in-progress:false. GitHub permet queue:max depuis mai 2026 : jusqu'à 100 exécutions en attente, sans relâcher le verrou partagé. Les onze workflows concernés sont configurés de façon homogène. Source officielle https://github.blog/changelog/2026-05-07-github-actions-concurrency-groups-now-allow-larger-queues/. Au-delà de la limite ou lors d'une annulation externe, des runs peuvent toujours être annulés. Ne garantit pas les heures de publication.
+- Tests hors production : expiration et invariants de la file. Pas de réexécution des anciens runs car ils peuvent réutiliser un ancien commit. Les exécutions réelles sur main restent à confirmer.

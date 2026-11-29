@@ -19,6 +19,7 @@ permissions:
 concurrency:
   group: illyadera-buffer-operations
   cancel-in-progress: false
+  queue: max
 
 jobs:
   manga:
