@@ -14,6 +14,7 @@ from comics_score_periodique import calculer
 from comics_visual_periodique import render
 from sources.couvertures import cover_path,search_google_books,meme_livre
 from illyadera_covers import resolve_cover
+from media_integrite import valid_cover,save_png
 
 VERSION='comics_top5_top7_2026_v1'
 
@@ -49,11 +50,8 @@ def update_evolution(data,previous):
 def _download_one(book,folder,*,getter=requests.get,searcher=search_google_books):
     folder=Path(folder);folder.mkdir(parents=True,exist_ok=True)
     path=cover_path(folder,book['titre'])
-    if path.exists():
-        try:
-            with Image.open(path) as im:
-                if im.width>=180 and im.height>=250:return {'rang':book['rang'],'ok':True,'origine':'cache_local'}
-        except OSError:path.unlink(missing_ok=True)
+    if valid_cover(path,max_pixels=16_000_000):
+        return {'rang':book['rang'],'ok':True,'origine':'cache_local'}
     url=book.get('couverture_candidate_url') or ''
     urls=[]
     if image_url(url,url) and meme_livre(book['titre'],book.get('couverture_reference',book['titre'])):
@@ -71,9 +69,9 @@ def _download_one(book,folder,*,getter=requests.get,searcher=search_google_books
             if dest.scheme!='https' or dest.hostname not in allowed:continue
             if len(r.content)>4_000_000:continue
             if not r.headers.get('Content-Type','').lower().startswith('image/'):continue
-            im=Image.open(io.BytesIO(r.content));im.load()
-            if im.width<180 or im.height<250 or im.width*im.height>16_000_000:continue
-            im.convert('RGB').save(path,optimize=True)
+            with Image.open(io.BytesIO(r.content)) as im:
+                if im.width<180 or im.height<250 or im.width*im.height>16_000_000:continue
+                save_png(im,path)
             return {'rang':book['rang'],'ok':True,'origine':url}
         except (requests.RequestException,OSError,ValueError):continue
     # Dernière chance: une couverture de catalogue avec titre et édition conformes.
@@ -86,10 +84,10 @@ def _download_one(book,folder,*,getter=requests.get,searcher=search_google_books
                 r=getter(url,headers=HEADERS,timeout=22,allow_redirects=True);r.raise_for_status()
                 dest=urlparse(getattr(r,'url',url))
                 if dest.scheme=='https' and dest.hostname in allowed and len(r.content)<4_000_000 and r.headers.get('Content-Type','').lower().startswith('image/'):
-                    im=Image.open(io.BytesIO(r.content));im.load()
-                    if im.width>=180 and im.height>=250 and im.width*im.height<=16_000_000:
-                        im.convert('RGB').save(path,optimize=True)
-                        return {'rang':book['rang'],'ok':True,'origine':url}
+                    with Image.open(io.BytesIO(r.content)) as im:
+                        if im.width>=180 and im.height>=250 and im.width*im.height<=16_000_000:
+                            save_png(im,path)
+                            return {'rang':book['rang'],'ok':True,'origine':url}
             except (requests.RequestException,OSError,ValueError):pass
     if os.environ.get('ILLYADERA_MULTI_COVER_ON')=='1':
         extra=resolve_cover(book,folder)

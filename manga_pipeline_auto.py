@@ -21,6 +21,7 @@ from manga_qualite import auditer,read_cache,write_json
 from manga_score_publication import evaluer
 from sources.couvertures import download_cover,search_google_books,cover_path, GOOGLE_API
 from illyadera_covers import resolve_cover
+from media_integrite import valid_cover,save_png
 from visual_top7 import render_top7
 
 ROOT=Path(__file__).resolve().parent
@@ -42,11 +43,10 @@ def _cover_openlibrary(book:dict, folder:Path, *, getter=requests.get) -> tuple[
             return False,'Hôte de couverture non autorisé'
         if not r.headers.get('Content-Type','').startswith('image/') or len(r.content)>3_500_000:
             return False,'Réponse Open Library non image ou trop lourde'
-        im=Image.open(io.BytesIO(r.content));im.load()
-        if im.width<180 or im.height<250 or im.height/im.width<1.16 or im.height/im.width>2.25:
-            return False,'Couverture Open Library non portrait / trop petite'
-        dest=cover_path(folder,book['titre']);dest.parent.mkdir(parents=True,exist_ok=True)
-        im.convert('RGB').save(dest,format='PNG')
+        with Image.open(io.BytesIO(r.content)) as im:
+            if im.width<180 or im.height<250 or im.width*im.height>17_000_000 or im.height/im.width<1.16 or im.height/im.width>2.25:
+                return False,'Couverture Open Library non portrait / trop petite ou trop grande'
+            save_png(im,cover_path(folder,book['titre']))
         return True,url
     except (requests.RequestException,ValueError,OSError):
         return False,'Couverture ISBN absente d’Open Library'
@@ -58,7 +58,7 @@ def verifier_couvertures(data:dict, folder:Path, *, downloader=download_cover,
     checks=[]
     for row in data['titres']:
         target=cover_path(folder,row['titre'])
-        if target.is_file():
+        if valid_cover(target,max_pixels=17_000_000):
             checks.append({'rang':row['rang'],'ean':row.get('ean'), 'ok':True,'origine':'cache local'})
             continue
         selected={}

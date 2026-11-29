@@ -4,6 +4,7 @@ N'accepte jamais un tome contradictoire ou une correspondance ambigüe.
 Une couverture incertaine reste vide, et bloque automatiquement le brouillon Buffer.
 """
 from __future__ import annotations
+import datetime as dt
 import hashlib
 import io
 import re
@@ -13,6 +14,7 @@ import requests
 from bs4 import BeautifulSoup
 from PIL import Image
 from .collecte import norm
+from media_integrite import valid_cover, save_png
 
 ALLOWED_IMAGE_HOSTS={
     'cdn.bede.fr', 'media.hachette.fr', 'static.fnac-static.com',
@@ -20,13 +22,20 @@ ALLOWED_IMAGE_HOSTS={
     'books.google.co.uk', 'books.google.de', 'books.googleusercontent.fr',
 }
 GOOGLE_API='https://www.googleapis.com/books/v1/volumes'
-BEDE_CATALOG_PAGES=(
-    'https://www.bede.fr/meilleures-ventes',
-    'https://www.bede.fr/meilleures-bd-2026',
-    'https://www.bede.fr/nouveautes-bd',
-    'https://www.bede.fr/sorties-bd-novembre-2026',
-    'https://www.bede.fr/sorties-bd-2026',
-)
+def bede_catalog_pages(today=None):
+    from zoneinfo import ZoneInfo
+    today=today or dt.datetime.now(ZoneInfo('Europe/Paris')).date()
+    month=('janvier','fevrier','mars','avril','mai','juin','juillet','aout','septembre','octobre','novembre','decembre')[today.month-1]
+    year=today.year
+    return (
+        'https://www.bede.fr/meilleures-ventes',
+        f'https://www.bede.fr/meilleures-bd-{year}',
+        'https://www.bede.fr/nouveautes-bd',
+        f'https://www.bede.fr/sorties-bd-{month}-{year}',
+        f'https://www.bede.fr/sorties-bd-{year}',
+    )
+
+BEDE_CATALOG_PAGES=bede_catalog_pages()
 STOPWORDS={
     'le','la','les','l','de','des','du','d','et','en','un','une','au','aux','a','par',
     'bd','manga','comics','tome','t','volume','vol','edition','editions','originale',
@@ -72,18 +81,19 @@ def lookup_bede(titres,index):
 def match_catalog(titres,candidates):
     selected={}
     for book in titres:
-        ranked=[]
+        ranked=[];seen=set()
         for cand in candidates:
             ref=cand.get('alt') or cand.get('titre') or cand.get('reference') or ''
             url=cand.get('couverture_url') or cand.get('url') or ''
-            if not url or not ref:continue
+            if not url or not ref or (ref,url) in seen:continue
+            seen.add((ref,url))
             score=title_score(book['titre'],ref)
             if score>=0.78:ranked.append((score,ref,url))
         ranked.sort(key=lambda x:x[0],reverse=True)
         if not ranked:continue
         top=ranked[0]
         # Si deux couvertures peuvent représenter des éditions différentes, aucune sélection automatique.
-        if len(ranked)>1 and ranked[1][2]!=top[2] and ranked[1][0]>=top[0]-0.08:
+        if any(other[2]!=top[2] and other[0]>=top[0]-0.08 for other in ranked[1:]):
             continue
         selected[book['rang']]={'url':top[2],'reference':top[1]}
     return selected
@@ -107,7 +117,9 @@ def search_bede_catalog(titres,*,fetcher=None,index=None):
     fetcher=fetcher or fetch
     candidates=list((index or {}).get('classement_general',[]));errors=[]
     matched=match_catalog(titres,candidates)
-    for page in BEDE_CATALOG_PAGES:
+    pages=bede_catalog_pages()
+    for page in pages:
+        if index and page==pages[0]:continue
         if len(matched)==len(titres):break
         try:
             candidates.extend(parse_catalogue_images(fetcher(page),page))
@@ -151,7 +163,7 @@ def download_cover(book,found,directory,*,getter=requests.get):
     if not meme_livre(book['titre'],item['reference']):
         return False,'Correspondance titre/tome rejetée'
     path=cover_path(directory,book['titre'])
-    if path.exists():return True,'Cache local vérifié'
+    if valid_cover(path,max_pixels=15_000_000):return True,'Cache local vérifié'
     try:
         r=getter(url,headers={'User-Agent':'Mozilla/5.0'},timeout=18)
         r.raise_for_status()
@@ -161,11 +173,10 @@ def download_cover(book,found,directory,*,getter=requests.get):
         if len(r.content)>3_500_000:return False,'Image trop lourde'
         if not r.headers.get('Content-Type','').lower().startswith('image/'):
             return False,'Contenu non image'
-        im=Image.open(io.BytesIO(r.content));im.load()
-        if im.width<180 or im.height<250:return False,'Couverture trop petite pour un post lisible'
-        if im.width*im.height>15_000_000:return False,'Image trop grande'
-        directory=Path(directory);directory.mkdir(parents=True,exist_ok=True)
-        im.convert('RGB').save(path,optimize=True)
+        with Image.open(io.BytesIO(r.content)) as im:
+            if im.width<180 or im.height<250:return False,'Couverture trop petite pour un post lisible'
+            if im.width*im.height>15_000_000:return False,'Image trop grande'
+            save_png(im,path)
         return True,url
     except Exception as exc:
         return False,f'Échec du téléchargement : {str(exc)[:95]}'

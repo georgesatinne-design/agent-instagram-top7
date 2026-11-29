@@ -13,6 +13,7 @@ from urllib.parse import urlparse
 import requests
 from PIL import Image, ImageOps, UnidentifiedImageError
 from .catalogue import ROOT, STATE, read, write
+from media_integrite import atomic_bytes, read_photo_cache
 
 API='https://commons.wikimedia.org/w/api.php'
 UA='AnecdotesBD-verification/5.0 (images authentiques, license audit; GitHub public workflow)'
@@ -184,14 +185,10 @@ def resolve(fact,*,session=None,cache=None):
             key=hashlib.sha256(titre.encode('utf8')).hexdigest()[:22]
             dest=cache/(key+'.jpg');meta_path=cache/(key+'.json')
             try:
-                if dest.exists() and meta_path.exists():
-                    meta=read(meta_path,{})
-                    if not (meta.get('titre_commons')==titre and meta.get('licence') and
-                           meta.get('sha256')==hashlib.sha256(dest.read_bytes()).hexdigest()):
-                        raise PhotosIndisponibles('Cache photo sans preuve intacte')
-                else:
+                meta=read_photo_cache(dest,meta_path,expected_title=titre)
+                if meta is None:
                     blob,meta=_fetch_file(session,titre,candidate)
-                    dest.write_bytes(blob);write(meta_path,meta)
+                    atomic_bytes(dest,blob);write(meta_path,meta)
                 family=candidate.get('famille_source') or titre
                 fingerprint=_phash(dest)
                 if family in used_origins or any((fingerprint^h).bit_count()<=4 for h in used_hashes):
