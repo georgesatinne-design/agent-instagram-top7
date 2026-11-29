@@ -100,3 +100,5 @@ jobs:
           path: sorties/comics_periodique/
           retention-days: 1
           if-no-files-found: warn
+
+# V6 : découverte élargie des palmarès, dates et rangs contrôlés.

@@ -67,14 +67,17 @@ def explicit_relation(html,subject,target,creator,prop):
     def anchor(x):return r'(?<!\w)'+re.escape(x)+r'(?!\w)'
     # Short exact positive relations only. No inference from approximate mentions.
     verbs={'P138':r"(?:was named after|is named after|takes its name from|tire son nom de|doit son nom a|a ete nomme d'apres)",
-           'P144':r"(?:was based on|is based on|is an adaptation of|adapte|est une adaptation de|est inspire de|est inspiree de)"}
+           'P144':r"(?:was based on|is based on|is an adaptation of|adapte|est une adaptation de)"}
     if prop not in verbs:return None
     relation=re.compile(anchor(a)+r'\s+'+verbs[prop]+r'\s+(?:the\s+|le\s+|la\s+)?'+anchor(b))
     # The creator must be explicit, not simply present on the same page.
     creation=re.compile(anchor(a)+r'\s+(?:was created by|was written by|created by|written by|a ete cree par|a ete creee par|est signe par|est signee par)\s+'+anchor(c))
     inverse=re.compile(anchor(c)+r'\s+(?:created|wrote|a cree|a ecrit)\s+'+anchor(a))
-    evidence=[s for s in sentences if relation.search(s) and not re.search(r'\b(?:not|never|perhaps|possibly|supposedly|rumor|rumeur|peut-etre|probablement|hypothese)\b',s)]
-    creators=[s for s in sentences if creation.search(s) or inverse.search(s)]
+    uncertain=re.compile(r"\b(?:not|never|perhaps|possibly|supposedly|allegedly|rumor|rumeur|peut-etre|probablement|hypothese|jamais|aurait|serait|contrairement|incorrect|faux|mythe|legende|nie|dementi)\b|\bn[' ]|\bne\s|\bpas\b|\?")
+    relevant=[s for s in sentences if anchor(a) and re.search(anchor(a),s) and (re.search(anchor(b),s) or re.search(anchor(c),s))]
+    if any(uncertain.search(s) for s in relevant):return None
+    evidence=[s for s in relevant if relation.search(s)]
+    creators=[s for s in relevant if creation.search(s) or inverse.search(s)]
     if not evidence or not creators:return None
     return hashlib.sha256((evidence[0]+'|'+creators[0]).encode()).hexdigest()
 
@@ -155,7 +158,8 @@ def enrich(*,session=None,now=None,root=None,state=None,fetch_html=None):
         if not isinstance(rows,list):raise ValueError('Résultat non structuré')
     except (requests.RequestException,ValueError,KeyError,TypeError):
         result['statut']='INDEX_INDISPONIBLE';write(cursor_path,result);return result
-    cache={};seen={(fold(f.get('fait','')),fold(f.get('contexte',''))) for f in [*seed,*existing.values()]}
+    # Les pistes non corroborées restent hors de la banque publiable.
+    pending={};cache={};seen={(fold(f.get('fait','')),fold(f.get('contexte',''))) for f in [*seed,*existing.values()]}
     consumed=0
     for row in rows[:60]:
         if result['nouveaux']>=MAX_FACTS:break
@@ -174,6 +178,12 @@ def enrich(*,session=None,now=None,root=None,state=None,fetch_html=None):
         if not fact or fact['id'] in existing:continue
         key=(fold(fact['fait']),fold(fact['contexte']))
         if key in seen:continue
+        pending.setdefault(fact['id'],[]).append(fact)
+        sources=pending[fact['id']]
+        independent=next((f for f in sources if urlparse(f['url_source']).hostname.removeprefix('www.')!=urlparse(fact['url_source']).hostname.removeprefix('www.') and f['fait']==fact['fait'] and f['contexte']==fact['contexte']),None)
+        if independent is None:continue
+        fact['preuves_independantes']=[{'url':f['url_source'],'page_sha256':f['empreinte_page_sha256'],'assertions_sha256':f['preuve_structuree']['empreinte_assertions']} for f in (fact,independent)]
+        fact['controle_editorial']='DEUX_SOURCES_INDEPENDANTES'
         existing[fact['id']]=fact;seen.add(key);result['nouveaux']+=1
     # Ne pas sauter les lignes non examinées lorsque le budget de pages est atteint.
     result['offset_suivant']=(offset+consumed)%600 if consumed<len(rows) or len(rows)>=60 else 0

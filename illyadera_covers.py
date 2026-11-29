@@ -31,7 +31,15 @@ SAFE_IMAGE_HOSTS = {
     'www.dargaud.com', 'www.dupuis.com', 'www.urban-comics.com', 'www.editions-delcourt.fr',
 }
 USER_AGENT = 'Illyadera-CoverResearch/1.0 (metadata cross-check; modest requests)'
-OFFICIAL_PUBLISHERS = {'www.dargaud.com','www.dupuis.com','www.urban-comics.com','www.editions-delcourt.fr'}
+OFFICIAL_PUBLISHERS = {'www.dargaud.com','www.dupuis.com','www.urban-comics.com','www.editions-delcourt.fr',
+    'www.michel-lafon.fr','ki-oon.com','www.ki-oon.com','www.nobi-nobi.fr','www.hachette.fr'}
+SAFE_IMAGE_HOSTS.update(OFFICIAL_PUBLISHERS)
+# Fiches officielles vérifiées par EAN, non des URL d'images supposées.
+PUBLISHER_PAGES={
+    '9782749958200': 'https://www.michel-lafon.fr/books/instinct---tome-3',
+    '9791032723531': 'https://ki-oon.com/9791032723531-les-carnets-de-l-apothicaire-edition-simple-volume-17',
+    '9782384967643': 'https://www.nobi-nobi.fr/livre/minecraft-le-manga-officiel-voyage-au-bout-du-monde-t11-9782384967643/',
+}
 
 
 def isbn13(book):
@@ -97,10 +105,54 @@ def _save_image(response, target):
         return {'width':image.width,'height':image.height,'sha256':hashlib.sha256(raw).hexdigest()}
 
 
+def publisher_candidates(book,get):
+    """Fiche exacte, titre, tome et EAN, puis image produit structurée."""
+    ean=isbn13(book);title=book.get('titre') or book.get('title') or ''
+    page=PUBLISHER_PAGES.get(ean) or book.get('publisher_url') or ''
+    parsed=urlparse(page)
+    if not ean or parsed.scheme!='https' or parsed.hostname not in OFFICIAL_PUBLISHERS:return
+    try:
+        response=_get(get,page)
+        if urlparse(response.url).hostname not in OFFICIAL_PUBLISHERS or len(response.content)>2_000_000:return
+        soup=BeautifulSoup(response.content,'html.parser')
+        h=soup.find('h1')
+        heading=h.get_text(' ',strip=True) if h else ''
+        if not title_agrees(title,heading) or (_tome(title) is not None and _tome(title)!=_tome(heading)):return
+        main=soup.find('main') or soup
+        if not re.search(r'(?<!\d)'+ean+r'(?!\d)',main.get_text(' ',strip=True)):return
+        # Si un produit structuré est disponible, l'image doit appartenir à cet EAN.
+        candidates=[]
+        def visit(obj):
+            if isinstance(obj,list):
+                for x in obj:visit(x)
+            elif isinstance(obj,dict):
+                identifiers=[str(obj.get(k,'')) for k in ('isbn','gtin13','gtin','sku')]
+                if ean in identifiers:
+                    image=obj.get('image')
+                    for x in image if isinstance(image,list) else [image]:
+                        if isinstance(x,dict):x=x.get('url') or x.get('contentUrl')
+                        if isinstance(x,str):candidates.append(x)
+                if '@graph' in obj:visit(obj['@graph'])
+        for script in soup.find_all('script',type='application/ld+json'):
+            try:visit(json.loads(script.string or script.get_text()))
+            except (ValueError,TypeError):continue
+        # Une image OpenGraph sur une fiche mono-produit, avec son titre exact.
+        ogtitle=soup.find('meta',property='og:title')
+        ogimage=soup.find('meta',property='og:image')
+        if ogtitle and ogimage and title_agrees(title,ogtitle.get('content','')) and _tome(title)==_tome(ogtitle.get('content','')):
+            candidates.append(ogimage.get('content',''))
+        for raw in dict.fromkeys(candidates):
+            url=urljoin(response.url,raw)
+            if _safe(url):
+                yield ('Editeur officiel — EAN et tome vérifiés',url,{'ean':ean,'reference':heading,'page':page})
+    except (requests.RequestException,ValueError,TypeError,AttributeError):return
+
 def _candidates(book,get):
     """Renvoie (fournisseur, url, preuve). Google vérifie le n° d'édition."""
     ean=isbn13(book)
     title=book.get('titre') or book.get('title') or ''
+    if ean and (ean in PUBLISHER_PAGES or book.get('publisher_url')):
+        yield from publisher_candidates(book,get)
     if ean:
         # Vérification bibliographique avant même de demander une image à Open Library.
         try:

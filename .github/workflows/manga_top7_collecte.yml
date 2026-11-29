@@ -211,3 +211,5 @@ jobs:
           path: sorties/manga_production/
           if-no-files-found: warn
           retention-days: 1
+
+# V6 : reprise ciblée des couvertures officielles par EAN.

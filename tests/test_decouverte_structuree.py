@@ -51,7 +51,7 @@ class DiscoveryTests(unittest.TestCase):
                 def get(self,*a,**k):calls.append('index');return Response()
             def get_html(*a):calls.append('archive');return HTML
             result=enrich(root=root,state=state,now=NOW,session=Session(),fetch_html=get_html)
-            self.assertEqual(result['nouveaux'],1)
+            self.assertEqual(result['nouveaux'],0)
             self.assertEqual(calls,['index','archive'])
             enrich(root=root,state=state,now=NOW,session=Session(),fetch_html=get_html)
             self.assertEqual(calls,['index','archive'])
