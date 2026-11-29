@@ -192,7 +192,7 @@
   "2026-12-09": {
     "fact_id": "yellowkid-guerre-journaux",
     "sujet": "yellowkid",
-    "etat": "PROGRAMME",
+    "etat": "LIBERATION_EN_COURS",
     "date": "2026-12-09",
     "due_at": "2026-12-09T17:00:00.000Z",
     "dossier": "public_media/anecdotes_bd/2026-12-09/yellowkid-guerre-journaux_297ae6c22ad20481ce",
@@ -211,7 +211,14 @@
     "id_buffer": "6b080d9ab56cc066e5bdbba3",
     "ancien_fact_id": "bruxelles-textile",
     "version_visuelle": "BD_STORY_PHOTOS_V7_MULTI_SOURCES_2026_11_9E_ART",
-    "date_confirmation": "2026-11-26T17:06:23.500576+00:00"
+    "date_confirmation": "2026-11-26T17:06:23.500576+00:00",
+    "intention_liberation": {
+      "id_buffer": "6b080d9ab56cc066e5bdbba3",
+      "due_at": "2026-12-09T17:00:00.000Z",
+      "priorite": "REMPLISSAGE",
+      "cible": "2026-12-04",
+      "date_utc": "2026-11-29T15:28:42.250053+00:00"
+    }
   },
   "2026-12-12": {
     "fact_id": "lucky-luke-goscinny",
