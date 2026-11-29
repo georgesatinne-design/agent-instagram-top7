@@ -310,5 +310,45 @@
     "date_liberation_utc": "2026-11-29T12:53:26.531075+00:00",
     "raison_liberation": "Priorité COMICS_HEBDO pour 2026-12-03",
     "ancien_id_buffer": "6b0be3b9c7ca1e95efb87165"
+  },
+  "2026-12-04": {
+    "fact_id": "fenouillard-feuilleton",
+    "sujet": "fenouillard",
+    "etat": "EN_ATTENTE",
+    "date": "2026-12-04",
+    "due_at": "2026-12-04T16:00:00.000Z",
+    "dossier": "public_media/anecdotes_bd/2026-12-04/fenouillard-feuilleton_17b75910b6d1358e97",
+    "base_url": "https://raw.githubusercontent.com/georgesatinne-design/agent-instagram-top7/main/public_media/anecdotes_bd/2026-12-04/fenouillard-feuilleton_17b75910b6d1358e97/",
+    "images": [
+      "01_anecdote.png",
+      "02_anecdote.png",
+      "03_anecdote.png",
+      "04_anecdote.png",
+      "05_anecdote.png"
+    ],
+    "revision": "17b75910b6d1358e97",
+    "date_preparation": "2026-11-29T15:28:22.529723+00:00",
+    "texte_public": "📚 ANECDOTE DU 9e ART — LE SAVAIS-TU ?\n\nUne famille de BD née dans un journal pour enfants\n\nChristophe fait vivre les aventures de la Famille Fenouillard en feuilleton à partir de 1889.\n\nLes personnages apparaissent d'abord dans le Journal de la jeunesse, puis dans Le Petit Français illustré.\n\nLes aventures de cette famille sont dessinées et écrites entre 1889 et 1893, bien avant la BD franco-belge moderne.\n\nÀ quel passionné du 9e art raconterais-tu cette histoire ? 👇\n\n#BandeDessinee #BD #9eArt #PassionBD",
+    "empreinte_fait": "d6cfdf85a18df97d7e"
+  },
+  "2026-12-08": {
+    "fact_id": "hogarth-heritage-huit-images",
+    "sujet": "hogarth",
+    "etat": "EN_ATTENTE",
+    "date": "2026-12-08",
+    "due_at": "2026-12-08T17:00:00.000Z",
+    "dossier": "public_media/anecdotes_bd/2026-12-08/hogarth-heritage-huit-images_ab54be4747320060fa",
+    "base_url": "https://raw.githubusercontent.com/georgesatinne-design/agent-instagram-top7/main/public_media/anecdotes_bd/2026-12-08/hogarth-heritage-huit-images_ab54be4747320060fa/",
+    "images": [
+      "01_anecdote.png",
+      "02_anecdote.png",
+      "03_anecdote.png",
+      "04_anecdote.png",
+      "05_anecdote.png"
+    ],
+    "revision": "ab54be4747320060fa",
+    "date_preparation": "2026-11-29T15:28:22.529723+00:00",
+    "texte_public": "📚 ANECDOTE DU 9e ART — LE SAVAIS-TU ?\n\nUn héritage, huit images… et une fortune qui disparaît ?\n\nDans A Rake’s Progress, William Hogarth raconte en huit tableaux le destin de Tom Rakewell, un jeune héritier.\n\nTom reçoit la fortune de son père et la dilapide. Chaque scène montre une nouvelle étape de sa chute, avec des détails qui relient les épisodes.\n\nLa dernière scène le montre interné à Bedlam. Les gravures de cette série transmettent aussi ce récit en images successives.\n\nÀ quel passionné du 9e art raconterais-tu cette histoire ? 👇\n\n#BandeDessinee #BD #9eArt #PassionBD",
+    "empreinte_fait": "4ab64be968779bd2e9"
   }
 }

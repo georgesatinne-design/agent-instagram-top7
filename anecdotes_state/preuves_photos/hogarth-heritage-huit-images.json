@@ -1,0 +1,55 @@
+{
+  "photos": [
+    {
+      "titre_commons": "A Rake's Progress, Plate 1",
+      "url_commons": "https://www.metmuseum.org/art/collection/search/401576",
+      "image_url": "https://images.metmuseum.org/CRDImages/dp/web-large/DP827003.jpg",
+      "licence": "Domaine public — Met Open Access (CC0)",
+      "auteur": "William Hogarth (1697–1764)",
+      "description": "A Rake's Progress, Plate 1",
+      "sha256": "33a325014e7022d7f04acb20f2ac5ef69f84826727af62c4b7977b77d6e51766",
+      "illustration_IA": false,
+      "page": 1,
+      "role": "A Rake's Progress, Plate 1",
+      "pertinence": "Archive de l’œuvre précisément citée dans le récit : A Rake's Progress, Plate 1",
+      "epoque": "historique",
+      "famille_source": "https://www.metmuseum.org/art/collection/search/401576",
+      "fact_id": "hogarth-heritage-huit-images",
+      "intention_editoriale": "Un héritage, huit images… et une fortune qui disparaît ?"
+    },
+    {
+      "titre_commons": "A Rake's Progress, Plate 2",
+      "url_commons": "https://www.metmuseum.org/art/collection/search/401573",
+      "image_url": "https://images.metmuseum.org/CRDImages/dp/web-large/DP826999.jpg",
+      "licence": "Domaine public — Met Open Access (CC0)",
+      "auteur": "William Hogarth (1697–1764)",
+      "description": "A Rake's Progress, Plate 2",
+      "sha256": "e4e90b321864ff9ae7439c400d4ca4b5a43b051cd1a8384c5fb3cbda9a9b7087",
+      "illustration_IA": false,
+      "page": 3,
+      "role": "A Rake's Progress, Plate 2",
+      "pertinence": "Archive de l’œuvre précisément citée dans le récit : A Rake's Progress, Plate 2",
+      "epoque": "historique",
+      "famille_source": "https://www.metmuseum.org/art/collection/search/401573",
+      "fact_id": "hogarth-heritage-huit-images",
+      "intention_editoriale": "Un héritage, huit images… et une fortune qui disparaît ?"
+    },
+    {
+      "titre_commons": "A Rake's Progress, Plate 8",
+      "url_commons": "https://www.metmuseum.org/art/collection/search/399561",
+      "image_url": "https://images.metmuseum.org/CRDImages/dp/web-large/DP825211.jpg",
+      "licence": "Domaine public — Met Open Access (CC0)",
+      "auteur": "William Hogarth (1697–1764)",
+      "description": "A Rake's Progress, Plate 8",
+      "sha256": "c9fe69434b771bd8985563dd0238376d55059e2b068136929336de6175f0c996",
+      "illustration_IA": false,
+      "page": 4,
+      "role": "A Rake's Progress, Plate 8",
+      "pertinence": "Archive de l’œuvre précisément citée dans le récit : A Rake's Progress, Plate 8",
+      "epoque": "historique",
+      "famille_source": "https://www.metmuseum.org/art/collection/search/399561",
+      "fact_id": "hogarth-heritage-huit-images",
+      "intention_editoriale": "Un héritage, huit images… et une fortune qui disparaît ?"
+    }
+  ]
+}

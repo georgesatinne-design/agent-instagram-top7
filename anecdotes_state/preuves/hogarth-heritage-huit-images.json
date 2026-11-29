@@ -1,0 +1,20 @@
+{
+  "id": "hogarth-heritage-huit-images",
+  "url_source": "https://collections.soane.org/object-p47",
+  "preuve_courte": "Musée Soane : huit tableaux, parcours de Tom Rakewell et dernière scène.",
+  "type_preuve": "SOURCE_PRIMAIRE_OFFICIELLE",
+  "controle_editorial": "RECOUPEMENT_DOCUMENTAIRE_MANUEL_2026-11-29",
+  "controle_date_utc": "2026-11-29",
+  "preuves_documentaires": [
+    {
+      "url": "https://collections.soane.org/object-p47",
+      "assertions": "Huit tableaux ; destin du fils d’un marchand ; dernière scène dans l’asile."
+    },
+    {
+      "url": "https://www.metmuseum.org/art/collection/search/399561",
+      "assertions": "A Rake’s Progress, huitième planche gravée par William Hogarth."
+    }
+  ],
+  "consultation_interne": "2026-11-29T15:28:22.529723+00:00",
+  "note": "Les sources ne sont jamais envoyées dans les images ou légendes."
+}
