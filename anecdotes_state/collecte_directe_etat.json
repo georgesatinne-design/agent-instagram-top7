@@ -1,0 +1,51 @@
+{
+  "visites": {
+    "https://www.institut-goscinny.org/bibliographie/asterix-dans-pilote/": {
+      "date": "2026-11-29T14:04:28.557231+00:00",
+      "erreur": false
+    },
+    "https://www.tintin.com/fr/herge": {
+      "date": "2026-11-29T14:04:28.557231+00:00",
+      "erreur": false
+    },
+    "https://schulzmuseum.org/timeline/": {
+      "date": "2026-11-29T14:04:28.557231+00:00",
+      "erreur": false
+    },
+    "https://tezukaosamu.net/en/": {
+      "date": "2026-11-29T14:04:28.557231+00:00",
+      "erreur": false
+    },
+    "https://www.loc.gov/exhibitions/comic-art/about-this-exhibition/": {
+      "date": "2026-11-29T14:04:28.557231+00:00",
+      "erreur": true
+    },
+    "https://www.bnf.fr/fr/pour-une-histoire-de-la-bande-dessinee": {
+      "date": "2026-11-29T14:04:28.557231+00:00",
+      "erreur": false
+    },
+    "https://www.citebd.org/": {
+      "date": "2026-11-29T14:04:28.557231+00:00",
+      "erreur": false
+    },
+    "https://www.cbbd.be/fr/": {
+      "date": "2026-11-29T14:04:28.557231+00:00",
+      "erreur": false
+    }
+  },
+  "liens": [
+    "https://www.institut-goscinny.org/geo-histoire-hors-serie-celebre-les-100-ans-de-goscinny/",
+    "https://www.institut-goscinny.org/retour-sur-la-ceremonie-dhommage-a-rene-goscinny-a-linstitut-de-france-et-remise-de-prix-rene-goscinny-pour-le-centieme-anniversaire-de-sa-naissance/",
+    "https://schulzmuseum.org/timeline/",
+    "https://schulzmuseum.org/visit/adult-tours/research-center-tour/",
+    "https://www.bnf.fr/fr/bnf-archives-et-manuscrits",
+    "https://www.bnf.fr/fr/les-archives-institutionnelles-de-la-bnf",
+    "https://www.bnf.fr/fr/comite-dhistoire-de-la-bnf",
+    "https://www.bnf.fr/fr/departement-philosophie-histoire-sciences-homme",
+    "https://www.bnf.fr/fr/histoire-de-la-bibliotheque-nationale-de-france",
+    "https://www.bnf.fr/fr/pour-une-histoire-de-la-bande-dessinee",
+    "https://www.bnf.fr/fr/utiliser-le-studio-de-creation-audiovisuelle",
+    "https://www.citebd.org/agenda/lgbtqomics-lettres-damour-la-bande-dessinee",
+    "https://www.citebd.org/agenda/visite-waou-guidee-distance-interactive-lhistoire-et-patrimoine-du-9e-art"
+  ]
+}

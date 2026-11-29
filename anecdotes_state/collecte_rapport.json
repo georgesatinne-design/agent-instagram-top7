@@ -2,6 +2,17 @@
   "mode": "PISTES_EDITORIALES",
   "pages_consultees": 9,
   "nouveaux_faits": 0,
+  "decouverte_directe": {
+    "etat": "TERMINE",
+    "nouveaux": 0,
+    "pages": 8,
+    "candidats": 0,
+    "reserve_initiale": 12,
+    "erreurs": [
+      "loc.gov: HTTPError"
+    ],
+    "pistes_a_recouper": 0
+  },
   "decouverte_structuree": {
     "jour": "2026-11-29",
     "tentative_utc": "2026-11-29T12:51:33.491171+00:00",
@@ -21,5 +32,5 @@
   "erreurs": [
     "www.loc.gov: HTTPError"
   ],
-  "controle_date_utc": "2026-11-29T13:14:54.304621+00:00"
+  "controle_date_utc": "2026-11-29T14:04:28.557231+00:00"
 }

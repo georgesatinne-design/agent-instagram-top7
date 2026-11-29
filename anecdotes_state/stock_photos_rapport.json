@@ -1,7 +1,9 @@
 {
-  "date": "2026-11-29T13:15:03.899797+00:00",
+  "date": "2026-11-29T14:04:42.712605+00:00",
   "fichiers_cache_purges": 0,
   "nouveaux_recoupes_editorialement": 12,
+  "nouveaux_decouverts_automatiquement": 0,
+  "nouveaux_automatiques_prets": 0,
   "nouveaux_recoupes_photos_pretes": 2,
   "nombre_en_banque": 23,
   "prets_en_stock": 3,
@@ -16,11 +18,6 @@
       "fait": "fenouillard-feuilleton",
       "statut": "PRET",
       "photos": 3
-    },
-    {
-      "fait": "peanuts-sept-journaux",
-      "statut": "INDISPONIBLE",
-      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour peanuts-sept-journaux (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour peanuts-sept-journaux: 1/3 photographies distinctes ; openverse p1: PhotosIndisponibles Origine image hors liste autorisée | p1: image pertinente introuvable | p3: image pertinente introuvable"
     },
     {
       "fait": "hogarth-heritage-huit-images",
