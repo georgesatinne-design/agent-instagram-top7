@@ -281,7 +281,7 @@
   "2026-12-03": {
     "fact_id": "fenouillard-feuilleton",
     "sujet": "fenouillard",
-    "etat": "LIBERATION_EN_COURS",
+    "etat": "LIBERE_POUR_COMICS_HEBDO",
     "date": "2026-12-03",
     "due_at": "2026-12-03T17:00:00.000Z",
     "dossier": "public_media/anecdotes_bd/2026-12-03/fenouillard-feuilleton_b061e14e08e1819b7b",
@@ -306,6 +306,9 @@
       "priorite": "COMICS_HEBDO",
       "cible": "2026-12-03",
       "date_utc": "2026-11-29T12:53:26.531075+00:00"
-    }
+    },
+    "date_liberation_utc": "2026-11-29T12:53:26.531075+00:00",
+    "raison_liberation": "Priorité COMICS_HEBDO pour 2026-12-03",
+    "ancien_id_buffer": "6b0be3b9c7ca1e95efb87165"
   }
 }
