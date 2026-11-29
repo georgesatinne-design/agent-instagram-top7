@@ -230,6 +230,20 @@
     ],
     "limite": "Comparaison prospective non randomisée; effet causal non démontré."
   },
+  "experience_anecdotes_maturite_14_28j": {
+    "indicateur": "partages_par_compte_touche",
+    "effectifs": {
+      "A": 0,
+      "B": 0
+    },
+    "choix": null,
+    "etat": "COLLECTE",
+    "maturite_jours": [
+      3,
+      56
+    ],
+    "limite": "Comparaison prospective non randomisée; effet causal non démontré."
+  },
   "calendrier": "INCHANGE",
   "notes": "Réels, stories et carrousels séparés. Mesures absentes non assimilées à zéro. Aucun chiffre individuel publié.",
   "veille": {
@@ -366,10 +380,10 @@
         "succes_en_retard": false,
         "etat": "OK",
         "resultat": "success",
-        "age_heures": 0.2,
+        "age_heures": 0.4,
         "run_id": 46216445998,
         "dernier_succes_id": 46216445998,
-        "dernier_succes_age_heures": 0.2,
+        "dernier_succes_age_heures": 0.4,
         "echecs_recents": 2,
         "cadence": "PLANIFIE"
       },
@@ -387,10 +401,10 @@
         "succes_en_retard": false,
         "etat": "OK",
         "resultat": "success",
-        "age_heures": 21.1,
+        "age_heures": 21.4,
         "run_id": 46113068824,
         "dernier_succes_id": 46113068824,
-        "dernier_succes_age_heures": 21.1,
+        "dernier_succes_age_heures": 21.4,
         "echecs_recents": 1,
         "cadence": "PLANIFIE"
       },
@@ -408,10 +422,10 @@
         "succes_en_retard": false,
         "etat": "OK",
         "resultat": "success",
-        "age_heures": 0.2,
+        "age_heures": 0.4,
         "run_id": 46216446032,
         "dernier_succes_id": 46216446032,
-        "dernier_succes_age_heures": 0.2,
+        "dernier_succes_age_heures": 0.4,
         "echecs_recents": 0,
         "cadence": "PLANIFIE"
       },
@@ -429,52 +443,52 @@
         "succes_en_retard": false,
         "etat": "OK",
         "resultat": "success",
-        "age_heures": 0.2,
+        "age_heures": 0.4,
         "run_id": 46216445977,
         "dernier_succes_id": 46216445977,
-        "dernier_succes_age_heures": 0.2,
+        "dernier_succes_age_heures": 0.4,
         "echecs_recents": 0,
         "cadence": "PLANIFIE"
       },
       "audit_buffer_lecture_seule.yml": {
-        "en_cours": 1,
+        "en_cours": 0,
         "performance": {
-          "effectif": 7,
-          "duree_mediane_s": 16.0,
+          "effectif": 8,
+          "duree_mediane_s": 16.5,
           "duree_max_s": 63.0,
           "attente_mediane_s": 0.0,
           "limite": "Durée observée du run, pas minutes facturées"
         },
         "annulations_recentes": 2,
-        "effectif_termine": 9,
+        "effectif_termine": 10,
         "succes_en_retard": false,
         "etat": "OK",
         "resultat": "success",
-        "age_heures": 0.2,
-        "run_id": 46216446023,
-        "dernier_succes_id": 46216446023,
-        "dernier_succes_age_heures": 0.2,
+        "age_heures": 0.3,
+        "run_id": 46217289090,
+        "dernier_succes_id": 46217289090,
+        "dernier_succes_age_heures": 0.3,
         "echecs_recents": 0,
         "cadence": "PLANIFIE"
       },
       "manga_top7_collecte.yml": {
-        "en_cours": 0,
+        "en_cours": 1,
         "performance": {
-          "effectif": 10,
+          "effectif": 9,
           "duree_mediane_s": 52.0,
           "duree_max_s": 110.0,
           "attente_mediane_s": 0.0,
           "limite": "Durée observée du run, pas minutes facturées"
         },
         "annulations_recentes": 0,
-        "effectif_termine": 10,
+        "effectif_termine": 9,
         "succes_en_retard": false,
         "etat": "A_CONTROLER",
         "resultat": "failure",
-        "age_heures": 16.8,
+        "age_heures": 17.0,
         "run_id": 46133010084,
         "dernier_succes_id": 46055014736,
-        "dernier_succes_age_heures": 31.6,
+        "dernier_succes_age_heures": 31.8,
         "echecs_recents": 1,
         "cadence": "PLANIFIE"
       },
@@ -492,52 +506,52 @@
         "succes_en_retard": false,
         "etat": "OK",
         "resultat": "success",
-        "age_heures": 0.2,
+        "age_heures": 0.4,
         "run_id": 46216446021,
         "dernier_succes_id": 46216446021,
-        "dernier_succes_age_heures": 0.2,
+        "dernier_succes_age_heures": 0.4,
         "echecs_recents": 1,
         "cadence": "PLANIFIE"
       },
       "comics_top7_auto.yml": {
-        "en_cours": 0,
+        "en_cours": 1,
         "performance": {
-          "effectif": 10,
-          "duree_mediane_s": 25.5,
+          "effectif": 9,
+          "duree_mediane_s": 25.0,
           "duree_max_s": 55.0,
           "attente_mediane_s": 0.0,
           "limite": "Durée observée du run, pas minutes facturées"
         },
         "annulations_recentes": 0,
-        "effectif_termine": 10,
+        "effectif_termine": 9,
         "succes_en_retard": false,
         "etat": "A_CONTROLER",
         "resultat": "failure",
-        "age_heures": 60.2,
+        "age_heures": 60.4,
         "run_id": 45840432816,
         "dernier_succes_id": 45785427210,
-        "dernier_succes_age_heures": 66.1,
+        "dernier_succes_age_heures": 66.3,
         "echecs_recents": 2,
         "cadence": "PLANIFIE"
       },
       "actus_9e_art.yml": {
-        "en_cours": 1,
+        "en_cours": 0,
         "performance": {
-          "effectif": 8,
-          "duree_mediane_s": 43.0,
+          "effectif": 9,
+          "duree_mediane_s": 42.0,
           "duree_max_s": 99.0,
           "attente_mediane_s": 0.0,
           "limite": "Durée observée du run, pas minutes facturées"
         },
         "annulations_recentes": 1,
-        "effectif_termine": 9,
+        "effectif_termine": 10,
         "succes_en_retard": false,
         "etat": "OK",
         "resultat": "success",
-        "age_heures": 0.2,
-        "run_id": 46216446000,
-        "dernier_succes_id": 46216446000,
-        "dernier_succes_age_heures": 0.2,
+        "age_heures": 0.3,
+        "run_id": 46217289092,
+        "dernier_succes_id": 46217289092,
+        "dernier_succes_age_heures": 0.3,
         "echecs_recents": 0,
         "cadence": "PLANIFIE"
       },
@@ -555,31 +569,31 @@
         "succes_en_retard": false,
         "etat": "OK",
         "resultat": "success",
-        "age_heures": 29.5,
+        "age_heures": 29.8,
         "run_id": 46068876237,
         "dernier_succes_id": 46068876237,
-        "dernier_succes_age_heures": 29.5,
+        "dernier_succes_age_heures": 29.8,
         "echecs_recents": 0,
         "cadence": "PLANIFIE"
       },
       "marketing_illyadera.yml": {
         "en_cours": 1,
         "performance": {
-          "effectif": 5,
-          "duree_mediane_s": 28.0,
+          "effectif": 6,
+          "duree_mediane_s": 26.5,
           "duree_max_s": 43.0,
           "attente_mediane_s": 0.0,
           "limite": "Durée observée du run, pas minutes facturées"
         },
         "annulations_recentes": 0,
-        "effectif_termine": 5,
+        "effectif_termine": 6,
         "succes_en_retard": false,
         "etat": "OK",
         "resultat": "success",
-        "age_heures": 0.7,
-        "run_id": 46213924957,
-        "dernier_succes_id": 46213924957,
-        "dernier_succes_age_heures": 0.7,
+        "age_heures": 0.3,
+        "run_id": 46217289095,
+        "dernier_succes_id": 46217289095,
+        "dernier_succes_age_heures": 0.3,
         "echecs_recents": 0,
         "cadence": "PLANIFIE"
       },
@@ -597,10 +611,10 @@
         "succes_en_retard": false,
         "etat": "A_CONTROLER",
         "resultat": "cancelled",
-        "age_heures": 0.4,
+        "age_heures": 0.7,
         "run_id": 46215286996,
         "dernier_succes_id": 45859009502,
-        "dernier_succes_age_heures": 58.3,
+        "dernier_succes_age_heures": 58.6,
         "echecs_recents": 2,
         "cadence": "MANUEL_OU_EVENEMENT"
       },
@@ -618,10 +632,10 @@
         "succes_en_retard": false,
         "etat": "OK",
         "resultat": "success",
-        "age_heures": 0.2,
+        "age_heures": 0.4,
         "run_id": 46216446077,
         "dernier_succes_id": 46216446077,
-        "dernier_succes_age_heures": 0.2,
+        "dernier_succes_age_heures": 0.4,
         "echecs_recents": 2,
         "cadence": "MANUEL_OU_EVENEMENT"
       },
@@ -629,8 +643,8 @@
         "en_cours": 0,
         "performance": {
           "effectif": 10,
-          "duree_mediane_s": 82.5,
-          "duree_max_s": 102.0,
+          "duree_mediane_s": 81.0,
+          "duree_max_s": 100.0,
           "attente_mediane_s": 0.0,
           "limite": "Durée observée du run, pas minutes facturées"
         },
@@ -639,10 +653,10 @@
         "succes_en_retard": false,
         "etat": "OK",
         "resultat": "success",
-        "age_heures": 0.0,
-        "run_id": 46217089456,
-        "dernier_succes_id": 46217089456,
-        "dernier_succes_age_heures": 0.0,
+        "age_heures": 0.1,
+        "run_id": 46218148375,
+        "dernier_succes_id": 46218148375,
+        "dernier_succes_age_heures": 0.1,
         "echecs_recents": 1,
         "cadence": "MANUEL_OU_EVENEMENT"
       }
@@ -651,11 +665,10 @@
   },
   "priorites": {
     "actions": [
-      "ACTUALISER_AUDIT_BUFFER",
       "EXAMINER_INCIDENTS_SANS_RELANCE_AVEUGLE",
       "ACCUMULER_MESURES_COMPARABLES"
     ],
-    "audit_buffer_frais": false,
+    "audit_buffer_frais": true,
     "strategie": "MAINTIEN_DES_REGLES_EDITORIALES_ET_DU_CALENDRIER",
     "limite": "Priorités de diagnostic, pas autorisation de publication."
   },
@@ -735,6 +748,11 @@
       }
     },
     "hypotheses_veille": [],
+    "experience_cta": {
+      "etat": "COLLECTE_OU_SIGNAL_NON_CONFIRME",
+      "variante_candidate": null,
+      "application": "AUCUN_CHANGEMENT_EN_COURS_ESSAI"
+    },
     "regle": "Ne pas confondre portée, partages, enregistrements et abonnements; aucun changement de calendrier ni de CTA sans preuve comparable."
   }
 }
