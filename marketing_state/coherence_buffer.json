@@ -1,0 +1,52 @@
+{
+  "lecture": "BUFFER_DIRECT",
+  "total": 9,
+  "limite_gratuite": 10,
+  "par_categorie": {
+    "ANECDOTE": 7,
+    "STORY": 1,
+    "ACTUS": 1
+  },
+  "jours_avec_plusieurs_posts": 0,
+  "jours_avec_plusieurs_stories": 0,
+  "contenus_hors_calendrier": 0,
+  "plafond_depasse": false,
+  "reconciliation_tops": {
+    "recu_existant": 1
+  },
+  "reconciliation_liberations": 0,
+  "reconciliation_anecdotes": 0,
+  "anecdotes_envoi_incertain": 0,
+  "coherence": {
+    "etat": "AUCUN_ECART_SUR_RECUS_CONTROLES",
+    "par_format": {
+      "ACTUS": {
+        "coherent": 1
+      },
+      "ANECDOTE": {
+        "echeance_passee_non_verifiee": 2,
+        "coherent": 7
+      },
+      "BD": {
+        "echeance_passee_non_verifiee": 2
+      },
+      "COMICS_HEBDO": {
+        "echeance_passee_non_verifiee": 1
+      },
+      "MANGA": {
+        "echeance_passee_non_verifiee": 1
+      },
+      "REEL": {
+        "coherent": 1
+      },
+      "STORY": {
+        "echeance_passee_non_verifiee": 2,
+        "coherent": 1
+      }
+    },
+    "posts_sans_recu_futur_identifie": {},
+    "conflits_attribution": 0,
+    "limite": "File programmée uniquement; ni preuve de diffusion Instagram ni preuve du média exact. Aucun renvoi automatique."
+  },
+  "date_utc": "2026-11-29T02:45:59.998786+00:00"
+}
