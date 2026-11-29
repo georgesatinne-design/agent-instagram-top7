@@ -1,0 +1,15 @@
+{
+  "ean": "9791032723531",
+  "titre": "Les Carnets de l'Apothicaire Tome 17",
+  "provenance": {
+    "url": "https://ki-oon.com/_next/image?url=https%3A%2F%2Fapi.ki-oon.com%2Fimages%2Fvolumes%2F9791032723531.webp&w=768&q=75",
+    "preuve": {
+      "ean": "9791032723531",
+      "reference": "Les Carnets de l'apothicaire T17",
+      "page": "https://ki-oon.com/9791032723531-les-carnets-de-l-apothicaire-edition-simple-volume-17",
+      "mode": "Image indexée ISBN sur fiche exacte"
+    },
+    "mode": "Catalogue ISBN dynamique"
+  },
+  "sha256": "e160a87356133dd077615446cc50562811fdd2d1e99432521a2d2ec541621882"
+}

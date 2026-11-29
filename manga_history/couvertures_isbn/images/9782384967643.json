@@ -1,0 +1,15 @@
+{
+  "ean": "9782384967643",
+  "titre": "Minecraft - Voyage au bout du monde Tome 11",
+  "provenance": {
+    "url": "https://media.hachette.fr/imgArticle/NOBINOBI/2026/9782384967643-001-X.jpeg?source=web&v=aa1635ddf55e47235b3e61d5e8c46fcf",
+    "preuve": {
+      "ean": "9782384967643",
+      "reference": "Minecraft, le manga officiel - Voyage au bout du monde T11",
+      "page": "https://www.nobi-nobi.fr/livre/minecraft-le-manga-officiel-voyage-au-bout-du-monde-t11-9782384967643/",
+      "mode": "JSON-LD produit ISBN"
+    },
+    "mode": "Catalogue ISBN dynamique"
+  },
+  "sha256": "7ef26d87f560e5c6ae8c4547beb9543033b34b9444e854e3094f98db548cb255"
+}
