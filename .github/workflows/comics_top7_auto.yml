@@ -107,3 +107,5 @@ jobs:
 # V6 : découverte élargie des palmarès, dates et rangs contrôlés.
 
 # Repli explicite de jeudi si le palmarès 7 jours manque : relevé 30 jours.
+
+# Repli 30 jours : deuxième accès public de la même enseigne.

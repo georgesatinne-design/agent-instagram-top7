@@ -45,6 +45,9 @@ MIN_DISTINCTES = 3
 # Catégories très ciblées. Les images de contexte contemporain sont présentées comme
 # telles; elles ne sont jamais légendées comme témoignages photographiques d'époque.
 SCENES = {
+ "phoenix-oeuvre-inachevee": [[1,"LE CRÉATEUR","Osamu Tezuka portrait",["osamu tezuka","tezuka osamu"],["tezuka"]],[3,"LE MANGA - CONTEXTE","Phoenix Hi no Tori Osamu Tezuka exhibition",["phoenix","hi no tori"],["tezuka"]],[4,"LE LIEU - CONTEXTE","Osamu Tezuka manga museum Takarazuka",["tezuka"],["museum","takarazuka"]]],
+ "mad-changement-format": [[1,"LE MAGAZINE","MAD magazine Harvey Kurtzman exhibition",["mad magazine"],["kurtzman","exhibition"]],[3,"LE CRÉATEUR","Harvey Kurtzman portrait",["harvey kurtzman"],["kurtzman"]],[4,"L’ÉDITEUR","William Gaines EC Comics portrait",["william gaines","bill gaines"],["gaines"]]],
+
  "blackjack-cinq-chapitres": [[1,"LE CRÉATEUR","Osamu Tezuka portrait",["osamu tezuka","tezuka osamu"],["tezuka"]],[3,"LE MANGA - CONTEXTE","Black Jack manga Osamu Tezuka exhibition",["black jack"],["tezuka","manga"]],[4,"LE CONTEXTE ÉDITORIAL","Osamu Tezuka manga museum exhibition",["osamu tezuka","tezuka osamu"],["museum","exhibition"]]],
  "superman-avant-action": [[1,"LE HÉROS","Superman statue sculpture",["superman"],["statue","sculpture"]],[3,"LE SCÉNARISTE","Jerry Siegel portrait",["jerry siegel"],["siegel"]],[4,"LE DESSINATEUR","Joe Shuster portrait",["joe shuster"],["shuster"]]],
  "spiderman-planches-anonymes": [[1,"LE HÉROS","Spider-Man sculpture exhibition",["spider-man","spiderman"],["statue","sculpture","exhibition"]],[3,"LE DESSINATEUR","Steve Ditko portrait",["steve ditko"],["ditko"]],[4,"LE LIEU DE CONSERVATION","Library of Congress Jefferson Building photograph",["library of congress"],["jefferson","building"]]],
