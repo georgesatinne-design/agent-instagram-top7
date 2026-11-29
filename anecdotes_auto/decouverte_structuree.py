@@ -33,6 +33,7 @@ QUERY="""SELECT DISTINCT ?item ?itemLabel ?target ?targetLabel ?creator ?creator
   }
   ?creator wdt:P31 wd:Q5.
   FILTER NOT EXISTS { ?claim wikibase:rank wikibase:DeprecatedRank }
+  FILTER(REGEX(STR(?ref), "^https://(www[.])?(citebd[.]org|cbbd[.]be|bnf[.]fr|catalogue[.]bnf[.]fr|loc[.]gov|schulzmuseum[.]org|tezukaosamu[.]net|tintin[.]com|institut-goscinny[.]org|dargaud[.]com|dupuis[.]com|urban-comics[.]com|editions-delcourt[.]fr|si[.]edu)/"))
   SERVICE wikibase:label { bd:serviceParam wikibase:language "fr,en". }
 } ORDER BY ?item ?target ?ref ?creator LIMIT 60 OFFSET %d"""
 
@@ -133,7 +134,7 @@ def enrich(*,session=None,now=None,root=None,state=None,fetch_html=None):
     """Au plus une requête SPARQL et huit pages par jour, réserve documentaire bornée."""
     from .decouverte import html_get
     from .storytelling import editorial_eligible
-    from .catalogue import independent_proofs
+    from .catalogue import independent_proofs,curated_proofs
     from .preuves_persistantes import load_pending,remember,corroborate
     session=session or requests.Session();now=now or dt.datetime.now(dt.timezone.utc)
     root=ROOT if root is None else root;state=STATE if state is None else state
@@ -149,10 +150,11 @@ def enrich(*,session=None,now=None,root=None,state=None,fetch_html=None):
           ('PROGRAMME','EN_ATTENTE','EN_ATTENTE_MAJ','EXPIRE_INCERTAIN')}
     unused=sum(editorial_eligible(f) and f['id'] not in used for f in [*seed,*[f for f in existing.values() if independent_proofs(f)]])
     new_unused=sum(editorial_eligible(f) and f['id'] not in used and independent_proofs(f) for f in existing.values())
+    curated_unused=sum(editorial_eligible(f) and f['id'] not in used and valid_fact(f) and curated_proofs(f) for f in seed)
     offset=max(0,int(previous.get('offset_suivant',0)))%600
-    result={'jour':now.date().isoformat(),'nouveaux':0,'pages':0,'offset_suivant':offset,'faits_inutilises':unused,'nouveaux_doublement_confirmes_inutilises':new_unused,'objectif_nouveaux':30}
+    result={'jour':now.date().isoformat(),'nouveaux':0,'pages':0,'offset_suivant':offset,'faits_inutilises':unused,'nouveaux_doublement_confirmes_inutilises':new_unused,'objectif_nouveaux':30,'nouveaux_recoupes_editorialement_inutilises':curated_unused}
     # Ne pas stocker de milliers de textes. La recherche reprend sous le seuil.
-    if new_unused>=30:
+    if new_unused+curated_unused>=30:
         result['statut']='RESERVE_SUFFISANTE';write(cursor_path,result);return result
     if len(existing)>=250:
         result['statut']='PLAFOND_ARCHIVE_A_CONTROLER';write(cursor_path,result);return result

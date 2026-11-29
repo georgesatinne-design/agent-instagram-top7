@@ -89,6 +89,36 @@
       "domaine": "www.metmuseum.org",
       "usage": "collections historiques",
       "decouverte": false
+    },
+    {
+      "nom": "Smithsonian Institution",
+      "domaine": "www.si.edu",
+      "usage": "recoupement documentaire ciblé, aucune déduction automatique de licence image",
+      "decouverte": false
+    },
+    {
+      "nom": "Library of Congress - guides",
+      "domaine": "guides.loc.gov",
+      "usage": "recoupement documentaire ciblé, aucune déduction automatique de licence image",
+      "decouverte": false
+    },
+    {
+      "nom": "Gallica - BnF",
+      "domaine": "gallica.bnf.fr",
+      "usage": "recoupement documentaire ciblé, aucune déduction automatique de licence image",
+      "decouverte": false
+    },
+    {
+      "nom": "Minnesota Historical Society",
+      "domaine": "libguides.mnhs.org",
+      "usage": "recoupement documentaire ciblé, aucune déduction automatique de licence image",
+      "decouverte": false
+    },
+    {
+      "nom": "EBSCO - référence documentaire",
+      "domaine": "www.ebsco.com",
+      "usage": "recoupement documentaire ciblé, aucune déduction automatique de licence image",
+      "decouverte": false
     }
   ],
   "points_entree_decouverte": [

@@ -23,7 +23,7 @@ from calendrier_editorial import next_weekly, frozen_slot, assert_arbitrated
 from buffer_client import (_graphql, _mutation_result, _parse_due,
                            MUTATION, EDIT_MUTATION, ORG_QUERY, SLOT_QUERY)
 
-VERSION_PUBLIQUE='manga_sans_sources_v1'
+VERSION_PUBLIQUE='manga_sans_sources_v2'
 SOURCE_PUBLIQUE=re.compile(r'(?i)(?:edistat|actualitt[ée]|b[ée]d[ée]\.fr|nielseniq|nielsen|\bbnf\b|reconstitu[ée]|reconstitution)')
 
 MANGA_HEADER=re.compile(r'^\s*(?:📚\s*)?TOP\s*7\s*MANGA\b',re.I)

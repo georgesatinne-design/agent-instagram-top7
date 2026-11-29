@@ -98,11 +98,12 @@ def _download_one(book,folder,*,getter=requests.get,searcher=search_google_books
     return {'rang':book['rang'],'ok':False,'origine':'Couverture exacte indisponible ou trop petite'}
 
 def _enrich_monthly(data,fetcher=fetch):
-    if data['mode_interne']!='BDFUGUE_30J':return
+    if data['mode_interne'] not in ('BDFUGUE_30J','BDFUGUE_HEBDO_30J'):return
     from comics_pipeline_auto import enrich_product
+    from comics_sources_hebdo import CollectError
     for b in data['titres']:
         try:enrich_product(b,fetcher=fetcher)
-        except (requests.RequestException,SourceError):pass
+        except (requests.RequestException,SourceError,CollectError):pass
 
 def run_one(cadence,*,output=Path('sorties/comics_periodique'),history=Path('comics_history'),
             now=None,prebuilt=None,fetcher=fetch,covers_fn=None,skip_finalized=False,root=Path('.')):

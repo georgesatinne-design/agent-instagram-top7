@@ -45,6 +45,15 @@ MIN_DISTINCTES = 3
 # Catégories très ciblées. Les images de contexte contemporain sont présentées comme
 # telles; elles ne sont jamais légendées comme témoignages photographiques d'époque.
 SCENES = {
+ "blackjack-cinq-chapitres": [[1,"LE CRÉATEUR","Osamu Tezuka portrait",["osamu tezuka","tezuka osamu"],["tezuka"]],[3,"LE MANGA - CONTEXTE","Black Jack manga Osamu Tezuka exhibition",["black jack"],["tezuka","manga"]],[4,"LE CONTEXTE ÉDITORIAL","Osamu Tezuka manga museum exhibition",["osamu tezuka","tezuka osamu"],["museum","exhibition"]]],
+ "superman-avant-action": [[1,"LE HÉROS","Superman statue sculpture",["superman"],["statue","sculpture"]],[3,"LE SCÉNARISTE","Jerry Siegel portrait",["jerry siegel"],["siegel"]],[4,"LE DESSINATEUR","Joe Shuster portrait",["joe shuster"],["shuster"]]],
+ "spiderman-planches-anonymes": [[1,"LE HÉROS","Spider-Man sculpture exhibition",["spider-man","spiderman"],["statue","sculpture","exhibition"]],[3,"LE DESSINATEUR","Steve Ditko portrait",["steve ditko"],["ditko"]],[4,"LE LIEU DE CONSERVATION","Library of Congress Jefferson Building photograph",["library of congress"],["jefferson","building"]]],
+ "wonderwoman-psychologue": [[1,"L’HÉROÏNE","Wonder Woman statue",["wonder woman"],["statue","sculpture"]],[3,"LE CRÉATEUR","William Moulton Marston portrait",["william moulton marston"],["marston"]],[4,"LE DESSINATEUR","Harry G Peter cartoonist",["harry g peter","harry george peter"],["peter","cartoonist"]]],
+ "little-nemo-reves-journal": [[1,"LE RÊVE DESSINÉ","Little Nemo Winsor McCay comic strip",["little nemo"],["mccay"]],[3,"LE CRÉATEUR","Winsor McCay portrait",["winsor mccay"],["mccay"]],[4,"UNE AUTRE PLANCHE","Little Nemo Slumberland New York Herald comic",["little nemo"],["mccay","herald"]]],
+ "asterix-cachets-pilote": [[1,"LE DESSINATEUR","Albert Uderzo portrait",["albert uderzo"],["uderzo"]],[3,"LE JOURNAL","Pilote magazine bande dessinée",["pilote"],["goscinny","magazine","journal"]],[4,"LE SCÉNARISTE","René Goscinny portrait",["rene goscinny"],["goscinny"]]],
+ "peanuts-sept-journaux": [[1,"LE CRÉATEUR","Charles Schulz portrait",["charles schulz","charles m schulz"],["schulz"]],[3,"LA PRESSE - CONTEXTE","Peanuts Charles Schulz newspaper strip",["peanuts"],["schulz","newspaper"]],[4,"LE PERSONNAGE","Charlie Brown Peanuts statue",["charlie brown"],["peanuts","statue","sculpture"]]],
+ "tintin-reportage-naissance": [[1,"LE REPORTER","Tintin Milou statue sculpture",["tintin"],["milou","statue","sculpture"]],[3,"LE CRÉATEUR","Hergé Georges Remi portrait",["herge","georges remi"],["herge","remi"]],[4,"LE JOURNAL","Le Petit Vingtième Tintin newspaper",["petit vingtieme"],["tintin","herge"]]],
+
  'peanuts-nom-refuse': [
   (1,'LE CRÉATEUR','Charles Schulz portrait',('charles schulz','charles m schulz'),('schulz',)),
   (3,'LA PRESSE - CONTEXTE','Peanuts Charles Schulz newspaper strip',('peanuts',),('schulz','newspaper')),

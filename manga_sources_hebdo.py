@@ -343,6 +343,7 @@ def source_report(article_html,bede_html,annual_html='', *, root=Path('.'),sourc
     evidence={'source_principale':source_url,'date_palmares_bede':current['date_palmares'],
               'url_secondaire':BEDE,'periode_ventes':[start,end],
               'articles_dans_top200':len(books),'rangs_bede_trouves':len(current['lignes']),
+              'rangs_generaux':[{ 'ean':b['ean'],'rang':b['rang_general']} for b in books],
               'bede_lignes':current['lignes'],
               'mangas_reconnus_avant_septieme':len(top),
               'titres_anterieurs_sans_preuve_genre':unconfirmed,

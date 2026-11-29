@@ -106,21 +106,29 @@ def verifier_couvertures(data:dict, folder:Path, *, downloader=download_cover,
     return checks
 
 
-def compute_movements(data:dict, previous:dict | None) -> None:
+def compute_movements(data:dict, previous:dict | None, *, published_previous=False) -> None:
     """Ne calcule la variation que contre une semaine précédente également validée."""
     for row in data['titres']:row['mouvement']='NON DOCUMENTÉ'
     data['variations_verifiees']=False
     if not previous or (previous.get('certification')!='TOP7_EDISTAT_VERIFIE'
-                       and not (previous.get('qualite_editoriale') or {}).get('autorise_publication')):return
+                       and not (previous.get('qualite_editoriale') or {}).get('autorise_publication')
+                       and not published_previous):return
+    if published_previous and (previous.get('source')!=data.get('source') or not previous.get('source')):return
+    if published_previous:
+        from manga_score_publication import ean_valide
+        rows=previous.get('titres',[])
+        if len(rows)!=7 or [x.get('rang') for x in rows]!=list(range(1,8)) or len({x.get('ean') for x in rows})!=7 or not all(ean_valide(x.get('ean')) for x in rows):return
     try:
         end=dt.date.fromisoformat(previous['fin_ventes'])
         start=dt.date.fromisoformat(data['debut_ventes'])
     except (ValueError,KeyError):return
     if start != end+dt.timedelta(days=1):return
     old={str(x.get('ean')):x['rang'] for x in previous.get('titres',[]) if x.get('ean')}
+    reconstructed=published_previous or previous.get('certification')!='TOP7_EDISTAT_VERIFIE' or data.get('certification')!='TOP7_EDISTAT_VERIFIE'
+    data['perimetre_variations']='SELECTIONS_TOP7' if reconstructed else 'TOP7_VERIFIE'
     for book in data['titres']:
         earlier=old.get(str(book['ean']))
-        if earlier is None:book['mouvement']='NOUVEAU'
+        if earlier is None:book['mouvement']='ENTRÉE TOP' if reconstructed else 'NOUVEAU'
         else:
             diff=earlier-book['rang']
             book['mouvement']=(f'+{diff} PL.' if diff>0 else f'−{-diff} PL.' if diff<0 else 'STABLE')
@@ -173,7 +181,23 @@ def produire(*,root=ROOT, sortie=Path('sorties/manga_production'),
     results=covers(data,dest/'MANGA'/'couvertures') if covers else verifier_couvertures(data,dest/'MANGA'/'couvertures',archive=root/'manga_history'/'couvertures_isbn')
     score=evaluer(data,proofs,results)
     data['qualite_editoriale']=score
-    compute_movements(data,previous if score['autorise_publication'] else None)
+    # La dernière observation peut être celle de cette semaine. Chercher N-1 par date.
+    prior_end=(dt.date.fromisoformat(data['debut_ventes'])-dt.timedelta(days=1)).isoformat()
+    archive=root/'manga_history'/'semaines'/f'{prior_end}.json'
+    if archive.is_file():previous=json.loads(archive.read_text(encoding='utf8'))
+    prior_receipt=root/'manga_buffer_receipts'/f'MANGA_{prior_end}.json'
+    published=False
+    if prior_receipt.is_file():
+        rec=json.loads(prior_receipt.read_text(encoding='utf8'))
+        published=bool(rec.get('statut')=='POST_PROGRAMME' and rec.get('edition')==f'MANGA_{prior_end}' and rec.get('id_buffer'))
+    compute_movements(data,previous if score['autorise_publication'] else None,published_previous=published)
+    from evolutions_ventes import general_movements,full_ranks
+    if full_ranks(proofs.get('rangs_generaux')) is not None:data['rangs_generaux']=proofs['rangs_generaux']
+    # Réseau historique borné à une page, seulement en production ou si la source est réelle.
+    if score['autorise_publication']:
+        general_movements(data,previous,getter=(lambda url: (_ for _ in ()).throw(EvidenceError('Fixture sans réseau'))) if html_actualitte is not None else __import__('manga_sources_hebdo').get_html)
+        if previous and full_ranks(previous.get('rangs_generaux')) is not None:
+            write_json(dest/'historique_precedent_enrichi.json',previous)
     write_json(dest/'classement_manga.json',data)
     # Le filigrane « PAS POUR PUBLICATION » ne peut jamais être diffusé vers Buffer.
     visual=render_top7(data,dest/'MANGA',dest/'MANGA'/'couvertures',

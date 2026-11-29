@@ -2,6 +2,9 @@ name: Anecdotes BD - photothèque fiable en avance
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/anecdotes_bd_phototheque.yml','anecdotes_auto/banque_initiale.json']
   schedule:
     - cron: '43 5 * * *'
       timezone: 'Europe/Paris'
@@ -40,6 +43,8 @@ jobs:
           git archive HEAD | tar -x -C "$testdir"
           cd "$testdir"
           env -u ILLYADERA_DURABLE_JOURNAL python -m unittest discover -s tests -p 'test_anecdotes_v7_images.py' -v
+      - name: Constituer la réserve documentaire sans Buffer
+        run: python -c "from anecdotes_auto.decouverte import discover; print(discover())"
       - name: Préqualifier des anecdotes avec photos réelles distinctes
         run: python -m anecdotes_auto.stock_images --limit 5
       - name: Enregistrer le stock d'images et les preuves
@@ -49,8 +54,7 @@ jobs:
           if [ -d anecdotes_state ]; then git add anecdotes_state; fi
           if ! git diff --cached --quiet; then
             git commit -m 'Anecdotes BD - reserve de photographies sourcées'
-            git pull --rebase origin main
-            git push origin HEAD:main
+            python -m journal_publication
           fi
       - name: Rapports techniques et disponibilité des photos
         if: always()

@@ -32,7 +32,7 @@ def persist(registry):write(REGISTRY,registry)
 
 def proof(fact,now):
     output={k:fact.get(k) for k in ('id','url_source','preuve_courte','type_preuve',
-        'controle_editorial','empreinte_page_sha256','controle_date_utc','preuve_structuree','preuves_independantes') if fact.get(k)}
+        'controle_editorial','empreinte_page_sha256','controle_date_utc','preuve_structuree','preuves_independantes','preuves_documentaires') if fact.get(k)}
     output.update({'consultation_interne':now.isoformat(),'note':'Les sources ne sont jamais envoyées dans les images ou légendes.'})
     write(STATE/'preuves'/f'{fact["id"]}.json',output)
 

@@ -15,7 +15,7 @@ def calculer(data,preuves,couvertures,*,today=None):
                and {r.get('rang') for r in couvertures}==set(range(1,n+1)))
     time_ok=False
     try:
-        if data.get('mode_interne')=='BDFUGUE_30J':
+        if data.get('mode_interne') in ('BDFUGUE_30J','BDFUGUE_HEBDO_30J'):
             stamp=dt.date.fromisoformat(data['date_releve'])
             time_ok=0<=(today-stamp).days<=7
         else:
@@ -29,12 +29,12 @@ def calculer(data,preuves,couvertures,*,today=None):
         'ordre_et_identites':25 if ranks and distinct and valid else 0,
         'couvertures_verifiees':20 if covers_ok else 0,
         'editeurs':10 if publisher else 0,
-        'palmares_explicitement_comics':10 if data.get('mode_interne') in ('MDCU_HEBDO','MDCU_MENSUEL','BDFUGUE_30J') else 0,
+        'palmares_explicitement_comics':10 if data.get('mode_interne') in ('MDCU_HEBDO','MDCU_MENSUEL','BDFUGUE_30J','BDFUGUE_HEBDO_30J') else 0,
         'methode_non_melangee':10 if preuves.get('mode_interne')==data.get('mode_interne') else 0,
     }
     total=sum(points.values())
     mode=data.get('mode_interne')
-    mode_ok=(cad=='HEBDO' and mode=='MDCU_HEBDO') or (cad=='MENSUEL' and mode in ('MDCU_MENSUEL','BDFUGUE_30J'))
+    mode_ok=(cad=='HEBDO' and mode in ('MDCU_HEBDO','BDFUGUE_HEBDO_30J')) or (cad=='MENSUEL' and mode in ('MDCU_MENSUEL','BDFUGUE_30J'))
     gates=(ranks and distinct and valid and publisher and covers_ok and time_ok and provenance and period
            and mode_ok and preuves.get('mode_interne')==mode)
     return {'valeur':round(total,2),'seuil':SEUIL,'unite':'points_sur_100_non_probabiliste',
