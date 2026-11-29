@@ -1,24 +1,47 @@
-"""Supervision lecture seule : aucun rerun aveugle après une mutation."""
+"""Supervision lecture seule : état par workflow, jamais de relance aveugle."""
 import os,datetime as dt
 import requests
 EXPECTED={'anecdotes_bd_auto.yml':36,'anecdotes_bd_phototheque.yml':40,'stories_illyadera.yml':30,
           'reels_illyadera.yml':48,'audit_buffer_lecture_seule.yml':18,'manga_top7_collecte.yml':96,
-          'hebdomadaire.yml':96,'comics_top7_auto.yml':144,'actus_9e_art.yml':192}
+          'hebdomadaire.yml':96,'comics_top7_auto.yml':144,'actus_9e_art.yml':192,
+          'audit_manga_sources.yml':48}
+
+def _age(run,now):
+    return (now-dt.datetime.fromisoformat(run['created_at'].replace('Z','+00:00'))).total_seconds()/3600
+
+def inspect_runs(runs,limit,now):
+    completed=[r for r in runs if r.get('status')=='completed']
+    active=[r for r in runs if r.get('status') in ('queued','in_progress','waiting','requested','pending')]
+    result={'en_cours':len(active)}
+    if not completed:
+        return dict(result,etat='AUCUNE_EXECUTION_TERMINEE_VISIBLE')
+    last=max(completed,key=lambda r:r['created_at'])
+    age=_age(last,now)
+    success=[r for r in completed if r.get('conclusion')=='success']
+    last_ok=max(success,key=lambda r:r['created_at']) if success else None
+    state='OK' if last.get('conclusion')=='success' else 'A_CONTROLER'
+    if age>limit:state='RETARD_A_CONTROLER'
+    result.update(etat=state,resultat=last.get('conclusion'),age_heures=round(age,1),run_id=last['id'],
+                  dernier_succes_id=last_ok['id'] if last_ok else None,
+                  dernier_succes_age_heures=round(_age(last_ok,now),1) if last_ok else None,
+                  echecs_recents=sum(r.get('conclusion') in ('failure','timed_out','action_required') for r in completed))
+    return result
+
 def health():
     repo=os.environ.get('GITHUB_REPOSITORY');token=os.environ.get('GH_TOKEN')
     if not repo or not token:return {'etat':'ACCES_NON_CONFIGURE'}
-    try:
-        url='https://api.github.com/repos/'+repo+'/actions/runs'
-        r=requests.get(url,params={'branch':'main','per_page':100},headers={'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json'},timeout=15)
-        r.raise_for_status();runs=r.json()['workflow_runs']
-        now=dt.datetime.now(dt.timezone.utc);report={}
-        for file,limit in EXPECTED.items():
-            candidates=[x for x in runs if x.get('path','').split('/')[-1].split('@')[0]==file and x.get('status')=='completed']
-            if not candidates:report[file]={'etat':'AUCUNE_EXECUTION_VISIBLE'};continue
-            last=max(candidates,key=lambda x:x['created_at'])
-            age=(now-dt.datetime.fromisoformat(last['created_at'].replace('Z','+00:00'))).total_seconds()/3600
-            state='OK' if last['conclusion']=='success' else 'A_CONTROLER'
-            if age>limit:state='RETARD_A_CONTROLER'
-            report[file]={'etat':state,'resultat':last['conclusion'],'age_heures':round(age,1),'run_id':last['id']}
-        return {'etat':'LECTURE_DIRECTE','workflows':report,'politique':'Pas de relance après mutation incertaine sans réconciliation des reçus. Aucun secret ni log brut conservé.'}
-    except (requests.RequestException,ValueError,KeyError,TypeError):return {'etat':'ACCES_NON_CONFIRME'}
+    now=dt.datetime.now(dt.timezone.utc);report={}
+    # Une liste globale de 100 runs masque les agents peu fréquents quand
+    # les agents quotidiens se multiplient. Interroger chaque workflow séparément.
+    for file,limit in EXPECTED.items():
+        try:
+            url='https://api.github.com/repos/'+repo+'/actions/workflows/'+file+'/runs'
+            r=requests.get(url,params={'branch':'main','per_page':10},headers={'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json'},timeout=(3,8))
+            r.raise_for_status();runs=r.json()['workflow_runs']
+            if not isinstance(runs,list):raise ValueError('Liste invalide')
+            report[file]=inspect_runs(runs,limit,now)
+        except (requests.RequestException,ValueError,KeyError,TypeError,AttributeError):
+            report[file]={'etat':'ACCES_NON_CONFIRME'}
+    readable=sum(r['etat']!='ACCES_NON_CONFIRME' for r in report.values())
+    return {'etat':'LECTURE_DIRECTE' if readable==len(report) else ('LECTURE_PARTIELLE' if readable else 'ACCES_NON_CONFIRME'),
+            'workflows':report,'politique':'Un succès technique ne prouve pas une publication. Pas de relance après mutation incertaine sans réconciliation des reçus. Aucun secret ni log brut conservé.'}

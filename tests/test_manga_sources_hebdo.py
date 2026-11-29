@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from manga_sources_hebdo import (
     _explicit_period, EvidenceError, parse_top200, parse_bede_current,
-    source_report, collect, match_titles, latest_article_urls,
+    source_report, collect, match_titles, latest_article_urls, palmares_correspond,
 )
 
 KNOWN=[
@@ -75,6 +75,37 @@ class MangaSourcesTests(unittest.TestCase):
         self.assertEqual(data['fin_ventes'],'2026-11-15')
         self.assertFalse(data['variations_verifiees'])
         self.assertEqual(data['certification'],'TOP7_RECONSTITUE_A_VALIDER')
+    def test_palmares_samedi_semaine_attestee(self):
+        import datetime as dt
+        friday=dt.date(2026,11,27)
+        self.assertTrue(palmares_correspond(friday,'2026-11-22','27/11/2026'))
+        self.assertTrue(palmares_correspond(friday,'2026-11-22','28/11/2026'))
+        self.assertFalse(palmares_correspond(friday,'2026-11-22','29/11/2026'))
+        self.assertFalse(palmares_correspond(friday,'2026-11-22','21/11/2026'))
+        self.assertFalse(palmares_correspond(friday,'2026-11-15','28/11/2026'))
+        self.assertFalse(palmares_correspond(friday,'2026-11-22','inconnue'))
+        html=article(week='du 16 au 22 novembre 2026').replace('20/11/2026','27/11/2026')
+        secondary=bede().replace('20/11/2026','28/11/2026')
+        data,evidence=source_report(html,secondary,root=self.root)
+        self.assertEqual(data['fin_ventes'],'2026-11-22')
+        self.assertEqual(data['date_publication'],'2026-11-27')
+        self.assertEqual(data['date_palmares_bede'],'28/11/2026')
+        self.assertEqual(evidence['date_palmares_bede'],'28/11/2026')
+        self.assertEqual(len(data['titres']),7)
+        with self.assertRaises(EvidenceError):
+            source_report(html,secondary.replace('28/11/2026','29/11/2026'),root=self.root)
+        with self.assertRaises(EvidenceError):
+            source_report(html.replace('du 16 au 22 novembre 2026','du 9 au 15 novembre 2026'),secondary,root=self.root)
+    def test_collecte_index_palmares_samedi(self):
+        from unittest.mock import patch
+        from manga_sources_hebdo import ACTUALITTE_INDEX, BEDE
+        url='https://actualitte.com/article/135514/meilleures-ventes/test'
+        html=article(week='du 16 au 22 novembre 2026').replace('20/11/2026','27/11/2026')
+        secondary=bede().replace('20/11/2026','28/11/2026')
+        pages={ACTUALITTE_INDEX:f'<a href="{url}">Dernier</a>',BEDE:secondary,url:html}
+        with patch('manga_sources_hebdo.get_html',side_effect=lambda u: pages[u]):
+            folder=collect(self.root,self.root/'sorties',annual_html='')
+        self.assertEqual(folder.name,'MANGA_2026-11-22')
     def test_ne_pas_inventer_la_progression_premiere_semaine(self):
         d,_=source_report(article(),bede(),root=self.root,source_url='https://actualitte.com/article/135341/meilleures-ventes/test')
         self.assertEqual([x['mouvement'] for x in d['titres']],['NON DOCUMENTÉ']*7)

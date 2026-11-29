@@ -279,12 +279,29 @@ def attach_bede(entry,bede_rows):
     entry['couverture_reference']=r['alt']
     return entry
 
+def palmares_correspond(published, sales_end, date_palmares):
+    """Le samedi peut être le rafraîchissement du palmarès du vendredi.
+
+    Ne jamais déduire la semaine de ventes de la date affichée par Bédé.fr.
+    L'exception est limitée au vendredi suivant le dimanche de ventes
+    explicitement attesté par ActuaLitté, puis au samedi immédiatement suivant.
+    """
+    try:
+        observed=dt.datetime.strptime(date_palmares,'%d/%m/%Y').date()
+        end=dt.date.fromisoformat(sales_end)
+    except (ValueError,TypeError):
+        return False
+    return observed==published or (
+        published.weekday()==4 and end.weekday()==6
+        and (published-end).days==5 and (observed-published).days==1
+    )
+
 def source_report(article_html,bede_html,annual_html='', *, root=Path('.'),source_url='',previous=None, min_books=200):
     published=pub_date(article_html)
     start,end=_period_for_article(article_html,published)
     books=parse_top200(article_html,min_required=min_books)
     current=parse_bede_current(bede_html)
-    if current['date_palmares'] != published.strftime('%d/%m/%Y'):
+    if not palmares_correspond(published,end,current['date_palmares']):
         raise EvidenceError('Le palmarès Bédé.fr ne correspond pas à la publication ActuaLitté')
     known=_load_known_editions(root)
     annual=annual_titles_from_html(annual_html) if annual_html else []
@@ -317,7 +334,7 @@ def source_report(article_html,bede_html,annual_html='', *, root=Path('.'),sourc
             else:b['mouvement']='NOUVEAU'
         top.append(b)
     data={'categorie':'MANGA','perimetre':'Reconstitution depuis Top 200 Edistat/ActuaLitté (livres papier en France), classification manga; non certifié exhaustif du segment manga',
-          'debut_ventes':start,'fin_ventes':end,'date_publication':published.isoformat(),
+          'debut_ventes':start,'fin_ventes':end,'date_publication':published.isoformat(),'date_palmares_bede':current['date_palmares'],
           'source':'ActuaLitté / Edistat, contrôlé avec Bédé.fr',
           'url_source':source_url,'variations_verifiees':previous_is_valid,
           'certification':'TOP7_RECONSTITUE_A_VALIDER',
@@ -352,12 +369,13 @@ def collect(root, dest, *, article_url=None, actualitte_html=None,bede_html=None
         for url in urls:
             try:
                 html=get_html(url)
-                dates=pub_date(html);_period_for_article(html,dates)
+                dates=pub_date(html);_,end=_period_for_article(html,dates)
                 parse_top200(html,min_required=min_books)
-                if dates.strftime('%d/%m/%Y')!=expected_date:
-                    raise EvidenceError('Date différente du palmarès Bédé.fr')
+                if not palmares_correspond(dates,end,expected_date):
+                    raise EvidenceError('Date incompatible avec le palmarès Bédé.fr')
                 article_url=url;actualitte_html=html;break
-            except Exception as exc:errors.append(f'{url}: {type(exc).__name__}')
+            except EvidenceError as exc:errors.append(f'{url}: {exc}')
+            except (requests.RequestException,ValueError,TypeError) as exc:errors.append(f'{url}: {type(exc).__name__}')
         if article_url is None:raise EvidenceError('Aucun article avec Top 200 complet: '+' | '.join(errors))
     if actualitte_html is None:actualitte_html=get_html(article_url)
     if annual_html is None:
