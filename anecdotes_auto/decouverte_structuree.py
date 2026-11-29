@@ -133,7 +133,9 @@ def scenes_for(fact):
 def enrich(*,session=None,now=None,root=None,state=None,fetch_html=None):
     """Au plus une requête SPARQL et huit pages par jour, réserve documentaire bornée."""
     from .decouverte import html_get
-    from .storytelling import editorial_eligible
+    from .storytelling import editorial_eligible as editorial_base
+    from .politique_editoriale import accepte
+    def editorial_eligible(f):return editorial_base(f) and accepte(f)
     from .catalogue import independent_proofs,curated_proofs
     from .preuves_persistantes import load_pending,remember,corroborate
     session=session or requests.Session();now=now or dt.datetime.now(dt.timezone.utc)

@@ -43,7 +43,11 @@ def valid_fact(a):
     if a.get('type_preuve')=='SOURCE_INSTITUTIONNELLE_CORROBOREE':
         meta=a.get('preuve_structuree') or {}
         if not isinstance(meta,dict) or meta.get('propriete') not in ('P138','P144'):return False
-        if not all(re.fullmatch(r'Q[1-9]\d*',str(meta.get(k,''))) for k in ('item','target','creator')):return False
+        if meta.get('mode')=='DIRECT':
+            if not all(re.fullmatch(r'L[0-9a-f]{24}',str(meta.get(k,''))) for k in ('item','target','creator')):return False
+            if not all(isinstance(meta.get(k),str) and 4<=len(meta[k])<=65 for k in ('subject_label','target_label','creator_label')):return False
+            if type(meta.get('premiere_annee')) is not int or not 1800<=meta['premiere_annee']<=2100:return False
+        elif not all(re.fullmatch(r'Q[1-9]\d*',str(meta.get(k,''))) for k in ('item','target','creator')):return False
         if not re.fullmatch(r'[0-9a-f]{64}',str(meta.get('empreinte_assertions',''))):return False
     if str(a.get('controle_editorial','')).startswith('RECOUPEMENT_DOCUMENTAIRE_MANUEL_'):
         if not curated_proofs(a):return False
