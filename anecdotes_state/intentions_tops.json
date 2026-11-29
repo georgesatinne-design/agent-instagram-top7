@@ -22,7 +22,7 @@
     "id_buffer": "6b0ba6a75d4376bde301fc5a"
   },
   "COMICS_HEBDO_2026_W48": {
-    "etat": "CREATION_EN_COURS",
+    "etat": "CONFIRME",
     "edition": "COMICS_HEBDO_2026_W48",
     "due_at": "2026-12-03T17:00:00.000Z",
     "empreinte_texte": "b0428dff17b1d67df530d16b4a95591b2df160027634d08cf7941dc685948eea",
@@ -30,6 +30,7 @@
     "recu": {
       "version_contenu": "comics_top5_top7_2026_v1",
       "cadence": "HEBDO"
-    }
+    },
+    "id_buffer": "6b0c204c7efd61abd339df0c"
   }
 }
