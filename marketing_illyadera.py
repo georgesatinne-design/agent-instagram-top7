@@ -83,7 +83,7 @@ def classify(post):
     return k
 def summarize(posts,now):
     from marketing_experiences import evaluate,variant,assignment,START
-    groups=defaultdict(list);seen=set();experiment=[]
+    groups=defaultdict(list);seen=set();experiment=[];mature_experiment=[]
     cohorts=defaultdict(lambda: defaultdict(list))
     for post in posts:
         if not post.get('id') or post['id'] in seen:continue
@@ -97,7 +97,9 @@ def summarize(posts,now):
         local_day=date.astimezone(ZoneInfo('Europe/Paris')).date()
         if 3<=age<=56 and local_day>=START and k=='ANECDOTE' and m.get('reach',0)>0 and 'share' in m:
             arm=variant(post.get('text'))
-            if arm and arm==assignment(local_day):experiment.append((arm,m['share']/m['reach']))
+            if arm and arm==assignment(local_day):
+                experiment.append((arm,m['share']/m['reach']))
+                if 14<=age<=28:mature_experiment.append((arm,m['share']/m['reach']))
         if 2<=age<=28 and m:
             groups[k].append(m)
             cohorts[k]['2_14j' if age<14 else '14_28j'].append(m)
@@ -120,7 +122,7 @@ def summarize(posts,now):
                     'mesures_comparables':counts,'medianes_par_portee':rates,
                     'mediane_portee':round(statistics.median([m['reach'] for m in rows if 'reach' in m])) if counts['reach']>=4 else None}
     return {'date':now.date().isoformat(),'statut_decision':'OBSERVATION_SANS_CHANGEMENT','status':'MESURES_DISPONIBLES' if any(groups.values()) else 'AUCUNE_MESURE_EXPLOITABLE',
-            'formats':formats,'experience_anecdotes':evaluate(experiment),'calendrier':'INCHANGE',
+            'formats':formats,'experience_anecdotes':evaluate(experiment),'experience_anecdotes_maturite_14_28j':evaluate(mature_experiment),'calendrier':'INCHANGE',
             'notes':'Réels, stories et carrousels séparés. Mesures absentes non assimilées à zéro. Aucun chiffre individuel publié.'}
 def collect(buffer):
     cursor=None;out=[];cursors=set();seen={}

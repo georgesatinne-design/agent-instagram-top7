@@ -60,6 +60,9 @@ def tidy(s, max_len=170):
     if not s or len(s)>max_len:raise ValueError('Texte éditorial absent ou trop long')
     return s
 
+TRANSITIONS={'HISTOIRE':'Revenons au contexte de cette histoire…','COULISSES':'Regardons les coulisses de cette création…',
+             'PERSONNAGES':'Replaçons ce personnage dans son contexte…','PATRIMOINE':'Revenons à ce témoignage du passé…'}
+
 def story(fact):
     curated=SCRIPTS.get(fact['id'],{})
     hook=tidy(curated.get('hook') or fact['hook'],95)
@@ -67,7 +70,7 @@ def story(fact):
     return {
        'hook':hook,
        'revelation':tidy(fact['fait'],270),
-       'transition':tidy(curated.get('transition') or fact.get('transition') or 'Remettons cette histoire dans son contexte…',95),
+       'transition':tidy(curated.get('transition') or fact.get('transition') or TRANSITIONS.get(fact.get('theme'),'Remettons cette histoire dans son contexte…'),95),
        'contexte':tidy(fact['contexte'],270),
        'detail':tidy(fact['detail'],270),
        'question':tidy(curated.get('question') or fact.get('question') or 'Tu le savais, toi ?',100),

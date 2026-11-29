@@ -139,10 +139,10 @@ def discover(session=None,*,limit=None,now=None):
     session=session or requests.Session()
     now=now or dt.datetime.now(dt.timezone.utc)
     last=read(STATE/'collecte_rapport.json',{}) or {}
-    if last.get('controle_date_utc') and last.get('mode')=='PISTES_EDITORIALES':
+    if last.get('controle_date_utc') and last.get('mode')=='PISTES_EDITORIALES' and not last.get('erreurs'):
         try:
             previous=dt.datetime.fromisoformat(last['controle_date_utc'])
-            if previous.tzinfo and now-previous<dt.timedelta(hours=20):
+            if previous.tzinfo and dt.timedelta(0)<=now-previous<dt.timedelta(hours=20):
                 return {**last,'rapport_reutilise':True}
         except (TypeError,ValueError):pass
     cfg=CONFIG['collecte']
@@ -150,7 +150,10 @@ def discover(session=None,*,limit=None,now=None):
     old=read(STATE/'pistes_editoriales.json',{}) or {}
     candidates={r['url']:r for r in old.get('pistes',[]) if isinstance(r,dict) and r.get('url')}
     before=set(candidates);errors=[];pages=0
-    for portal in SOURCES.get('points_entree_editoriaux',[])[:max_pages]:
+    portals=list(dict.fromkeys(SOURCES.get('points_entree_editoriaux',[])))
+    offset=int(last.get('portail_suivant',0))%max(1,len(portals))
+    rotating=portals[offset:]+portals[:offset]
+    for portal in rotating[:max_pages]:
         pages+=1
         try:
             content=html_get(portal,session,cfg['timeout_secondes'])
@@ -167,6 +170,7 @@ def discover(session=None,*,limit=None,now=None):
     report={'mode':'PISTES_EDITORIALES','pages_consultees':pages,'nouveaux_faits':structured.get('nouveaux',0),
             'decouverte_structuree':structured,
             'nouvelles_pistes':len(set(candidates)-before),'total_pistes':len(ranked),
+            'portail_suivant':(offset+pages)%max(1,len(portals)),
             'erreurs':errors,'controle_date_utc':now.isoformat()}
     write(STATE/'collecte_rapport.json',report)
     return report

@@ -156,13 +156,16 @@ def enrich(*,session=None,now=None,root=None,state=None,fetch_html=None):
     except (requests.RequestException,ValueError,KeyError,TypeError):
         result['statut']='INDEX_INDISPONIBLE';write(cursor_path,result);return result
     cache={};seen={(fold(f.get('fait','')),fold(f.get('contexte',''))) for f in [*seed,*existing.values()]}
+    consumed=0
     for row in rows[:60]:
         if result['nouveaux']>=MAX_FACTS:break
+        consumed+=1
         if not isinstance(row,dict):continue
         url=(row.get('ref') or {}).get('value','')
         if not valid_url(url):continue
         if url not in cache:
-            if result['pages']>=MAX_PAGES:break
+            if result['pages']>=MAX_PAGES:
+                consumed-=1;break
             result['pages']+=1
             try:cache[url]=fetch_html(url,session,12)
             except (requests.RequestException,ValueError,KeyError):cache[url]=''
@@ -172,7 +175,8 @@ def enrich(*,session=None,now=None,root=None,state=None,fetch_html=None):
         key=(fold(fact['fait']),fold(fact['contexte']))
         if key in seen:continue
         existing[fact['id']]=fact;seen.add(key);result['nouveaux']+=1
-    result['offset_suivant']=(offset+60)%600 if len(rows)>=60 else 0
+    # Ne pas sauter les lignes non examinées lorsque le budget de pages est atteint.
+    result['offset_suivant']=(offset+consumed)%600 if consumed<len(rows) or len(rows)>=60 else 0
     result['statut']='TERMINE'
     if result['nouveaux']:write(path,{'faits':list(existing.values())})
     write(cursor_path,result)

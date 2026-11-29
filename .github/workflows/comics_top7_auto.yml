@@ -2,6 +2,9 @@ name: Comics - TOP 5 hebdomadaire + TOP 7 mensuel vers Buffer
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/comics_top7_auto.yml']
   schedule:
     # MDCU/BDFugue : hebdo généralement le dimanche ; secours jusqu'au jeudi.
     - cron: '27 11,17 * * 0'
@@ -52,7 +55,7 @@ jobs:
           ILLYADERA_MULTI_COVER_ON: '1'
         run: |
           CADENCE=HEBDO
-          if [ "${{ github.event_name }}" = workflow_dispatch ]; then CADENCE=TOUS; fi
+          if [ "${{ github.event_name }}" = workflow_dispatch ] || [ "${{ github.event_name }}" = push ]; then CADENCE=TOUS; fi
           if [ "${{ github.event.schedule }}" = '47 10 1-14 * *' ]; then CADENCE=MENSUEL; fi
           python comics_pipeline_periodique.py --cadence "$CADENCE" --skip-finalized \
             --sortie sorties/comics_periodique --historique comics_history
@@ -65,8 +68,7 @@ jobs:
           if [ -d public_media ]; then git add public_media; fi
           if ! git diff --cached --quiet; then
             git commit -m 'Comics - visuels hebdo et mensuels vérifiés'
-            git pull --rebase origin main
-            git push origin HEAD:main
+            python -m journal_publication
           fi
       - name: Programmer les éditions dans l'ordre et arbitrer une place à la fois
         env:
@@ -85,9 +87,11 @@ jobs:
           if [ -d anecdotes_state ]; then git add anecdotes_state; fi
           if ! git diff --cached --quiet; then
             git commit -m 'Comics - reçus Buffer et classements historisés'
-            git pull --rebase origin main
-            git push origin HEAD:main
+            python -m journal_publication
           fi
+      - name: Résumer le résultat réel Comics
+        if: always()
+        run: python tops_run_summary.py COMICS sorties/comics_periodique
       - name: Conserver les rapports et carrousels
         if: always()
         uses: actions/upload-artifact@v4
