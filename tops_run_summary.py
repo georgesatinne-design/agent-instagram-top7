@@ -20,6 +20,12 @@ def summarize(root):
             except (OSError,ValueError,AttributeError):continue
         outcome=('RECU_CONFIRME' if len(confirmed)==1 else 'RECUS_AMBIGUS' if confirmed else
                  'PRET_SANS_CONFIRMATION' if state.get('pret_buffer') else 'NON_ENVOYE')
+        # Une édition déjà traitée n'est pas un échec de ce cycle.
+        action=state.get('action',state.get('actions','NON_DOCUMENTEE'))
+        if outcome=='NON_ENVOYE' and action in ('EDITION_DEJA_PROGRAMMEE','EDITION_DEPASSEE','EDITION_RESERVEE'):
+            outcome={'EDITION_DEJA_PROGRAMMEE':'DEJA_PROGRAMMEE_SELON_ETAT',
+                     'EDITION_DEPASSEE':'EDITION_DEPASSEE',
+                     'EDITION_RESERVEE':'ATTENTE_RECONCILIATION'}[action]
         results.append({'edition':state.get('edition',p.parent.name),'etat':outcome,
                         'action':state.get('action',state.get('actions','NON_DOCUMENTEE')),
                         'couvertures':state.get('couvertures')})
