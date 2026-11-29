@@ -126,3 +126,8 @@ def reconcile_intents(registry,posts,now):
         rec['reprise_liberation_utc']=now.isoformat()
         outcomes.append({'date':date,'etat':rec['etat']})
     return outcomes
+
+if __name__=='__main__':
+    if os.environ.get('GITHUB_ACTIONS')!='true' or os.environ.get('GITHUB_REF')!='refs/heads/main':
+        raise SystemExit('Push réservé aux workflows main')
+    push_main()

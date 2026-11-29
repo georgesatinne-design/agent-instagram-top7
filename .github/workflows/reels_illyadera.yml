@@ -32,6 +32,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements.txt
       - run: |
           python -m pip install -r requirements.txt
           sudo apt-get update -qq
@@ -52,7 +54,7 @@ jobs:
           if [ -d public_media/reels_illyadera ]; then git add public_media/reels_illyadera; fi
           if ! git diff --cached --quiet; then
             git commit -m 'Réel du mercredi - vidéo MP4 contrôlée'
-            git push origin HEAD:main
+            python -m journal_publication
           fi
       - name: Convertir le post sans supprimer ni doubler et relire Buffer
         run: python reels_illyadera.py send

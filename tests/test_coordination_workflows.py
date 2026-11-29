@@ -1,0 +1,13 @@
+import unittest
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1]
+class CoordinationTests(unittest.TestCase):
+    def test_shared_serialization_and_cache(self):
+        for name in ('hebdomadaire','anecdotes_bd_auto','stories_illyadera','reels_illyadera','audit_buffer_lecture_seule','actus_9e_art'):
+            with self.subTest(name=name):
+                src=(ROOT/'.github/workflows'/f'{name}.yml').read_text()
+                self.assertIn('group: illyadera-buffer-operations',src)
+                self.assertIn('cancel-in-progress: false',src)
+                self.assertIn('cache-dependency-path: requirements.txt',src)
+                self.assertIn('python -m journal_publication',src)
+                self.assertNotIn('git push origin HEAD:main',src)

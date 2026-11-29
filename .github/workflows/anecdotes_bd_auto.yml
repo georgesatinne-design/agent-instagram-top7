@@ -42,6 +42,8 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements.txt
 
       - name: Installer les dépendances de ce module sans modifier les TOP
         run: python -m pip install -r requirements.txt
@@ -70,8 +72,7 @@ jobs:
           if [ -d public_media/anecdotes_bd ]; then git add public_media/anecdotes_bd; fi
           if ! git diff --cached --quiet; then
             git commit -m 'Anecdotes BD - sources controlees et visuels prets'
-            git pull --rebase origin main
-            git push origin HEAD:main
+            python -m journal_publication
           fi
 
       - name: Remplir Buffer et retirer nos anecdotes si un TOP a pris la place
@@ -91,8 +92,7 @@ jobs:
             git add anecdotes_state
             if ! git diff --cached --quiet; then
               git commit -m 'Anecdotes BD - reçus Buffer et arbitrage des TOP'
-              git pull --rebase origin main
-              git push origin HEAD:main
+              python -m journal_publication
             fi
           fi
 

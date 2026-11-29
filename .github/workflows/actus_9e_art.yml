@@ -27,6 +27,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements.txt
       - run: python -m pip install -r requirements.txt
       - run: python -m unittest discover -s tests -p 'test_actus_9e_art.py' -v
       - run: |
@@ -36,7 +38,7 @@ jobs:
           if [ -d public_media/actus_9e_art ]; then git add public_media/actus_9e_art; fi
           if ! git diff --cached --quiet; then
             git commit -m 'Actus du 9e art - médias vérifiés'
-            git push origin HEAD:main
+            python -m journal_publication
           fi
       - name: Programmer le lundi et confirmer dans Buffer
         env:
@@ -52,7 +54,7 @@ jobs:
           git add anecdotes_state/programmes.json
           if ! git diff --cached --quiet; then
             git commit -m 'Actus - confirmation et registre'
-            git push origin HEAD:main
+            python -m journal_publication
           fi
       - name: Mettre à jour toutes les anecdotes déjà programmées
         if: always()
@@ -65,7 +67,7 @@ jobs:
           if [ -d public_media/anecdotes_bd ]; then git add public_media/anecdotes_bd; fi
           if ! git diff --cached --quiet; then
             git commit -m 'Nouveau bandeau Anecdote du 9e art'
-            git push origin HEAD:main
+            python -m journal_publication
           fi
       - name: Confirmer chaque nouvelle version des anecdotes dans Buffer
         if: always()

@@ -27,6 +27,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements.txt
       - run: python -m pip install -r requirements.txt
       - name: Réconcilier les reçus depuis la file en lecture seule
         env:
@@ -43,5 +45,5 @@ jobs:
           done
           if ! git diff --cached --quiet; then
             git commit -m 'Réconciliation automatique Buffer (lecture seule)'
-            git push origin HEAD:main
+            python -m journal_publication
           fi
