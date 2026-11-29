@@ -117,7 +117,11 @@ def preparer_stock(*,limit=5,now=None,resolver=resolve_avance):
     # Le nettoyage ne doit pas laisser de faux stock prêt.
     for f in eligible:
         rec=book.get(f['id'],{})
-        if rec.get('statut')=='PRET' and not restore(f,STATE,rec):rec['statut']='A_REVALIDER'
+        if rec.get('statut')=='PRET':
+            try:age=now-dt.datetime.fromisoformat(rec['date_controle'])
+            except (ValueError,KeyError,TypeError):age=None
+            if age is None or not dt.timedelta(0)<=age<dt.timedelta(days=CONFIG.get('stock_validite_jours',21)) or not restore(f,STATE,rec):
+                rec['statut']='A_REVALIDER'
     write(STOCK,book)
     ready_count=sum(book.get(f['id'],{}).get('statut')=='PRET' for f in eligible)
     from .catalogue import curated_proofs
