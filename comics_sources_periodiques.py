@@ -239,6 +239,11 @@ def collect_one(cadence,*,now=None,fetcher=fetch):
                 if not -1<=(date-last).days<=13:continue
             valid.append((data,url))
         except (SourceError,requests.RequestException,ValueError) as exc:errors.append(f'MDCU {url}: {str(exc)[:160]}')
+    if cadence=='HEBDO':
+        # Dernière semaine ISO terminée (le dimanche, publication possible le jour même).
+        end=today-dt.timedelta(days=(today.weekday()+1)%7)
+        expected=end.isocalendar()
+        valid=[(d,u) for d,u in valid if (d['annee'],d['semaine'])==(expected.year,expected.week)]
     if valid:
         data,url=max(valid,key=lambda row:(row[0]['date_article'],row[0]['edition']))
         signature=lambda item:tuple((b['rang'],normal(b['titre'])) for b in item['titres'])
@@ -246,6 +251,18 @@ def collect_one(cadence,*,now=None,fetcher=fetch):
             raise SourceError('Palmarès contradictoires pour la même édition')
         return data,{'source_principale':url,'echelle':'ventes dune enseigne francaise','mode_interne':data['mode_interne'],'erreurs_sources':errors}
     if not urls:errors.append('Aucun lien de palmarès trouvé dans les index autorisés')
+    # Relevé hebdomadaire de secours le jeudi seulement, lorsque le Top 7 jours manque.
+    # La fenêtre réelle de 30 jours est affichée, jamais renommée en ventes sur 7 jours.
+    if cadence=='HEBDO' and today.weekday()==3:
+        try:
+            from comics_sources_hebdo import parse_bdfugue,CollectError
+            rows=parse_bdfugue(fetcher(BDFUGUE_CHART),min_count=5)[:5]
+            for i,row in enumerate(rows,1):row.update(rang=i,preuve_genre='bdfugue_rubrique_comics')
+            data={'categorie':'COMICS','cadence':'HEBDO','mode_interne':'BDFUGUE_HEBDO_30J','edition':f'COMICS_HEBDO_{expected.year}_W{expected.week:02d}',
+                'annee':expected.year,'semaine':expected.week,'source':'BDFugue, 30 jours glissants','url_source':BDFUGUE_CHART,
+                'date_releve':today.isoformat(),'periode_label':f'30 JOURS • RELEVÉ DU {today:%d/%m/%Y}', 'titres':rows,'variations_verifiees':False}
+            return data,{'source_principale':BDFUGUE_CHART,'echelle':'ventes 30 jours enseigne','mode_interne':data['mode_interne'],'erreurs_sources':errors}
+        except (SourceError,CollectError,requests.RequestException,ValueError) as exc:errors.append('BDFugue secours: '+str(exc)[:160])
     if cadence=='MENSUEL':
         # Dernier recours seulement si le palmarès comporte une fenêtre de 30 jours attestée.
         try:

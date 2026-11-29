@@ -1,0 +1,111 @@
+{
+  "categorie": "MANGA",
+  "perimetre": "Sept premiers mangas identifiés dans le Top 200 Edistat/ActuaLitté en France",
+  "debut_ventes": "2026-11-16",
+  "fin_ventes": "2026-11-22",
+  "date_publication": "2026-11-27",
+  "date_palmares_bede": "28/11/2026",
+  "source": "ActuaLitté / Edistat, contrôlé avec Bédé.fr",
+  "url_source": "https://actualitte.com/article/135514/meilleures-ventes/la-bataille-au-sommet-melenchon-reprend-les-renes-des-ventes",
+  "variations_verifiees": false,
+  "certification": "A_VERIFIER",
+  "methode": "Extraction Top 200, ISBN exact, classement des 7 premiers manga, vérification bibliographique des ouvrages précédents",
+  "titres": [
+    {
+      "rang_general_livres": 3,
+      "titre": "Instinct - Tome 3",
+      "ean": "9782749958200",
+      "editeur": "Michel Lafon",
+      "preuve_genre": "ean_identifie",
+      "mouvement": "NON DOCUMENTÉ",
+      "rang": 1
+    },
+    {
+      "rang_general_livres": 8,
+      "titre": "Spy x Family - tome 17",
+      "ean": "9791042021870",
+      "editeur": "Kurokawa",
+      "preuve_genre": "ean_identifie",
+      "mouvement": "NON DOCUMENTÉ",
+      "rang_bd_manga_comics": 4,
+      "couverture_candidate_url": "https://cdn.bede.fr/box/208x285/media/manga/69746.jpg?v2-1787221076",
+      "couverture_reference": "Spy x Family - tome 17 - Kurokawa Eds",
+      "rang": 2
+    },
+    {
+      "rang_general_livres": 14,
+      "titre": "Les Carnets de l'Apothicaire Tome 17",
+      "ean": "9791032723531",
+      "editeur": "Editions Ki-oon",
+      "preuve_genre": "editeur_manga",
+      "mouvement": "NON DOCUMENTÉ",
+      "rang": 3
+    },
+    {
+      "rang_general_livres": 36,
+      "titre": "Minecraft - Voyage au bout du monde Tome 11",
+      "ean": "9782384967643",
+      "editeur": "",
+      "preuve_genre": "bede_categorie_manga",
+      "mouvement": "NON DOCUMENTÉ",
+      "rang": 4
+    },
+    {
+      "rang_general_livres": 53,
+      "titre": "One Piece - Édition originale - Tome 113",
+      "ean": "9782344071120",
+      "editeur": "Glénat",
+      "preuve_genre": "ean_identifie",
+      "mouvement": "NON DOCUMENTÉ",
+      "rang_bd_manga_comics": 22,
+      "couverture_candidate_url": "https://cdn.bede.fr/box/208x285/media/manga/68264.jpg?v2-1779952341",
+      "couverture_reference": "One Piece - Édition originale - Tome 113 - Glénat",
+      "rang": 5
+    },
+    {
+      "rang_general_livres": 93,
+      "titre": "Shangri-La Frontier Tome 22",
+      "ean": "9782344072202",
+      "editeur": "",
+      "preuve_genre": "bede_categorie_manga",
+      "mouvement": "NON DOCUMENTÉ",
+      "rang_bd_manga_comics": 31,
+      "couverture_candidate_url": "https://cdn.bede.fr/box/208x285/media/manga/70456.jpg?v2-1791924046",
+      "couverture_reference": "Shangri-la Frontier - Tome 22 - Glénat",
+      "rang": 6
+    },
+    {
+      "rang_general_livres": 99,
+      "titre": "Blue Lock T35",
+      "ean": "9791043306617",
+      "editeur": "Pika",
+      "preuve_genre": "ean_identifie",
+      "mouvement": "NON DOCUMENTÉ",
+      "rang_bd_manga_comics": 34,
+      "couverture_candidate_url": "https://cdn.bede.fr/box/208x285/media/manga/69485.jpg?v2-1785395703",
+      "couverture_reference": "Blue Lock T35 - Pika",
+      "rang": 7
+    }
+  ],
+  "controle_genre_complet": false,
+  "qualite_editoriale": {
+    "valeur": 76.67,
+    "seuil": 70.0,
+    "unite": "points_sur_100_non_probabiliste",
+    "mode": "RECONSTITUE",
+    "autorise_publication": true,
+    "source_ok": true,
+    "sept_ouvrages_ok": true,
+    "sept_couvertures_ok": true,
+    "audit_genre_ok": true,
+    "taux_ouvrages_qualifies": 22.22,
+    "ouvrages_avant_top7_non_qualifies": 77,
+    "details_points": {
+      "palmares_et_periode": 30,
+      "mangas_ean_et_rangs": 25,
+      "couvertures": 15,
+      "controle_genre": 6.67
+    },
+    "limite": "Indice de contrôle éditorial, PAS une probabilité de rangs exacts ou un Top manga national exhaustif"
+  }
+}

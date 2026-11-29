@@ -53,6 +53,8 @@ def movement_state(book, source_confirmed):
     value=(book.get('mouvement') or '').strip().upper()
     if not value or 'NON DOCUMENT' in value or 'INDISPONIBLE' in value:
         return ('ÉVOLUTION NON DISPONIBLE', '—', 'indisponible')
+    if value=='ENTRÉE TOP':
+        return ('ENTRÉE TOP', 'ENTRÉE', 'nouveau')
     if 'NOUVEAU' in value:
         return ('NOUVEAU', 'NOUVEAU', 'nouveau')
     if 'RETOUR' in value:
@@ -243,6 +245,8 @@ def render_top7(data,destination,cover_directory,*,use_watermark=False):
     caption=f'📚 TOP 7 {data["categorie"]} — Les meilleures ventes\n📅 Ventes {period}\n\n'
     if data["categorie"]=="MANGA" and data.get("certification") in ("A_VERIFIER","TOP7_RECONSTITUE_A_VALIDER"):
         caption+="Sélection des mangas identifiés dans le palmarès général des livres ; classement non exhaustif.\n\n"
+    if data.get('perimetre_variations')=='SELECTIONS_TOP7' and move_ok:
+        caption+='Évolutions par rapport à notre sélection de la semaine précédente. Entrée = absent du Top 7 précédent, pas nécessairement une nouveauté.\n\n'
     for book in top:
         mv=movement(book,move_ok)
         publisher=(book.get('editeur') or '').strip()

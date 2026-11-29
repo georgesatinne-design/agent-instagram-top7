@@ -90,7 +90,7 @@ jobs:
           from historique_editions import newer_receipt
           from intentions_tops import lookup
           newer=newer_receipt(Path('manga_buffer_receipts'),edition)
-          waiting=not receipt.exists() and bool(lookup(edition))
+          waiting=not receipt.exists() and bool(lookup(edition,path=Path('anecdotes_state/intentions_tops.json')))
           ready=bool(report['pret_buffer']) and correction and not newer and not waiting
           if waiting:print('Édition réservée : réconciliation automatique, aucun nouvel envoi')
           if newer:print('Edition dépassée par',newer,': aucun envoi')
@@ -113,6 +113,12 @@ jobs:
           curr=json.loads((f/'classement_manga.json').read_text(encoding='utf8'))
           history=Path('manga_history/dernier_classement.json')
           history.parent.mkdir(exist_ok=True)
+          archive=history.parent/'semaines';archive.mkdir(exist_ok=True)
+          if history.exists():
+              past=json.loads(history.read_text(encoding='utf8'))
+              if past.get('fin_ventes') and not (archive/(past['fin_ventes']+'.json')).exists():
+                  shutil.copy2(history,archive/(past['fin_ventes']+'.json'))
+          shutil.copy2(f/'classement_manga.json',archive/(curr['fin_ventes']+'.json'))
           old=json.loads(history.read_text(encoding='utf8')) if history.exists() else {}
           if old.get('fin_ventes','')<=curr['fin_ventes']:
               shutil.copy2(f/'classement_manga.json',history)
@@ -146,7 +152,7 @@ jobs:
               raise SystemExit('Score éditorial manga sous 70 : aucun média public envoyé')
           names=manifest['pages']
           if len(names)!=8:raise SystemExit('Huit images nécessaires')
-          dest=Path('public_media')/edition/'MANGA_sans_sources_v1';dest.mkdir(parents=True,exist_ok=True)
+          dest=Path('public_media')/edition/'MANGA_sans_sources_v2';dest.mkdir(parents=True,exist_ok=True)
           for name in names:
               if name not in [f'{i:02d}_rang_{8-i}.png' for i in range(1,8)]+['08_recapitulatif.png']:
                   raise SystemExit('Nom de fichier inattendu : '+name)
@@ -192,7 +198,7 @@ jobs:
             echo 'Accès Buffer absent : aucun envoi. Les données et les images restent disponibles.'
             exit 1
           fi
-          BASE="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/main/public_media/${EDITION}/MANGA_sans_sources_v1/"
+          BASE="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/main/public_media/${EDITION}/MANGA_sans_sources_v2/"
           python manga_buffer_auto.py --send \
             --folder "sorties/manga_production/${EDITION}/MANGA" \
             --public-base-url "$BASE" \
