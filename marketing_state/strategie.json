@@ -1,5 +1,5 @@
 {
-  "date": "2026-11-28",
+  "date": "2026-11-29",
   "status": "MESURES_DISPONIBLES",
   "formats": {
     "BD": {
@@ -196,7 +196,7 @@
   "calendrier": "INCHANGE",
   "notes": "Réels, stories et carrousels séparés. Mesures absentes non assimilées à zéro. Aucun chiffre individuel publié.",
   "veille": {
-    "date": "2026-11-28",
+    "date": "2026-11-29",
     "etat": "OBSERVATIONS_PUBLIQUES",
     "sources_observees": 4,
     "sources": [
@@ -284,60 +284,106 @@
     "etat": "LECTURE_DIRECTE",
     "workflows": {
       "anecdotes_bd_auto.yml": {
+        "en_cours": 0,
         "etat": "OK",
         "resultat": "success",
-        "age_heures": 9.4,
-        "run_id": 46126197139
+        "age_heures": 16.7,
+        "run_id": 46126197139,
+        "dernier_succes_id": 46126197139,
+        "dernier_succes_age_heures": 16.7,
+        "echecs_recents": 2
       },
       "anecdotes_bd_phototheque.yml": {
+        "en_cours": 0,
         "etat": "OK",
         "resultat": "success",
-        "age_heures": 12.3,
-        "run_id": 46113068824
+        "age_heures": 19.5,
+        "run_id": 46113068824,
+        "dernier_succes_id": 46113068824,
+        "dernier_succes_age_heures": 19.5,
+        "echecs_recents": 1
       },
       "stories_illyadera.yml": {
+        "en_cours": 0,
         "etat": "OK",
         "resultat": "success",
-        "age_heures": 2.5,
-        "run_id": 46159899201
+        "age_heures": 6.3,
+        "run_id": 46178514070,
+        "dernier_succes_id": 46178514070,
+        "dernier_succes_age_heures": 6.3,
+        "echecs_recents": 0
       },
       "reels_illyadera.yml": {
+        "en_cours": 0,
         "etat": "OK",
         "resultat": "success",
-        "age_heures": 1.4,
-        "run_id": 46165585650
+        "age_heures": 8.7,
+        "run_id": 46165585650,
+        "dernier_succes_id": 46165585650,
+        "dernier_succes_age_heures": 8.7,
+        "echecs_recents": 0
       },
       "audit_buffer_lecture_seule.yml": {
+        "en_cours": 0,
         "etat": "OK",
         "resultat": "success",
-        "age_heures": 4.9,
-        "run_id": 46147309854
+        "age_heures": 4.4,
+        "run_id": 46188449733,
+        "dernier_succes_id": 46188449733,
+        "dernier_succes_age_heures": 4.4,
+        "echecs_recents": 0
       },
       "manga_top7_collecte.yml": {
+        "en_cours": 0,
         "etat": "A_CONTROLER",
         "resultat": "failure",
-        "age_heures": 7.9,
-        "run_id": 46133010084
+        "age_heures": 15.2,
+        "run_id": 46133010084,
+        "dernier_succes_id": 46055014736,
+        "dernier_succes_age_heures": 30.0,
+        "echecs_recents": 1
       },
       "hebdomadaire.yml": {
+        "en_cours": 0,
         "etat": "OK",
         "resultat": "success",
-        "age_heures": 7.7,
-        "run_id": 46134265015
+        "age_heures": 15.0,
+        "run_id": 46134265015,
+        "dernier_succes_id": 46134265015,
+        "dernier_succes_age_heures": 15.0,
+        "echecs_recents": 4
       },
       "comics_top7_auto.yml": {
+        "en_cours": 0,
         "etat": "A_CONTROLER",
         "resultat": "failure",
-        "age_heures": 51.3,
-        "run_id": 45840432816
+        "age_heures": 58.6,
+        "run_id": 45840432816,
+        "dernier_succes_id": 45785427210,
+        "dernier_succes_age_heures": 64.5,
+        "echecs_recents": 2
       },
       "actus_9e_art.yml": {
+        "en_cours": 0,
         "etat": "OK",
         "resultat": "success",
-        "age_heures": 16.3,
-        "run_id": 46094217709
+        "age_heures": 23.5,
+        "run_id": 46094217709,
+        "dernier_succes_id": 46094217709,
+        "dernier_succes_age_heures": 23.5,
+        "echecs_recents": 0
+      },
+      "audit_manga_sources.yml": {
+        "en_cours": 0,
+        "etat": "OK",
+        "resultat": "success",
+        "age_heures": 28.0,
+        "run_id": 46068876237,
+        "dernier_succes_id": 46068876237,
+        "dernier_succes_age_heures": 28.0,
+        "echecs_recents": 0
       }
     },
-    "politique": "Pas de relance après mutation incertaine sans réconciliation des reçus. Aucun secret ni log brut conservé."
+    "politique": "Un succès technique ne prouve pas une publication. Pas de relance après mutation incertaine sans réconciliation des reçus. Aucun secret ni log brut conservé."
   }
 }
