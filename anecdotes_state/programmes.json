@@ -281,7 +281,7 @@
   "2026-12-03": {
     "fact_id": "fenouillard-feuilleton",
     "sujet": "fenouillard",
-    "etat": "PROGRAMME",
+    "etat": "LIBERATION_EN_COURS",
     "date": "2026-12-03",
     "due_at": "2026-12-03T17:00:00.000Z",
     "dossier": "public_media/anecdotes_bd/2026-12-03/fenouillard-feuilleton_b061e14e08e1819b7b",
@@ -299,6 +299,13 @@
     "empreinte_fait": "d6cfdf85a18df97d7e",
     "id_buffer": "6b0be3b9c7ca1e95efb87165",
     "date_confirmation": "2026-11-29T08:35:01.304035+00:00",
-    "version_visuelle": "BD_STORY_PHOTOS_V7_MULTI_SOURCES_2026_11_9E_ART"
+    "version_visuelle": "BD_STORY_PHOTOS_V7_MULTI_SOURCES_2026_11_9E_ART",
+    "intention_liberation": {
+      "id_buffer": "6b0be3b9c7ca1e95efb87165",
+      "due_at": "2026-12-03T17:00:00.000Z",
+      "priorite": "COMICS_HEBDO",
+      "cible": "2026-12-03",
+      "date_utc": "2026-11-29T12:53:26.531075+00:00"
+    }
   }
 }
