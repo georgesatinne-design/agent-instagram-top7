@@ -13,6 +13,7 @@ from historique_editions import edition_key
 from intentions_tops import fingerprint
 from journal_publication import reconcile_intents,reconcile_anecdotes
 from audit_buffer import category,report
+from anecdotes_auto.buffer import is_story
 
 def read_json(path):
     return json.loads(path.read_text(encoding='utf8')) if path.is_file() else {}
@@ -25,24 +26,52 @@ def save_json(path,obj):
 
 def reconcile_tops(intents,posts,*,root,now):
     root=Path(root);counts=Counter()
+    if not isinstance(intents,dict):raise ValueError('Journal Tops illisible')
+    # Les intentions concurrentes de même catégorie, créneau et légende
+    # ne permettent pas d'attribuer un même post à deux éditions.
+    claims=Counter()
     for edition,intent in intents.items():
-        kind,_=edition_key(edition)
+        try:
+            kind,_=edition_key(edition)
+            if intent.get('etat')!='EXPIRE_INCERTAIN':
+                claims[(kind,parse_due(intent['due_at']),intent['empreinte_texte'])]+=1
+        except (KeyError,ValueError,TypeError,AttributeError):continue
+    for edition,intent in intents.items():
+        try:
+            kind,_=edition_key(edition)
+            if not isinstance(intent,dict):raise ValueError('Intention illisible')
+            if intent.get('etat')=='EXPIRE_INCERTAIN':continue
+            due=parse_due(intent['due_at'])
+            digest=intent['empreinte_texte']
+            if not isinstance(digest,str) or len(digest)!=64 or any(ch not in '0123456789abcdef' for ch in digest):raise ValueError('Empreinte invalide')
+            if intent.get('edition',edition)!=edition:raise ValueError('Edition incohérente')
+        except (KeyError,ValueError,TypeError,AttributeError):
+            counts['intentions_invalides']+=1;continue
         if intent.get('etat')=='EXPIRE_INCERTAIN':continue
         receipt_dir={'BD':'buffer_receipts','MANGA':'manga_buffer_receipts',
                       'COMICS_HEBDO':'comics_buffer_receipts','COMICS_MENSUEL':'comics_buffer_receipts'}[kind]
         path=root/receipt_dir/(edition+'.json')
-        prior=read_json(path)
+        try:
+            prior=read_json(path)
+            if not isinstance(prior,dict) or prior.get('edition',edition)!=edition:raise ValueError('Reçu incohérent')
+        except (ValueError,TypeError):
+            counts['recus_invalides']+=1;continue
         if prior.get('statut')=='POST_PROGRAMME':
             # Existing authoritative receipt is never rewritten.
             counts['recu_existant']+=1;continue
-        due=parse_due(intent['due_at'])
-        matches=[p for p in posts if p.get('status')=='scheduled' and category(p.get('text',''))==kind
+        if claims[(kind,due,digest)]!=1:
+            counts['ambigus']+=1;continue
+        matches=[p for p in posts if p.get('id') and p.get('status')=='scheduled' and not is_story(p) and category(p.get('text',''))==kind
                  and parse_due(p['dueAt'])==due and fingerprint(p['text'])==intent.get('empreinte_texte')
                  and (not intent.get('id_buffer') or p.get('id')==intent['id_buffer'])]
         if len(matches)==1:
             p=matches[0]
-            validate_slot(kind,p['dueAt'],now=now,check_margin=False)
-            meta=intent.get('recu') or {}
+            try:
+                validate_slot(kind,p['dueAt'],now=now,check_margin=False)
+                meta=intent.get('recu') or {}
+                if not isinstance(meta,dict):raise ValueError('Métadonnées invalides')
+            except (ValueError,TypeError,KeyError,RuntimeError):
+                counts['intentions_invalides']+=1;continue
             rec={'statut':'POST_PROGRAMME','publication':'QUEUE_BUFFER','action':'RECU_RECONSTRUIT_AUTO',
                  'edition':edition,'id_buffer':p['id'],'status_buffer':'scheduled',
                  'date_programmee_utc':p['dueAt'],'pages':6 if kind=='COMICS_HEBDO' else 8}

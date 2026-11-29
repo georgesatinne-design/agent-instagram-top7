@@ -18,6 +18,7 @@ from urllib.parse import urljoin, urlparse
 import requests
 from bs4 import BeautifulSoup
 from PIL import Image
+from media_integrite import save_png
 
 from controle_manga_v6 import explicit_week_ranges, article_published_on, fetch_article
 from enrichissement_manga_v5 import (
@@ -272,12 +273,9 @@ def get_img(url:str,path:Path,*,getter=requests.get)->tuple[bool,str]:
         if len(r.content)>3_500_000 or not r.headers.get('Content-Type','').lower().startswith('image/'):
             return False,'Fichier invalide ou trop lourd'
         with Image.open(io.BytesIO(r.content)) as im:
-            im.load()
             if not (180<=im.width<=2600 and 250<=im.height<=4000 and im.width*im.height<=12_000_000):
                 return False,'Format ou dimensions incompatibles'
-            p=path.parent
-            p.mkdir(parents=True,exist_ok=True)
-            im.convert('RGB').save(path,'PNG')
+            save_png(im,path)
         return True,'Visuel candidat téléchargé'
     except (requests.RequestException,OSError,ValueError) as e:
         return False,type(e).__name__
