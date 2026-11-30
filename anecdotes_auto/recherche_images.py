@@ -216,7 +216,7 @@ def _commons_results(query,session,*,limit=18):
         if info.get('mime') not in ('image/jpeg','image/png','image/webp'):continue
         desc=_field(meta,'ImageDescription')
         lic=norm(_field(meta,'LicenseShortName')+' '+_field(meta,'UsageTerms'))
-        if not ('cc0' in lic or 'cc-zero' in lic or 'public domain' in lic or 'domaine public' in lic):continue
+        if not ('cc0' in lic or 'cc-zero' in lic or 'public domain' in lic or 'domaine public' in lic or 'cc by' in lic):continue
         results.append({'provider':'commons','title':title[5:],'description':desc,
                         'meta_text':title+' '+desc,'license_label':lic.strip(),'creator':_field(meta,'Artist'),
                         'url':info.get('thumburl') or info.get('url'),

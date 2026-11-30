@@ -95,6 +95,9 @@ def stage_fact(fact,day,repo,now):
     images=render(fact,folder,photos=photos,scenes=scene_plan,
         audit_path=STATE/'audit_compositions'/f'{day.isoformat()}_{fact["id"]}.json')
     text=caption(fact,day=day if day.weekday()!=2 else None)
+    from image_policy import credits_for
+    text+=credits_for(media_proofs)
+    if len(text)>2200:raise ValueError('Légende avec crédits trop longue')
     (folder/'legende_instagram.txt').write_text(text+'\n',encoding='utf8')
     digest=hashlib.sha256(text.encode()+b''.join((folder/name).read_bytes() for name in images)).hexdigest()[:18]
     # Immutable publication URL for that fact/day/content revision.
@@ -109,7 +112,7 @@ def stage_fact(fact,day,repo,now):
         shutil.copyfile(folder/'apercu.png',preview)
         shutil.rmtree(folder)
     proof(fact,now)
-    # L'audit photo est documentaire, hors texte Instagram ; le dépôt reste public.
+    # L'audit complet reste dans le dépôt ; les crédits nécessaires figurent en légende.
     write(STATE/'preuves_photos'/f'{fact["id"]}.json',{'photos':media_proofs})
     base=f'https://raw.githubusercontent.com/{repo}/main/{version_folder.relative_to(ROOT_REPO).as_posix()}/'
     return {'fact_id':fact['id'],'sujet':topic(fact),'etat':'EN_ATTENTE','date':day.isoformat(),

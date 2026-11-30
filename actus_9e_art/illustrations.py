@@ -99,15 +99,21 @@ def official_candidates(html,item):
                'correspondance':match,'titre':description[:180]}
 
 def source_candidates(html,item):
-    for row in discover(html,item['url']):
-        licence=license_name(row['licence_url'])
-        if not licence or not row['credit']:continue
+    from image_policy import editorial_image_host
+    rows=discover(html,item['url'])
+    # Image principale de l'article, puis figures dont la légende désigne le sujet.
+    for row in sorted(rows,key=lambda r: (not bool(license_name(r['licence_url']) and r['credit']),r['origine']!='image principale')):
+        if not editorial_image_host(row['image_url'],item['url']):continue
         if BAD_SIGNS.search(' '.join((row['description'],row['credit'],row['image_url']))):continue
-        p=urlparse(row['image_url'])
-        if p.hostname!=urlparse(item['url']).hostname:continue
+        licence=license_name(row['licence_url'])
         match=next((q for q in queries(item) if tokens(q)<=tokens(row['description'])),None)
-        if not match:continue
-        yield {**row,'article':item['url'],'licence':licence,'correspondance':match,'titre':row['description']}
+        if not match and row['origine']!='image principale':continue
+        if row['licence_url'] and not licence:continue
+        if licence and not row['credit']:continue
+        yield {**row,'article':item['url'],'licence':licence or 'Droits non renseignés',
+               'credit':row['credit'] or 'Source : '+item['source'] if item.get('source') else row['credit'] or urlparse(item['url']).hostname,
+               'correspondance':match or 'Image principale de l’article','titre':row['description'] or item['title'],
+               'droits_verifies':bool(licence)}
 
 def resolve(item,folder,session,seen):
     path=folder/(hashlib.sha256(item['url'].encode()).hexdigest()[:20]+'.jpg')
