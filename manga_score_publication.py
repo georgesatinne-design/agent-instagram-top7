@@ -66,7 +66,8 @@ def evaluer(classement:dict,preuves:dict,couvertures:list[dict]) -> dict:
     # L'ordre de grandeur de l'incertitude ne sera jamais masqué.
     details_valid=(isinstance(details,list) and audit.get('avant_septieme_examines')==len(details)
         and len({x.get('ean') for x in details})==len(details)
-        and all(x.get('statut') in ('NON_MANGA','MANGA','INCERTAIN') for x in details))
+        and all(x.get('statut') in ('NON_MANGA','INCERTAIN') for x in details)
+        and not set(eans).intersection(x.get('ean') for x in details))
     # Le nombre total de livres vérifiés/candidats est celui des 7 titres
     # candidats et des ouvrages ayant requis une enquête de genre.
     known_non=sum(x.get('statut')=='NON_MANGA' for x in details) if details_valid else 0
