@@ -19,7 +19,7 @@ REG=ROOT/'anecdotes_state'/'programmes.json'
 STATE=ROOT/'reels_state'
 PUBLIC=ROOT/'public_media'/'reels_illyadera'
 PLAN=ROOT/'sorties'/'reels_illyadera'/'plan.json'
-VERSION='REEL_FR_MOTION_STUDIO_V6'
+VERSION='REEL_FR_MOTION_STUDIO_V7'
 VOICE_MODEL='fr_FR-siwis-medium'
 MODEL_REVISION='49a0d23f04e055f1766e5ad15ea2d121a90fa17a'
 VOICE_PATH=Path(os.environ.get('ILLYADERA_VOICE_MODEL','/tmp/illyadera-voice/fr_FR-siwis-medium.onnx'))
@@ -141,7 +141,7 @@ def prepare(repo,buffer=None,now=None):
     profile=select_profile(day,ROOT)
     revision=hashlib.sha256((VERSION+'|'+profile+'|'+post['id']+'|'+json.dumps(scene_script(fact),ensure_ascii=False)+'|'+','.join(sha(p) for p in files)).encode()).hexdigest()[:18]
     dest=PUBLIC/key/revision/'reel.mp4'
-    duration=inspect_video(dest) if dest.is_file() and (dest.parent/'montage.json').is_file() else render(files,fact,dest,profile)
+    duration=inspect_video(dest) if dest.is_file() and (dest.parent/'montage.json').is_file() and (dest.parent/'cover.png').is_file() else render(files,fact,dest,profile)
     plan={'date':key,'due':post['dueAt'],'id_buffer':post['id'],'text':post['text'],'fact_id':fact['id'],
           'record_revision':record['revision'],'revision':revision,'file':dest.relative_to(ROOT).as_posix(),
           'sha256':sha(dest),'duration':duration,'url':f'https://raw.githubusercontent.com/{repo}/main/{dest.relative_to(ROOT).as_posix()}','etat':'PRET','version':VERSION}
@@ -149,7 +149,7 @@ def prepare(repo,buffer=None,now=None):
     if kind(post) in ('reel','reels'):plan['ancienne_revision']=old.get('revision')
     plan['voix']=VOICE_MODEL;plan['model_revision']=MODEL_REVISION
     montage=json.loads((dest.parent/'montage.json').read_text(encoding='utf8'))
-    plan['montage']={k:montage[k] for k in ('version','fps','shots','archive_count','audio','subtitle_alignment','profile','universe','narration','first_reveal_s')}
+    plan['montage']={k:montage[k] for k in ('version','fps','shots','archive_count','audio','subtitle_alignment','profile','universe','narration','first_reveal_s','aligned_words','total_words','alignment_error','thumbnail_offset_ms','cover_sha256','layers')}
     write(PLAN,plan);print('REEL_PRET',key,fact['id'],duration,'s',dest.stat().st_size,'octets')
 def verify_remote(plan):
     from urllib.parse import urlparse
@@ -192,11 +192,17 @@ def send(buffer=None,now=None):
     dest=ROOT/plan['file']
     if sha(dest)!=plan['sha256']:raise RuntimeError('Vidéo modifiée')
     inspect_video(dest);verify_remote(plan)
+    cover=dest.parent/'cover.png'
+    if sha(cover)!=plan['montage']['cover_sha256']:raise RuntimeError('Couverture modifiée')
+    with Image.open(cover) as im:
+        if im.size!=(1080,1920):raise RuntimeError('Couverture hors gabarit')
+    offset=plan['montage']['thumbnail_offset_ms']
+    if not 0<=offset<400:raise RuntimeError('Miniature hors séquence couverture')
     if buffer.list_scheduled()!=q:raise RuntimeError('File modifiée')
     before=video_sources(buffer,post['id'])
     plan['sources_avant']=before
     plan['etat']='EN_COURS';write(path,plan);checkpoint(path)
-    payload={'id':post['id'],'text':post['text'],'assets':[{'video':{'url':plan['url'],'metadata':{'thumbnailOffset':500}}}],
+    payload={'id':post['id'],'text':post['text'],'assets':[{'video':{'url':plan['url'],'metadata':{'thumbnailOffset':offset}}}],
              'metadata':{'instagram':{'type':'reel','shouldShareToFeed':True}},'schedulingType':'automatic','mode':'customScheduled','dueAt':plan['due']}
     result=buffer.call(EDIT,{'input':payload}).get('editPost') or {}
     saved=result.get('post') or {}

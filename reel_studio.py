@@ -8,7 +8,7 @@ from PIL import Image,ImageDraw,ImageOps,ImageFont
 from functools import lru_cache
 
 FPS=30
-STUDIO_VERSION='STUDIO_MOTION_V6'
+STUDIO_VERSION='STUDIO_MOTION_V7'
 W,H=720,1280
 NIGHT='#30143F';YELLOW='#FFDE32';CREAM='#FFF8EE'
 # Extraction de la région photographique seule sur une page déjà validée.
@@ -99,7 +99,7 @@ def wrap(d,txt,font,width):
     if line:result.append(line)
     return result
 
-def caption_layer(d,text,progress,y=920):
+def caption_layer(d,text,progress,y=920,active=None):
     # Chaque unité est calée sur son propre segment audio; accent de groupe,
     # pas de prétention à un alignement phonème par phonème.
     for size in range(48,31,-2):
@@ -108,13 +108,15 @@ def caption_layer(d,text,progress,y=920):
     else:raise ValueError('Sous-titre hors gabarit')
     h=round(size*1.17);top=y-(len(lines)*h)//2
     d.rounded_rectangle((36,top-18,650,top+len(lines)*h+18),radius=22,fill=NIGHT)
+    word_index=0
     for i,line in enumerate(lines):
         words=line.split();width=d.textlength(line,font=f);x=343-width/2
         for word in words:
             # Couleur d'accent sur le mot-clef le plus long du groupe.
-            accent=word==max(text.split(),key=lambda z:len(z.strip('.,?!')))
+            accent=word_index==active
             d.text((round(x),top+i*h),word,font=f,fill=YELLOW if accent else CREAM,anchor='lt')
             x+=d.textlength(word+' ',font=f)
+            word_index+=1
 
 def genre_motion(im,genre,progress,scene,variant):
     """Ornements vectoriels, jamais de personnages ou de scènes inventés.
@@ -147,19 +149,8 @@ def genre_motion(im,genre,progress,scene,variant):
 
 def frame(beat,art,local,total,global_progress):
     t=min(1.,local/max(1,total-1));e=ease(t);scene=beat['scene'];v=beat['variant']
-    im=Image.new('RGB',(W,H),NIGHT);d=ImageDraw.Draw(im)
-    # Fond animé 2D, plans alternant vue d'ensemble / détail / cadre éditorial.
-    if v==0:
-        bg=cover(art,(W,790),1.04+.13*e,.48+.12*e,.45)
-        im.paste(bg,(0,112))
-    elif v==1:
-        bg=cover(art,(W,790),1.19-.11*e,.68-.30*e,.54)
-        im.paste(bg,(0,112))
-    else:
-        d.polygon(((0,115),(720,115),(720,825),(0,920)),fill=YELLOW)
-        art2=ImageOps.contain(art,(612,695))
-        art2=art2.resize((max(1,round(art2.width*(.94+.06*e))),max(1,round(art2.height*(.94+.06*e)))),Image.Resampling.BILINEAR)
-        im.paste(art2,((W-art2.width)//2,145+(695-art2.height)//2))
+    from reel_motion import layered_scene
+    im=layered_scene(art,t,v,beat.get('universe','BD'))
     genre_motion(im,beat.get('universe','BD'),t,scene,v)
     d=ImageDraw.Draw(im)
     # Transition graphique façon cases de BD : mouvement bref, pas de flash.
@@ -182,7 +173,8 @@ def frame(beat,art,local,total,global_progress):
     d.rounded_rectangle((580,130,650,175),radius=10,fill=YELLOW)
     d.text((615,152),f'{scene:02d}',font=face(22),fill=NIGHT,anchor='mm')
     # Sous-titres dans la zone centrale, hors boutons de droite et légende basse.
-    caption_layer(d,beat['text'],t,947-round(15*(1-ease(min(1,local/5)))))
+    from reel_alignment import active_word
+    caption_layer(d,beat['text'],t,947-round(15*(1-ease(min(1,local/5)))),active_word(beat.get('word_times',[]),local/FPS))
     if scene==5:d.text((343,1095),'ANECDOTE DU 9e ART',font=face(22),fill=YELLOW,anchor='mm')
     return im
 
@@ -222,6 +214,8 @@ def render_video(files,fact,dest,*,root,lines,voice,synthesize,run,inspect,profi
     beats=script_beats(lines,archives,profile,genre)
     dest.parent.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
+        from reel_alignment import LocalAligner
+        aligner=LocalAligner()
         tmp=Path(tmp);wavs=[]
         for i,b in enumerate(beats):
             raw=tmp/f'{i:02d}.wav';pcm=tmp/f'{i:02d}_pcm.wav'
@@ -230,6 +224,7 @@ def render_video(files,fact,dest,*,root,lines,voice,synthesize,run,inspect,profi
             with wave.open(str(pcm),'rb') as f:seconds=f.getnframes()/f.getframerate()
             b['frames']=max(30,math.ceil((seconds+(.08 if profile=='B' else .14))*FPS));wavs.append(pcm)
             b['voice_seconds']=round(seconds,3)
+            b['word_times']=aligner.timings(pcm,b['text'],seconds)
         total=sum(b['frames'] for b in beats);duration=total/FPS
         first_reveal=sum(b['frames'] for b in beats if b['scene']==1)/FPS
         if first_reveal>6:raise RuntimeError('Accroche trop longue : révélation après six secondes')
@@ -237,6 +232,10 @@ def render_video(files,fact,dest,*,root,lines,voice,synthesize,run,inspect,profi
         audio=tmp/'voice_mix.wav';audio_track(beats,wavs,audio)
         video=tmp/'picture.mp4'
         cmd=['ffmpeg','-hide_banner','-loglevel','error','-y','-f','rawvideo','-pixel_format','rgb24','-video_size',f'{W}x{H}','-framerate',str(FPS),'-i','pipe:0','-an','-vf','scale=1080:1920:flags=lanczos,format=yuv420p','-c:v','libx264','-preset','veryfast','-crf','21','-threads','2',str(video)]
+        from reel_motion import cover_frame
+        opening=cover_frame(archives[1][0],lines[0],genre)
+        opening.resize((1080,1920),Image.Resampling.LANCZOS).save(dest.parent/'cover.png')
+        # La couverture est une vraie image de la vidéo, sélectionnable à 200 ms.
         counter=0
         with (tmp/'ffmpeg.log').open('wb') as err:
             proc=subprocess.Popen(cmd,stdin=subprocess.PIPE,stderr=err)
@@ -245,6 +244,8 @@ def render_video(files,fact,dest,*,root,lines,voice,synthesize,run,inspect,profi
                     art=archives[b['page']][0]
                     for local in range(b['frames']):
                         im=frame(b,art,local,b['frames'],counter/max(1,total-1))
+                        if counter<12:im=opening
+                        elif counter<18:im=Image.blend(opening,im,(counter-11)/6)
                         proc.stdin.write(im.tobytes());counter+=1
                 proc.stdin.close()
                 if proc.wait(timeout=120)!=0:raise RuntimeError('Encodage vidéo échoué')
@@ -259,7 +260,11 @@ def render_video(files,fact,dest,*,root,lines,voice,synthesize,run,inspect,profi
         finally:pending.unlink(missing_ok=True)
         timeline={'version':STUDIO_VERSION,'profile':profile,'duration':seconds,'fps':FPS,'shots':len(beats),'archive_count':len(archives),
                   'archives':[p for _,p in archives.values()],'beats':beats,'audio':'voix française Piper, lit rythmique original 104 BPM et ducking',
-                  'source_image_generation':False,'subtitle_alignment':'par groupe de voix réellement synthétisé',
+                  'source_image_generation':False,'subtitle_alignment':'horodatages acoustiques Whisper, groupes de repli sans surlignage',
+                  'aligned_words':sum(sum(w is not None for w in b['word_times']) for b in beats),
+                  'total_words':sum(len(b['text'].split()) for b in beats),'alignment_error':aligner.error,
+                  'thumbnail_offset_ms':200,'cover_sha256':hashlib.sha256((dest.parent/'cover.png').read_bytes()).hexdigest(),
+                  'layers':'fond indépendant, archive au premier plan, cadre, ombre et graphismes',
                   'universe':genre,'narration':'Piper, groupes syntaxiques et débit adapté à chaque étape',
                   'first_reveal_s':round(first_reveal,2),'script':lines}
         (dest.parent/'montage.json').write_text(json.dumps(timeline,ensure_ascii=False,indent=2),encoding='utf8')
