@@ -27,32 +27,7 @@ def read(p,default=None):
 def write(p,data):
     p.parent.mkdir(parents=True,exist_ok=True)
     tmp=p.with_suffix('.tmp');tmp.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n',encoding='utf8');tmp.replace(p)
-def render(items,folder,day):
-    folder.mkdir(parents=True,exist_ok=True)
-    names=[]
-    for i in range(6):
-        im=Image.new('RGB',(1080,1350),CREAM);d=ImageDraw.Draw(im)
-        d.rectangle((0,0,1080,180),fill=NIGHT)
-        d.text((56,55),'ILLYADERA  /  ACTUALITÉS',font=font(37),fill=YELLOW)
-        d.text((56,117),day.strftime('%d.%m.%Y'),font=font(29),fill=CREAM)
-        if i==0:
-            d.rectangle((0,180,1080,1260),fill=PURPLE)
-            d.text((54,235),'05',font=font(250),fill=YELLOW)
-            text_fit(d,'LES ACTUS DU 9e ART',(60,520,960,365),size=110,min_size=60,max_lines=4,color=CREAM)
-            text_fit(d,'La semaine BD, manga et comics en cinq informations.',(64,950,940,180),size=47,min_size=36,max_lines=4,color=CREAM)
-        else:
-            x=items[i-1]
-            d.rectangle((56,225,1024,320),fill=YELLOW)
-            d.text((79,272),f"{i:02d}  /  {x['theme']}",font=font(40),fill=NIGHT,anchor='lm')
-            text_fit(d,x['title'],(62,370,956,405),size=76,min_size=36,max_lines=6,color=NIGHT)
-            d.line((65,795,1015,795),fill=PURPLE,width=5)
-            text_fit(d,x['body'],(65,840,950,270),size=43,min_size=30,max_lines=6,color=NIGHT)
-            text_fit(d,('Titre relayé · ' if x.get('quote') else 'Source · ')+x['source'],(65,1150,950,95),size=30,min_size=24,max_lines=2,color=PURPLE)
-        d.rectangle((0,1260,1080,1350),fill=NIGHT)
-        d.text((55,1305),'LES 5 ACTUS DU 9e ART',font=font(28),fill=YELLOW,anchor='lm')
-        d.text((1020,1305),f'{i+1}/6',font=font(28),fill=CREAM,anchor='rm')
-        name=f'{i+1:02d}_actus.png';im.save(folder/name,optimize=True);names.append(name)
-    return names
+from .design_news import render, VERSION as DESIGN_VERSION
 def caption(items,day):
     t=PREFIX+' — '+day.strftime('%d/%m/%Y')+'\n\n'
     for i,x in enumerate(items,1):t+=f"{i}. {x['title']}\nSource : {x['source']} — {x['url']}\n\n"
@@ -76,12 +51,13 @@ def prepare(repo,*,now=None,buffer=None):
     used=[u for p in STATE.glob('*.json') if not (revising and p==receipt) for u in (read(p,{}) or {}).get('urls',[])]
     items=collect(day,used=used)
     text=caption(items,day)
-    digest=hashlib.sha256(json.dumps(items,sort_keys=True,ensure_ascii=False).encode()).hexdigest()[:18]
+    digest=hashlib.sha256(json.dumps({'items':items,'design':DESIGN_VERSION},sort_keys=True,ensure_ascii=False).encode()).hexdigest()[:18]
     folder=ROOT/'public_media'/'actus_9e_art'/day.isoformat()/digest
     names=render(items,folder,day)
     plan={'date':day.isoformat(),'due':due,'etat':'PRET','text':text,'urls':[x['url'] for x in items],
           'folder':str(folder.relative_to(ROOT)),'names':names,'base_url':f'https://raw.githubusercontent.com/{repo}/main/{folder.relative_to(ROOT).as_posix()}/'}
     plan['revision']=revision
+    plan['design_version']=DESIGN_VERSION
     if revising:plan['previous']={k:old[k] for k in ('id_buffer','text','due')}
     write(OUT/'plan.json',plan)
 def send(*,buffer=None,now=None):
