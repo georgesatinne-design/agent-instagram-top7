@@ -5,21 +5,21 @@
   "text": "📚 ANECDOTE DU 9e ART — LE SAVAIS-TU ?\n\nUne brique comme déclaration d'amour ?\n\nDans Krazy Kat, la souris Ignatz lance des briques au personnage principal, qui y voit une marque d'affection.\n\nQuel duo improbable de bande dessinée te fait rire ? 👇\n\n#BandeDessinee #BD #9eArt #PassionBD",
   "fact_id": "krazykat-brique-amour",
   "record_revision": "b6b2b4297c01c99abe",
-  "revision": "bde99fc00e30ab064e",
-  "file": "public_media/reels_illyadera/2026-12-02/bde99fc00e30ab064e/reel.mp4",
-  "sha256": "11a02737fcab0ed37a4af3f971eac646cc0a0d88914009c331029a76fa9f0796",
-  "duration": 20.13,
-  "url": "https://raw.githubusercontent.com/georgesatinne-design/agent-instagram-top7/main/public_media/reels_illyadera/2026-12-02/bde99fc00e30ab064e/reel.mp4",
-  "etat": "PROGRAMME",
-  "version": "REEL_FR_MOTION_STUDIO_V8",
+  "revision": "c8f38f3dc071a3b80c",
+  "file": "public_media/reels_illyadera/2026-12-02/c8f38f3dc071a3b80c/reel.mp4",
+  "sha256": "cede1ccc5555cc15f687be1dcfb0e691a9658c6a3be1e9c8b2943217fd8258fc",
+  "duration": 19.63,
+  "url": "https://raw.githubusercontent.com/georgesatinne-design/agent-instagram-top7/main/public_media/reels_illyadera/2026-12-02/c8f38f3dc071a3b80c/reel.mp4",
+  "etat": "EN_COURS",
+  "version": "REEL_FR_MOTION_STUDIO_V9",
   "type_avant": "reel",
-  "ancienne_revision": "884b4eff31957d11e5",
+  "ancienne_revision": "bde99fc00e30ab064e",
   "voix": "fr_FR-siwis-medium",
   "model_revision": "49a0d23f04e055f1766e5ad15ea2d121a90fa17a",
   "montage": {
-    "version": "STUDIO_MOTION_V8",
+    "version": "STUDIO_MOTION_V9",
     "fps": 30,
-    "shots": 7,
+    "shots": 8,
     "archive_count": 6,
     "audio": "voix française Piper, lit rythmique original 104 BPM et ducking",
     "subtitle_alignment": "horodatages acoustiques Whisper, groupes de repli sans surlignage",
@@ -27,7 +27,7 @@
     "universe": "COMICS",
     "narration": "Piper, groupes syntaxiques et débit adapté à chaque étape",
     "first_reveal_s": 2.8,
-    "aligned_words": 16,
+    "aligned_words": 21,
     "total_words": 54,
     "alignment_error": null,
     "thumbnail_offset_ms": 200,
@@ -36,26 +36,26 @@
     "quality": {
       "longest_black_s": 0,
       "longest_silence_s": 0,
-      "mean_db": -16.6,
+      "mean_db": -16.5,
       "peak_db": -1.8,
-      "video_seconds": 20.133333,
-      "audio_seconds": 20.133,
+      "video_seconds": 19.633333,
+      "audio_seconds": 19.633,
       "fps": 30.0,
       "decode": "OK",
       "etat": "VALIDE"
     },
-    "archive_used_count": 3,
+    "archive_used_count": 4,
     "transitions": [
       "cut",
       "panel_wipe",
       "dissolve",
       "diagonal",
       "iris"
-    ]
+    ],
+    "video_archives": [],
+    "direction": "decoupage par scene, duree, dates et types de plans"
   },
   "sources_avant": [
-    "https://raw.githubusercontent.com/georgesatinne-design/agent-instagram-top7/main/public_media/reels_illyadera/2026-12-02/884b4eff31957d11e5/reel.mp4"
-  ],
-  "confirmation_utc": "2026-11-30T16:23:59.753863+01:00",
-  "source_buffer": "https://raw.githubusercontent.com/georgesatinne-design/agent-instagram-top7/main/public_media/reels_illyadera/2026-12-02/bde99fc00e30ab064e/reel.mp4"
+    "https://raw.githubusercontent.com/georgesatinne-design/agent-instagram-top7/main/public_media/reels_illyadera/2026-12-02/bde99fc00e30ab064e/reel.mp4"
+  ]
 }
