@@ -3,7 +3,7 @@ Découverte et autorisation sont deux étapes distinctes : une balise og:image
 n'accorde pas, à elle seule, le droit de republier un visuel.
 """
 import json,re
-from urllib.parse import urljoin,urlparse
+from urllib.parse import urljoin,urlparse,unquote
 from bs4 import BeautifulSoup
 
 def license_name(url):
@@ -33,7 +33,12 @@ def discover(html,url):
         row={'image_url':u,'notice':url,'origine':kind,'description':str(desc)[:300],
              'credit':str(credit)[:200],'licence_url':str(license_url)}
         prior=found.get(u)
-        if not prior or (license_name(license_url) and credit):found[u]=row
+        if not prior:found[u]=row
+        else:
+            if kind=='image principale':prior['origine']=kind
+            if desc and not prior['description']:prior['description']=str(desc)[:300]
+            if credit:prior['credit']=str(credit)[:200]
+            if license_url:prior['licence_url']=str(license_url)
     for script in soup.find_all('script',type='application/ld+json'):
         try:data=json.loads(script.string or '{}')
         except (ValueError,TypeError):continue
@@ -54,6 +59,10 @@ def discover(html,url):
             add(img.get('data-src') or img.get('data-lazy-src') or img.get('src'),'figure',
                 ' '.join((img.get('alt',''),caption.get_text(' ',strip=True) if caption else '')),
                 credit.get_text(' ',strip=True) if credit else '',link.get('href','') if link else '')
-    for img in soup.select('article img, main img, [itemprop="articleBody"] img'):
-        add(img.get('data-src') or img.get('data-lazy-src') or img.get('src'),'image article',img.get('alt',''))
+    for img in soup.select('article img, main img, [itemprop="articleBody"] img, .entry-content img, .article-content img, .news-content img'):
+        desc=' '.join((img.get('alt',''),img.get('title',''),unquote(img.get('src',''))))
+        add(img.get('data-src') or img.get('data-lazy-src') or img.get('src'),'image article',desc)
+        for attr in ('srcset','data-srcset'):
+            variants=[v.strip().split()[0] for v in img.get(attr,'').split(',') if v.strip()]
+            for v in reversed(variants[-3:]):add(v,'image article',desc)
     return list(found.values())[:35]

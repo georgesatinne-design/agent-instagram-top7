@@ -11,7 +11,13 @@ def editorial_image_host(image_url,article_url):
     if p.scheme!='https' or p.username or p.password or p.port not in (None,443):return False
     host=p.hostname or '';origin=s.hostname or ''
     root=origin.removeprefix('www.')
-    return host==root or host.endswith('.'+root) or host==origin
+    # CDN éditoriaux identifiés par le domaine de la source, pas de domaine arbitraire.
+    cdns={'manga-news.com':{'www.manga-news.com','manga-news.com','img.manga-news.com','images.manga-news.com'},
+          'comicsblog.fr':{'www.comicsblog.fr','comicsblog.fr','www.9emeart.fr','9emeart.fr'},
+          'acbd.fr':{'www.acbd.fr','acbd.fr','i0.wp.com','i1.wp.com','i2.wp.com'}}
+    if host in {'i0.wp.com','i1.wp.com','i2.wp.com'}:
+        return p.path.startswith(('/www.'+root+'/','/'+root+'/'))
+    return host==root or host.endswith('.'+root) or host==origin or host in cdns.get(root,set())
 def open_credit_license(label,url,artist):
     label=str(label).strip()
     match=re.fullmatch(r'CC BY(?:-SA)? (?:2\.0|2\.5|3\.0|4\.0)',label,re.I)

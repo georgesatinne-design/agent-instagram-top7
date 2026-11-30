@@ -3,7 +3,7 @@ Aucune génération, aucun téléchargement de visuel sans preuve de réutilisat
 """
 import hashlib,io,re
 from pathlib import Path
-from urllib.parse import urlparse,urljoin
+from urllib.parse import urlparse,urljoin,unquote
 import requests
 from PIL import Image,ImageOps
 from .collecte import fold,fetch,allowed
@@ -28,7 +28,12 @@ def queries(item):
     # seulement si la notice confirme ces mêmes noms.
     context=re.findall(r'[A-ZÀ-ÖØ-Þ][\w’\'-]+(?: (?:[A-ZÀ-ÖØ-Þ][\w’\'-]+|de|du|et|la|le)){1,4}',item.get('body',''))
     places=re.findall(r'(?:forêt|festival|salon|musée) (?:de |d[’\']|du )?[A-ZÀ-ÖØ-Þ][\w’\'-]+',item.get('body',''))
-    return list(dict.fromkeys(q for q in anchors+quoted+names+context+places if specific(q)))[:10]
+    # Noms d’œuvres et créateurs indépendamment de la casse des titres de presse.
+    subject=item['title']+' '+item.get('body','')
+    extra=[]
+    for pattern in (r'(?i)\b(?:manga|roman graphique|serie|série|comics|festival) (?:de |du |d[’\x27])?([A-ZÀ-ÖØ-Þ][\w’-]+(?: [A-ZÀ-ÖØ-Þ][\w’-]+){0,3})',):
+        extra.extend(m.group(1) for m in re.finditer(pattern,subject))
+    return list(dict.fromkeys(q for q in anchors+quoted+names+context+places+extra if specific(q)))[:14]
 
 def candidate(page,query,item):
     info=(page.get('imageinfo') or [{}])[0];meta=info.get('extmetadata') or {}
@@ -101,19 +106,23 @@ def official_candidates(html,item):
 def source_candidates(html,item):
     from image_policy import editorial_image_host
     rows=discover(html,item['url'])
-    # Image principale de l'article, puis figures dont la légende désigne le sujet.
-    for row in sorted(rows,key=lambda r: (not bool(license_name(r['licence_url']) and r['credit']),r['origine']!='image principale')):
-        if not editorial_image_host(row['image_url'],item['url']):continue
-        if BAD_SIGNS.search(' '.join((row['description'],row['credit'],row['image_url']))):continue
+    ranked=[]
+    for row in rows:
+        if not editorial_image_host(row['image_url'],item['url']): 
+            print('ACTUS_IMAGE_HOST_REFUSE',urlparse(row['image_url']).hostname)
+            continue
+        evidence=row['description']+' '+unquote(urlparse(row['image_url']).path).replace('_',' ').replace('-',' ')
+        if BAD_SIGNS.search(evidence+' '+row['credit']):continue
         licence=license_name(row['licence_url'])
-        match=next((q for q in queries(item) if tokens(q)<=tokens(row['description'])),None)
-        if not match and row['origine']!='image principale':continue
+        match=next((q for q in queries(item) if tokens(q)<=tokens(evidence)),None)
+        main=row['origine']=='image principale'
+        if not match and not main:continue
         if row['licence_url'] and not licence:continue
         if licence and not row['credit']:continue
-        yield {**row,'article':item['url'],'licence':licence or 'Droits non renseignés',
-               'credit':row['credit'] or 'Source : '+item['source'] if item.get('source') else row['credit'] or urlparse(item['url']).hostname,
-               'correspondance':match or 'Image principale de l’article','titre':row['description'] or item['title'],
-               'droits_verifies':bool(licence)}
+        ranked.append((int(bool(match))*3+int(main)*2+int(bool(licence)),{**row,'article':item['url'],
+            'licence':licence or 'Droits non renseignés','credit':row['credit'] or ('Source : '+item.get('source',urlparse(item['url']).hostname)),
+            'correspondance':match or 'Image principale de l’article','titre':row['description'] or item['title'],'droits_verifies':bool(licence)}))
+    for _,record in sorted(ranked,key=lambda x:-x[0]):yield record
 
 def resolve(item,folder,session,seen):
     path=folder/(hashlib.sha256(item['url'].encode()).hexdigest()[:20]+'.jpg')
@@ -125,11 +134,13 @@ def resolve(item,folder,session,seen):
         for record in chain(source_candidates(html,item),official_candidates(html,item)):
             if record['image_url'] in seen:continue
             try:download(session,record,path)
-            except (OSError,ValueError,requests.RequestException):continue
+            except (OSError,ValueError,requests.RequestException) as exc:
+                print('ACTUS_IMAGE_DOWNLOAD_REFUSE',record['image_url'],str(exc)[:180]);continue
             if record['sha256'] in seen:continue
             seen.update((record['image_url'],record['sha256']))
             return path,record
     except (requests.RequestException,ValueError,TypeError,KeyError):pass
+    print('ACTUS_IMAGE_MOTS_CLES',item['title'],queries(item))
     for query in queries(item):
         try:
             r=session.get(API,params={'action':'query','generator':'search','gsrsearch':'"'+query+'"',
