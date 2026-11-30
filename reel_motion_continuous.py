@@ -7,6 +7,13 @@ from PIL import Image,ImageDraw,ImageOps
 import reel_pilot as p
 from reel_sync_story import tokens
 
+def format_label(category):
+    words=tokens(category)
+    if 'manga' in words:return 'ANECDOTE MANGA'
+    if 'comics' in words:return 'ANECDOTE COMICS'
+    if 'bd' in words or 'bande dessinee' in ' '.join(words):return 'ANECDOTE BD'
+    raise ValueError('Univers éditorial non identifié')
+
 def validate_hook(manifest):
     h=manifest['hook'];first=manifest['beats'][0]
     for k in ('subject','category','benefit','format','spoken_prefix','proof'):
@@ -15,6 +22,7 @@ def validate_hook(manifest):
     prefix=tokens(h['spoken_prefix'])
     if not prefix or tokens(first['text'])[:len(prefix)]!=prefix:raise ValueError('La voix ne commence pas par le sujet')
     if len(h['subject'].split())>8 or len(h['benefit'].split())>10 or len(h['category'].split())>5:raise ValueError('Accroche illisible en un regard')
+    if h['format']!=format_label(h['category']):raise ValueError('Le format anecdote et son univers doivent être explicites')
     if not h['proof'].startswith('https://'):raise ValueError('Accroche non documentée')
     return h
 
@@ -101,7 +109,8 @@ def draw(s,sec,images,meta,hook,stage_start):
             p.brick_symbol(im,540,710 if role=='hook' else 850,1.05+.12*math.sin(math.pi*u))
     # Brand format from first frame onward; does not displace the subject.
     d.rounded_rectangle((50,85,1030,162),radius=16,fill=p.INK)
-    d.text((70,123),hook['format'],font=p.font(28),fill=p.YELLOW,anchor='lm')
+    # Format lisible dès image zéro, stable durant la vidéo, sans écran d'intro.
+    d.text((70,123),hook['format'],font=p.font(48),fill=p.YELLOW,anchor='lm')
     d.text((1000,123),'Illyadera',font=p.font(38,True),fill=p.CREAM,anchor='rm')
     cap=next((c['text'] for c in reversed(s['captions']) if c['start']<=sec),'')
     if cap:p.subtitle(im,cap)

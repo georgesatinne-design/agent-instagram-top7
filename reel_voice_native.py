@@ -11,6 +11,11 @@ def recognize(path):
     model=WhisperModel('small',device='cpu',compute_type='int8',cpu_threads=4)
     segments,_=model.transcribe(str(path),language='fr',word_timestamps=True,beam_size=5,temperature=0.0,condition_on_previous_text=False)
     return [{'word':w.word,'start':float(w.start),'end':float(w.end),'confidence':float(w.probability)} for s in segments for w in s.words or [] if w.start is not None and w.end is not None and w.probability is not None]
+def subject_tokens(text):
+    # Homophonie orthographique du nom propre, jamais substitution d'un autre sujet.
+    words=tokens(text)
+    return ['kat' if w=='cat' and i>0 and words[i-1]=='krazy' else w for i,w in enumerate(words)]
+
 def prepare_voice(manifest,casting,out):
     import soundfile as sf
     import numpy as np
@@ -27,9 +32,10 @@ def prepare_voice(manifest,casting,out):
     if len(active):
         begin=max(0,int(active[0])-int(.055*sr))
         if begin>0:sf.write(audio,data[begin:],sr,subtype='PCM_16')
-    heard=recognize(audio);expected=tokens(text);observed=tokens(' '.join(w['word'] for w in heard))
+    heard=recognize(audio);expected=subject_tokens(text);observed=subject_tokens(' '.join(w['word'] for w in heard))
     match=SequenceMatcher(None,expected,observed,autojunk=False);coverage=sum(b.size for b in match.get_matching_blocks())/max(1,len(expected))
-    prefix=tokens(manifest['hook']['spoken_prefix'])
+    prefix=subject_tokens(manifest['hook']['spoken_prefix'])
+    (out/'voice_recognition_debug.json').write_text(json.dumps({'heard':heard,'expected_prefix':prefix,'observed_prefix':observed[:len(prefix)],'coverage':coverage},ensure_ascii=False,indent=2))
     if not heard or heard[0]['start']>.35 or observed[:len(prefix)]!=prefix:raise ValueError('Sujet non entendu dès l’ouverture')
     if coverage<.86 or any(op in ('insert','replace') and d-c>=6 for op,a,b,c,d in match.get_opcodes()):raise ValueError('Lecture à vérifier')
     audit={'engine':'kyutai','voice':'estelle','language':'french_24l','heard':heard,'coverage':coverage,'tempo':ratio,'wpm':words*60/sf.info(audio).duration,'sha256':hashlib.sha256(audio.read_bytes()).hexdigest(),'publication':False}
