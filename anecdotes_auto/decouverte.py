@@ -116,8 +116,11 @@ def structured_fact(url,html,stamp=None):
     return fact if valid_fact(fact) else None
 
 SIGNALS = ('coulisse','secret','origine','histoire','naissance','archive','anecdote',
-           'creation','personnage','concours','inspiration','portrait','chronologie',
-           'behind','history','origin','archive','inspiration','character','timeline')
+           'creation','personnage','inspiration','portrait','chronologie',
+           'premiere publication','premiere apparition','adaptation','traduction','exposition',
+           'gravure','planche originale','manuscrit','collection','behind','history','origin',
+           'character','timeline','first published','first appearance','translation',
+           'exhibition','original artwork','manuscript','printmaking')
 
 def documentary_url(url):
     """Écarter les pistes manifestement commerciales, sans changer les preuves."""
@@ -161,7 +164,7 @@ def discover(session=None,*,limit=None,now=None):
     cfg=CONFIG['collecte']
     max_pages=max(0,min(18,int(limit if limit is not None else cfg['max_pages_par_execution'])))
     old=read(STATE/'pistes_editoriales.json',{}) or {}
-    candidates={r['url']:r for r in old.get('pistes',[]) if isinstance(r,dict) and r.get('url')}
+    candidates={r['url']:r for r in old.get('pistes',[]) if isinstance(r,dict) and documentary_url(r.get('url'))}
     before=set(candidates);errors=[];pages=0
     portals=list(dict.fromkeys(SOURCES.get('points_entree_editoriaux',[])))
     offset=int(last.get('portail_suivant',0))%max(1,len(portals))
