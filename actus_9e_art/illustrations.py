@@ -69,9 +69,12 @@ def download(session,record,path):
             data.extend(block)
             if len(data)>8_000_000:raise ValueError('Image trop grande')
     with Image.open(io.BytesIO(data)) as src:
-        if min(src.size)<220 or src.width*src.height<80000 or src.width*src.height>30_000_000:raise ValueError('Dimensions image')
+        if min(src.size)<140 or src.width*src.height<30000 or src.width*src.height>30_000_000:raise ValueError('Dimensions image')
         image=ImageOps.exif_transpose(src).convert('RGB')
         image.thumbnail((1600,1600))
+        if min(image.size)<340:
+            factor=340/min(image.size)
+            image=image.resize(tuple(round(v*factor) for v in image.size),Image.Resampling.LANCZOS)
         image.save(path,'JPEG',quality=92)
     record['sha256']=hashlib.sha256(path.read_bytes()).hexdigest()
     return record
@@ -114,7 +117,7 @@ def source_candidates(html,item):
         evidence=row['description']+' '+unquote(urlparse(row['image_url']).path).replace('_',' ').replace('-',' ')
         if BAD_SIGNS.search(evidence+' '+row['credit']):continue
         licence=license_name(row['licence_url'])
-        match=next((q for q in queries(item) if tokens(q)<=tokens(evidence)),None)
+        match=next((q for q in list(dict.fromkeys(item.get('image_anchors',[])+queries(item))) if len(tokens(q))>=2 and tokens(q)<=tokens(evidence)),None)
         main=row['origine']=='image principale'
         if not match and not main:continue
         if row['licence_url'] and not licence:continue

@@ -53,12 +53,12 @@ def confirms(text,anchor):
 
 def web_candidates(item,session,queries):
     # Les titres/œuvres précis sont les clés, jamais la catégorie seule.
-    anchors=list(dict.fromkeys(item.get('image_anchors',[])+queries))[:5]
+    anchors=list(dict.fromkeys(item.get('image_anchors',[])+queries))[:15]
     pages=[(u,'') for u in item.get('image_sources',[])]
-    for anchor in anchors[:3]:
+    for anchor in anchors[:5]:
         pages.extend(search_pages(session,'"'+anchor+'" '+('manga couverture éditeur' if item.get('theme')=='MANGA' else 'bande dessinée illustration')))
     seen=set()
-    for url,result_title in pages[:22]:
+    for url,result_title in pages[:30]:
         if url in seen or url==item['url']:continue
         seen.add(url)
         try:html=fetch_public(session,url)

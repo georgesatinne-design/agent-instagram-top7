@@ -49,7 +49,7 @@ def discover(html,url):
             if isinstance(creator,dict):creator=creator.get('name','')
             if isinstance(creator,list):creator=', '.join(str(x.get('name','')) if isinstance(x,dict) else str(x) for x in creator)
             add(node.get('contentUrl') or node.get('url'),'ImageObject',node.get('caption') or node.get('name') or node.get('description',''),creator,node.get('license',''))
-    for key in ('og:image','og:image:secure_url','twitter:image'):
+    for key in ('og:image','og:image:secure_url','twitter:image','twitter:image:src'):
         for tag in soup.find_all('meta',attrs={'property':key})+soup.find_all('meta',attrs={'name':key}):
             add(tag.get('content'),'image principale')
     for fig in soup.select('article figure, main figure'):
@@ -59,10 +59,25 @@ def discover(html,url):
             add(img.get('data-src') or img.get('data-lazy-src') or img.get('src'),'figure',
                 ' '.join((img.get('alt',''),caption.get_text(' ',strip=True) if caption else '')),
                 credit.get_text(' ',strip=True) if credit else '',link.get('href','') if link else '')
-    for img in soup.select('article img, main img, [itemprop="articleBody"] img, .entry-content img, .article-content img, .news-content img'):
+    for img in soup.select('article img, main img, [itemprop="articleBody"] img, .entry-content img, .article-content img, .news-content img, [itemprop="image"], .product-image img, .product-cover img, .cover img'):
         desc=' '.join((img.get('alt',''),img.get('title',''),unquote(img.get('src',''))))
-        add(img.get('data-src') or img.get('data-lazy-src') or img.get('src'),'image article',desc)
+        add(img.get('data-src') or img.get('data-lazy-src') or img.get('data-original') or img.get('src') or img.get('content'),'image article',desc)
         for attr in ('srcset','data-srcset'):
             variants=[v.strip().split()[0] for v in img.get(attr,'').split(',') if v.strip()]
             for v in reversed(variants[-3:]):add(v,'image article',desc)
-    return list(found.values())[:60]
+    for tag in soup.select('picture source[srcset], noscript img'):
+        raw=tag.get('srcset','')
+        variants=[v.strip().split()[0] for v in raw.split(',') if v.strip()]
+        for v in reversed(variants[-3:]):add(v,'image article',tag.get('alt',''))
+        add(tag.get('src'),'image article',tag.get('alt',''))
+    for script in soup.find_all('script',type='application/ld+json'):
+        try:data=json.loads(script.string or '{}')
+        except (ValueError,TypeError):continue
+        for node in nodes(data):
+            typ=node.get('@type',[])
+            if not set([typ] if isinstance(typ,str) else typ or [])&{'Book','Product','NewsArticle','Article'}:continue
+            raw=node.get('image',[])
+            for val in raw if isinstance(raw,list) else [raw]:
+                if isinstance(val,dict):add(val.get('contentUrl') or val.get('url'),'image principale',val.get('caption') or node.get('name') or node.get('headline',''))
+                else:add(val,'image principale',node.get('name') or node.get('headline',''))
+    return list(found.values())[:80]

@@ -28,7 +28,7 @@
     },
     {
       "title": "Cinq albums encore en lice pour le Grand Prix ACBD",
-      "body": "Cinq albums restent en lice après le festival bdBOUM de Blois. Le lauréat du Grand Prix de la Critique sera dévoilé le 1er décembre.",
+      "body": "Bon débarras !, Detroit Roma, Les dissidents, L’enfance des ruines et Terre ou Lune T1 sont les cinq finalistes. Le lauréat sera annoncé le 1er décembre.",
       "theme": "PRIX",
       "source": "ACBD",
       "url": "https://www.acbd.fr/12097/actualites/selection-finale-du-grand-prix-de-la-critique-acbd-2027/",
@@ -39,11 +39,17 @@
       ],
       "image_anchors": [
         "Grand Prix ACBD",
+        "Grand Prix de la Critique ACBD",
         "Bon débarras",
         "Detroit Roma",
         "Les dissidents",
         "L’enfance des ruines",
-        "Terre ou Lune"
+        "Terre ou Lune",
+        "Léa Murawiec",
+        "Elene Usdin",
+        "Derf Backderf",
+        "Pascal Rabaté",
+        "Jade Khoo"
       ],
       "image_sources": [
         "https://www.acbd.fr/12045/actualites/1ere-selection-du-grand-prix-de-la-critique-acbd-2027/"
@@ -71,10 +77,12 @@
         "Yuto Suzuki"
       ],
       "image_sources": [
-        "https://www.crunchyroll.com/news/latest/2026/11/22/sakamoto-days-manga-ends",
-        "https://www.glenat.com/glenat-manga/series-sakamoto-days-chapitres/",
-        "https://www.glenat.com/auteur/yuto-suzuki/"
-      ]
+        "https://www.glenat.com/glenat-manga/sakamoto-days-tome-01-9782344050989/",
+        "https://www.glenat.com/glenat-manga/series-sakamoto-days/",
+        "https://www.bdbase.fr/manga/sakamoto-days-vol-1-l-assassin-legendaire",
+        "https://www.mangabase.fr/book/sakamoto-days/volume/sakamoto-days-fr-tankobon/1"
+      ],
+      "isbn": "9782344050989"
     }
   ],
   "revision": 2
