@@ -22,3 +22,8 @@ class PlannerTests(unittest.TestCase):
         self.assertIsNone(score(a,beat('hook',['hero'],0,2)))
     def test_bad_timing(self):
         with self.assertRaises(ValueError):plan([beat('hook',['a'],0,1),beat('payoff',['a'],2,3)],[])
+
+    def test_two_subjects_never_reduced_to_hero(self):
+        s=plan([beat('hook',['a'],0,2),beat('introduction',['a','b'],2,4),beat('payoff',['a','b'],4,6)], [asset('a',['a']),asset('b',['b'])])
+        self.assertEqual(s[1]['template'],'pair')
+        self.assertEqual(s[1]['assets'],['a','b'])

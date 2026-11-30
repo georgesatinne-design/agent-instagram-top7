@@ -8,7 +8,7 @@
       "subjects": [
         "krazy"
       ],
-      "headline": "UNE BRIQUE = JE T’AIME ?",
+      "headline": "UNE BRIQUE POUR DIRE JE T’AIME ?",
       "action_word": "lancer",
       "symbol": "brick"
     },
@@ -28,9 +28,11 @@
         "krazy",
         "ignatz"
       ],
-      "headline": "KRAZY → IGNATZ",
+      "headline": "KRAZY A UN FAIBLE POUR IGNATZ",
       "symbol": "heart",
-      "action_word": "souris"
+      "action_word": "souris",
+      "actor": "krazy",
+      "target": "ignatz"
     },
     {
       "role": "conflict",
@@ -39,8 +41,10 @@
         "krazy",
         "ignatz"
       ],
-      "headline": "MAIS IGNATZ LE DÉTESTE",
-      "continuity": true
+      "headline": "SAUF QU’IGNATZ LE DÉTESTE",
+      "continuity": true,
+      "actor": "ignatz",
+      "target": "krazy"
     },
     {
       "role": "action",
@@ -52,7 +56,9 @@
       "headline": "",
       "symbol": "throw",
       "action_word": "lance",
-      "continuity": true
+      "continuity": true,
+      "actor": "ignatz",
+      "target": "krazy"
     },
     {
       "role": "reveal",
@@ -61,32 +67,38 @@
         "krazy",
         "ignatz"
       ],
-      "headline": "UNE PREUVE D’AFFECTION",
+      "headline": "POUR KRAZY, C’EST DE L’AMOUR",
       "symbol": "heart",
       "action_word": "preuve",
-      "continuity": true
+      "continuity": true,
+      "actor": "krazy",
+      "target": "ignatz"
     },
     {
       "role": "twist",
       "text": "Ajoute à ça un policier amoureux de Krazy,",
       "subjects": [
-        "offisa",
-        "krazy"
+        "krazy",
+        "offisa"
       ],
-      "headline": "LE POLICIER OFFISA PUP",
+      "headline": "UN TROISIÈME PERSONNAGE",
       "symbol": "heart",
-      "action_word": "amoureux"
+      "action_word": "amoureux",
+      "actor": "offisa",
+      "target": "krazy"
     },
     {
       "role": "action",
       "text": "qui passe son temps à vouloir arrêter Ignatz.",
       "subjects": [
-        "offisa",
-        "ignatz"
+        "ignatz",
+        "offisa"
       ],
       "headline": "IL VEUT ARRÊTER IGNATZ",
       "symbol": "arrow",
-      "action_word": "arrêter"
+      "action_word": "arrêter",
+      "actor": "offisa",
+      "target": "ignatz"
     },
     {
       "role": "payoff",
@@ -109,7 +121,6 @@
         "krazy"
       ],
       "kind": "character",
-      "source": 0,
       "crop": [
         0.16,
         0.103,
@@ -123,7 +134,9 @@
         "reveal"
       ],
       "vertical": 0.9,
-      "motion": 0.9
+      "motion": 0.9,
+      "path": "anecdotes_state/photos_authentiques/actifs_v5/4f9f601ca95930e0777242.jpg",
+      "sha256": "589de12952804d8d5819dc109c5adc5972f5d9b03e4f52e1e76739ac99013b82"
     },
     {
       "id": "mouse",
@@ -132,7 +145,6 @@
         "ignatz"
       ],
       "kind": "character",
-      "source": 0,
       "crop": [
         0.3,
         0.122,
@@ -145,7 +157,9 @@
         "action"
       ],
       "vertical": 0.9,
-      "motion": 0.9
+      "motion": 0.9,
+      "path": "anecdotes_state/photos_authentiques/actifs_v5/4f9f601ca95930e0777242.jpg",
+      "sha256": "589de12952804d8d5819dc109c5adc5972f5d9b03e4f52e1e76739ac99013b82"
     },
     {
       "id": "cop",
@@ -154,7 +168,6 @@
         "offisa"
       ],
       "kind": "character",
-      "source": 0,
       "crop": [
         0.473,
         0.25,
@@ -166,7 +179,9 @@
         "action"
       ],
       "vertical": 0.9,
-      "motion": 0.8
+      "motion": 0.8,
+      "path": "anecdotes_state/photos_authentiques/actifs_v5/4f9f601ca95930e0777242.jpg",
+      "sha256": "589de12952804d8d5819dc109c5adc5972f5d9b03e4f52e1e76739ac99013b82"
     },
     {
       "id": "page",
@@ -175,12 +190,13 @@
         "oeuvre"
       ],
       "kind": "archive",
-      "source": 1,
       "roles": [
         "context"
       ],
       "vertical": 0.9,
-      "motion": 0.4
+      "motion": 0.4,
+      "path": "anecdotes_state/photos_authentiques/actifs_v5/2ad8638eb7468f51b4daed.jpg",
+      "sha256": "8dcb5f05b50d5ea0fe8b4b58254759a3dd31396d872e751b10e1d8e02604eb26"
     }
   ]
 }

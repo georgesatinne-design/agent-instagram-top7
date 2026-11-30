@@ -4,7 +4,7 @@ non des mots-clés qui déclenchent un changement arbitraire de page."""
 from difflib import SequenceMatcher
 from reel_sync_story import tokens
 import math
-TEMPLATES={'hook':('hero','archive','type'),'context':('archive','type'),'introduction':('hero','pair','archive','type'),'conflict':('pair','archive','type'),'action':('pair','archive','type'),'reaction':('pair','hero','archive','type'),'reveal':('pair','hero','archive','type'),'twist':('hero','pair','archive','type'),'payoff':('relationship','pair','hero','archive','type')}
+TEMPLATES={'hook':('hero','archive','type'),'context':('archive','type'),'introduction':('pair','hero','archive','type'),'conflict':('pair','archive','type'),'action':('pair','archive','type'),'reaction':('pair','hero','archive','type'),'reveal':('pair','hero','archive','type'),'twist':('pair','hero','archive','type'),'payoff':('relationship','pair','hero','archive','type')}
 CAPTION_MAX=9
 def align(beats,heard,duration,tempo=1):
     """Aligner des unités sémantiques arbitraires à une prise effectivement reconnue."""
@@ -87,6 +87,7 @@ def plan(beats,assets):
                 if len(picks)!=len(subjects):continue
                 chosen=picks
             else:
+                if t=='hero' and len(b.get('subjects',[]))>1:continue
                 eligible=[a for v,a in candidates if a['kind']==('archive' if t=='archive' else 'character')]
                 if not eligible:continue
                 chosen=eligible[:1]
@@ -108,6 +109,9 @@ def verify(shots,assets):
         for aid in s['assets']:
             if aid not in catalog or score(catalog[aid],s) is None:raise ValueError('Visuel hors sujet')
         if 'action_at' in s and not s['start']<=s['action_at']<s['end']:raise ValueError('Action hors plan')
+        if s.get('actor') or s.get('target'):
+            if s.get('actor')==s.get('target') or not {s.get('actor'),s.get('target')}<=set(s['subjects']):raise ValueError('Relation incohérente')
+            if s['template']=='pair' and not {s['actor'],s['target']}<={x for aid in s['assets'] for x in catalog[aid]['subjects']}:raise ValueError('Relation visuelle incomplète')
         if s['transition']=='continue' and (not i or s['assets']!=shots[i-1]['assets'] or s['template']!=shots[i-1]['template']):raise ValueError('Faux raccord')
         for c in s['captions']:
             if not s['start']<=c['start']<s['end']:raise ValueError('Sous-titre hors séquence')
