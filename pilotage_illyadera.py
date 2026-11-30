@@ -135,3 +135,13 @@ def coordination_health(workflows, *, alert_seconds=900):
     return {'alertes':alerts,'seuil_attente_s':alert_seconds,
             'etat':'CONTROLE_REQUIS' if alerts else ('AUCUNE_ALERTE_VISIBLE' if workflows else 'INCONNU'),
             'politique':'Lecture seule : vérifier les reçus et la file avant toute intervention.'}
+
+def ranking_health(root, now):
+    """Continuité des créneaux et reçus locaux, jamais preuve de diffusion."""
+    from continuite_editoriale import check_slots
+    try:
+        report=check_slots(root,now)
+    except (OSError,ValueError,TypeError,KeyError):
+        return {'etat':'CONTROLE_NON_CONFIRME','alertes':[],
+                'limite':'Lecture des reçus impossible; aucune relance automatique.'}
+    return {**report,'etat':'CONTROLE_REQUIS' if report['alertes'] else 'AUCUNE_ALERTE_VISIBLE'}

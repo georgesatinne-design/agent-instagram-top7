@@ -46,3 +46,15 @@ class CoordinationHealthTests(unittest.TestCase):
     def test_healthy_agent(self):
         from pilotage_illyadera import coordination_health
         self.assertEqual(coordination_health({'stories_illyadera.yml':{'etat':'OK','attente_active_max_s':40}})['etat'],'AUCUNE_ALERTE_VISIBLE')
+
+class RankingHealthTests(unittest.TestCase):
+    def test_missing_receipts_and_normal_state(self):
+        from unittest.mock import patch
+        from pilotage_illyadera import ranking_health
+        now=dt.datetime(2026,11,30,tzinfo=dt.timezone.utc)
+        with patch('continuite_editoriale.check_slots',return_value={'alertes':[{'format':'MANGA','etat':'CRENEAU_SANS_RECU'}],'limite':'Reçus uniquement'}):
+            self.assertEqual(ranking_health('.',now)['etat'],'CONTROLE_REQUIS')
+        with patch('continuite_editoriale.check_slots',return_value={'alertes':[],'limite':'Reçus uniquement'}):
+            self.assertEqual(ranking_health('.',now)['etat'],'AUCUNE_ALERTE_VISIBLE')
+        with patch('continuite_editoriale.check_slots',side_effect=OSError):
+            self.assertEqual(ranking_health('.',now)['etat'],'CONTROLE_NON_CONFIRME')
