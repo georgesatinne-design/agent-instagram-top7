@@ -3,7 +3,7 @@ from functools import lru_cache
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
-VERSION='ACTUS_NEWS_V6'
+VERSION='ACTUS_NEWS_V7'
 BG='#30143F'
 YELLOW='#FFDE32'
 CREAM='#FFF8EE'
@@ -60,6 +60,17 @@ def mark(im,photo=None,label='9e ART'):
         d.ellipse((x,y,x+w,y+h),fill=BG)
         fit(d,label,(114,630,386,110),size=44,minimum=25,kind='headline',color=CREAM)
 
+def draw_header(d):
+    # Un seul mot : Illy en calligraphie, adera dans la police de marque.
+    # Baseline partagée et position calculée sur la largeur réelle du premier segment.
+    script=face(52,'script');bold=face(30,'bold')
+    x=50;baseline=83
+    d.text((x,baseline),'Illy',font=script,fill=CREAM,anchor='ls')
+    x+=round(d.textlength('Illy',font=script))
+    d.text((x,baseline),'adera',font=bold,fill=CREAM,anchor='ls')
+    x+=round(d.textlength('adera',font=bold))+14
+    d.text((x,baseline),' / LE FIL DU 9e ART',font=face(26,'bold'),fill=CREAM,anchor='ls')
+
 def render(items,folder,day,*,illustrations=None,proofs=None):
     if len(items)!=5:raise ValueError('Cinq actualités requises')
     folder=Path(folder);folder.mkdir(parents=True,exist_ok=True)
@@ -68,9 +79,7 @@ def render(items,folder,day,*,illustrations=None,proofs=None):
     names=[]
     for i in range(6):
         im=Image.new('RGB',(W,H),BG);d=ImageDraw.Draw(im)
-        d.text((50,40),'illy',font=face(52,'script'),fill=CREAM,anchor='lt')
-        d.text((132,44),'ILLYADERA / NEWS',font=face(30,'bold'),fill=CREAM,anchor='lt')
-        d.text((132,81),'LE FIL DU 9e ART',font=face(20,'bold'),fill=CREAM,anchor='lt')
+        draw_header(d)
         d.text((1028,52),f'{i+1:02d}/06',font=face(25,'mono'),fill=CREAM,anchor='rt')
         for k in range(6):
             x=858+k*28;d.rectangle((x,90,x+20,96),fill=YELLOW if i==k else MUTED)

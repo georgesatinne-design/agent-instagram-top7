@@ -129,19 +129,26 @@ def source_candidates(html,item):
 
 def resolve(item,folder,session,seen):
     from image_policy import caption_free
+    from .recherche_memoire import get,put
     path=folder/(hashlib.sha256(item['url'].encode()).hexdigest()[:20]+'.jpg')
     try:
         html=fetch(item['url'],session)
         discovered=discover(html,item['url'])
         print('ACTUS_IMAGES_SOURCE',item['url'],len(discovered),'candidats;',sum(bool(license_name(x['licence_url']) and x['credit']) for x in discovered),'licences explicites')
         from itertools import chain
-        for record in chain(source_candidates(html,item),official_candidates(html,item)):
+        records=list(chain(source_candidates(html,item),official_candidates(html,item)))
+        remembered=get('image',item['url'])
+        if remembered and remembered.get('ok'):
+            previous_url=remembered['data'].get('image_url')
+            records.sort(key=lambda r:r['image_url']!=previous_url)
+        for record in records:
             if not caption_free(record) or record['image_url'] in seen:continue
             try:download(session,record,path)
             except (OSError,ValueError,requests.RequestException) as exc:
                 print('ACTUS_IMAGE_DOWNLOAD_REFUSE',record['image_url'],str(exc)[:180]);continue
             if record['sha256'] in seen:continue
             seen.update((record['image_url'],record['sha256']))
+            put('image',item['url'],True,record)
             return path,record
     except (requests.RequestException,ValueError,TypeError,KeyError):pass
     from .web_images import web_candidates,public_url
@@ -156,6 +163,7 @@ def resolve(item,folder,session,seen):
             print('ACTUS_WEB_IMAGE_REFUSE',record['image_url'],str(exc)[:150]);continue
         if record['sha256'] in seen:continue
         seen.update((record['image_url'],record['sha256']))
+        put('image',item['url'],True,record)
         return path,record
     print('ACTUS_IMAGE_MOTS_CLES',item['title'],queries(item))
     for query in queries(item):
@@ -174,6 +182,7 @@ def resolve(item,folder,session,seen):
                 seen.update((record['notice'],record['sha256']))
                 return path,record
         except (requests.RequestException,ValueError,TypeError,KeyError):continue
+    put('image',item['url'],False,{'queries':queries(item),'raison':'aucune correspondance exploitable'})
     raise RuntimeError('Aucun visuel authentique autorisé et pertinent : '+item['title'])
 
 def resolve_all(items,folder,*,session=None,resolved=None,allow_text_only=False):

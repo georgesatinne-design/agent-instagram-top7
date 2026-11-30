@@ -29,6 +29,9 @@ def search_pages(session,query):
     # Deux index web publics, aucun scraping d'une page protégée.
     import xml.etree.ElementTree as ET
     from urllib.parse import urlencode
+    from .recherche_memoire import get,put
+    cached=get('web',query)
+    if cached is not None:return [tuple(x) for x in cached['data']]
     out=[]
     try:
         url='https://www.bing.com/search?'+urlencode({'q':query,'format':'rss'})
@@ -43,7 +46,9 @@ def search_pages(session,query):
             u=parse_qs(urlparse(u).query).get('uddg',[u])[0]
             out.append((u,a.get_text(' ',strip=True)))
     except Exception as exc:print('ACTUS_WEB_DDG',type(exc).__name__)
-    return list(dict.fromkeys(out))[:8]
+    result=list(dict.fromkeys(out))[:8]
+    put('web',query,bool(result),result)
+    return result
 
 def phrase(s):
     return ' '.join(re.findall(r'[a-z0-9]+',fold(s)))
@@ -54,11 +59,14 @@ def confirms(text,anchor):
 def web_candidates(item,session,queries,*,query_suffix=None):
     # Les titres/œuvres précis sont les clés, jamais la catégorie seule.
     anchors=list(dict.fromkeys(item.get('image_anchors',[])+queries))[:15]
-    pages=[(u,'') for u in item.get('image_sources',[])]
-    for anchor in anchors[:5]:
-        pages.extend(search_pages(session,'"'+anchor+'" '+(query_suffix or ('manga couverture éditeur' if item.get('theme')=='MANGA' else 'bande dessinée illustration'))))
+    def page_stream():
+        for u in item.get('image_sources',[]):yield u,''
+        if item.get('corroboration'):yield item['corroboration'],''
+        for anchor in anchors[:5]:
+            yield from search_pages(session,'"'+anchor+'" '+(query_suffix or ('manga couverture éditeur' if item.get('theme')=='MANGA' else 'bande dessinée illustration')))
+    from itertools import islice
     seen=set()
-    for url,result_title in pages[:30]:
+    for url,result_title in islice(page_stream(),30):
         if url in seen or url==item['url']:continue
         seen.add(url)
         try:html=fetch_public(session,url)

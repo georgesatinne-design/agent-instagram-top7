@@ -57,7 +57,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: actus-diagnostic-images
-          path: sorties/actus_9e_art/diagnostic_images.json
+          path: |
+            sorties/actus_9e_art/diagnostic_images.json
+            actus_state/recherche_memoire.json
           if-no-files-found: ignore
           retention-days: 7
       - name: Enregistrer les reçus
