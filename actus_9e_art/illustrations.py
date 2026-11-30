@@ -23,7 +23,8 @@ def queries(item):
     # Les noms propres présents dans le corps sont admissibles comme contexte
     # seulement si la notice confirme ces mêmes noms.
     context=re.findall(r'[A-ZÀ-ÖØ-Þ][\w’\'-]+(?: (?:[A-ZÀ-ÖØ-Þ][\w’\'-]+|de|du|et|la|le)){1,4}',item.get('body',''))
-    return list(dict.fromkeys(q for q in anchors+quoted+names+context if len(tokens(q))>=2))[:7]
+    places=re.findall(r'(?:forêt|festival|salon|musée) (?:de |d[’\']|du )?[A-ZÀ-ÖØ-Þ][\w’\'-]+',item.get('body',''))
+    return list(dict.fromkeys(q for q in anchors+quoted+names+context+places if len(tokens(q))>=2))[:10]
 
 def candidate(page,query,item):
     info=(page.get('imageinfo') or [{}])[0];meta=info.get('extmetadata') or {}
@@ -34,9 +35,9 @@ def candidate(page,query,item):
     license_url=_meta_value(meta,'LicenseUrl')
     text=' '.join((title,description,artist,_meta_value(meta,'Categories')))
     if BAD_SIGNS.search(text) or re.search(r'\b(?:ai art|generative ai|synthetic media)\b',text,re.I):return None
-    if re.search(r'logo|icon|placeholder|banner|flag|map|cosplay|fan art',title,re.I):return None
-    if not re.fullmatch(r'CC BY [234]\.0|CC0 1\.0',license,re.I):return None
-    expected='https://creativecommons.org/publicdomain/zero/1.0/' if license.lower().startswith('cc0') else 'https://creativecommons.org/licenses/by/'+license.split()[-1]+'/'
+    if re.search(r'logo|icon|placeholder|banner|flag|map|cosplay|fan art|wax|tussaud|school|signature',title,re.I):return None
+    if not re.fullmatch(r'CC BY (?:2\.5|[234]\.0)|CC BY-SA 4\.0|CC0 1\.0',license,re.I):return None
+    expected='https://creativecommons.org/publicdomain/zero/1.0/' if license.lower().startswith('cc0') else 'https://creativecommons.org/licenses/'+('by-sa' if 'BY-SA' in license.upper() else 'by')+'/'+license.split()[-1]+'/'
     if license_url.rstrip('/')!=expected.rstrip('/') or not artist or len(artist)>200:return None
     # Une expression spécifique complète doit être présente dans la notice.
     if len(tokens(query))<2 or not tokens(query)<=tokens(title+' '+description):return None
@@ -80,15 +81,16 @@ def official_candidates(html,item):
         credit=figure.select_one('[itemprop="creator"], [itemprop="creditText"]')
         if not link or not credit:continue
         licence_url=link.get('href','')
-        m=re.fullmatch(r'https://creativecommons.org/(licenses/by/([234]\.0)|publicdomain/zero/1\.0)/?',licence_url)
+        m=re.fullmatch(r'https://creativecommons.org/(licenses/(by|by-sa)/(2\.5|[234]\.0)|publicdomain/zero/1\.0)/?',licence_url)
         if not m:continue
+        if m[2]=='by-sa' and m[3]!='4.0':continue
         artist=credit.get_text(' ',strip=True)
         if not artist or len(artist)>200 or BAD_SIGNS.search(artist):continue
         url=urljoin(item['url'],img.get('src',''))
         p=urlparse(url)
         if p.scheme!='https' or p.hostname!=urlparse(item['url']).hostname or p.username or p.password or p.port not in (None,443):continue
         yield {'article':item['url'],'notice':item['url'],'image_url':url,'credit':artist,
-               'licence':'CC BY '+m[2] if m[2] else 'CC0 1.0','licence_url':licence_url,
+               'licence':('CC BY-SA ' if m[2]=='by-sa' else 'CC BY ')+m[3] if m[2] else 'CC0 1.0','licence_url':licence_url,
                'correspondance':match,'titre':description[:180]}
 
 def resolve(item,folder,session,seen):

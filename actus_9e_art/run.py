@@ -68,6 +68,7 @@ def prepare(repo,*,now=None,buffer=None):
         illustrations,proofs=resolve_all(items,Path(tmp),session=session,resolved=cache)
         text=caption(items,day)
         credits='\n\nVisuels (recadrés) :\n'+'\n'.join(f"{p['credit']} — {p['licence']} — {p['notice']} — {p['licence_url']}" for p in proofs)
+        if any(p['licence']=='CC BY-SA 4.0' for p in proofs):credits+='\nAdaptations des images CC BY-SA sous CC BY-SA 4.0 : https://creativecommons.org/licenses/by-sa/4.0/'
         # Préserver toutes les mentions obligatoires, ne jamais tronquer les crédits.
         if len(text+credits)>2200:
             text=PREFIX+' — '+day.strftime('%d/%m/%Y')+'\n\n'+'\n'.join(f"{i}. {x['title']} — {x['source']}" for i,x in enumerate(items,1))
@@ -75,8 +76,10 @@ def prepare(repo,*,now=None,buffer=None):
         text+=credits
         digest=hashlib.sha256(json.dumps({'items':items,'design':DESIGN_VERSION,'images':proofs},sort_keys=True,ensure_ascii=False).encode()).hexdigest()[:18]
         folder=ROOT/'public_media'/'actus_9e_art'/day.isoformat()/digest
-        names=render(items,folder,day,illustrations=illustrations)
+        names=render(items,folder,day,illustrations=illustrations,proofs=proofs)
         write(folder/'preuves_images.json',proofs)
+        if any(p['licence']=='CC BY-SA 4.0' for p in proofs):
+            (folder/'LICENCE-IMAGES.txt').write_text('Les adaptations des photographies CC BY-SA, dont les recadrages et le montage, sont disponibles sous CC BY-SA 4.0. Notices et auteurs dans preuves_images.json. https://creativecommons.org/licenses/by-sa/4.0/\n',encoding='utf8')
     plan={'date':day.isoformat(),'due':due,'etat':'PRET','text':text,'urls':[x['url'] for x in items],
           'folder':str(folder.relative_to(ROOT)),'names':names,'base_url':f'https://raw.githubusercontent.com/{repo}/main/{folder.relative_to(ROOT).as_posix()}/'}
     plan['revision']=revision

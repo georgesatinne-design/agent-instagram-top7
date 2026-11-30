@@ -60,7 +60,7 @@ def mark(im,photo=None,label='9e ART'):
         d.ellipse((x,y,x+w,y+h),fill=BG)
         fit(d,label,(114,630,386,110),size=44,minimum=25,kind='headline',color=CREAM)
 
-def render(items,folder,day,*,illustrations=None):
+def render(items,folder,day,*,illustrations=None,proofs=None):
     if len(items)!=5:raise ValueError('Cinq actualités requises')
     folder=Path(folder);folder.mkdir(parents=True,exist_ok=True)
     if illustrations is not None and any(k not in illustrations for k in ['cover',*(x['url'] for x in items)]):raise ValueError('Illustration manquante')
@@ -91,6 +91,10 @@ def render(items,folder,day,*,illustrations=None):
         d.line((628,513,1026,513),fill=YELLOW,width=5)
         d.text((628,543),label,font=face(23,'bold'),fill=YELLOW,anchor='lt')
         fit(d,body,(628,596,394,518),size=40,minimum=27,leading=1.16)
+        if proofs:
+            if i==0:note='Montage de visuels documentaires · crédits en légende'
+            else:note='Visuel documentaire : '+proofs[i-1]['correspondance']+' · crédits en légende'
+            fit(d,note,(50,1205,976,50),size=22,minimum=16,kind='regular')
         d.line((50,1263,1026,1263),fill=CREAM,width=2)
         d.text((50,1291),day.strftime('%d.%m.%Y')+'  /  BD · MANGA · COMICS',font=face(22,'mono'),fill=CREAM,anchor='lt')
         if i<5:

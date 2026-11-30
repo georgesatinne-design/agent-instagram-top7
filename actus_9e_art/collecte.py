@@ -128,6 +128,9 @@ def article(html,url,fallback_date=None):
       'ÉDITION':'Une annonce à suivre du côté des auteurs, des albums et des maisons d’édition.',
       'PATRIMOINE':'Une actualité autour de la transmission et de la conservation du neuvième art.',
       'CRÉATION':'Un éclairage sur les personnes et les projets qui font évoluer la bande dessinée.'}
+    description=clean(meta('og:description') or meta('description'))
+    if 40<=len(description)<=240 and description!=title and not re.search(r'cookie|abonnez|javascript|newsletter',fold(description)):
+        context[kind]=description
     return dict(title=title,body=context[kind],theme=kind,source=SOURCES[host][0],url=url,date=day.isoformat(),official=SOURCES[host][1],quote=True)
 def select(items,day,used=()):
     chosen=[];counts={};themes={};seen=set(used)
