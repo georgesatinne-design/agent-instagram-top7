@@ -59,9 +59,12 @@ def prepare(repo,*,now=None,buffer=None):
         def eligible(item):
             if item['url'] not in cache:
                 try:cache[item['url']]=resolve(item,Path(tmp),session,seen)
-                except RuntimeError:cache[item['url']]=None
+                except RuntimeError as exc:
+                    print('ACTUS_IMAGE_REFUSEE',str(exc));cache[item['url']]=None
+            if cache[item['url']] is not None:print('ACTUS_IMAGE_VALIDEE',item['title'],cache[item['url']][1]['notice'])
             return cache[item['url']] is not None
-        items=collect(day,used=used,session=session,eligible=eligible)
+        try:items=collect(day,used=used,session=session,eligible=eligible)
+        finally:write(OUT/'diagnostic_images.json',{'date':day.isoformat(),'candidats':[{'article':u,'etat':'VALIDE' if r else 'REFUSE','preuve':r[1] if r else None} for u,r in cache.items()]})
         illustrations,proofs=resolve_all(items,Path(tmp),session=session,resolved=cache)
         text=caption(items,day)
         credits='\n\nVisuels (recadrés) :\n'+'\n'.join(f"{p['credit']} — {p['licence']} — {p['notice']} — {p['licence_url']}" for p in proofs)

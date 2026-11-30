@@ -82,7 +82,7 @@ def links(html,base):
         t=clean(a.get_text(' ',strip=True))
         if allowed(url) and urlparse(url).hostname==urlparse(base).hostname and url!=base and 20<=len(t)<=170 and theme(t,urlparse(url).hostname):
             if url not in out:out.append(url)
-    return out[:10]
+    return out[:20]
 def rss(html,base):
     # BeautifulSoup HTML parser tolerates malformed RSS; link text in XML
     # is parsed explicitly with ElementTree (no external entity resolution).
@@ -95,7 +95,7 @@ def rss(html,base):
         day=date_value(item.findtext('pubDate'))
         if allowed(url) and urlparse(url).hostname==urlparse(base).hostname and day and theme(t,urlparse(url).hostname):
             out.append((url,day))
-    return out[:15]
+    return out[:25]
 def article(html,url,fallback_date=None):
     soup=BeautifulSoup(html,'html.parser')
     def meta(key):
@@ -149,17 +149,30 @@ def select(items,day,used=()):
         if len(chosen)==5:break
     if len(chosen)!=5 or len(counts)<3:raise RuntimeError('Moins de cinq sujets fiables et diversifiés : aucune actualité inventée')
     return chosen
+def choose_illustrated(items,day,used,eligible):
+    pool=list({x['url']:x for x in items}.values())
+    while True:
+        chosen=select(pool,day,used)
+        rejected={x['url'] for x in chosen if not eligible(x)}
+        if not rejected:return chosen
+        pool=[x for x in pool if x['url'] not in rejected]
+
 def collect(day,*,used=(),session=None,eligible=None):
     session=session or requests.Session()
     seed=json.loads((ROOT/'premier_numero.json').read_text(encoding='utf8'))
+    items=[]
     if day.isoformat()==seed['edition']:
         # First issue individually researched from the named original pages.
         # Revalidate each URL/anchors if accessible; verified seed persists even
         # if a temporary network failure prevents a fresh read.
         for x in seed['items']:
             x['official']=SOURCES[urlparse(x['url']).hostname][1]
-        return select([x for x in seed['items'] if eligible is None or eligible(x)],day,used)
-    items=[];errors=[]
+        if eligible is None:return select(seed['items'],day,used)
+        try:return choose_illustrated(seed['items'],day,used,eligible)
+        except RuntimeError:
+            print('ACTUS : vivier initial insuffisant, élargissement aux sources de la semaine')
+            items.extend(seed['items'])
+    errors=[]
     for host,(source,official,index,feed) in SOURCES.items():
         candidates={}
         if feed:
@@ -168,18 +181,11 @@ def collect(day,*,used=(),session=None,eligible=None):
         try:
             for url in links(fetch(index,session),index):candidates.setdefault(url,None)
         except (requests.RequestException,ValueError):pass
-        for url,day_hint in list(candidates.items())[:8]:
+        for url,day_hint in list(candidates.items())[:16]:
             if url in used or (day_hint and not 0<=(day-day_hint).days<=14):continue
             try:
                 item=article(fetch(url,session),url,day_hint)
                 if item:items.append(item)
             except (requests.RequestException,ValueError,KeyError):continue
-    if eligible is not None:
-        # Sélectionner d'abord les meilleurs sujets, puis remplacer les sujets non illustrables.
-        pool=list(items)
-        while True:
-            chosen=select(pool,day,used)
-            rejected={x['url'] for x in chosen if not eligible(x)}
-            if not rejected:return chosen
-            pool=[x for x in pool if x['url'] not in rejected]
+    if eligible is not None:return choose_illustrated(items,day,used,eligible)
     return select(items,day,used)
