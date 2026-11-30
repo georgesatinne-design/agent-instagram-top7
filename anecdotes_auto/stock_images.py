@@ -14,7 +14,7 @@ from .recherche_images import resolve_avance, PhotosIndisponibles
 
 STOCK = STATE/'stock_photos_verifiees.json'
 
-def limiter_cache_images(directory=None,*,max_photos=180,max_total_mb=130):
+def limiter_cache_images(directory=None,*,max_photos=180,max_total_mb=130,protected=()):
     """Empêche une croissance illimitée du cache media dans le dépôt.
 
     Les PNG publics déjà déposés pour Buffer sont complètement séparés et ne
@@ -22,7 +22,8 @@ def limiter_cache_images(directory=None,*,max_photos=180,max_total_mb=130):
     """
     from .recherche_images import CACHE
     root=Path(directory or CACHE)
-    imgs=sorted(root.glob('*.jpg'),key=lambda p:p.stat().st_mtime if p.exists() else 0)
+    protected={Path(p).resolve() for p in protected}
+    imgs=sorted(root.glob('*.jpg'),key=lambda p:(p.resolve() in protected,p.stat().st_mtime if p.exists() else 0))
     total=sum(p.stat().st_size for p in imgs)
     limit=max_total_mb*1024*1024
     count=0
@@ -113,11 +114,26 @@ def preparer_stock(*,limit=5,now=None,resolver=resolve_avance):
         # Persistence after each attempt, even if a subsequent API times out.
         write(STOCK,book)
     write(STOCK,book)
-    purges=limiter_cache_images()
+    protected=set()
+    for f in eligible:
+        rec=book.get(f['id'],{})
+        if rec.get('statut')!='PRET':continue
+        try:
+            age=now-dt.datetime.fromisoformat(rec['date_controle'])
+        except (ValueError,KeyError,TypeError):continue
+        if not dt.timedelta(0)<=age<dt.timedelta(days=CONFIG.get('stock_validite_jours',21)):continue
+        restored=restore(f,STATE,rec,now=now)
+        if restored:
+            protected.update(restored[0])
+    purges=limiter_cache_images(protected=protected)
     # Le nettoyage ne doit pas laisser de faux stock prêt.
     for f in eligible:
         rec=book.get(f['id'],{})
-        if rec.get('statut')=='PRET' and not restore(f,STATE,rec):rec['statut']='A_REVALIDER'
+        if rec.get('statut')=='PRET':
+            try:age=now-dt.datetime.fromisoformat(rec['date_controle'])
+            except (ValueError,KeyError,TypeError):age=None
+            if age is None or not dt.timedelta(0)<=age<dt.timedelta(days=CONFIG.get('stock_validite_jours',21)) or not restore(f,STATE,rec):
+                rec['statut']='A_REVALIDER'
     write(STOCK,book)
     ready_count=sum(book.get(f['id'],{}).get('statut')=='PRET' for f in eligible)
     from .catalogue import curated_proofs

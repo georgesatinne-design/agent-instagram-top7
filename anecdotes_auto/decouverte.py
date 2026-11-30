@@ -116,8 +116,24 @@ def structured_fact(url,html,stamp=None):
     return fact if valid_fact(fact) else None
 
 SIGNALS = ('coulisse','secret','origine','histoire','naissance','archive','anecdote',
-           'creation','personnage','concours','inspiration','portrait','chronologie',
-           'behind','history','origin','archive','inspiration','character','timeline')
+           'creation','personnage','inspiration','portrait','chronologie',
+           'premiere publication','premiere apparition','adaptation','traduction','exposition',
+           'gravure','planche originale','manuscrit','collection','behind','history','origin',
+           'character','timeline','first published','first appearance','translation',
+           'exhibition','original artwork','manuscript','printmaking')
+
+def documentary_url(url):
+    """Écarter les pistes manifestement commerciales, sans changer les preuves."""
+    if not valid_url(url):
+        return False
+    p=urlparse(url)
+    path=normalized(p.path)
+    if re.search(r'(?:^|[/_-])(?:concours|gagnants|gagner|boutique|panier|checkout|newsletter)(?:[/_-]|$)',path):
+        return False
+    if p.hostname in PUBLISHERS and ('/bd/' in path or '/seriebd/' in path or '/catalogue/' in path):
+        return False
+    return True
+
 
 def editorial_links(html, base):
     """Ne retourne que des pistes ; jamais des faits ou des textes publiables."""
@@ -125,7 +141,7 @@ def editorial_links(html, base):
     out={}
     for a in soup.select('a[href]'):
         url=urldefrag(urljoin(base,a['href']))[0].split('?')[0]
-        if not valid_url(url) or urlparse(url).hostname!=urlparse(base).hostname:continue
+        if not documentary_url(url) or urlparse(url).hostname!=urlparse(base).hostname:continue
         title=' '.join(a.stripped_strings)
         if not 15<=len(title)<=160:continue
         raw=normalized(title+' '+urlparse(url).path)
@@ -148,7 +164,7 @@ def discover(session=None,*,limit=None,now=None):
     cfg=CONFIG['collecte']
     max_pages=max(0,min(18,int(limit if limit is not None else cfg['max_pages_par_execution'])))
     old=read(STATE/'pistes_editoriales.json',{}) or {}
-    candidates={r['url']:r for r in old.get('pistes',[]) if isinstance(r,dict) and r.get('url')}
+    candidates={r['url']:r for r in old.get('pistes',[]) if isinstance(r,dict) and documentary_url(r.get('url'))}
     before=set(candidates);errors=[];pages=0
     portals=list(dict.fromkeys(SOURCES.get('points_entree_editoriaux',[])))
     offset=int(last.get('portail_suivant',0))%max(1,len(portals))

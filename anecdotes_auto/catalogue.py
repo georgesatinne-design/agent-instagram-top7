@@ -53,13 +53,21 @@ def valid_fact(a):
         if not curated_proofs(a):return False
     return True
 
+def source_organization(url):
+    """Regroupe les différents portails d'une même institution."""
+    host=(urlparse(url).hostname or '').removeprefix('www.')
+    for domain in ('bnf.fr','loc.gov'):
+        if host==domain or host.endswith('.'+domain):
+            return domain
+    return host
+
 def curated_proofs(fact):
     proofs=fact.get('preuves_documentaires')
     if not isinstance(proofs,list) or len(proofs)<2:return False
     hosts=set()
     for p in proofs:
         if not isinstance(p,dict) or not valid_url(p.get('url')) or not isinstance(p.get('assertions'),str) or len(p['assertions'].strip())<15:return False
-        hosts.add(urlparse(p['url']).hostname.removeprefix('www.'))
+        hosts.add(source_organization(p['url']))
     return len(hosts)>=2 and fact.get('url_source') in {p['url'] for p in proofs}
 
 def independent_proofs(fact):
@@ -69,8 +77,12 @@ def independent_proofs(fact):
     for p in proofs:
         if not isinstance(p,dict) or not valid_url(p.get('url')):return False
         if not all(re.fullmatch(r'[0-9a-f]{64}',str(p.get(k,''))) for k in ('page_sha256','assertions_sha256')):return False
-        hosts.add(urlparse(p['url']).hostname.removeprefix('www.'))
-    return len(hosts)>=2 and fact.get('url_source') in {p['url'] for p in proofs}
+        hosts.add(source_organization(p['url']))
+    # Une preuve doit former une paire indépendante avec la source principale.
+    primary=[p for p in proofs if p['url']==fact.get('url_source')]
+    return any(source_organization(a['url'])!=source_organization(b['url'])
+               and a['page_sha256']!=b['page_sha256']
+               for a in primary for b in proofs)
 
 def bank():
     data=(read(ROOT/'banque_initiale.json',{}) or {}).get('faits',[])

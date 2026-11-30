@@ -199,9 +199,18 @@ def auditer(classement: dict, preuves: dict, *, cache: dict | None=None,
         fresh=False
         if cached and cached.get('statut') in ('MANGA','NON_MANGA'):
             try:fresh=0<=(now-dt.date.fromisoformat(cached.get('verifie_le',''))).days<=90
-            except ValueError:pass
+            except (ValueError,TypeError):pass
         bede_evidence=genre_bede(book,bede_rows)
-        result=merger(ean,[bede_evidence, resolver(book)]) if bede_evidence and not fresh else (cached if fresh else resolver(book))
+        # Une nouvelle rubrique explicite contradictoire impose un contrôle réel.
+        if fresh and bede_evidence and bede_evidence['statut']!=cached['statut']:
+            fresh=False
+        if fresh:
+            result=dict(cached)
+        else:
+            resolved=resolver(book)
+            result=merger(ean,[bede_evidence,resolved]) if bede_evidence else resolved
+            if isinstance(result,dict):
+                result={**result,'verifie_le':now.isoformat()}
         if not isinstance(result,dict) or result.get('statut') not in ('MANGA','NON_MANGA','INCERTAIN'):
             raise EvidenceError('Réponse du classificateur bibliographique invalide')
         return {'rang_general_livres':book['rang_general_livres'],
@@ -212,7 +221,8 @@ def auditer(classement: dict, preuves: dict, *, cache: dict | None=None,
     for item in details:
         cache[item['ean']]={key:value for key,value in item.items()
                             if key not in ('rang_general_livres','titre_article','ean')}
-        cache[item['ean']]['verifie_le']=now.isoformat()
+        # Garder la date de la dernière interrogation, pas celle de la lecture du cache.
+        cache[item['ean']].setdefault('verifie_le',now.isoformat())
     missed=[x for x in details if x['statut']=='MANGA']
     unresolved=[x for x in details if x['statut']=='INCERTAIN']
     if missed:

@@ -13,7 +13,7 @@ import os
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from sources.collecte import collect_bd
+from sources.collecte import collect_bd, norm
 
 ROOT = Path(__file__).resolve().parent
 STATE_DIR = ROOT / 'buffer_receipts'
@@ -37,6 +37,10 @@ def identifier_edition(data: dict, *, now: dt.datetime | None = None, max_age_da
     books = sorted(data['titres'], key=lambda b: b['rang'])[:7]
     if [b['rang'] for b in books] != list(range(1, 8)):
         raise ValueError('Classement incomplet : rangs 1 à 7 obligatoires.')
+    # Le snapshot peut provenir d'un autre adaptateur que le parseur BDZoom.
+    titles = [' '.join(norm(b['titre']).split()) for b in books]
+    if any(not t for t in titles) or len(set(titles)) != 7:
+        raise ValueError('Classement BD incohérent : titres vides ou dupliqués.')
     digest_source = {
         'periode': [start.isoformat(), end.isoformat()],
         'rangs': [[b['rang'], ' '.join(b['titre'].strip().lower().split())] for b in books],

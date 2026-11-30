@@ -1,7 +1,6 @@
 """Conserve les pistes documentaires entre les cycles, sans les rendre publiables."""
 import datetime as dt
-from urllib.parse import urlparse
-from .catalogue import valid_fact, independent_proofs
+from .catalogue import valid_fact, independent_proofs, source_organization
 
 def fresh(f,now):
     try:
@@ -29,9 +28,9 @@ def corroborate(rows,now):
     if not rows:return None
     a=rows[-1]
     # Deux affirmations et créateurs identiques, pas deux copies de la même page.
-    if any((f['fait'],f['contexte'])!=(a['fait'],a['contexte']) for f in rows):return None
+    if any((f['fait'],f['contexte'],f['detail'])!=(a['fait'],a['contexte'],a['detail']) for f in rows):return None
     for b in rows[:-1]:
-        if urlparse(a['url_source']).hostname.removeprefix('www.')==urlparse(b['url_source']).hostname.removeprefix('www.'):continue
+        if source_organization(a['url_source'])==source_organization(b['url_source']):continue
         if a['empreinte_page_sha256']==b['empreinte_page_sha256']:continue
         result={**a,'controle_editorial':'DEUX_SOURCES_INDEPENDANTES',
             'preuves_independantes':[{'url':f['url_source'],'page_sha256':f['empreinte_page_sha256'],

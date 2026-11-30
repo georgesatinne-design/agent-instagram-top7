@@ -10,24 +10,21 @@ import re
 from urllib.parse import urlparse,urljoin,urldefrag
 from bs4 import BeautifulSoup
 import requests
-from .catalogue import ROOT,STATE,SOURCES,read,write,valid_url,valid_fact,normalized,independent_proofs
+from .catalogue import ROOT,STATE,SOURCES,read,write,valid_url,valid_fact,normalized,independent_proofs,source_organization
 from .preuves_persistantes import load_pending,remember,corroborate
 
 NAME=r"[A-ZÀ-ÖØ-Þ][\w'’.-]*(?: (?:[A-ZÀ-ÖØ-Þ][\w'’.-]*|de|du|des|la|le|of|the|van|von|and|et)){0,7}"
 KIND=r"(?i:comic(?: book| strip)? character|manga character|personnage de (?:manga|bande dessinée)|comic book|comic strip|manga|bande dessinée)"
 RULES=[
- ('P138',re.compile(r"^(?:(?i:the|le|la) )?(?P<kind>"+KIND+r") (?P<a>"+NAME+r") (?i:was named after|is named after|takes its name from|tire son nom de|doit son nom à) (?P<b>"+NAME+r")$")),
- ('P144',re.compile(r"^(?:(?i:the|le|la) )?(?P<kind>"+KIND+r") (?P<a>"+NAME+r") (?i:was based on|is based on|is an adaptation of|est une adaptation de|adapte) (?P<b>"+NAME+r")$"))
+ ('P138',re.compile(r"^(?:(?i:the|le|la) )?(?P<kind>"+KIND+r") (?P<a>"+NAME+r") (?i:was named after|is named after|takes its name from|tire son nom de|doit son nom à|a été nommé d'après|a été nommée d'après) (?P<b>"+NAME+r")$")),
+ ('P144',re.compile(r"^(?:(?i:the|le|la) )?(?P<kind>"+KIND+r") (?P<a>"+NAME+r") (?i:was adapted from|is an adaptation of|est une adaptation de|a été adapté de|a été adaptée de|adapte) (?P<b>"+NAME+r")$"))
 ]
 UNCERTAIN=re.compile(r"\b(?:not|never|perhaps|possibly|supposedly|allegedly|rumor|rumour|rumeur|probablement|hypoth[eè]se|jamais|aurait|serait|mythe|l[eé]gende|d[eé]menti|incorrect|faux|pas|ne)\b|\?",re.I)
 def fold(s):return ' '.join(normalized(s).replace('’',"'").split())
 def digest(s):return hashlib.sha256(s.encode('utf8')).hexdigest()
 def identity(s):return 'L'+digest(fold(s))[:24]
 def organization(url):
-    h=urlparse(url).hostname or ''
-    if h in ('www.bnf.fr','catalogue.bnf.fr','gallica.bnf.fr'):return 'bnf.fr'
-    if h in ('www.loc.gov','guides.loc.gov'):return 'loc.gov'
-    return h.removeprefix('www.')
+    return source_organization(url)
 
 def sentences(html):
     soup=BeautifulSoup(html,'html.parser')
@@ -56,8 +53,8 @@ def extract(html,url,now):
             if any(UNCERTAIN.search(x) for x in relevant):continue
             # Two distinct additional assertions, with the same exact subject.
             anchor=re.escape(a)
-            creator_pattern=re.compile(r"^"+anchor+r" (?i:was created by|was written by|a été créé par|a été créée par|est signé par|est signée par) (?P<creator>"+NAME+r")$")
-            year_pattern=re.compile(r"^"+anchor+r" (?i:first appeared in|was first published in|a fait sa première apparition en|a été publié pour la première fois en|a été publiée pour la première fois en) (?P<year>(?:18|19|20)\d{2})$")
+            creator_pattern=re.compile(r"^"+anchor+r" (?i:was created by|was written by|a été créé par|a été créée par|a été écrit par|a été écrite par|est signé par|est signée par) (?P<creator>"+NAME+r")$")
+            year_pattern=re.compile(r"^"+anchor+r" (?i:first appeared in|was first published in|a fait sa première apparition en|est apparu pour la première fois en|est apparue pour la première fois en|a été publié pour la première fois en|a été publiée pour la première fois en) (?P<year>(?:18|19|20)\d{2})$")
             creators=[(m['creator'],x) for x in relevant if (m:=creator_pattern.fullmatch(x))]
             years=[(int(m['year']),x) for x in relevant if (m:=year_pattern.fullmatch(x))]
             if len({fold(x[0]) for x in creators})!=1 or len({x[0] for x in years})!=1:continue
@@ -92,7 +89,7 @@ def extract(html,url,now):
     return list(found.values())
 
 def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8):
-    from .decouverte import html_get,editorial_links
+    from .decouverte import html_get,editorial_links,documentary_url
     from .storytelling import editorial_eligible
     from .politique_editoriale import accepte
     fetch_html=fetch_html or html_get
@@ -115,13 +112,16 @@ def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8):
     if not isinstance(visited,dict):visited={}
     links=(read(state/'pistes_editoriales.json',{}) or {}).get('pistes',[])
     queue=list(dict.fromkeys([*SOURCES.get('points_entree_editoriaux',[]),*(x.get('url') for x in links if isinstance(x,dict)),*tracker.get('liens',[])]))
-    queue=[u for u in queue if isinstance(u,str) and valid_url(u)]
+    queue=[u for u in queue if isinstance(u,str) and documentary_url(u)]
     def recent(u):
         try:
             age=now-dt.datetime.fromisoformat(visited[u]['date'])
             return dt.timedelta(0)<=age<dt.timedelta(hours=6 if visited[u].get('erreur') else 24*7)
         except (KeyError,TypeError,ValueError):return False
     queue=[u for u in queue if not recent(u)]
+    # Les pistes qualifiées passent avant les portails génériques au sein de chaque organisme.
+    weights={x.get('url'):x.get('priorite',0) for x in links if isinstance(x,dict) and isinstance(x.get('priorite'),(int,float))}
+    queue.sort(key=lambda u:-weights.get(u,0))
     # Domain round robin, not a long run of generic links from the same site.
     groups={}
     for u in queue:groups.setdefault(organization(u),[]).append(u)
@@ -142,7 +142,7 @@ def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8):
         # Links between authorized institutions are leads only, never evidence.
         for link in BeautifulSoup(html,'html.parser').select('article a[href], main a[href]')[:100]:
             target=urldefrag(urljoin(u,link['href']))[0].split('?')[0]
-            if valid_url(target) and organization(target)!=organization(u):new_links.append(target)
+            if documentary_url(target) and organization(target)!=organization(u):new_links.append(target)
         for f in extract(html,u,now):
             if report['nouveaux']>=3 or reserve+report['nouveaux']>=30:break
             report['candidats']+=1
@@ -161,7 +161,7 @@ def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8):
             signatures.add((fold(f['fait']),fold(f['contexte'])))
             pending.pop(f['id'],None);report['nouveaux']+=1
     write(pendpath,pending)
-    write(state/'collecte_directe_etat.json',{'visites':dict(list(visited.items())[-500:]),'liens':list(dict.fromkeys([*new_links,*tracker.get('liens',[])]))[:250]})
+    write(state/'collecte_directe_etat.json',{'visites':dict(list(visited.items())[-500:]),'liens':list(dict.fromkeys([ *new_links,*(u for u in tracker.get('liens',[]) if documentary_url(u))]))[:250]})
     if report['nouveaux']:write(path,{'faits':list(existing.values())})
     report['pistes_a_recouper']=len(pending)
     return report

@@ -33,7 +33,15 @@ def duration_summary(runs):
 def inspect_runs(runs,limit,now):
     completed=[r for r in runs if r.get('status')=='completed']
     active=[r for r in runs if r.get('status') in ('queued','in_progress','waiting','requested','pending')]
+    waiting=[r for r in active if r.get('status') in ('queued','waiting','requested','pending')]
+    ages=[]
+    for r in waiting:
+        try:
+            age=_age(r,now)
+            if age>=0:ages.append(age)
+        except (KeyError,ValueError,TypeError,AttributeError):continue
     result={'en_cours':len(active),'performance':duration_summary(runs),
+            'file_attente':len(waiting),'attente_active_max_s':round(max(ages)*3600,1) if ages else None,
             'annulations_recentes':sum(r.get('conclusion')=='cancelled' for r in completed),
             'effectif_termine':len(completed)}
     if not completed:
@@ -69,4 +77,71 @@ def health():
             report[file]={'etat':'ACCES_NON_CONFIRME'}
     readable=sum(r['etat']!='ACCES_NON_CONFIRME' for r in report.values())
     return {'etat':'LECTURE_DIRECTE' if readable==len(report) else ('LECTURE_PARTIELLE' if readable else 'ACCES_NON_CONFIRME'),
-            'workflows':report,'politique':'Un succès technique ne prouve pas une publication. Pas de relance après mutation incertaine sans réconciliation des reçus. Aucun secret ni log brut conservé.'}
+            'workflows':report,'coordination':coordination_health(report),'politique':'Un succès technique ne prouve pas une publication. Pas de relance après mutation incertaine sans réconciliation des reçus. Aucun secret ni log brut conservé.'}
+
+def documentary_health(root, now):
+    """Indicateurs locaux sans accès Buffer ni déclenchement de publication."""
+    import json
+    root=Path(root)
+    def load(name):
+        try:
+            value=json.loads((root/'anecdotes_state'/name).read_text(encoding='utf8'))
+            return value if isinstance(value,dict) else {}
+        except (OSError,ValueError):
+            return {}
+    def age(value):
+        try:
+            delta=(now-dt.datetime.fromisoformat(value.replace('Z','+00:00'))).total_seconds()/3600
+            return round(delta,1) if delta>=0 else None
+        except (AttributeError,TypeError,ValueError):
+            return None
+    stock=load('stock_photos_rapport.json')
+    collect=load('collecte_rapport.json')
+    ready,target=stock.get('prets_en_stock'),stock.get('stock_cible')
+    stock_age=age(stock.get('date'))
+    collect_age=age(collect.get('controle_date_utc'))
+    valid=type(ready) is int and type(target) is int and ready>=0 and target>0
+    status='INCONNU' if not valid or stock_age is None else (
+        'RAPPORT_ANCIEN' if stock_age>40 else ('RESERVE_INSUFFISANTE' if ready<target else 'OBJECTIF_ATTEINT'))
+    direct=collect.get('decouverte_directe')
+    structured=collect.get('decouverte_structuree')
+    direct=direct if isinstance(direct,dict) else {}
+    structured=structured if isinstance(structured,dict) else {}
+    return {'phototheque':{'etat':status,'prets':ready if valid else None,
+                           'cible':target if valid else None,'age_heures':stock_age},
+            'decouverte':{'age_heures':collect_age,
+                          'etat':'INCONNU' if collect_age is None else ('RAPPORT_ANCIEN' if collect_age>40 else 'RAPPORT_DISPONIBLE'),
+                          'nouveaux_directs':direct.get('nouveaux'),
+                          'nouveaux_structures':structured.get('nouveaux'),
+                          'index':structured.get('statut')},
+            'limite':'Rapports locaux historiques, aucune preuve de diffusion Instagram.'}
+
+
+def coordination_health(workflows, *, alert_seconds=900):
+    """Priorités de contrôle, jamais d'annulation ni de relance automatique."""
+    alerts=[]
+    for name,report in sorted(workflows.items()):
+        if name not in EXPECTED or not isinstance(report,dict):continue
+        state=report.get('etat')
+        if state in ('ACCES_NON_CONFIRME','AUCUNE_EXECUTION_TERMINEE_VISIBLE'):
+            alerts.append({'workflow':name,'motif':'VISIBILITE_INSUFFISANTE'})
+        elif state=='RETARD_A_CONTROLER' or report.get('succes_en_retard'):
+            alerts.append({'workflow':name,'motif':'SUCCES_EN_RETARD'})
+        elif state=='A_CONTROLER':
+            alerts.append({'workflow':name,'motif':'DERNIERE_EXECUTION_A_CONTROLER'})
+        wait=report.get('attente_active_max_s')
+        if isinstance(wait,(int,float)) and wait>=alert_seconds:
+            alerts.append({'workflow':name,'motif':'ATTENTE_PROLONGEE','secondes':wait})
+    return {'alertes':alerts,'seuil_attente_s':alert_seconds,
+            'etat':'CONTROLE_REQUIS' if alerts else ('AUCUNE_ALERTE_VISIBLE' if workflows else 'INCONNU'),
+            'politique':'Lecture seule : vérifier les reçus et la file avant toute intervention.'}
+
+def ranking_health(root, now):
+    """Continuité des créneaux et reçus locaux, jamais preuve de diffusion."""
+    from continuite_editoriale import check_slots
+    try:
+        report=check_slots(root,now)
+    except (OSError,ValueError,TypeError,KeyError):
+        return {'etat':'CONTROLE_NON_CONFIRME','alertes':[],
+                'limite':'Lecture des reçus impossible; aucune relance automatique.'}
+    return {**report,'etat':'CONTROLE_REQUIS' if report['alertes'] else 'AUCUNE_ALERTE_VISIBLE'}
