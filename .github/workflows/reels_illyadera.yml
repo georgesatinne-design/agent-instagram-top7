@@ -2,7 +2,7 @@ name: Réel hebdomadaire - anecdote du mercredi
 on:
   push:
     branches: [main]
-    paths: ['reels_illyadera.py', '.github/workflows/reels_illyadera.yml']
+    paths: ['reels_illyadera.py', 'reel_studio.py', 'tests/test_reel_studio.py', '.github/workflows/reels_illyadera.yml']
   workflow_dispatch:
   schedule:
     - cron: '7 11 * * *'
@@ -19,7 +19,7 @@ jobs:
   reel:
     if: github.ref == 'refs/heads/main' && vars.ILLYADERA_PAUSE_PUBLICATION != '1'
     runs-on: ubuntu-latest
-    timeout-minutes: 24
+    timeout-minutes: 35
     env:
       BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
       BUFFER_CHANNEL_ID: ${{ secrets.BUFFER_CHANNEL_ID }}
@@ -47,6 +47,7 @@ jobs:
           done
       - name: Tester la sélection, le cadrage et la voix
         run: python -m unittest discover -s tests -p 'test_reels_illyadera.py' -v
+      - run: python -m unittest discover -s tests -p 'test_reel_studio.py' -v
       - name: Produire la vidéo originale du mercredi
         run: |
           git config user.name 'github-actions[bot]'

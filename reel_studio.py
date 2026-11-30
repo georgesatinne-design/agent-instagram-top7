@@ -1,0 +1,209 @@
+"""Studio vidéo vertical natif : archives vérifiées, animation 2D et voix française.
+Aucune illustration synthétique, aucune vidéo empruntée, aucun service payant.
+"""
+from __future__ import annotations
+import array,hashlib,json,math,re,subprocess,tempfile,wave
+from pathlib import Path
+from PIL import Image,ImageDraw,ImageOps,ImageFont
+from functools import lru_cache
+
+FPS=30
+W,H=720,1280
+NIGHT='#30143F';YELLOW='#FFDE32';CREAM='#FFF8EE'
+# Extraction de la région photographique seule sur une page déjà validée.
+# Solution de repli, si l'original dont le hash est vérifié n'est plus en cache.
+CROPS={1:(12,300,1068,650),2:(610,225,1034,550),3:(65,215,1015,710),
+       4:(70,230,1010,680),5:(570,260,1008,535)}
+
+@lru_cache(maxsize=32)
+def face(size,kind='bold'):
+    root=Path('/usr/share/fonts/truetype/dejavu')
+    name={'bold':'DejaVuSans-Bold.ttf','regular':'DejaVuSans.ttf','script':'DejaVuSerif-Italic.ttf'}[kind]
+    return ImageFont.truetype(str(root/name),size)
+
+def load_archives(files,fact,root):
+    state=Path(root)/'anecdotes_state'
+    data=json.loads((state/'preuves_photos'/(fact['id']+'.json')).read_text(encoding='utf8'))
+    date=Path(files[0]).parent.parent.name
+    audit=json.loads((state/'audit_compositions'/(date+'_'+fact['id']+'.json')).read_text(encoding='utf8'))
+    if audit.get('fact_id')!=fact['id']:raise ValueError('Audit de composition incohérent')
+    verified={p['page']:p for p in audit['pages'] if p.get('type_page')=='photographie_reelle_unique' and p.get('image_source_sha256')}
+    wanted={p.get('sha256') for p in data['photos'] if p.get('sha256')}
+    cache={}
+    for folder in (state/'photos_authentiques',state/'images_recherche_v7'):
+        for p in folder.rglob('*.jpg'):
+            try:
+                digest=hashlib.sha256(p.read_bytes()).hexdigest()
+                if digest in wanted:cache[digest]=p
+            except OSError:continue
+    archives={}
+    for p in data['photos']:
+        page=p.get('page');a=verified.get(page,{})
+        if p.get('fact_id')!=fact['id'] or p.get('illustration_IA') is not False or not p.get('pertinence'):continue
+        if not a or a.get('titre_commons')!=p.get('titre_commons'):continue
+        # Ne pas sélectionner des médias qui imposent un crédit absent de la vidéo.
+        if not str(p.get('licence','')).lower().startswith(('domaine public','public domain','cc0')):continue
+        if p.get('sha256') in cache:
+            with Image.open(cache[p['sha256']]) as im:art=ImageOps.exif_transpose(im).convert('RGB')
+            method='original_cache_sha256'
+        else:
+            with Image.open(files[page-1]) as im:art=im.convert('RGB').crop(CROPS[page])
+            method='zone_photo_page_verifiee'
+        if min(art.size)<160:continue
+        art.thumbnail((1400,1400),Image.Resampling.LANCZOS)
+        archives[page]=(art,{'page':page,'role':p.get('role'),'notice':p.get('url_commons'),'sha256':p['sha256'],'method':method})
+    if len(archives)<3 or 1 not in archives:raise RuntimeError('Trois archives authentiques distinctes, dont ouverture, requises')
+    return archives
+
+def phrase_groups(text,max_words=8):
+    """Unités de souffle, ponctuation préservée; aucun mot perdu."""
+    words=text.split();out=[];current=[]
+    for word in words:
+        current.append(word)
+        if len(current)>=max_words or (len(current)>=4 and word.endswith((',', ';', ':', '.', '?', '!'))):
+            out.append(' '.join(current));current=[]
+    if current:
+        if len(current)<=2 and out and len(out[-1].split())+len(current)<=max_words+2:out[-1]+=' '+' '.join(current)
+        else:out.append(' '.join(current))
+    return out
+
+def script_beats(lines,archives):
+    if len(lines)!=5:raise ValueError('Cinq étapes narratives requises')
+    beats=[]
+    for scene,line in enumerate(lines,1):
+        # Un plan par unité de voix; les photos documentent leur étape ou
+        # restent explicitement des archives du sujet, sans créer de scène fictive.
+        page=scene if scene in archives else (1 if scene==2 else max(archives))
+        for j,group in enumerate(phrase_groups(line)):
+            beats.append({'scene':scene,'page':page,'text':group,'shot':len(beats),'variant':j%3})
+    if len(beats)<6:raise ValueError('Récit trop court pour un montage dynamique')
+    return beats
+
+def ease(t):return t*t*(3-2*t)
+def cover(im,size,zoom=1.,cx=.5,cy=.5):
+    w,h=size;factor=max(w/im.width,h/im.height)*zoom
+    resized=im.resize((max(w,round(im.width*factor)),max(h,round(im.height*factor))),Image.Resampling.BILINEAR)
+    x=round((resized.width-w)*cx);y=round((resized.height-h)*cy)
+    return resized.crop((x,y,x+w,y+h))
+
+def wrap(d,txt,font,width):
+    result=[];line=''
+    for word in txt.split():
+        trial=(line+' '+word).strip()
+        if d.textlength(trial,font=font)<=width:line=trial
+        else:
+            if line:result.append(line)
+            line=word
+    if line:result.append(line)
+    return result
+
+def caption_layer(d,text,progress,y=920):
+    # Chaque unité est calée sur son propre segment audio; accent de groupe,
+    # pas de prétention à un alignement phonème par phonème.
+    for size in range(48,31,-2):
+        f=face(size);lines=wrap(d,text,f,560)
+        if len(lines)<=3 and all(d.textlength(x,font=f)<=560 for x in lines):break
+    else:raise ValueError('Sous-titre hors gabarit')
+    h=round(size*1.17);top=y-(len(lines)*h)//2
+    d.rounded_rectangle((36,top-18,650,top+len(lines)*h+18),radius=22,fill=NIGHT)
+    for i,line in enumerate(lines):
+        words=line.split();width=d.textlength(line,font=f);x=343-width/2
+        for word in words:
+            # Couleur d'accent sur le mot-clef le plus long du groupe.
+            accent=word==max(text.split(),key=lambda z:len(z.strip('.,?!')))
+            d.text((round(x),top+i*h),word,font=f,fill=YELLOW if accent else CREAM,anchor='lt')
+            x+=d.textlength(word+' ',font=f)
+
+def frame(beat,art,local,total,global_progress):
+    t=min(1.,local/max(1,total-1));e=ease(t);scene=beat['scene'];v=beat['variant']
+    im=Image.new('RGB',(W,H),NIGHT);d=ImageDraw.Draw(im)
+    # Fond animé 2D, plans alternant vue d'ensemble / détail / cadre éditorial.
+    if v==0:
+        bg=cover(art,(W,790),1.04+.13*e,.48+.12*e,.45)
+        im.paste(bg,(0,112))
+    elif v==1:
+        bg=cover(art,(W,790),1.19-.11*e,.68-.30*e,.54)
+        im.paste(bg,(0,112))
+    else:
+        d.polygon(((0,115),(720,115),(720,825),(0,920)),fill=YELLOW)
+        art2=ImageOps.contain(art,(612,695))
+        art2=art2.resize((max(1,round(art2.width*(.94+.06*e))),max(1,round(art2.height*(.94+.06*e)))),Image.Resampling.BILINEAR)
+        im.paste(art2,((W-art2.width)//2,145+(695-art2.height)//2))
+    d=ImageDraw.Draw(im)
+    # Entrée discrète au premier plan de chaque étape, sans flash blanc.
+    if local<5:
+        d.polygon(((0,112),(max(0,100-local*20),112),(0,900)),fill=YELLOW)
+    d.rectangle((0,0,W,112),fill=NIGHT)
+    d.text((36,60),'Illy',font=face(42,'script'),fill=CREAM,anchor='lm')
+    x=36+round(d.textlength('Illy',font=face(42,'script')))
+    d.text((x,65),'adera',font=face(26),fill=CREAM,anchor='lm')
+    d.text((655,60),'LE 9e ART',font=face(24),fill=YELLOW,anchor='rm')
+    d.rectangle((36,98,650,103),fill='#745680')
+    d.rectangle((36,98,36+round(614*global_progress),103),fill=YELLOW)
+    d.rounded_rectangle((36,130,245,175),radius=12,fill=NIGHT)
+    d.text((48,152),('LE SAVAIS-TU ?' if scene==1 else 'LA RÉVÉLATION' if scene==2 else 'À TON TOUR' if scene==5 else 'ARCHIVES DU SUJET'),font=face(17),fill=YELLOW,anchor='lm')
+    # Sous-titres dans la zone centrale, hors boutons de droite et légende basse.
+    caption_layer(d,beat['text'],t,947)
+    if scene==5:d.text((343,1095),'ANECDOTE DU 9e ART',font=face(22),fill=YELLOW,anchor='mm')
+    return im
+
+def audio_track(beats,wavs,out):
+    rate=48000;track=array.array('h')
+    # FFmpeg met toutes les voix au même format. Mixage des ponctuations
+    # sonores originales (impulsions amorties), jamais de morceau emprunté.
+    for i,(beat,wav) in enumerate(zip(beats,wavs)):
+        with wave.open(str(wav),'rb') as f:
+            if f.getframerate()!=rate or f.getnchannels()!=1 or f.getsampwidth()!=2:raise ValueError('PCM incohérent')
+            samples=array.array('h',f.readframes(f.getnframes()))
+        target=round(beat['frames']*rate/FPS)
+        if len(samples)>target:raise ValueError('Voix coupée')
+        samples.extend([0]*(target-len(samples)))
+        if i and beat['scene']!=beats[i-1]['scene']:
+            for n in range(min(len(samples),round(rate*.11))):
+                effect=math.sin(2*math.pi*(145*n/rate+220*(n/rate)**2))*math.exp(-n/(rate*.025))*500
+                samples[n]=max(-32768,min(32767,round(samples[n]+effect)))
+        track.extend(samples)
+    with wave.open(str(out),'wb') as f:
+        f.setnchannels(1);f.setsampwidth(2);f.setframerate(rate);f.writeframes(track.tobytes())
+
+def render_video(files,fact,dest,*,root,lines,voice,synthesize,run,inspect):
+    archives=load_archives(files,fact,root)
+    beats=script_beats(lines,archives)
+    dest.parent.mkdir(parents=True,exist_ok=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp=Path(tmp);wavs=[]
+        for i,b in enumerate(beats):
+            raw=tmp/f'{i:02d}.wav';pcm=tmp/f'{i:02d}_pcm.wav'
+            synthesize(voice,b['text'],raw)
+            run('ffmpeg','-hide_banner','-loglevel','error','-y','-i',raw,'-af','loudnorm=I=-16:TP=-1.5:LRA=7','-ar','48000','-ac','1','-c:a','pcm_s16le',pcm)
+            with wave.open(str(pcm),'rb') as f:seconds=f.getnframes()/f.getframerate()
+            b['frames']=max(36,math.ceil((seconds+.12)*FPS));wavs.append(pcm)
+        total=sum(b['frames'] for b in beats);duration=total/FPS
+        if not 18<=duration<=60:raise RuntimeError('Durée narration hors fenêtre 18–60 s')
+        audio=tmp/'voice_mix.wav';audio_track(beats,wavs,audio)
+        video=tmp/'picture.mp4'
+        cmd=['ffmpeg','-hide_banner','-loglevel','error','-y','-f','rawvideo','-pixel_format','rgb24','-video_size',f'{W}x{H}','-framerate',str(FPS),'-i','pipe:0','-an','-vf','scale=1080:1920:flags=lanczos,format=yuv420p','-c:v','libx264','-preset','veryfast','-crf','21','-threads','2',str(video)]
+        counter=0
+        with (tmp/'ffmpeg.log').open('wb') as err:
+            proc=subprocess.Popen(cmd,stdin=subprocess.PIPE,stderr=err)
+            try:
+                for b in beats:
+                    art=archives[b['page']][0]
+                    for local in range(b['frames']):
+                        im=frame(b,art,local,b['frames'],counter/max(1,total-1))
+                        proc.stdin.write(im.tobytes());counter+=1
+                proc.stdin.close()
+                if proc.wait(timeout=120)!=0:raise RuntimeError('Encodage vidéo échoué')
+            finally:
+                if proc.poll() is None:proc.kill();proc.wait()
+        pending=dest.with_name('reel.tmp.mp4')
+        try:
+            run('ffmpeg','-hide_banner','-loglevel','error','-y','-i',video,'-i',audio,'-map','0:v:0','-map','1:a:0','-c:v','copy','-c:a','aac','-b:a','160k','-ar','48000','-movflags','+faststart',pending)
+            seconds=inspect(pending)
+            pending.replace(dest)
+        finally:pending.unlink(missing_ok=True)
+        timeline={'version':'STUDIO_MOTION_V4','duration':seconds,'fps':FPS,'shots':len(beats),'archive_count':len(archives),
+                  'archives':[p for _,p in archives.values()],'beats':beats,'audio':'voix française Piper et ponctuations sonores originales',
+                  'source_image_generation':False,'subtitle_alignment':'par groupe de voix réellement synthétisé'}
+        (dest.parent/'montage.json').write_text(json.dumps(timeline,ensure_ascii=False,indent=2),encoding='utf8')
+    return seconds

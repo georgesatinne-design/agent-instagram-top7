@@ -19,7 +19,7 @@ REG=ROOT/'anecdotes_state'/'programmes.json'
 STATE=ROOT/'reels_state'
 PUBLIC=ROOT/'public_media'/'reels_illyadera'
 PLAN=ROOT/'sorties'/'reels_illyadera'/'plan.json'
-VERSION='REEL_FR_NEURAL_STUDIO_V3'
+VERSION='REEL_FR_MOTION_STUDIO_V4'
 VOICE_MODEL='fr_FR-siwis-medium'
 MODEL_REVISION='49a0d23f04e055f1766e5ad15ea2d121a90fa17a'
 VOICE_PATH=Path(os.environ.get('ILLYADERA_VOICE_MODEL','/tmp/illyadera-voice/fr_FR-siwis-medium.onnx'))
@@ -85,7 +85,7 @@ def load_voice():
 def synthesize(voice,text,dest):
     from piper import SynthesisConfig
     with wave.open(str(dest),'wb') as f:
-        voice.synthesize_wav(spoken(text),f,syn_config=SynthesisConfig(length_scale=1.10,noise_scale=0.55,noise_w_scale=0.65))
+        voice.synthesize_wav(spoken(text),f,syn_config=SynthesisConfig(length_scale=1.02,noise_scale=0.55,noise_w_scale=0.65))
     with wave.open(str(dest),'rb') as f:
         rate=f.getframerate();n=f.getnframes();raw=f.readframes(n)
         if f.getsampwidth()!=2 or rate<16000 or n/rate<.45:raise RuntimeError('Voix neuronale vide ou invalide')
@@ -116,24 +116,8 @@ def inspect_video(path):
     if len(video)!=1 or len(audio)!=1 or (video[0]['width'],video[0]['height'])!=(1080,1920) or video[0]['codec_name']!='h264' or audio[0]['codec_name']!='aac' or not 18<=dur<=60 or not 10000<path.stat().st_size<35_000_000:raise RuntimeError('Vidéo hors spécification')
     return round(dur,2)
 def render(files,fact,dest):
-    dest.parent.mkdir(parents=True,exist_ok=True)
-    voice=load_voice()
-    with tempfile.TemporaryDirectory() as tmp:
-        tmp=Path(tmp);clips=[]
-        for idx,(src,line) in enumerate(zip(files,scene_script(fact))):
-            for j,subtitle in enumerate(chunks(line)):
-                stem=tmp/f'{idx:02d}-{j:02d}';wav=stem.with_suffix('.wav');png=stem.with_suffix('.png');clip=stem.with_suffix('.mp4')
-                seconds=synthesize(voice,subtitle,wav)
-                # Align each subtitle with its own voice segment. Minimal pause
-                # for reading, not a static 5-slide slideshow at fixed intervals.
-                duration=max(1.9,seconds+.25);frames=math.ceil(duration*25);duration=frames/25
-                canvas(src,subtitle).save(png)
-                vf="scale=2160:3840,zoompan=z='1+0.024*on/"+str(max(1,frames-1))+"':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d="+str(frames)+":s=1080x1920:fps=25,format=yuv420p"
-                run('ffmpeg','-hide_banner','-loglevel','error','-y','-i',png,'-i',wav,'-vf',vf,'-af','loudnorm=I=-16:TP=-1.5:LRA=7,apad','-t',str(duration),'-c:v','libx264','-preset','veryfast','-crf','22','-threads','2','-pix_fmt','yuv420p','-c:a','aac','-ar','48000','-ac','1','-b:a','160k',clip)
-                clips.append(clip)
-        listing=tmp/'concat.txt';listing.write_text(''.join("file '"+str(p)+"'\n" for p in clips),encoding='utf8')
-        run('ffmpeg','-hide_banner','-loglevel','error','-y','-f','concat','-safe','0','-i',listing,'-c','copy','-movflags','+faststart',dest)
-    return inspect_video(dest)
+    from reel_studio import render_video
+    return render_video(files,fact,dest,root=ROOT,lines=scene_script(fact),voice=load_voice(),synthesize=synthesize,run=run,inspect=inspect_video)
 def prepare(repo,buffer=None,now=None):
     now=aware(now);day=next_wednesday(now);key=day.isoformat()
     buffer=buffer or Buffer();record=(read(REG,{}) or {}).get(key,{})
@@ -156,13 +140,15 @@ def prepare(repo,buffer=None,now=None):
     files=source_files(record)
     revision=hashlib.sha256((VERSION+'|'+post['id']+'|'+json.dumps(scene_script(fact),ensure_ascii=False)+'|'+','.join(sha(p) for p in files)).encode()).hexdigest()[:18]
     dest=PUBLIC/key/revision/'reel.mp4'
-    duration=inspect_video(dest) if dest.is_file() else render(files,fact,dest)
+    duration=inspect_video(dest) if dest.is_file() and (dest.parent/'montage.json').is_file() else render(files,fact,dest)
     plan={'date':key,'due':post['dueAt'],'id_buffer':post['id'],'text':post['text'],'fact_id':fact['id'],
           'record_revision':record['revision'],'revision':revision,'file':dest.relative_to(ROOT).as_posix(),
           'sha256':sha(dest),'duration':duration,'url':f'https://raw.githubusercontent.com/{repo}/main/{dest.relative_to(ROOT).as_posix()}','etat':'PRET','version':VERSION}
     plan['type_avant']=kind(post)
     if kind(post) in ('reel','reels'):plan['ancienne_revision']=old.get('revision')
     plan['voix']=VOICE_MODEL;plan['model_revision']=MODEL_REVISION
+    montage=json.loads((dest.parent/'montage.json').read_text(encoding='utf8'))
+    plan['montage']={k:montage[k] for k in ('version','fps','shots','archive_count','audio','subtitle_alignment')}
     write(PLAN,plan);print('REEL_PRET',key,fact['id'],duration,'s',dest.stat().st_size,'octets')
 def verify_remote(plan):
     from urllib.parse import urlparse
