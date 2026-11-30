@@ -270,6 +270,21 @@
     "fenetre_jours": 14,
     "limite": "Buffer sent, pas preuve directe Instagram; aucun renvoi automatique."
   },
+  "experience_reels": {
+    "etat": "COLLECTE",
+    "choix": null,
+    "effectifs": {
+      "A": 0,
+      "B": 0
+    },
+    "fenetre_jours": [
+      7,
+      14
+    ],
+    "indicateur": "partages_par_portee",
+    "observations": [],
+    "limite": "Comparaison observationnelle, pas de causalité démontrée."
+  },
   "veille": {
     "date": "2026-11-30",
     "etat": "OBSERVATIONS_PUBLIQUES",
@@ -402,13 +417,13 @@
         "annulations_recentes": 0,
         "effectif_termine": 10,
         "succes_en_retard": false,
-        "etat": "OK",
-        "resultat": "success",
-        "age_heures": 16.3,
-        "run_id": 46278552358,
+        "etat": "A_CONTROLER",
+        "resultat": "failure",
+        "age_heures": 5.6,
+        "run_id": 46387780750,
         "dernier_succes_id": 46278552358,
-        "dernier_succes_age_heures": 16.3,
-        "echecs_recents": 2,
+        "dernier_succes_age_heures": 23.3,
+        "echecs_recents": 3,
         "cadence": "PLANIFIE"
       },
       "anecdotes_bd_phototheque.yml": {
@@ -425,10 +440,10 @@
         "succes_en_retard": false,
         "etat": "A_CONTROLER",
         "resultat": "failure",
-        "age_heures": 1.9,
+        "age_heures": 8.9,
         "run_id": 46362533705,
         "dernier_succes_id": 46272825558,
-        "dernier_succes_age_heures": 17.4,
+        "dernier_succes_age_heures": 24.4,
         "echecs_recents": 2,
         "cadence": "PLANIFIE"
       },
@@ -446,31 +461,31 @@
         "succes_en_retard": false,
         "etat": "OK",
         "resultat": "success",
-        "age_heures": 12.8,
+        "age_heures": 19.8,
         "run_id": 46298166637,
         "dernier_succes_id": 46298166637,
-        "dernier_succes_age_heures": 12.8,
+        "dernier_succes_age_heures": 19.8,
         "echecs_recents": 0,
         "cadence": "PLANIFIE"
       },
       "reels_illyadera.yml": {
-        "en_cours": 0,
+        "en_cours": 1,
         "performance": {
-          "effectif": 6,
+          "effectif": 8,
           "duree_mediane_s": 46.5,
           "duree_max_s": 113.0,
           "attente_mediane_s": 0.0,
           "limite": "Durée observée du run, pas minutes facturées"
         },
         "annulations_recentes": 1,
-        "effectif_termine": 7,
+        "effectif_termine": 9,
         "succes_en_retard": false,
         "etat": "OK",
         "resultat": "success",
-        "age_heures": 20.9,
-        "run_id": 46254519084,
-        "dernier_succes_id": 46254519084,
-        "dernier_succes_age_heures": 20.9,
+        "age_heures": 0.2,
+        "run_id": 46441185391,
+        "dernier_succes_id": 46441185391,
+        "dernier_succes_age_heures": 0.2,
         "echecs_recents": 0,
         "cadence": "PLANIFIE"
       },
@@ -488,10 +503,10 @@
         "succes_en_retard": false,
         "etat": "OK",
         "resultat": "success",
-        "age_heures": 2.5,
-        "run_id": 46358686441,
-        "dernier_succes_id": 46358686441,
-        "dernier_succes_age_heures": 2.5,
+        "age_heures": 1.5,
+        "run_id": 46427338725,
+        "dernier_succes_id": 46427338725,
+        "dernier_succes_age_heures": 1.5,
         "echecs_recents": 0,
         "cadence": "PLANIFIE"
       },
@@ -509,11 +524,11 @@
         "succes_en_retard": false,
         "etat": "OK",
         "resultat": "success",
-        "age_heures": 19.0,
-        "run_id": 46264308607,
-        "dernier_succes_id": 46264308607,
-        "dernier_succes_age_heures": 19.0,
-        "echecs_recents": 2,
+        "age_heures": 1.1,
+        "run_id": 46430742640,
+        "dernier_succes_id": 46430742640,
+        "dernier_succes_age_heures": 1.1,
+        "echecs_recents": 1,
         "cadence": "PLANIFIE"
       },
       "hebdomadaire.yml": {
@@ -530,10 +545,10 @@
         "succes_en_retard": false,
         "etat": "OK",
         "resultat": "success",
-        "age_heures": 29.2,
+        "age_heures": 36.2,
         "run_id": 46216446021,
         "dernier_succes_id": 46216446021,
-        "dernier_succes_age_heures": 29.2,
+        "dernier_succes_age_heures": 36.2,
         "echecs_recents": 1,
         "cadence": "PLANIFIE"
       },
@@ -541,7 +556,7 @@
         "en_cours": 0,
         "performance": {
           "effectif": 10,
-          "duree_mediane_s": 35.5,
+          "duree_mediane_s": 40.0,
           "duree_max_s": 219.0,
           "attente_mediane_s": 0.0,
           "limite": "Durée observée du run, pas minutes facturées"
@@ -551,18 +566,18 @@
         "succes_en_retard": false,
         "etat": "OK",
         "resultat": "success",
-        "age_heures": 14.6,
-        "run_id": 46288451650,
-        "dernier_succes_id": 46288451650,
-        "dernier_succes_age_heures": 14.6,
-        "echecs_recents": 1,
+        "age_heures": 4.1,
+        "run_id": 46402605572,
+        "dernier_succes_id": 46402605572,
+        "dernier_succes_age_heures": 4.1,
+        "echecs_recents": 0,
         "cadence": "PLANIFIE"
       },
       "actus_9e_art.yml": {
         "en_cours": 0,
         "performance": {
           "effectif": 10,
-          "duree_mediane_s": 42.5,
+          "duree_mediane_s": 25.0,
           "duree_max_s": 56.0,
           "attente_mediane_s": 0.0,
           "limite": "Durée observée du run, pas minutes facturées"
@@ -572,10 +587,10 @@
         "succes_en_retard": false,
         "etat": "OK",
         "resultat": "success",
-        "age_heures": 4.2,
-        "run_id": 46347875166,
-        "dernier_succes_id": 46347875166,
-        "dernier_succes_age_heures": 4.2,
+        "age_heures": 0.1,
+        "run_id": 46441709358,
+        "dernier_succes_id": 46441709358,
+        "dernier_succes_age_heures": 0.1,
         "echecs_recents": 2,
         "cadence": "PLANIFIE"
       },
@@ -593,10 +608,10 @@
         "succes_en_retard": false,
         "etat": "OK",
         "resultat": "success",
-        "age_heures": 0.9,
+        "age_heures": 7.9,
         "run_id": 46369437898,
         "dernier_succes_id": 46369437898,
-        "dernier_succes_age_heures": 0.9,
+        "dernier_succes_age_heures": 7.9,
         "echecs_recents": 0,
         "cadence": "PLANIFIE"
       },
@@ -605,7 +620,7 @@
         "performance": {
           "effectif": 9,
           "duree_mediane_s": 25.0,
-          "duree_max_s": 33.0,
+          "duree_max_s": 28.0,
           "attente_mediane_s": 0.0,
           "limite": "Durée observée du run, pas minutes facturées"
         },
@@ -614,10 +629,10 @@
         "succes_en_retard": false,
         "etat": "OK",
         "resultat": "success",
-        "age_heures": 4.7,
-        "run_id": 46344927084,
-        "dernier_succes_id": 46344927084,
-        "dernier_succes_age_heures": 4.7,
+        "age_heures": 7.0,
+        "run_id": 46376564411,
+        "dernier_succes_id": 46376564411,
+        "dernier_succes_age_heures": 7.0,
         "echecs_recents": 0,
         "cadence": "PLANIFIE"
       },
@@ -635,10 +650,10 @@
         "succes_en_retard": false,
         "etat": "A_CONTROLER",
         "resultat": "cancelled",
-        "age_heures": 29.5,
+        "age_heures": 36.5,
         "run_id": 46215286996,
         "dernier_succes_id": 45859009502,
-        "dernier_succes_age_heures": 87.3,
+        "dernier_succes_age_heures": 94.3,
         "echecs_recents": 2,
         "cadence": "MANUEL_OU_EVENEMENT"
       },
@@ -656,10 +671,10 @@
         "succes_en_retard": false,
         "etat": "OK",
         "resultat": "success",
-        "age_heures": 29.2,
+        "age_heures": 36.2,
         "run_id": 46216446077,
         "dernier_succes_id": 46216446077,
-        "dernier_succes_age_heures": 29.2,
+        "dernier_succes_age_heures": 36.2,
         "echecs_recents": 2,
         "cadence": "MANUEL_OU_EVENEMENT"
       },
@@ -677,10 +692,10 @@
         "succes_en_retard": false,
         "etat": "OK",
         "resultat": "success",
-        "age_heures": 6.0,
+        "age_heures": 13.0,
         "run_id": 46336888683,
         "dernier_succes_id": 46336888683,
-        "dernier_succes_age_heures": 6.0,
+        "dernier_succes_age_heures": 13.0,
         "echecs_recents": 3,
         "cadence": "MANUEL_OU_EVENEMENT"
       }
@@ -748,37 +763,12 @@
       ],
       "ANECDOTES": [
         {
-          "anecdote": "bruxelles-1989",
+          "anecdote": "bruxelles-centre-doc",
           "visuels_distincts": 4,
           "etat": "COMPLET"
         },
         {
-          "anecdote": "hogarth-heritage-huit-images",
-          "visuels_distincts": 3,
-          "etat": "COMPLET"
-        },
-        {
-          "anecdote": "dore-cinq-cents-gravures",
-          "visuels_distincts": 3,
-          "etat": "COMPLET"
-        },
-        {
-          "anecdote": "bruxelles-textile",
-          "visuels_distincts": 4,
-          "etat": "COMPLET"
-        },
-        {
-          "anecdote": "topffer-professeur",
-          "visuels_distincts": 4,
-          "etat": "COMPLET"
-        },
-        {
-          "anecdote": "verbeek-bd-a-retourner",
-          "visuels_distincts": 3,
-          "etat": "COMPLET"
-        },
-        {
-          "anecdote": "mccay-pseudonyme-silas",
+          "anecdote": "hokusai-manga-carnets",
           "visuels_distincts": 3,
           "etat": "COMPLET"
         },
@@ -793,7 +783,27 @@
           "etat": "COMPLET"
         },
         {
+          "anecdote": "lucky-luke-80",
+          "visuels_distincts": 5,
+          "etat": "COMPLET"
+        },
+        {
+          "anecdote": "bruxelles-1989",
+          "visuels_distincts": 4,
+          "etat": "COMPLET"
+        },
+        {
+          "anecdote": "hogarth-heritage-huit-images",
+          "visuels_distincts": 3,
+          "etat": "COMPLET"
+        },
+        {
           "anecdote": "yellowkid-guerre-journaux",
+          "visuels_distincts": 3,
+          "etat": "COMPLET"
+        },
+        {
+          "anecdote": "dore-cinq-cents-gravures",
           "visuels_distincts": 3,
           "etat": "COMPLET"
         },
@@ -804,6 +814,11 @@
         },
         {
           "anecdote": "topffer-geneve",
+          "visuels_distincts": 4,
+          "etat": "COMPLET"
+        },
+        {
+          "anecdote": "bruxelles-textile",
           "visuels_distincts": 4,
           "etat": "COMPLET"
         }
