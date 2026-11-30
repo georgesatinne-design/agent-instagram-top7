@@ -152,10 +152,10 @@ def select(items,day,used=(),seed_compat=False):
         if len(chosen)==5:break
     if len(chosen)!=5 or len(counts)<3:raise RuntimeError('Moins de cinq sujets fiables et diversifiés : aucune actualité inventée')
     return chosen
-def choose_illustrated(items,day,used,eligible):
+def choose_illustrated(items,day,used,eligible,*,seed_compat=False):
     pool=list({x['url']:x for x in items}.values())
     while True:
-        chosen=select(pool,day,used)
+        chosen=select(pool,day,used,seed_compat=seed_compat)
         rejected={x['url'] for x in chosen if not eligible(x)}
         if not rejected:return chosen
         pool=[x for x in pool if x['url'] not in rejected]
@@ -171,7 +171,7 @@ def collect(day,*,used=(),session=None,eligible=None):
         for x in seed['items']:
             x['official']=SOURCES[urlparse(x['url']).hostname][1]
         if eligible is None:return select(seed['items'],day,used,seed_compat=True)
-        try:return choose_illustrated(seed['items'],day,used,eligible)
+        try:return choose_illustrated(seed['items'],day,used,eligible,seed_compat=True)
         except RuntimeError:
             print('ACTUS : vivier initial insuffisant, élargissement aux sources de la semaine')
             items.extend(seed['items'])
@@ -184,7 +184,7 @@ def collect(day,*,used=(),session=None,eligible=None):
         try:
             for url in links(fetch(index,session),index):candidates.setdefault(url,None)
         except (requests.RequestException,ValueError):pass
-        for url,day_hint in list(candidates.items())[:16]:
+        for url,day_hint in list(candidates.items())[:24]:
             if url in used or (day_hint and not 0<=(day-day_hint).days<=14):continue
             try:
                 item=article(fetch(url,session),url,day_hint)

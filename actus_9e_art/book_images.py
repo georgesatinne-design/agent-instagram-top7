@@ -26,3 +26,39 @@ def book_candidates(item,session):
         urls.append(('https://covers.openlibrary.org/b/isbn/'+isbn+'-L.jpg?default=false','https://openlibrary.org/isbn/'+isbn))
         for url,source in urls:
             yield {'article':item['url'],'notice':source,'image_url':url,'credit':'Couverture : '+book['title']+' — '+book['author'],'licence':'Droits non renseignés','licence_url':'','correspondance':book['title']+' (album finaliste)','titre':book['title'],'droits_verifies':False,'recoupement':{'isbn':isbn,'notice':book['notice']}}
+
+
+def discover_books(item,session,queries):
+    """Recherche bibliographique dynamique. Ne déduit jamais un ISBN d'un titre
+    approximatif. Exige un titre exact présent dans l'article et un auteur
+    corroboré, ou deux catalogues concordants sur le même ISBN."""
+    from .web_images import phrase
+    body=item['title']+' '+item.get('body','')
+    for q in list(dict.fromkeys(item.get('image_anchors',[])+queries))[:5]:
+        if not confirms(body,q):continue
+        if len(phrase(q).split())<2:continue
+        try:
+            url='https://openlibrary.org/search.json?'+urlencode({'title':q,'limit':5,'fields':'title,author_name,isbn,key'})
+            data=json.loads(fetch_public(session,url))
+        except Exception as exc:
+            print('ACTUS_BOOK_SEARCH',type(exc).__name__);continue
+        for doc in data.get('docs',[])[:5]:
+            title=doc.get('title','')
+            if phrase(title)!=phrase(q):continue
+            authors=doc.get('author_name',[])
+            if not authors:continue
+            for isbn in [x for x in doc.get('isbn',[]) if valid_isbn(x)][:2]:
+                try:
+                    meta=json.loads(fetch_public(session,'https://www.googleapis.com/books/v1/volumes?'+urlencode({'q':'isbn:'+isbn,'maxResults':3})))
+                except Exception as exc:
+                    print('ACTUS_BOOK_CROSSCHECK',type(exc).__name__);continue
+                for result in meta.get('items',[]):
+                    info=result.get('volumeInfo',{})
+                    if phrase(info.get('title',''))!=phrase(title):continue
+                    if not any(phrase(a)==phrase(b) for a in authors for b in info.get('authors',[])):continue
+                    if not any(x.get('identifier')==isbn for x in info.get('industryIdentifiers',[])):continue
+                    yield {'article':item['url'],'notice':'https://openlibrary.org/isbn/'+isbn,
+                           'image_url':'https://covers.openlibrary.org/b/isbn/'+isbn+'-L.jpg?default=false',
+                           'credit':'Couverture : '+title+' — '+authors[0],'licence':'Droits non renseignés',
+                           'licence_url':'','correspondance':title,'titre':title,'droits_verifies':False,
+                           'recoupement':{'isbn':isbn,'catalogues':['Open Library','Google Books']}}

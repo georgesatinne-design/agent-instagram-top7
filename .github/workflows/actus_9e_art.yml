@@ -7,7 +7,11 @@ on:
   schedule:
     - cron: '23 9 * * 1'
       timezone: 'Europe/Paris'
+    - cron: '23 11 * * 1'
+      timezone: 'Europe/Paris'
     - cron: '23 14 * * 1'
+      timezone: 'Europe/Paris'
+    - cron: '23 16 * * 1'
       timezone: 'Europe/Paris'
 permissions:
   contents: write
@@ -19,7 +23,7 @@ jobs:
   actus:
     if: github.ref == 'refs/heads/main' && vars.ILLYADERA_PAUSE_PUBLICATION != '1'
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
         with:
@@ -66,7 +70,7 @@ jobs:
             python -m journal_publication
           fi
       - name: Mettre à jour toutes les anecdotes déjà programmées
-        if: success()
+        if: success() && github.event_name == 'workflow_dispatch'
         env:
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           BUFFER_CHANNEL_ID: ${{ secrets.BUFFER_CHANNEL_ID }}
@@ -79,7 +83,7 @@ jobs:
             python -m journal_publication
           fi
       - name: Confirmer chaque nouvelle version des anecdotes dans Buffer
-        if: success()
+        if: success() && github.event_name == 'workflow_dispatch'
         env:
           ILLYADERA_DURABLE_JOURNAL: '1'
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}

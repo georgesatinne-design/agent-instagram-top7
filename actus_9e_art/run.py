@@ -64,10 +64,9 @@ def prepare(repo,*,now=None,buffer=None):
             if cache[item['url']] is not None:print('ACTUS_IMAGE_VALIDEE',item['title'],cache[item['url']][1]['notice'])
             return cache[item['url']] is not None
         try:
-            items=collect(day,used=used,session=session)
-            for item in items:eligible(item)
+            items=collect(day,used=used,session=session,eligible=eligible)
         finally:write(OUT/'diagnostic_images.json',{'date':day.isoformat(),'candidats':[{'article':u,'etat':'VALIDE' if r else 'REFUSE','preuve':r[1] if r else None} for u,r in cache.items()]})
-        illustrations,proofs=resolve_all(items,Path(tmp),session=session,resolved=cache,allow_text_only=True)
+        illustrations,proofs=resolve_all(items,Path(tmp),session=session,resolved=cache,allow_text_only=False)
         text=caption(items,day)
         credits='\n\nVisuels (recadrés) :\n'+'\n'.join(f"{p['credit']} — {p['licence']} — {p['notice']} — {p['licence_url']}" for p in proofs if p.get('etat')!='SANS_VISUEL')
         if any(p['licence']=='CC BY-SA 4.0' for p in proofs):credits+='\nAdaptations des images CC BY-SA sous CC BY-SA 4.0 : https://creativecommons.org/licenses/by-sa/4.0/'
@@ -96,6 +95,9 @@ def send(*,buffer=None,now=None):
     now=now or dt.datetime.now(dt.timezone.utc);buffer=buffer or Buffer()
     plan=read(OUT/'plan.json',{})
     if plan.get('skip'):return
+    if len(plan.get('preuves_images',[]))!=5 or any(not p.get('sha256') or not p.get('image_url') or p.get('etat')=='SANS_VISUEL' for p in plan['preuves_images']):
+        raise RuntimeError('Publication incomplète interdite : cinq illustrations vérifiées requises')
+    if len({p['sha256'] for p in plan['preuves_images']})!=5:raise RuntimeError('Illustrations répétées')
     due=validate_slot('ACTUS',plan['due'],now=now);date=plan['date']
     path=STATE/(date+'.json');prior=read(path,{})
     posts=buffer.list_scheduled()
