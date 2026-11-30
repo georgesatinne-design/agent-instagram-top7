@@ -26,3 +26,16 @@ class RankIntegrityTests(unittest.TestCase):
     def test_existing_reconstruction_policy_preserved(self):
         data,proof,covers=jeu()
         self.assertTrue(evaluer(data,proof,covers)['autorise_publication'])
+
+    def test_comics_partial_source(self):
+        from unittest.mock import patch
+        from comics_sources_periodiques import probe_rolling_chart, SourceError
+        def rolling(fetcher, *, count):
+            if count == 7:
+                raise SourceError('Seulement cinq titres')
+            return '<html></html>', [{'titre': str(i)} for i in range(5)], 'https://www.bdfugue.com/meilleures-ventes/comics'
+        with patch('comics_sources_periodiques.rolling_chart', side_effect=rolling):
+            result=probe_rolling_chart()
+        self.assertEqual(result['etat'],'SOURCE_PARTIELLE')
+        self.assertTrue(result['hebdomadaire_possible'])
+        self.assertFalse(result['mensuel_confirme'])
