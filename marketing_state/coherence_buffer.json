@@ -59,7 +59,7 @@
         "visuels_distincts": 5,
         "sources": 5,
         "redaction_tracee": 0,
-        "da": "ACTUS_NEWS_V6",
+        "da": "ACTUS_NEWS_V8",
         "etat": "COMPLET"
       }
     ],
@@ -175,5 +175,5 @@
     ]
   },
   "corrections_documentaires": [],
-  "date_utc": "2026-11-30T03:12:42.082745+00:00"
+  "date_utc": "2026-11-30T05:18:41.111804+00:00"
 }
