@@ -8,6 +8,7 @@ import requests
 from PIL import Image,ImageOps
 from .collecte import fold,fetch,allowed
 from bs4 import BeautifulSoup
+from .page_images import discover,license_name
 from anecdotes_auto.photos_reelles import BAD_SIGNS,_meta_value,_valid_image_url
 API='https://commons.wikimedia.org/w/api.php'
 STOP=set('janvier fevrier mars avril mai juin juillet aout septembre octobre novembre decembre lundi mardi mercredi jeudi vendredi samedi dimanche premier 1er 2eme 2026 2027 avec dans pour cette cette des les une sur par prix manga comics bande dessinee actualite nouveau nouvelle apres entre museum musee exposition edition publication termine'.split())
@@ -97,10 +98,25 @@ def official_candidates(html,item):
                'licence':('CC BY-SA ' if m[2]=='by-sa' else 'CC BY ')+m[3] if m[2] else 'CC0 1.0','licence_url':licence_url,
                'correspondance':match,'titre':description[:180]}
 
+def source_candidates(html,item):
+    for row in discover(html,item['url']):
+        licence=license_name(row['licence_url'])
+        if not licence or not row['credit']:continue
+        if BAD_SIGNS.search(' '.join((row['description'],row['credit'],row['image_url']))):continue
+        p=urlparse(row['image_url'])
+        if p.hostname!=urlparse(item['url']).hostname:continue
+        match=next((q for q in queries(item) if tokens(q)<=tokens(row['description'])),None)
+        if not match:continue
+        yield {**row,'article':item['url'],'licence':licence,'correspondance':match,'titre':row['description']}
+
 def resolve(item,folder,session,seen):
     path=folder/(hashlib.sha256(item['url'].encode()).hexdigest()[:20]+'.jpg')
     try:
-        for record in official_candidates(fetch(item['url'],session),item):
+        html=fetch(item['url'],session)
+        discovered=discover(html,item['url'])
+        print('ACTUS_IMAGES_SOURCE',item['url'],len(discovered),'candidats;',sum(bool(license_name(x['licence_url']) and x['credit']) for x in discovered),'licences explicites')
+        from itertools import chain
+        for record in chain(source_candidates(html,item),official_candidates(html,item)):
             if record['image_url'] in seen:continue
             try:download(session,record,path)
             except (OSError,ValueError,requests.RequestException):continue

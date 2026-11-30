@@ -42,7 +42,7 @@ def prepare(repo,*,now=None,buffer=None):
     if (day-parse_due(now).date()).days>4:raise RuntimeError('Hors fenêtre de collecte du lundi')
     receipt=STATE/(day.isoformat()+'.json');old=read(receipt,{})
     # Explicit, one-time editorial correction of the first issue only.
-    revision=4 if day.isoformat()=='2026-11-30' else 1
+    revision=5 if day.isoformat()=='2026-11-30' else 1
     revising=old.get('etat')=='PROGRAMME' and old.get('revision',1)<revision
     if old.get('etat')=='PROGRAMME' and not revising:write(OUT/'plan.json',{'skip':True});return
     # A persisted intent is reused exactly, never recreated with new content.

@@ -1,0 +1,59 @@
+"""Découverte des images sur la page de l'actualité, sans catalogue d'images.
+Découverte et autorisation sont deux étapes distinctes : une balise og:image
+n'accorde pas, à elle seule, le droit de republier un visuel.
+"""
+import json,re
+from urllib.parse import urljoin,urlparse
+from bs4 import BeautifulSoup
+
+def license_name(url):
+    m=re.fullmatch(r'https://creativecommons.org/(licenses/(by|by-sa)/(2\.5|[234]\.0)|publicdomain/zero/1\.0)/?',str(url))
+    if not m or (m[2]=='by-sa' and m[3]!='4.0'):return None
+    return ('CC BY-SA ' if m[2]=='by-sa' else 'CC BY ')+m[3] if m[2] else 'CC0 1.0'
+
+def nodes(obj):
+    if isinstance(obj,dict):
+        yield obj
+        for val in obj.values():yield from nodes(val)
+    elif isinstance(obj,list):
+        for val in obj:yield from nodes(val)
+
+def absolute(raw,base):
+    if not isinstance(raw,str) or not raw:return None
+    url=urljoin(base,raw);p=urlparse(url)
+    # Les CDN externes sont découverts mais pas téléchargés sans politique de domaine.
+    if p.scheme!='https' or not p.hostname or p.username or p.password or p.port not in (None,443):return None
+    return url
+
+def discover(html,url):
+    soup=BeautifulSoup(html,'html.parser');found={}
+    def add(raw,kind,desc='',credit='',license_url=''):
+        u=absolute(raw,url)
+        if not u or re.search(r'logo|avatar|favicon|placeholder|tracking|pixel|sprite|advert',u,re.I):return
+        row={'image_url':u,'notice':url,'origine':kind,'description':str(desc)[:300],
+             'credit':str(credit)[:200],'licence_url':str(license_url)}
+        prior=found.get(u)
+        if not prior or (license_name(license_url) and credit):found[u]=row
+    for script in soup.find_all('script',type='application/ld+json'):
+        try:data=json.loads(script.string or '{}')
+        except (ValueError,TypeError):continue
+        for node in nodes(data):
+            typ=node.get('@type',[])
+            if 'ImageObject' not in ([typ] if isinstance(typ,str) else typ or []):continue
+            creator=node.get('creator') or node.get('creditText') or node.get('copyrightHolder') or ''
+            if isinstance(creator,dict):creator=creator.get('name','')
+            if isinstance(creator,list):creator=', '.join(str(x.get('name','')) if isinstance(x,dict) else str(x) for x in creator)
+            add(node.get('contentUrl') or node.get('url'),'ImageObject',node.get('caption') or node.get('name') or node.get('description',''),creator,node.get('license',''))
+    for key in ('og:image','og:image:secure_url','twitter:image'):
+        for tag in soup.find_all('meta',attrs={'property':key})+soup.find_all('meta',attrs={'name':key}):
+            add(tag.get('content'),'image principale')
+    for fig in soup.select('article figure, main figure'):
+        caption=fig.find('figcaption');link=fig.select_one('a[rel~="license"]')
+        credit=fig.select_one('[itemprop="creator"], [itemprop="creditText"]')
+        for img in fig.select('img'):
+            add(img.get('data-src') or img.get('data-lazy-src') or img.get('src'),'figure',
+                ' '.join((img.get('alt',''),caption.get_text(' ',strip=True) if caption else '')),
+                credit.get_text(' ',strip=True) if credit else '',link.get('href','') if link else '')
+    for img in soup.select('article img, main img, [itemprop="articleBody"] img'):
+        add(img.get('data-src') or img.get('data-lazy-src') or img.get('src'),'image article',img.get('alt',''))
+    return list(found.values())[:35]
