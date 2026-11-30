@@ -144,7 +144,9 @@ def resolve(item,folder,session,seen):
             return path,record
     except (requests.RequestException,ValueError,TypeError,KeyError):pass
     from .web_images import web_candidates,public_url
-    for record in web_candidates(item,session,queries(item)):
+    from .book_images import book_candidates
+    from itertools import chain
+    for record in chain(book_candidates(item,session),web_candidates(item,session,queries(item))):
         if record['image_url'] in seen or not public_url(record['image_url']):continue
         if BAD_SIGNS.search(record['titre']+' '+record['image_url']):continue
         try:download(session,record,path)

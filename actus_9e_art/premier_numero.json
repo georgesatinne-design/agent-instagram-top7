@@ -52,7 +52,25 @@
         "Jade Khoo"
       ],
       "image_sources": [
+        "https://www.bdbase.fr/bd/detroit-roma",
+        "https://www.mollat.com/livres/3503579/derf-backderf-les-dissidents",
         "https://www.acbd.fr/12045/actualites/1ere-selection-du-grand-prix-de-la-critique-acbd-2027/"
+      ],
+      "books": [
+        {
+          "title": "Detroit Roma",
+          "author": "Elene Usdin",
+          "isbn": "9782377319145",
+          "notice": "https://catalogue.bnf.fr/ark%3A/12148/cb486367536",
+          "cover_page": "https://alivreouvert-peronnas.fr/index.php/bibliotheque?adv_Search=1&id=13127&task=hit&view=Book",
+          "cover": "https://alivreouvert-peronnas.fr/images/covers/DETROIT-ROMA_USDIN-ELENE-9782377319145.jpg"
+        },
+        {
+          "title": "Les dissidents",
+          "author": "Derf Backderf",
+          "isbn": "9782369904762",
+          "notice": "https://www.livreshebdo.fr/livres/les-dissidents-ed-ca-et-la-9782369904762"
+        }
       ]
     },
     {
