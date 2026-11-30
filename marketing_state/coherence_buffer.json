@@ -36,8 +36,8 @@
         "echeance_passee_non_verifiee": 1
       },
       "MANGA": {
-        "coherent": 1,
-        "echeance_passee_non_verifiee": 1
+        "echeance_passee_non_verifiee": 1,
+        "coherent": 1
       },
       "REEL": {
         "coherent": 1
@@ -113,7 +113,17 @@
     ],
     "ANECDOTES": [
       {
-        "anecdote": "yellowkid-guerre-journaux",
+        "anecdote": "bruxelles-centre-doc",
+        "visuels_distincts": 4,
+        "etat": "COMPLET"
+      },
+      {
+        "anecdote": "hokusai-manga-carnets",
+        "visuels_distincts": 3,
+        "etat": "COMPLET"
+      },
+      {
+        "anecdote": "saphir-theatre-takarazuka",
         "visuels_distincts": 3,
         "etat": "COMPLET"
       },
@@ -133,32 +143,12 @@
         "etat": "COMPLET"
       },
       {
-        "anecdote": "lucky-luke-morris",
-        "visuels_distincts": 5,
-        "etat": "COMPLET"
-      },
-      {
-        "anecdote": "saphir-theatre-takarazuka",
-        "visuels_distincts": 3,
-        "etat": "COMPLET"
-      },
-      {
-        "anecdote": "mccay-pseudonyme-silas",
-        "visuels_distincts": 3,
-        "etat": "COMPLET"
-      },
-      {
-        "anecdote": "verbeek-bd-a-retourner",
-        "visuels_distincts": 3,
-        "etat": "COMPLET"
-      },
-      {
         "anecdote": "hogarth-heritage-huit-images",
         "visuels_distincts": 3,
         "etat": "COMPLET"
       },
       {
-        "anecdote": "fenouillard-feuilleton",
+        "anecdote": "yellowkid-guerre-journaux",
         "visuels_distincts": 3,
         "etat": "COMPLET"
       },
@@ -168,12 +158,22 @@
         "etat": "COMPLET"
       },
       {
-        "anecdote": "hokusai-manga-carnets",
-        "visuels_distincts": 3,
+        "anecdote": "lucky-luke-morris",
+        "visuels_distincts": 5,
+        "etat": "COMPLET"
+      },
+      {
+        "anecdote": "topffer-geneve",
+        "visuels_distincts": 4,
+        "etat": "COMPLET"
+      },
+      {
+        "anecdote": "bruxelles-textile",
+        "visuels_distincts": 4,
         "etat": "COMPLET"
       }
     ]
   },
   "corrections_documentaires": [],
-  "date_utc": "2026-11-30T05:18:41.111804+00:00"
+  "date_utc": "2026-11-30T13:20:15.219436+00:00"
 }
