@@ -230,7 +230,16 @@ def probe_rolling_chart(fetcher=fetch):
     try:
         _,rows,url=rolling_chart(fetcher,count=7)
         return {'etat':'SOURCE_ACCESSIBLE','source':url,'titres_reconnus':len(rows),'fenetre':'30 jours glissants'}
-    except SourceError as exc:return {'etat':'SOURCE_INDISPONIBLE','cause':str(exc)}
+    except SourceError as exc:
+        # Cinq titres suffisent pour l'hebdomadaire, pas pour le mensuel.
+        # Ne pas confondre une source partielle avec une panne totale.
+        try:
+            _,rows,url=rolling_chart(fetcher,count=5)
+            return {'etat':'SOURCE_PARTIELLE','source':url,'titres_reconnus':len(rows),
+                    'fenetre':'30 jours glissants','hebdomadaire_possible':True,
+                    'mensuel_confirme':False,'cause':str(exc)}
+        except SourceError:
+            return {'etat':'SOURCE_INDISPONIBLE','cause':str(exc)}
 
 def collect_one(cadence,*,now=None,fetcher=fetch):
     if cadence not in ('HEBDO','MENSUEL'):raise ValueError('cadence inconnue')
