@@ -32,3 +32,9 @@ def credits_for(proofs):
         row=' — '.join(str(x) for x in (p.get('auteur') or p.get('credit'),label,p.get('url_commons') or p.get('notice'),p.get('licence_url')) if x)
         if row not in rows:rows.append(row)
     return '\n\nVisuels recadrés :\n'+'\n'.join(rows) if rows else ''
+
+def caption_free(record):
+    """Ne pas masquer une attribution explicitement exigée.
+    Droits non renseignés reste un statut inconnu, pas une autorisation."""
+    label=str(record.get('licence','')).lower()
+    return label.startswith(('cc0','domaine public','public domain')) or label=='droits non renseignés'

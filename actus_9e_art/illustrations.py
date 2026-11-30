@@ -128,6 +128,7 @@ def source_candidates(html,item):
     for _,record in sorted(ranked,key=lambda x:-x[0]):yield record
 
 def resolve(item,folder,session,seen):
+    from image_policy import caption_free
     path=folder/(hashlib.sha256(item['url'].encode()).hexdigest()[:20]+'.jpg')
     try:
         html=fetch(item['url'],session)
@@ -135,7 +136,7 @@ def resolve(item,folder,session,seen):
         print('ACTUS_IMAGES_SOURCE',item['url'],len(discovered),'candidats;',sum(bool(license_name(x['licence_url']) and x['credit']) for x in discovered),'licences explicites')
         from itertools import chain
         for record in chain(source_candidates(html,item),official_candidates(html,item)):
-            if record['image_url'] in seen:continue
+            if not caption_free(record) or record['image_url'] in seen:continue
             try:download(session,record,path)
             except (OSError,ValueError,requests.RequestException) as exc:
                 print('ACTUS_IMAGE_DOWNLOAD_REFUSE',record['image_url'],str(exc)[:180]);continue
@@ -148,7 +149,7 @@ def resolve(item,folder,session,seen):
     from illyadera_image_search import exact_book_candidates
     from itertools import chain
     for record in chain(book_candidates(item,session),discover_books(item,session,queries(item)),exact_book_candidates(item,session),web_candidates(item,session,queries(item))):
-        if record['image_url'] in seen or not public_url(record['image_url']):continue
+        if not caption_free(record) or record['image_url'] in seen or not public_url(record['image_url']):continue
         if BAD_SIGNS.search(record['titre']+' '+record['image_url']):continue
         try:download(session,record,path)
         except (OSError,ValueError,requests.RequestException) as exc:
@@ -165,7 +166,7 @@ def resolve(item,folder,session,seen):
             r.raise_for_status()
             for page in (r.json().get('query') or {}).get('pages',[]):
                 record=candidate(page,query,item)
-                if not record or record['notice'] in seen:continue
+                if not record or not caption_free(record) or record['notice'] in seen:continue
                 path=folder/(hashlib.sha256(item['url'].encode()).hexdigest()[:20]+'.jpg')
                 try:download(session,record,path)
                 except (OSError,ValueError,requests.RequestException):continue

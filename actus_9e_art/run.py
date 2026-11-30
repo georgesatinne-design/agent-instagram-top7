@@ -30,7 +30,7 @@ def write(p,data):
 from .design_news import render, VERSION as DESIGN_VERSION
 def caption(items,day):
     t=PREFIX+' — '+day.strftime('%d/%m/%Y')+'\n\n'
-    for i,x in enumerate(items,1):t+=f"{i}. {x['title']}\nSource : {x['source']} — {x['url']}\n\n"
+    for i,x in enumerate(items,1):t+=f"{i}. {x['title']}\n\n"
     from marketing_illyadera import cta,tags
     if len(t)+len(cta('ACTUS'))+len(tags('ACTUS'))+4<=2200:t+=cta('ACTUS')+'\n\n'
     t+=tags('ACTUS')
@@ -42,7 +42,7 @@ def prepare(repo,*,now=None,buffer=None):
     if (day-parse_due(now).date()).days>4:raise RuntimeError('Hors fenêtre de collecte du lundi')
     receipt=STATE/(day.isoformat()+'.json');old=read(receipt,{})
     # Explicit, one-time editorial correction of the first issue only.
-    revision=11 if day.isoformat()=='2026-11-30' else 1
+    revision=12 if day.isoformat()=='2026-11-30' else 1
     revising=old.get('etat')=='PROGRAMME' and old.get('revision',1)<revision
     if old.get('etat')=='PROGRAMME' and not revising:write(OUT/'plan.json',{'skip':True});return
     # A persisted intent is reused exactly, never recreated with new content.
@@ -68,15 +68,11 @@ def prepare(repo,*,now=None,buffer=None):
         finally:write(OUT/'diagnostic_images.json',{'date':day.isoformat(),'candidats':[{'article':u,'etat':'VALIDE' if r else 'REFUSE','preuve':r[1] if r else None} for u,r in cache.items()]})
         illustrations,proofs=resolve_all(items,Path(tmp),session=session,resolved=cache,allow_text_only=False)
         text=caption(items,day)
-        credits='\n\nVisuels (recadrés) :\n'+'\n'.join(f"{p['credit']} — {p['licence']} — {p['notice']} — {p['licence_url']}" for p in proofs if p.get('etat')!='SANS_VISUEL')
-        if any(p['licence']=='CC BY-SA 4.0' for p in proofs):credits+='\nAdaptations des images CC BY-SA sous CC BY-SA 4.0 : https://creativecommons.org/licenses/by-sa/4.0/'
-        # Préserver toutes les mentions obligatoires, ne jamais tronquer les crédits.
-        if len(text+credits)>2200:
-            text=PREFIX+' — '+day.strftime('%d/%m/%Y')+'\n\n'+'\n'.join(f"{i}. {x['title']} — {x['source']}" for i,x in enumerate(items,1))
-        if len(text+credits)>2200:raise ValueError('Légende et crédits trop longs')
-        text+=credits
-        if any(p.get('etat')=='SANS_VISUEL' for p in proofs):text+='\nCertaines pages sont sans photographie : aucun visuel pertinent et autorisé disponible.'
-        if len(text)>2200:raise ValueError('Légende trop longue après mentions')
+        # La légende ne contient aucune source ni crédit. Si une licence
+        # impose une attribution publique, choisir un autre visuel en amont.
+        from image_policy import caption_free
+        if not all(caption_free(p) for p in proofs):
+            raise RuntimeError('Visuel incompatible avec une légende sans crédits')
         digest=hashlib.sha256(json.dumps({'items':items,'design':DESIGN_VERSION,'images':proofs},sort_keys=True,ensure_ascii=False).encode()).hexdigest()[:18]
         folder=ROOT/'public_media'/'actus_9e_art'/day.isoformat()/digest
         names=render(items,folder,day,illustrations=illustrations,proofs=proofs)
@@ -99,6 +95,8 @@ def send(*,buffer=None,now=None):
     if len(plan.get('preuves_images',[]))!=5 or any(not p.get('sha256') or not p.get('image_url') or p.get('etat')=='SANS_VISUEL' for p in plan['preuves_images']):
         raise RuntimeError('Publication incomplète interdite : cinq illustrations vérifiées requises')
     if len({p['sha256'] for p in plan['preuves_images']})!=5:raise RuntimeError('Illustrations répétées')
+    from qualite_publication import check_news_plan
+    check_news_plan(plan)
     due=validate_slot('ACTUS',plan['due'],now=now);date=plan['date']
     path=STATE/(date+'.json');prior=read(path,{})
     posts=buffer.list_scheduled()
