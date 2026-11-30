@@ -1,7 +1,8 @@
 """Un stock prêt désigne un jeu d'images utilisable, pas un simple statut."""
 from pathlib import Path
 import hashlib
-from .catalogue import read,fingerprint
+import datetime as dt
+from .catalogue import read,fingerprint,CONFIG
 from media_integrite import read_photo_cache
 
 def pack(fact,files,proofs,state):
@@ -19,9 +20,16 @@ def pack(fact,files,proofs,state):
     if len({x['preuve'].get('sha256') for x in rows})!=len(rows):return None
     return {'empreinte_fait':fingerprint(fact),'medias':rows}
 
-def restore(fact,state,record=None):
+def restore(fact,state,record=None,*,now=None):
     state=Path(state).resolve()
-    if record is None:record=(read(state/'stock_photos_verifiees.json',{}) or {}).get(fact['id'],{})
+    if record is None:
+        record=(read(state/'stock_photos_verifiees.json',{}) or {}).get(fact['id'],{})
+        now=now or dt.datetime.now(dt.timezone.utc)
+    if now is not None:
+        try:
+            age=now-dt.datetime.fromisoformat(record['date_controle'])
+            if not dt.timedelta(0)<=age<dt.timedelta(days=CONFIG.get('stock_validite_jours',21)):return None
+        except (KeyError,TypeError,ValueError,AttributeError):return None
     if not isinstance(record,dict) or record.get('statut')!='PRET' or record.get('empreinte_fait')!=fingerprint(fact):return None
     try:
         rows=record['medias']
