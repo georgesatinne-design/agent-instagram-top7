@@ -12,7 +12,11 @@ def align_words(text,recognized,duration):
     tokens=text.split()
     indices=[i for i,x in enumerate(tokens) if normalized(x)]
     expected=[normalized(tokens[i]) for i in indices]
-    seen=[(normalized(str(w[0])),float(w[1]),float(w[2]),float(w[3])) for w in recognized if normalized(str(w[0]))]
+    seen=[]
+    for w in recognized:
+        try:
+            if normalized(str(w[0])):seen.append((normalized(str(w[0])),float(w[1]),float(w[2]),float(w[3])))
+        except (TypeError,ValueError,IndexError):continue
     result=[None]*len(tokens)
     match=SequenceMatcher(None,expected,[w[0] for w in seen],autojunk=False)
     previous=0.
@@ -33,15 +37,21 @@ class LocalAligner:
         try:
             from faster_whisper import WhisperModel
             self.model=WhisperModel('base',device='cpu',compute_type='int8',cpu_threads=2,num_workers=1)
-        except Exception as exc:self.error=type(exc).__name__
+        except Exception as exc:
+            self.error=type(exc).__name__;print('REEL_ALIGNMENT_INIT',self.error,str(exc)[:180])
     def timings(self,path,text,duration):
         if self.model is None:return [None]*len(text.split())
         try:
-            segments,_=self.model.transcribe(str(path),language='fr',beam_size=3,word_timestamps=True,condition_on_previous_text=False,temperature=0, vad_filter=False)
+            # Passer un tableau PCM float32 16 kHz, indépendant du décodeur PyAV.
+            import numpy as np
+            import subprocess
+            pcm=subprocess.run(['ffmpeg','-v','error','-i',str(path),'-ar','16000','-ac','1','-f','f32le','pipe:1'],check=True,capture_output=True,timeout=30)
+            audio=np.frombuffer(pcm.stdout,dtype='<f4').copy()
+            segments,_=self.model.transcribe(audio,language='fr',beam_size=3,word_timestamps=True,condition_on_previous_text=False,temperature=0.0,vad_filter=False)
             heard=[(w.word,w.start,w.end,w.probability) for segment in segments for w in (segment.words or [])]
             return align_words(text,heard,duration)
         except Exception as exc:
-            self.error=type(exc).__name__
+            self.error=type(exc).__name__;print('REEL_ALIGNMENT_WORDS',self.error,str(exc)[:180])
             return [None]*len(text.split())
 
 def active_word(timings,seconds):

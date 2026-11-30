@@ -19,7 +19,7 @@ REG=ROOT/'anecdotes_state'/'programmes.json'
 STATE=ROOT/'reels_state'
 PUBLIC=ROOT/'public_media'/'reels_illyadera'
 PLAN=ROOT/'sorties'/'reels_illyadera'/'plan.json'
-VERSION='REEL_FR_MOTION_STUDIO_V7'
+VERSION='REEL_FR_MOTION_STUDIO_V8'
 VOICE_MODEL='fr_FR-siwis-medium'
 MODEL_REVISION='49a0d23f04e055f1766e5ad15ea2d121a90fa17a'
 VOICE_PATH=Path(os.environ.get('ILLYADERA_VOICE_MODEL','/tmp/illyadera-voice/fr_FR-siwis-medium.onnx'))
@@ -149,7 +149,7 @@ def prepare(repo,buffer=None,now=None):
     if kind(post) in ('reel','reels'):plan['ancienne_revision']=old.get('revision')
     plan['voix']=VOICE_MODEL;plan['model_revision']=MODEL_REVISION
     montage=json.loads((dest.parent/'montage.json').read_text(encoding='utf8'))
-    plan['montage']={k:montage[k] for k in ('version','fps','shots','archive_count','audio','subtitle_alignment','profile','universe','narration','first_reveal_s','aligned_words','total_words','alignment_error','thumbnail_offset_ms','cover_sha256','layers')}
+    plan['montage']={k:montage[k] for k in ('version','fps','shots','archive_count','audio','subtitle_alignment','profile','universe','narration','first_reveal_s','aligned_words','total_words','alignment_error','thumbnail_offset_ms','cover_sha256','layers','quality','archive_used_count','transitions')}
     write(PLAN,plan);print('REEL_PRET',key,fact['id'],duration,'s',dest.stat().st_size,'octets')
 def verify_remote(plan):
     from urllib.parse import urlparse
@@ -191,7 +191,9 @@ def send(buffer=None,now=None):
     if kind(post) in ('reel','reels') and (previous.get('revision')!=plan.get('ancienne_revision') or previous.get('id_buffer')!=post['id'] or previous.get('etat') not in ('PROGRAMME','REFUSE_REEL_CONSERVE')):raise RuntimeError('Réel précédent non confirmé')
     dest=ROOT/plan['file']
     if sha(dest)!=plan['sha256']:raise RuntimeError('Vidéo modifiée')
-    inspect_video(dest);verify_remote(plan)
+    inspect_video(dest)
+    from reel_quality import inspect as inspect_av
+    inspect_av(dest,plan['duration']);verify_remote(plan)
     cover=dest.parent/'cover.png'
     if sha(cover)!=plan['montage']['cover_sha256']:raise RuntimeError('Couverture modifiée')
     with Image.open(cover) as im:

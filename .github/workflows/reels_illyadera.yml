@@ -2,7 +2,7 @@ name: Réel hebdomadaire - anecdote du mercredi
 on:
   push:
     branches: [main]
-    paths: ['reels_illyadera.py', 'reel_studio.py', 'reel_alignment.py', 'reel_motion.py', 'tests/test_reel_v7.py', 'reel_editorial.py', 'tests/test_reel_editorial.py', 'reel_learning.py', 'tests/test_reel_studio.py', '.github/workflows/reels_illyadera.yml']
+    paths: ['reels_illyadera.py', 'reel_studio.py', 'reel_transitions.py', 'reel_archives.py', 'reel_quality.py', 'tests/test_reel_v8.py', 'reel_alignment.py', 'reel_motion.py', 'tests/test_reel_v7.py', 'reel_editorial.py', 'tests/test_reel_editorial.py', 'reel_learning.py', 'tests/test_reel_studio.py', '.github/workflows/reels_illyadera.yml']
   workflow_dispatch:
   schedule:
     - cron: '7 11 * * *'
@@ -51,6 +51,7 @@ jobs:
       - run: python -m unittest discover -s tests -p 'test_reel_learning.py' -v
       - run: python -m unittest discover -s tests -p 'test_reel_editorial.py' -v
       - run: python -m unittest discover -s tests -p 'test_reel_v7.py' -v
+      - run: python -m unittest discover -s tests -p 'test_reel_v8.py' -v
       - name: Produire la vidéo originale du mercredi
         run: |
           git config user.name 'github-actions[bot]'

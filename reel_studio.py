@@ -8,7 +8,7 @@ from PIL import Image,ImageDraw,ImageOps,ImageFont
 from functools import lru_cache
 
 FPS=30
-STUDIO_VERSION='STUDIO_MOTION_V7'
+STUDIO_VERSION='STUDIO_MOTION_V8'
 W,H=720,1280
 NIGHT='#30143F';YELLOW='#FFDE32';CREAM='#FFF8EE'
 # Extraction de la région photographique seule sur une page déjà validée.
@@ -52,7 +52,7 @@ def load_archives(files,fact,root):
             method='zone_photo_page_verifiee'
         if min(art.size)<160:continue
         art.thumbnail((1400,1400),Image.Resampling.LANCZOS)
-        archives[page]=(art,{'page':page,'role':p.get('role'),'notice':p.get('url_commons'),'sha256':p['sha256'],'method':method})
+        archives[page]=(art,{'page':page,'role':p.get('role'),'notice':p.get('url_commons'),'sha256':p['sha256'],'method':method,'title':p.get('titre_commons'),'pertinence':p.get('pertinence')})
     if len(archives)<3 or 1 not in archives:raise RuntimeError('Trois archives authentiques distinctes, dont ouverture, requises')
     return archives
 
@@ -75,9 +75,11 @@ def script_beats(lines,archives,profile='A',universe='BD'):
     for scene,line in enumerate(lines,1):
         # Un plan par unité de voix; les photos documentent leur étape ou
         # restent explicitement des archives du sujet, sans créer de scène fictive.
-        page=scene if scene in archives else (1 if scene==2 else max(archives))
+        page=scene if scene in archives else (1 if scene==2 else max(k for k in archives if k<=5))
+        extras=[k for k,(_,p) in archives.items() if k>5 and p['page']==scene]
         for j,group in enumerate(phrase_units(line,6 if profile=='B' else 8)):
-            beats.append({'scene':scene,'page':page,'text':group,'shot':len(beats),'variant':(scene+j-1)%3,'universe':universe})
+            chosen=extras.pop(0) if extras and (j>0 or scene not in archives) else page
+            beats.append({'scene':scene,'page':chosen,'text':group,'shot':len(beats),'variant':(scene+j-1)%3,'universe':universe})
     if len(beats)<6:raise ValueError('Récit trop court pour un montage dynamique')
     return beats
 
@@ -210,8 +212,15 @@ def audio_track(beats,wavs,out):
 def render_video(files,fact,dest,*,root,lines,voice,synthesize,run,inspect,profile='A'):
     from reel_editorial import universe
     genre=universe(fact)
-    archives=load_archives(files,fact,root)
+    from reel_archives import enrich
+    archives=enrich(fact,load_archives(files,fact,root),root)
     beats=script_beats(lines,archives,profile,genre)
+    # Affecter les archives restantes uniquement à leur scène ou à une ouverture du sujet.
+    used={b['page'] for b in beats}
+    for key,(_,proof) in archives.items():
+        if key<=5 or key in used:continue
+        options=[b for b in beats if b['scene']==proof['page'] and b['shot']>0 and b['page']<=5 and sum(z['page']==b['page'] for z in beats)>1]
+        if options:options[-1]['page']=key;used.add(key)
     dest.parent.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         from reel_alignment import LocalAligner
@@ -236,17 +245,22 @@ def render_video(files,fact,dest,*,root,lines,voice,synthesize,run,inspect,profi
         opening=cover_frame(archives[1][0],lines[0],genre)
         opening.resize((1080,1920),Image.Resampling.LANCZOS).save(dest.parent/'cover.png')
         # La couverture est une vraie image de la vidéo, sélectionnable à 200 ms.
-        counter=0
+        from reel_transitions import choose,apply
+        counter=0;previous_frame=None;previous_beat=None
         with (tmp/'ffmpeg.log').open('wb') as err:
             proc=subprocess.Popen(cmd,stdin=subprocess.PIPE,stderr=err)
             try:
                 for b in beats:
                     art=archives[b['page']][0]
+                    mode=choose(previous_beat,b);b['transition']=mode
+                    span=min(8,max(1,b['frames']//5))
                     for local in range(b['frames']):
                         im=frame(b,art,local,b['frames'],counter/max(1,total-1))
+                        if local<span and counter>=18:im=apply(previous_frame,im,mode,local/span)
                         if counter<12:im=opening
                         elif counter<18:im=Image.blend(opening,im,(counter-11)/6)
                         proc.stdin.write(im.tobytes());counter+=1
+                    previous_frame=im;previous_beat=b
                 proc.stdin.close()
                 if proc.wait(timeout=120)!=0:raise RuntimeError('Encodage vidéo échoué')
             finally:
@@ -256,6 +270,8 @@ def render_video(files,fact,dest,*,root,lines,voice,synthesize,run,inspect,profi
             run('ffmpeg','-hide_banner','-loglevel','error','-y','-i',video,'-i',audio,'-map','0:v:0','-map','1:a:0','-c:v','copy','-c:a','aac','-b:a','160k','-ar','48000','-movflags','+faststart',pending)
             seconds=inspect(pending)
             if abs(seconds-duration)>.20:raise RuntimeError('Désynchronisation audio vidéo')
+            from reel_quality import inspect as inspect_av
+            quality=inspect_av(pending,duration)
             pending.replace(dest)
         finally:pending.unlink(missing_ok=True)
         timeline={'version':STUDIO_VERSION,'profile':profile,'duration':seconds,'fps':FPS,'shots':len(beats),'archive_count':len(archives),
@@ -266,6 +282,8 @@ def render_video(files,fact,dest,*,root,lines,voice,synthesize,run,inspect,profi
                   'thumbnail_offset_ms':200,'cover_sha256':hashlib.sha256((dest.parent/'cover.png').read_bytes()).hexdigest(),
                   'layers':'fond indépendant, archive au premier plan, cadre, ombre et graphismes',
                   'universe':genre,'narration':'Piper, groupes syntaxiques et débit adapté à chaque étape',
-                  'first_reveal_s':round(first_reveal,2),'script':lines}
+                  'first_reveal_s':round(first_reveal,2),'script':lines,'quality':quality,
+                  'archive_used_count':len({b['page'] for b in beats}),
+                  'transitions':list(dict.fromkeys(b['transition'] for b in beats))}
         (dest.parent/'montage.json').write_text(json.dumps(timeline,ensure_ascii=False,indent=2),encoding='utf8')
     return seconds
