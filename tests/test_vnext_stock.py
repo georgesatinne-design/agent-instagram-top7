@@ -41,3 +41,32 @@ class StockFreshnessTests(unittest.TestCase):
             with patch('anecdotes_auto.stock_reutilisable.pack') as pack:
                 self.assertIsNone(restore(fact,state,now=now))
                 pack.assert_not_called()
+
+    def test_manifest_cannot_change_license_or_reuse_notice(self):
+        import hashlib
+        from PIL import Image
+        from anecdotes_auto.stock_reutilisable import pack
+        fact={'id':'example','fait':'Example','contexte':'Context'}
+        with tempfile.TemporaryDirectory() as tmp:
+            state=Path(tmp)
+            files=[];proofs=[]
+            for page,color in [(1,'red'),(3,'green'),(4,'blue')]:
+                p=state/f'{page}.jpg'
+                Image.new('RGB',(420,420),color).save(p)
+                proof={'page':page,'fact_id':'example','pertinence':'Archive du sujet',
+                       'url_commons':f'https://commons.wikimedia.org/wiki/File:Example{page}.jpg',
+                       'licence':'CC0','sha256':hashlib.sha256(p.read_bytes()).hexdigest(),
+                       'illustration_IA':False}
+                write(p.with_suffix('.json'),proof)
+                files.append(p);proofs.append(proof)
+            self.assertIsNotNone(pack(fact,files,proofs,state))
+            altered=[dict(p) for p in proofs]
+            altered[0]['licence']='Autre licence'
+            self.assertIsNone(pack(fact,files,altered,state))
+            altered=[dict(p) for p in proofs]
+            altered[0]['illustration_IA']=True
+            self.assertIsNone(pack(fact,files,altered,state))
+            altered=[dict(p) for p in proofs]
+            altered[1]['url_commons']=altered[0]['url_commons']
+            write(files[1].with_suffix('.json'),altered[1])
+            self.assertIsNone(pack(fact,files,altered,state))
