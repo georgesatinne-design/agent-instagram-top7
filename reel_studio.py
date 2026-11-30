@@ -8,7 +8,7 @@ from PIL import Image,ImageDraw,ImageOps,ImageFont
 from functools import lru_cache
 
 FPS=30
-STUDIO_VERSION='STUDIO_MOTION_V5'
+STUDIO_VERSION='STUDIO_MOTION_V6'
 W,H=720,1280
 NIGHT='#30143F';YELLOW='#FFDE32';CREAM='#FFF8EE'
 # Extraction de la région photographique seule sur une page déjà validée.
@@ -68,15 +68,16 @@ def phrase_groups(text,max_words=8):
         else:out.append(' '.join(current))
     return out
 
-def script_beats(lines,archives,profile='A'):
+def script_beats(lines,archives,profile='A',universe='BD'):
     if len(lines)!=5:raise ValueError('Cinq étapes narratives requises')
+    from reel_editorial import phrase_units
     beats=[]
     for scene,line in enumerate(lines,1):
         # Un plan par unité de voix; les photos documentent leur étape ou
         # restent explicitement des archives du sujet, sans créer de scène fictive.
         page=scene if scene in archives else (1 if scene==2 else max(archives))
-        for j,group in enumerate(phrase_groups(line,6 if profile=='B' else 8)):
-            beats.append({'scene':scene,'page':page,'text':group,'shot':len(beats),'variant':(scene+j-1)%3})
+        for j,group in enumerate(phrase_units(line,6 if profile=='B' else 8)):
+            beats.append({'scene':scene,'page':page,'text':group,'shot':len(beats),'variant':(scene+j-1)%3,'universe':universe})
     if len(beats)<6:raise ValueError('Récit trop court pour un montage dynamique')
     return beats
 
@@ -115,6 +116,35 @@ def caption_layer(d,text,progress,y=920):
             d.text((round(x),top+i*h),word,font=f,fill=YELLOW if accent else CREAM,anchor='lt')
             x+=d.textlength(word+' ',font=f)
 
+def genre_motion(im,genre,progress,scene,variant):
+    """Ornements vectoriels, jamais de personnages ou de scènes inventés.
+    Trois grammaires visuelles distinctes, même signature Illyadera."""
+    d=ImageDraw.Draw(im)
+    t=ease(max(0.,min(1.,progress)))
+    if genre=='MANGA':
+        # Lignes de vitesse uniquement dans les marges, balayage vertical.
+        for i in range(7):
+            y=195+i*87
+            offset=round(14*t)
+            d.line((0,y,18+offset,y+28),fill=CREAM,width=2)
+            d.line((700-offset,y+25,719,y),fill=YELLOW,width=2)
+        d.rectangle((15,195,20,815),fill=CREAM)
+    elif genre=='COMICS':
+        # Trame de points dans les marges et filet de case en diagonale.
+        for i in range(4):
+            for j in range(8):
+                x=8+i*7;y=190+j*18+round(8*t)
+                d.ellipse((x,y,x+3,y+3),fill=YELLOW)
+        for i in range(4):
+            d.line((690,200+i*45,719,178+i*45),fill=CREAM,width=3)
+    else:
+        # Gouttière de planche, deux filets qui dessinent le cadre.
+        length=round(110+120*t)
+        d.line((15,195,15,195+length),fill=YELLOW,width=4)
+        d.line((15,195,45,195),fill=YELLOW,width=4)
+        d.line((695,815,695,815-length),fill=CREAM,width=4)
+    return im
+
 def frame(beat,art,local,total,global_progress):
     t=min(1.,local/max(1,total-1));e=ease(t);scene=beat['scene'];v=beat['variant']
     im=Image.new('RGB',(W,H),NIGHT);d=ImageDraw.Draw(im)
@@ -130,6 +160,7 @@ def frame(beat,art,local,total,global_progress):
         art2=ImageOps.contain(art,(612,695))
         art2=art2.resize((max(1,round(art2.width*(.94+.06*e))),max(1,round(art2.height*(.94+.06*e)))),Image.Resampling.BILINEAR)
         im.paste(art2,((W-art2.width)//2,145+(695-art2.height)//2))
+    genre_motion(im,beat.get('universe','BD'),t,scene,v)
     d=ImageDraw.Draw(im)
     # Transition graphique façon cases de BD : mouvement bref, pas de flash.
     if local<6:
@@ -185,18 +216,23 @@ def audio_track(beats,wavs,out):
         f.setnchannels(1);f.setsampwidth(2);f.setframerate(rate);f.writeframes(track.tobytes())
 
 def render_video(files,fact,dest,*,root,lines,voice,synthesize,run,inspect,profile='A'):
+    from reel_editorial import universe
+    genre=universe(fact)
     archives=load_archives(files,fact,root)
-    beats=script_beats(lines,archives,profile)
+    beats=script_beats(lines,archives,profile,genre)
     dest.parent.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         tmp=Path(tmp);wavs=[]
         for i,b in enumerate(beats):
             raw=tmp/f'{i:02d}.wav';pcm=tmp/f'{i:02d}_pcm.wav'
-            synthesize(voice,b['text'],raw)
-            run('ffmpeg','-hide_banner','-loglevel','error','-y','-i',raw,'-af','loudnorm=I=-16:TP=-1.5:LRA=7','-ar','48000','-ac','1','-c:a','pcm_s16le',pcm)
+            synthesize(voice,b['text'],raw,scene=b['scene'])
+            run('ffmpeg','-hide_banner','-loglevel','error','-y','-i',raw,'-af','highpass=f=75,acompressor=threshold=0.12:ratio=2:attack=15:release=100,loudnorm=I=-16:TP=-1.5:LRA=7','-ar','48000','-ac','1','-c:a','pcm_s16le',pcm)
             with wave.open(str(pcm),'rb') as f:seconds=f.getnframes()/f.getframerate()
             b['frames']=max(30,math.ceil((seconds+(.08 if profile=='B' else .14))*FPS));wavs.append(pcm)
+            b['voice_seconds']=round(seconds,3)
         total=sum(b['frames'] for b in beats);duration=total/FPS
+        first_reveal=sum(b['frames'] for b in beats if b['scene']==1)/FPS
+        if first_reveal>6:raise RuntimeError('Accroche trop longue : révélation après six secondes')
         if not 18<=duration<=60:raise RuntimeError('Durée narration hors fenêtre 18–60 s')
         audio=tmp/'voice_mix.wav';audio_track(beats,wavs,audio)
         video=tmp/'picture.mp4'
@@ -223,6 +259,8 @@ def render_video(files,fact,dest,*,root,lines,voice,synthesize,run,inspect,profi
         finally:pending.unlink(missing_ok=True)
         timeline={'version':STUDIO_VERSION,'profile':profile,'duration':seconds,'fps':FPS,'shots':len(beats),'archive_count':len(archives),
                   'archives':[p for _,p in archives.values()],'beats':beats,'audio':'voix française Piper, lit rythmique original 104 BPM et ducking',
-                  'source_image_generation':False,'subtitle_alignment':'par groupe de voix réellement synthétisé'}
+                  'source_image_generation':False,'subtitle_alignment':'par groupe de voix réellement synthétisé',
+                  'universe':genre,'narration':'Piper, groupes syntaxiques et débit adapté à chaque étape',
+                  'first_reveal_s':round(first_reveal,2),'script':lines}
         (dest.parent/'montage.json').write_text(json.dumps(timeline,ensure_ascii=False,indent=2),encoding='utf8')
     return seconds

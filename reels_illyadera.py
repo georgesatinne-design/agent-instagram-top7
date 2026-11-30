@@ -19,7 +19,7 @@ REG=ROOT/'anecdotes_state'/'programmes.json'
 STATE=ROOT/'reels_state'
 PUBLIC=ROOT/'public_media'/'reels_illyadera'
 PLAN=ROOT/'sorties'/'reels_illyadera'/'plan.json'
-VERSION='REEL_FR_MOTION_STUDIO_V5'
+VERSION='REEL_FR_MOTION_STUDIO_V6'
 VOICE_MODEL='fr_FR-siwis-medium'
 MODEL_REVISION='49a0d23f04e055f1766e5ad15ea2d121a90fa17a'
 VOICE_PATH=Path(os.environ.get('ILLYADERA_VOICE_MODEL','/tmp/illyadera-voice/fr_FR-siwis-medium.onnx'))
@@ -82,10 +82,11 @@ def load_voice():
     if not VOICE_PATH.is_file() or not VOICE_PATH.with_suffix('.onnx.json').is_file():
         raise RuntimeError('Modèle neuronal absent; aucun recours à la voix robotique')
     return PiperVoice.load(str(VOICE_PATH),use_cuda=False)
-def synthesize(voice,text,dest):
+def synthesize(voice,text,dest,*,scene=0):
     from piper import SynthesisConfig
+    from reel_editorial import speech_settings
     with wave.open(str(dest),'wb') as f:
-        voice.synthesize_wav(spoken(text),f,syn_config=SynthesisConfig(length_scale=1.02,noise_scale=0.55,noise_w_scale=0.65))
+        voice.synthesize_wav(spoken(text),f,syn_config=SynthesisConfig(**speech_settings(text,scene)))
     with wave.open(str(dest),'rb') as f:
         rate=f.getframerate();n=f.getnframes();raw=f.readframes(n)
         if f.getsampwidth()!=2 or rate<16000 or n/rate<.45:raise RuntimeError('Voix neuronale vide ou invalide')
@@ -96,10 +97,8 @@ def synthesize(voice,text,dest):
     return n/rate
 
 def scene_script(fact):
-    s=story(fact)
-    if fact['id']=='krazykat-brique-amour':return ['Et si une brique était une déclaration d’amour ?', 'Dans Krazy Kat, la souris Ignatz lance des briques à Krazy. Pour Krazy, c’est une preuve d’affection.', 'George Herriman fait de ce malentendu le ressort comique de sa bande dessinée.', 'Le policier Offisa Pup protège Krazy et tente d’enfermer Ignatz.', 'Tu connaissais ce drôle de triangle ?']
-    from anecdotes_auto.storytelling import sentence_case
-    return [sentence_case(s['hook']),s['revelation'],s['contexte'],s['detail'],s['question']]
+    from reel_editorial import build
+    return build(fact,story(fact))
 def canvas(src,subtitle):
     im=Image.new('RGB',(1080,1920),NIGHT)
     with Image.open(src) as raw:art=ImageOps.contain(raw.convert('RGB'),(870,1088))
@@ -150,7 +149,7 @@ def prepare(repo,buffer=None,now=None):
     if kind(post) in ('reel','reels'):plan['ancienne_revision']=old.get('revision')
     plan['voix']=VOICE_MODEL;plan['model_revision']=MODEL_REVISION
     montage=json.loads((dest.parent/'montage.json').read_text(encoding='utf8'))
-    plan['montage']={k:montage[k] for k in ('version','fps','shots','archive_count','audio','subtitle_alignment','profile')}
+    plan['montage']={k:montage[k] for k in ('version','fps','shots','archive_count','audio','subtitle_alignment','profile','universe','narration','first_reveal_s')}
     write(PLAN,plan);print('REEL_PRET',key,fact['id'],duration,'s',dest.stat().st_size,'octets')
 def verify_remote(plan):
     from urllib.parse import urlparse
