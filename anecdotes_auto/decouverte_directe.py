@@ -16,8 +16,8 @@ from .preuves_persistantes import load_pending,remember,corroborate
 NAME=r"[A-ZÀ-ÖØ-Þ][\w'’.-]*(?: (?:[A-ZÀ-ÖØ-Þ][\w'’.-]*|de|du|des|la|le|of|the|van|von|and|et)){0,7}"
 KIND=r"(?i:comic(?: book| strip)? character|manga character|personnage de (?:manga|bande dessinée)|comic book|comic strip|manga|bande dessinée)"
 RULES=[
- ('P138',re.compile(r"^(?:(?i:the|le|la) )?(?P<kind>"+KIND+r") (?P<a>"+NAME+r") (?i:was named after|is named after|takes its name from|tire son nom de|doit son nom à) (?P<b>"+NAME+r")$")),
- ('P144',re.compile(r"^(?:(?i:the|le|la) )?(?P<kind>"+KIND+r") (?P<a>"+NAME+r") (?i:was based on|is based on|is an adaptation of|est une adaptation de|adapte) (?P<b>"+NAME+r")$"))
+ ('P138',re.compile(r"^(?:(?i:the|le|la) )?(?P<kind>"+KIND+r") (?P<a>"+NAME+r") (?i:was named after|is named after|takes its name from|tire son nom de|doit son nom à|a été nommé d'après|a été nommée d'après) (?P<b>"+NAME+r")$")),
+ ('P144',re.compile(r"^(?:(?i:the|le|la) )?(?P<kind>"+KIND+r") (?P<a>"+NAME+r") (?i:was adapted from|is an adaptation of|est une adaptation de|a été adapté de|a été adaptée de|adapte) (?P<b>"+NAME+r")$"))
 ]
 UNCERTAIN=re.compile(r"\b(?:not|never|perhaps|possibly|supposedly|allegedly|rumor|rumour|rumeur|probablement|hypoth[eè]se|jamais|aurait|serait|mythe|l[eé]gende|d[eé]menti|incorrect|faux|pas|ne)\b|\?",re.I)
 def fold(s):return ' '.join(normalized(s).replace('’',"'").split())
@@ -53,8 +53,8 @@ def extract(html,url,now):
             if any(UNCERTAIN.search(x) for x in relevant):continue
             # Two distinct additional assertions, with the same exact subject.
             anchor=re.escape(a)
-            creator_pattern=re.compile(r"^"+anchor+r" (?i:was created by|was written by|a été créé par|a été créée par|est signé par|est signée par) (?P<creator>"+NAME+r")$")
-            year_pattern=re.compile(r"^"+anchor+r" (?i:first appeared in|was first published in|a fait sa première apparition en|a été publié pour la première fois en|a été publiée pour la première fois en) (?P<year>(?:18|19|20)\d{2})$")
+            creator_pattern=re.compile(r"^"+anchor+r" (?i:was created by|was written by|a été créé par|a été créée par|a été écrit par|a été écrite par|est signé par|est signée par) (?P<creator>"+NAME+r")$")
+            year_pattern=re.compile(r"^"+anchor+r" (?i:first appeared in|was first published in|a fait sa première apparition en|est apparu pour la première fois en|est apparue pour la première fois en|a été publié pour la première fois en|a été publiée pour la première fois en) (?P<year>(?:18|19|20)\d{2})$")
             creators=[(m['creator'],x) for x in relevant if (m:=creator_pattern.fullmatch(x))]
             years=[(int(m['year']),x) for x in relevant if (m:=year_pattern.fullmatch(x))]
             if len({fold(x[0]) for x in creators})!=1 or len({x[0] for x in years})!=1:continue

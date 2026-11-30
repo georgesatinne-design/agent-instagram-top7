@@ -17,3 +17,23 @@ class DocumentaryFilterTests(unittest.TestCase):
     def test_filter_applied_to_links(self):
         html = '<a href="/actualites/FR/concours-histoire/123">Histoire de la bande dessinée</a>'
         self.assertEqual(editorial_links(html, 'https://www.dupuis.com/'), [])
+
+class DirectLanguageTests(unittest.TestCase):
+    def test_explicit_french_name_origin(self):
+        import datetime as dt
+        from anecdotes_auto.decouverte_directe import extract
+        html="<main><p>Le personnage de bande dessinée Héros Exemple a été nommé d'après Modèle Exemple.</p><p>Héros Exemple a été créé par Auteur Exemple.</p><p>Héros Exemple est apparu pour la première fois en 1950.</p></main>"
+        facts=extract(html,'https://www.bnf.fr/fr/test',dt.datetime(2026,11,30,tzinfo=dt.timezone.utc))
+        self.assertEqual(len(facts),1)
+        self.assertEqual(facts[0]['preuve_structuree']['premiere_annee'],1950)
+        self.assertEqual(facts[0]['controle_editorial'],'DIRECT_CANDIDAT')
+
+    def test_adaptation_requires_explicit_relation(self):
+        import datetime as dt
+        from anecdotes_auto.decouverte_directe import extract
+        now=dt.datetime(2026,11,30,tzinfo=dt.timezone.utc)
+        html="<main><p>The comic book Example Story was adapted from Original Novel.</p><p>Example Story was written by Example Author.</p><p>Example Story was first published in 1950.</p></main>"
+        url='https://www.loc.gov/test'
+        self.assertEqual(len(extract(html,url,now)),1)
+        self.assertEqual(extract(html.replace('was adapted from','was based on'),url,now),[])
+        self.assertEqual(extract(html.replace('was adapted from','was not adapted from'),url,now),[])
