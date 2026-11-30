@@ -19,7 +19,11 @@ def queries(item):
     anchors=[a for a in item.get('anchors',[]) if len(tokens(a))>=2]
     # Expressions propres et titres d'œuvre, jamais la rubrique seule.
     names=re.findall(r'[A-ZÀ-ÖØ-Þ][\w’\'-]+(?: (?:[A-ZÀ-ÖØ-Þ][\w’\'-]+|de|du|et|la|le)){1,5}',item['title'])
-    return list(dict.fromkeys(anchors+names))[:4]
+    quoted=re.findall(r'[«“"]([^»”"]{4,75})[»”"]',item['title'])
+    # Les noms propres présents dans le corps sont admissibles comme contexte
+    # seulement si la notice confirme ces mêmes noms.
+    context=re.findall(r'[A-ZÀ-ÖØ-Þ][\w’\'-]+(?: (?:[A-ZÀ-ÖØ-Þ][\w’\'-]+|de|du|et|la|le)){1,4}',item.get('body',''))
+    return list(dict.fromkeys(q for q in anchors+quoted+names+context if len(tokens(q))>=2))[:7]
 
 def candidate(page,query,item):
     info=(page.get('imageinfo') or [{}])[0];meta=info.get('extmetadata') or {}
@@ -32,14 +36,16 @@ def candidate(page,query,item):
     if BAD_SIGNS.search(text) or re.search(r'\b(?:ai art|generative ai|synthetic media)\b',text,re.I):return None
     if re.search(r'logo|icon|placeholder|banner|flag|map|cosplay|fan art',title,re.I):return None
     if not re.fullmatch(r'CC BY [234]\.0|CC0 1\.0',license,re.I):return None
-    if not license_url.startswith('https://creativecommons.org/') or not artist:return None
+    expected='https://creativecommons.org/publicdomain/zero/1.0/' if license.lower().startswith('cc0') else 'https://creativecommons.org/licenses/by/'+license.split()[-1]+'/'
+    if license_url.rstrip('/')!=expected.rstrip('/') or not artist or len(artist)>200:return None
     # Une expression spécifique complète doit être présente dans la notice.
     if len(tokens(query))<2 or not tokens(query)<=tokens(title+' '+description):return None
-    if not tokens(query)<=tokens(item['title']+' '+' '.join(item.get('anchors',[]))):return None
+    if not tokens(query)<=tokens(item['title']+' '+item.get('body','')+' '+' '.join(item.get('anchors',[]))):return None
     url=info.get('thumburl') or info.get('url')
     if not _valid_image_url(url):return None
     notice=info.get('descriptionurl','')
-    if urlparse(notice).hostname!='commons.wikimedia.org':return None
+    p=urlparse(notice)
+    if p.scheme!='https' or p.hostname!='commons.wikimedia.org' or not p.path.startswith('/wiki/File:'):return None
     return {'article':item['url'],'notice':notice,'image_url':url,'credit':artist[:200],
             'licence':license,'licence_url':license_url,'correspondance':query,'titre':title}
 
@@ -99,7 +105,7 @@ def resolve(item,folder,session,seen):
     for query in queries(item):
         try:
             r=session.get(API,params={'action':'query','generator':'search','gsrsearch':'"'+query+'"',
-                'gsrnamespace':6,'gsrlimit':8,'prop':'imageinfo','iiprop':'url|extmetadata',
+                'gsrnamespace':6,'gsrlimit':12,'prop':'imageinfo','iiprop':'url|extmetadata',
                 'iiurlwidth':1000,'format':'json','formatversion':2},timeout=(4,12))
             r.raise_for_status()
             for page in (r.json().get('query') or {}).get('pages',[]):
