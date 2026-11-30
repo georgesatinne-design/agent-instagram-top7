@@ -3,7 +3,7 @@ from functools import lru_cache
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
-VERSION='ACTUS_NEWS_V8'
+VERSION='ACTUS_NEWS_V8' # Bandeau sans attribution technique
 BG='#30143F'
 YELLOW='#FFDE32'
 CREAM='#FFF8EE'
