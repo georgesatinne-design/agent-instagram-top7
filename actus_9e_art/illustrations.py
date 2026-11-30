@@ -69,7 +69,7 @@ def download(session,record,path):
             data.extend(block)
             if len(data)>8_000_000:raise ValueError('Image trop grande')
     with Image.open(io.BytesIO(data)) as src:
-        if min(src.size)<340 or src.width*src.height>30_000_000:raise ValueError('Dimensions image')
+        if min(src.size)<220 or src.width*src.height<80000 or src.width*src.height>30_000_000:raise ValueError('Dimensions image')
         image=ImageOps.exif_transpose(src).convert('RGB')
         image.thumbnail((1600,1600))
         image.save(path,'JPEG',quality=92)
@@ -140,6 +140,16 @@ def resolve(item,folder,session,seen):
             seen.update((record['image_url'],record['sha256']))
             return path,record
     except (requests.RequestException,ValueError,TypeError,KeyError):pass
+    from .web_images import web_candidates,public_url
+    for record in web_candidates(item,session,queries(item)):
+        if record['image_url'] in seen or not public_url(record['image_url']):continue
+        if BAD_SIGNS.search(record['titre']+' '+record['image_url']):continue
+        try:download(session,record,path)
+        except (OSError,ValueError,requests.RequestException) as exc:
+            print('ACTUS_WEB_IMAGE_REFUSE',record['image_url'],str(exc)[:150]);continue
+        if record['sha256'] in seen:continue
+        seen.update((record['image_url'],record['sha256']))
+        return path,record
     print('ACTUS_IMAGE_MOTS_CLES',item['title'],queries(item))
     for query in queries(item):
         try:

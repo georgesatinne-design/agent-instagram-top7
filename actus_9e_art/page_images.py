@@ -65,4 +65,4 @@ def discover(html,url):
         for attr in ('srcset','data-srcset'):
             variants=[v.strip().split()[0] for v in img.get(attr,'').split(',') if v.strip()]
             for v in reversed(variants[-3:]):add(v,'image article',desc)
-    return list(found.values())[:35]
+    return list(found.values())[:60]

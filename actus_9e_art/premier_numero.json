@@ -28,7 +28,7 @@
     },
     {
       "title": "Cinq albums encore en lice pour le Grand Prix ACBD",
-      "body": "Les critiques et journalistes de BD ont arrêté leur sélection finale au festival bdBOUM. Le titre gagnant sera annoncé le 1er décembre.",
+      "body": "Cinq albums restent en lice après le festival bdBOUM de Blois. Le lauréat du Grand Prix de la Critique sera dévoilé le 1er décembre.",
       "theme": "PRIX",
       "source": "ACBD",
       "url": "https://www.acbd.fr/12097/actualites/selection-finale-du-grand-prix-de-la-critique-acbd-2027/",
@@ -36,6 +36,17 @@
       "anchors": [
         "finalistes",
         "1er décembre"
+      ],
+      "image_anchors": [
+        "Grand Prix ACBD",
+        "Bon débarras",
+        "Detroit Roma",
+        "Les dissidents",
+        "L’enfance des ruines",
+        "Terre ou Lune"
+      ],
+      "image_sources": [
+        "https://www.acbd.fr/12045/actualites/1ere-selection-du-grand-prix-de-la-critique-acbd-2027/"
       ]
     },
     {
@@ -54,7 +65,16 @@
       "source": "Manga-news",
       "url": "https://www.manga-news.com/index.php/actus/2026/11/23/Cest-fini-pour-SAKAMOTO-DAYS",
       "date": "2026-11-23",
-      "corroboration": "https://www.oricon-group.com/news/9530/"
+      "corroboration": "https://www.oricon-group.com/news/9530/",
+      "image_anchors": [
+        "Sakamoto Days",
+        "Yuto Suzuki"
+      ],
+      "image_sources": [
+        "https://www.crunchyroll.com/news/latest/2026/11/22/sakamoto-days-manga-ends",
+        "https://www.glenat.com/glenat-manga/series-sakamoto-days-chapitres/",
+        "https://www.glenat.com/auteur/yuto-suzuki/"
+      ]
     }
   ],
   "revision": 2
