@@ -120,12 +120,16 @@ def article(html,url,fallback_date=None):
             if day:break
     day=day or fallback_date
     host=urlparse(url).hostname;kind=theme(title,host)
-    if not kind or not day or not 22<=len(title)<=75 or len(title.split())>22:return None
+    if not kind or not day or not 18<=len(title)<=145 or len(title.split())>22:return None
     if not important(title):return None
     description=clean(meta('og:description') or meta('description'))
     paragraphs=[p.get_text(' ',strip=True) for p in soup.select('article p, main p')]
     body=brief(title,description,paragraphs)
     if not body:return None
+    if len(title)>85:
+        short=re.split(r'\s+[–—|]\s+',title)[0]
+        if len(short)<=85 and important(short):title=short
+        else:return None
     return dict(title=title,body=body,theme=kind,source=SOURCES[host][0],url=url,date=day.isoformat(),official=SOURCES[host][1],quote=True)
 
 def select(items,day,used=(),seed_compat=False):

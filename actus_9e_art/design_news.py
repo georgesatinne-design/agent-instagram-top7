@@ -3,7 +3,7 @@ from functools import lru_cache
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
-VERSION='ACTUS_NEWS_V4'
+VERSION='ACTUS_NEWS_V5'
 BG='#30143F'
 YELLOW='#FFDE32'
 CREAM='#FFF8EE'
@@ -92,7 +92,8 @@ def render(items,folder,day,*,illustrations=None,proofs=None):
         d.text((628,543),label,font=face(23,'bold'),fill=YELLOW,anchor='lt')
         fit(d,body,(628,596,394,518),size=40,minimum=27,leading=1.16)
         if proofs:
-            if i==0:note='Montage de visuels documentaires · crédits en légende'
+            if i==0:note='Montage de visuels documentaires · crédits en légende' if illustrations.get('cover') else 'Édition documentaire · sources en légende'
+            elif proofs[i-1].get('etat')=='SANS_VISUEL':note='Information sourcée · sans illustration autorisée'
             else:note='Visuel documentaire : '+proofs[i-1]['correspondance']+' · crédits en légende'
             fit(d,note,(50,1205,976,50),size=22,minimum=16,kind='regular')
         d.line((50,1263,1026,1263),fill=CREAM,width=2)

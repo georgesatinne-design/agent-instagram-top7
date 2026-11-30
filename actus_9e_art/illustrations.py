@@ -126,18 +126,31 @@ def resolve(item,folder,session,seen):
         except (requests.RequestException,ValueError,TypeError,KeyError):continue
     raise RuntimeError('Aucun visuel authentique autorisé et pertinent : '+item['title'])
 
-def resolve_all(items,folder,*,session=None,resolved=None):
+def resolve_all(items,folder,*,session=None,resolved=None,allow_text_only=False):
     folder=Path(folder);folder.mkdir(parents=True,exist_ok=True)
     session=session or requests.Session()
     session.headers.update({'User-Agent':'Illyadera/1.0 (editorial image verification)'})
     paths={};proofs=[];seen=set()
     for item in items:
-        path,proof=resolved[item['url']] if resolved is not None else resolve(item,folder,session,seen)
-        paths[item['url']]=path;proofs.append(proof)
+        try:
+            result=resolved.get(item['url']) if resolved is not None else resolve(item,folder,session,seen)
+            if not result:raise RuntimeError('Visuel indisponible')
+            path,proof=result
+            paths[item['url']]=path;proofs.append(proof)
+        except RuntimeError:
+            if not allow_text_only:raise
+            paths[item['url']]=None
+            proofs.append({'article':item['url'],'etat':'SANS_VISUEL','correspondance':'','licence':'','credit':'','notice':'','licence_url':''})
     # Couverture : montage des cinq images validées, aucune image supplémentaire.
-    cover=Image.new('RGB',(1000,1000))
-    for i,item in enumerate(items):
-        box=(0,0,500,500) if i==0 else [(500,0,1000,500),(0,500,334,1000),(334,500,667,1000),(667,500,1000,1000)][i-1]
+    valid=[x for x in items if paths[x['url']] is not None]
+    if not valid:
+        paths['cover']=None
+        return paths,proofs
+    cover=Image.new('RGB',(1000,1000),'#30143F')
+    for i,item in enumerate(valid):
+        if len(valid)==1:box=(0,0,1000,1000)
+        elif len(valid)==2:box=(i*500,0,(i+1)*500,1000)
+        else:box=(0,0,500,500) if i==0 else [(500,0,1000,500),(0,500,334,1000),(334,500,667,1000),(667,500,1000,1000)][i-1]
         with Image.open(paths[item['url']]) as src:
             cover.paste(ImageOps.fit(src,(box[2]-box[0],box[3]-box[1])),box[:2])
     paths['cover']=folder/'cover.jpg';cover.save(paths['cover'],quality=92)

@@ -63,17 +63,21 @@ def prepare(repo,*,now=None,buffer=None):
                     print('ACTUS_IMAGE_REFUSEE',str(exc));cache[item['url']]=None
             if cache[item['url']] is not None:print('ACTUS_IMAGE_VALIDEE',item['title'],cache[item['url']][1]['notice'])
             return cache[item['url']] is not None
-        try:items=collect(day,used=used,session=session,eligible=eligible)
+        try:
+            items=collect(day,used=used,session=session)
+            for item in items:eligible(item)
         finally:write(OUT/'diagnostic_images.json',{'date':day.isoformat(),'candidats':[{'article':u,'etat':'VALIDE' if r else 'REFUSE','preuve':r[1] if r else None} for u,r in cache.items()]})
-        illustrations,proofs=resolve_all(items,Path(tmp),session=session,resolved=cache)
+        illustrations,proofs=resolve_all(items,Path(tmp),session=session,resolved=cache,allow_text_only=True)
         text=caption(items,day)
-        credits='\n\nVisuels (recadrés) :\n'+'\n'.join(f"{p['credit']} — {p['licence']} — {p['notice']} — {p['licence_url']}" for p in proofs)
+        credits='\n\nVisuels (recadrés) :\n'+'\n'.join(f"{p['credit']} — {p['licence']} — {p['notice']} — {p['licence_url']}" for p in proofs if p.get('etat')!='SANS_VISUEL')
         if any(p['licence']=='CC BY-SA 4.0' for p in proofs):credits+='\nAdaptations des images CC BY-SA sous CC BY-SA 4.0 : https://creativecommons.org/licenses/by-sa/4.0/'
         # Préserver toutes les mentions obligatoires, ne jamais tronquer les crédits.
         if len(text+credits)>2200:
             text=PREFIX+' — '+day.strftime('%d/%m/%Y')+'\n\n'+'\n'.join(f"{i}. {x['title']} — {x['source']}" for i,x in enumerate(items,1))
         if len(text+credits)>2200:raise ValueError('Légende et crédits trop longs')
         text+=credits
+        if any(p.get('etat')=='SANS_VISUEL' for p in proofs):text+='\nCertaines pages sont sans photographie : aucun visuel pertinent et autorisé disponible.'
+        if len(text)>2200:raise ValueError('Légende trop longue après mentions')
         digest=hashlib.sha256(json.dumps({'items':items,'design':DESIGN_VERSION,'images':proofs},sort_keys=True,ensure_ascii=False).encode()).hexdigest()[:18]
         folder=ROOT/'public_media'/'actus_9e_art'/day.isoformat()/digest
         names=render(items,folder,day,illustrations=illustrations,proofs=proofs)
@@ -85,6 +89,7 @@ def prepare(repo,*,now=None,buffer=None):
     plan['revision']=revision
     plan['design_version']=DESIGN_VERSION
     plan['preuves_images']=proofs
+    plan['sujets']=items
     if revising:plan['previous']={k:old[k] for k in ('id_buffer','text','due')}
     write(OUT/'plan.json',plan)
 def send(*,buffer=None,now=None):
