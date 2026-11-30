@@ -11,6 +11,7 @@ from urllib.parse import urlparse,urljoin,urldefrag
 from pathlib import Path
 import requests
 from bs4 import BeautifulSoup
+from .editorial import important,score,brief
 
 ROOT=Path(__file__).resolve().parent
 SOURCES={
@@ -119,31 +120,26 @@ def article(html,url,fallback_date=None):
             if day:break
     day=day or fallback_date
     host=urlparse(url).hostname;kind=theme(title,host)
-    if not kind or not day or not 22<=len(title)<=145 or len(title.split())>22:return None
-    # Explicitly labelled short attributed title, no invented article details.
-    context={'MANGA':'Une information sur les séries et la création manga.','COMICS':'Une annonce à suivre dans le monde des comics.','PRIX':'Les distinctions et sélections qui mettent les albums et leurs auteurs en lumière.',
-      'EXPOSITION':'Une piste pour découvrir la bande dessinée au-delà de la lecture des albums.',
-      'FESTIVAL':'Un rendez-vous à suivre dans le calendrier des passionnés.',
-      'LIBRAIRIES':'Une information sur les lieux qui font vivre la lecture et la BD.',
-      'ÉDITION':'Une annonce à suivre du côté des auteurs, des albums et des maisons d’édition.',
-      'PATRIMOINE':'Une actualité autour de la transmission et de la conservation du neuvième art.',
-      'CRÉATION':'Un éclairage sur les personnes et les projets qui font évoluer la bande dessinée.'}
+    if not kind or not day or not 22<=len(title)<=75 or len(title.split())>22:return None
+    if not important(title):return None
     description=clean(meta('og:description') or meta('description'))
-    if 40<=len(description)<=240 and description!=title and not re.search(r'cookie|abonnez|javascript|newsletter',fold(description)):
-        context[kind]=description
-    return dict(title=title,body=context[kind],theme=kind,source=SOURCES[host][0],url=url,date=day.isoformat(),official=SOURCES[host][1],quote=True)
-def select(items,day,used=()):
+    paragraphs=[p.get_text(' ',strip=True) for p in soup.select('article p, main p')]
+    body=brief(title,description,paragraphs)
+    if not body:return None
+    return dict(title=title,body=body,theme=kind,source=SOURCES[host][0],url=url,date=day.isoformat(),official=SOURCES[host][1],quote=True)
+
+def select(items,day,used=(),seed_compat=False):
     chosen=[];counts={};themes={};seen=set(used)
     def words(s):return set(re.findall(r'[a-z0-9]{4,}',fold(s)))-{'dans','pour','avec','bande','dessinee','manga','comics','nouvelle','prix','edition','2026','2027'}
-    def rank(x):return (x['theme'] not in ('MANGA','COMICS','PRIX','EXPOSITION','PATRIMOINE'),not x.get('official',False),-dt.date.fromisoformat(x['date']).toordinal(),x['url'])
+    def rank(x):return (-score(x),-dt.date.fromisoformat(x['date']).toordinal(),not x.get('official',False),x['url'])
     # Diversité des sources d'abord, puis la priorité éditoriale existante.
     remaining=sorted(items,key=rank)
     while remaining:
-        x=min(remaining,key=lambda item:(counts.get(item['source'],0),themes.get(item['theme'],0),rank(item)))
+        x=min(remaining,key=lambda item:(-score(item),counts.get(item['source'],0),themes.get(item['theme'],0),rank(item)))
         remaining.remove(x)
-        if not allowed(x['url']) or x['url'] in seen or not broad_interest(x['title']):continue
+        if not allowed(x['url']) or x['url'] in seen or not broad_interest(x['title']) or not important(x['title']):continue
         age=(day-dt.date.fromisoformat(x['date'])).days
-        if age<0 or age>14:continue
+        if age<0 or age>(14 if seed_compat else 7):continue
         if x.get('event') and dt.date.fromisoformat(x['event'])<day:continue
         if counts.get(x['source'],0)>=2 or themes.get(x['theme'],0)>=2:continue
         w=words(x['title'])
@@ -170,7 +166,7 @@ def collect(day,*,used=(),session=None,eligible=None):
         # if a temporary network failure prevents a fresh read.
         for x in seed['items']:
             x['official']=SOURCES[urlparse(x['url']).hostname][1]
-        if eligible is None:return select(seed['items'],day,used)
+        if eligible is None:return select(seed['items'],day,used,seed_compat=True)
         try:return choose_illustrated(seed['items'],day,used,eligible)
         except RuntimeError:
             print('ACTUS : vivier initial insuffisant, élargissement aux sources de la semaine')

@@ -10,10 +10,13 @@ from .collecte import fold,fetch,allowed
 from bs4 import BeautifulSoup
 from anecdotes_auto.photos_reelles import BAD_SIGNS,_meta_value,_valid_image_url
 API='https://commons.wikimedia.org/w/api.php'
-STOP=set('avec dans pour cette cette des les une sur par prix manga comics bande dessinee actualite nouveau nouvelle apres entre museum musee exposition edition publication termine'.split())
+STOP=set('janvier fevrier mars avril mai juin juillet aout septembre octobre novembre decembre lundi mardi mercredi jeudi vendredi samedi dimanche premier 1er 2eme 2026 2027 avec dans pour cette cette des les une sur par prix manga comics bande dessinee actualite nouveau nouvelle apres entre museum musee exposition edition publication termine'.split())
 
 def tokens(s):
     return set(re.findall(r'[a-z0-9]{3,}',fold(s)))-STOP
+
+def specific(q):
+    return len(tokens(q))>=2 and not re.search(r'\d',q) and not re.fullmatch(r'(?:[A-Z]{2,} )?[A-Z]{2,}',q)
 
 def queries(item):
     anchors=[a for a in item.get('anchors',[]) if len(tokens(a))>=2]
@@ -24,7 +27,7 @@ def queries(item):
     # seulement si la notice confirme ces mêmes noms.
     context=re.findall(r'[A-ZÀ-ÖØ-Þ][\w’\'-]+(?: (?:[A-ZÀ-ÖØ-Þ][\w’\'-]+|de|du|et|la|le)){1,4}',item.get('body',''))
     places=re.findall(r'(?:forêt|festival|salon|musée) (?:de |d[’\']|du )?[A-ZÀ-ÖØ-Þ][\w’\'-]+',item.get('body',''))
-    return list(dict.fromkeys(q for q in anchors+quoted+names+context+places if len(tokens(q))>=2))[:10]
+    return list(dict.fromkeys(q for q in anchors+quoted+names+context+places if specific(q)))[:10]
 
 def candidate(page,query,item):
     info=(page.get('imageinfo') or [{}])[0];meta=info.get('extmetadata') or {}
@@ -35,12 +38,13 @@ def candidate(page,query,item):
     license_url=_meta_value(meta,'LicenseUrl')
     text=' '.join((title,description,artist,_meta_value(meta,'Categories')))
     if BAD_SIGNS.search(text) or re.search(r'\b(?:ai art|generative ai|synthetic media)\b',text,re.I):return None
-    if re.search(r'logo|icon|placeholder|banner|flag|map|cosplay|fan art|wax|tussaud|school|signature',title,re.I):return None
+    if re.search(r'logo|icon|placeholder|banner|flag|map|cosplay|fan art|wax|tussaud|school|signature|parade|training.day|metal.fest|concert',title,re.I):return None
     if not re.fullmatch(r'CC BY (?:2\.5|[234]\.0)|CC BY-SA 4\.0|CC0 1\.0',license,re.I):return None
     expected='https://creativecommons.org/publicdomain/zero/1.0/' if license.lower().startswith('cc0') else 'https://creativecommons.org/licenses/'+('by-sa' if 'BY-SA' in license.upper() else 'by')+'/'+license.split()[-1]+'/'
     if license_url.rstrip('/')!=expected.rstrip('/') or not artist or len(artist)>200:return None
     # Une expression spécifique complète doit être présente dans la notice.
-    if len(tokens(query))<2 or not tokens(query)<=tokens(title+' '+description):return None
+    if not specific(query) or not tokens(query)<=tokens(title+' '+description):return None
+    if re.search(r'\b(crossover|cross.over)\b',fold(item['title'])) and not {'marvel','star','wars'}<=tokens(title+' '+description):return None
     if not tokens(query)<=tokens(item['title']+' '+item.get('body','')+' '+' '.join(item.get('anchors',[]))):return None
     url=info.get('thumburl') or info.get('url')
     if not _valid_image_url(url):return None
@@ -75,7 +79,7 @@ def official_candidates(html,item):
         caption=figure.find('figcaption')
         description=' '.join((img.get('alt',''),caption.get_text(' ',strip=True) if caption else ''))
         if BAD_SIGNS.search(description):continue
-        match=next((q for q in queries(item) if len(tokens(q))>=2 and tokens(q)<=tokens(description)),None)
+        match=next((q for q in queries(item) if specific(q) and tokens(q)<=tokens(description)),None)
         if not match:continue
         link=figure.select_one('a[rel~="license"]')
         credit=figure.select_one('[itemprop="creator"], [itemprop="creditText"]')
