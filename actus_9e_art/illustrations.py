@@ -74,7 +74,7 @@ def official_candidates(html,item):
         credit=figure.select_one('[itemprop="creator"], [itemprop="creditText"]')
         if not link or not credit:continue
         licence_url=link.get('href','')
-        m=re.fullmatch(r'https://creativecommons.org/(licenses/by/([234]\\.0)|publicdomain/zero/1\\.0)/?',licence_url)
+        m=re.fullmatch(r'https://creativecommons.org/(licenses/by/([234]\.0)|publicdomain/zero/1\.0)/?',licence_url)
         if not m:continue
         artist=credit.get_text(' ',strip=True)
         if not artist or len(artist)>200 or BAD_SIGNS.search(artist):continue
