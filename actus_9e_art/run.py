@@ -48,6 +48,35 @@ def prepare(repo,*,now=None,buffer=None):
     # A persisted intent is reused exactly, never recreated with new content.
     if old.get('etat')=='EN_COURS':
         write(OUT/'plan.json',old);return
+    # Une retouche purement graphique ne doit jamais relancer la collecte.
+    # Réutiliser les six médias déjà confirmés et préserver les cinq sujets.
+    if revising and old.get('revision')==13 and old.get('design_version')=='ACTUS_NEWS_V7' and DESIGN_VERSION=='ACTUS_NEWS_V8':
+        from qualite_publication import check_news_plan
+        from .design_news import BG
+        check_news_plan(old)
+        original=ROOT/old['folder']
+        verify_pages(original,old['names'],count=6)
+        digest=hashlib.sha256((old['folder']+'|'+DESIGN_VERSION).encode()).hexdigest()[:18]
+        folder=ROOT/'public_media'/'actus_9e_art'/day.isoformat()/digest
+        folder.mkdir(parents=True,exist_ok=True)
+        for i,name in enumerate(old['names']):
+            with Image.open(original/name) as src:
+                im=src.convert('RGB')
+            if i:
+                # Exact ancien emplacement de SOURCE, hors du texte et du visuel.
+                ImageDraw.Draw(im).rectangle((620,1130,1030,1225),fill=BG)
+            im.save(folder/name,optimize=True)
+        write(folder/'preuves_images.json',old['preuves_images'])
+        plan={**old,'etat':'PRET','revision':revision,'design_version':DESIGN_VERSION,
+              'folder':str(folder.relative_to(ROOT)),
+              'base_url':f'https://raw.githubusercontent.com/{repo}/main/{folder.relative_to(ROOT).as_posix()}/',
+              'previous':{k:old[k] for k in ('id_buffer','text','due')}}
+        plan.pop('confirmation_utc',None)
+        check_news_plan(plan)
+        verify_pages(folder,plan['names'],count=6)
+        write(OUT/'plan.json',plan)
+        print('ACTUS_RETOUCHE_LOCALE',day.isoformat(),'6 pages, 5 visuels conservés')
+        return
     used=[u for p in STATE.glob('*.json') if not (revising and p==receipt) for u in (read(p,{}) or {}).get('urls',[])]
     from .illustrations import resolve_all,resolve
     import tempfile
