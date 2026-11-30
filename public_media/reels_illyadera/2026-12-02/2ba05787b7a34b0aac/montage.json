@@ -1,0 +1,99 @@
+{
+  "version": "STUDIO_MOTION_V4",
+  "duration": 20.57,
+  "fps": 30,
+  "shots": 8,
+  "archive_count": 3,
+  "archives": [
+    {
+      "page": 1,
+      "role": "KRAZY KAT, 1920",
+      "notice": "https://commons.wikimedia.org/wiki/File:Krazy_Kat_1920-09-05_original.jpg",
+      "sha256": "589de12952804d8d5819dc109c5adc5972f5d9b03e4f52e1e76739ac99013b82",
+      "method": "original_cache_sha256"
+    },
+    {
+      "page": 3,
+      "role": "KRAZY KAT, 1921",
+      "notice": "https://commons.wikimedia.org/wiki/File:Krazy_Kat_1921-11-20_original.jpg",
+      "sha256": "8dcb5f05b50d5ea0fe8b4b58254759a3dd31396d872e751b10e1d8e02604eb26",
+      "method": "original_cache_sha256"
+    },
+    {
+      "page": 4,
+      "role": "KRAZY KAT, 1920",
+      "notice": "https://commons.wikimedia.org/wiki/File:Krazy_Kat_1920-10-15_original.jpg",
+      "sha256": "e1dcdadba4bd7ed1e22952d3efa73633eccdc3b7d2eb455b529ca1f3bdcea04d",
+      "method": "original_cache_sha256"
+    }
+  ],
+  "beats": [
+    {
+      "scene": 1,
+      "page": 1,
+      "text": "Et si une brique était une déclaration d’amour ?",
+      "shot": 0,
+      "variant": 0,
+      "frames": 80
+    },
+    {
+      "scene": 2,
+      "page": 1,
+      "text": "Dans Krazy Kat, la souris Ignatz lance des",
+      "shot": 1,
+      "variant": 0,
+      "frames": 88
+    },
+    {
+      "scene": 2,
+      "page": 1,
+      "text": "briques à Krazy. Pour Krazy,",
+      "shot": 2,
+      "variant": 1,
+      "frames": 71
+    },
+    {
+      "scene": 2,
+      "page": 1,
+      "text": "c’est une preuve d’affection.",
+      "shot": 3,
+      "variant": 2,
+      "frames": 43
+    },
+    {
+      "scene": 3,
+      "page": 3,
+      "text": "George Herriman fait de ce malentendu le ressort",
+      "shot": 4,
+      "variant": 0,
+      "frames": 95
+    },
+    {
+      "scene": 3,
+      "page": 3,
+      "text": "comique de sa bande dessinée.",
+      "shot": 5,
+      "variant": 1,
+      "frames": 54
+    },
+    {
+      "scene": 4,
+      "page": 4,
+      "text": "Le policier Offisa Pup protège Krazy et tente d’enfermer Ignatz.",
+      "shot": 6,
+      "variant": 0,
+      "frames": 129
+    },
+    {
+      "scene": 5,
+      "page": 4,
+      "text": "Tu connaissais ce drôle de triangle ?",
+      "shot": 7,
+      "variant": 0,
+      "frames": 57
+    }
+  ],
+  "audio": "voix française Piper et ponctuations sonores originales",
+  "source_image_generation": false,
+  "subtitle_alignment": "par groupe de voix réellement synthétisé"
+}
