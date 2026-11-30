@@ -4,13 +4,14 @@
   "beats": [
     {
       "role": "hook",
-      "text": "Le savais-tu ? Dans cette BD, un lancer de brique, c'est une déclaration d'amour !",
+      "text": "Krazy Kat, une BD où une brique veut dire je t'aime.",
       "subjects": [
         "krazy"
       ],
       "headline": "UNE BRIQUE POUR DIRE JE T’AIME ?",
-      "action_word": "lancer",
-      "symbol": "brick"
+      "action_word": "brique",
+      "symbol": "brick",
+      "continuity": false
     },
     {
       "role": "context",
@@ -18,8 +19,8 @@
       "subjects": [
         "oeuvre"
       ],
-      "headline": "KRAZY KAT",
-      "detail": "Début du XXe siècle · George Herriman"
+      "headline": "UNE BD DES ANNÉES 1920",
+      "detail": "George Herriman · Journaux américains"
     },
     {
       "role": "introduction",
@@ -108,7 +109,7 @@
         "ignatz",
         "offisa"
       ],
-      "headline": "LE TRIANGLE AMOUREUX",
+      "headline": "UN TRIANGLE AMOUREUX ABSURDE",
       "symbol": "brick",
       "action_word": "brique"
     }
@@ -198,5 +199,16 @@
       "path": "anecdotes_state/photos_authentiques/actifs_v5/2ad8638eb7468f51b4daed.jpg",
       "sha256": "8dcb5f05b50d5ea0fe8b4b58254759a3dd31396d872e751b10e1d8e02604eb26"
     }
-  ]
+  ],
+  "hook": {
+    "subject": "Krazy Kat",
+    "category": "BD américaine",
+    "benefit": "Une brique pour dire je t’aime ?",
+    "format": "LES ANECDOTES DU 9e ART",
+    "image_subjects": [
+      "krazy"
+    ],
+    "spoken_prefix": "Krazy Kat",
+    "proof": "https://www.loc.gov/item/2003674037/"
+  }
 }

@@ -2,7 +2,7 @@ name: Reels - montage sémantique Kyutai (laboratoire)
 on:
   push:
     branches: ['illyadera/reels-refonte-pilote']
-    paths: ['reel_semantic_planner.py','reel_semantic_render.py','reel_storyboards/**','tests/test_reel_semantic_planner.py','.github/workflows/reel_semantic_pilot.yml']
+    paths: ['reel_semantic_planner.py','reel_semantic_render.py','reel_motion_continuous.py','reel_voice_native.py','tests/test_reel_motion_continuous.py','reel_storyboards/**','tests/test_reel_semantic_planner.py','.github/workflows/reel_semantic_pilot.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -10,7 +10,7 @@ permissions:
 jobs:
   montage:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -19,8 +19,9 @@ jobs:
       - run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core
-          python -m pip install pillow numpy
+          python -m pip install pillow numpy soundfile faster-whisper pocket-tts
           python -m unittest discover -s tests -p 'test_reel_semantic_planner.py' -v
+          python -m unittest discover -s tests -p 'test_reel_motion_continuous.py' -v
       - uses: actions/download-artifact@v4
         with:
           name: casting-kyutai
@@ -31,5 +32,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: semantic-reel-kyutai-v2
+          name: motion-v3-hook
           path: /tmp/semantic/
