@@ -78,8 +78,11 @@ def independent_proofs(fact):
         if not isinstance(p,dict) or not valid_url(p.get('url')):return False
         if not all(re.fullmatch(r'[0-9a-f]{64}',str(p.get(k,''))) for k in ('page_sha256','assertions_sha256')):return False
         hosts.add(source_organization(p['url']))
-    return (len(hosts)>=2 and len({p['page_sha256'] for p in proofs})>=2
-            and fact.get('url_source') in {p['url'] for p in proofs})
+    # Une preuve doit former une paire indépendante avec la source principale.
+    primary=[p for p in proofs if p['url']==fact.get('url_source')]
+    return any(source_organization(a['url'])!=source_organization(b['url'])
+               and a['page_sha256']!=b['page_sha256']
+               for a in primary for b in proofs)
 
 def bank():
     data=(read(ROOT/'banque_initiale.json',{}) or {}).get('faits',[])
