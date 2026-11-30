@@ -1,0 +1,132 @@
+"""Recherche iconographique ACTUS : notices Commons, licences et correspondance du sujet.
+Aucune génération, aucun téléchargement de visuel sans preuve de réutilisation.
+"""
+import hashlib,io,re
+from pathlib import Path
+from urllib.parse import urlparse,urljoin
+import requests
+from PIL import Image,ImageOps
+from .collecte import fold,fetch,allowed
+from bs4 import BeautifulSoup
+from anecdotes_auto.photos_reelles import BAD_SIGNS,_meta_value,_valid_image_url
+API='https://commons.wikimedia.org/w/api.php'
+STOP=set('avec dans pour cette cette des les une sur par prix manga comics bande dessinee actualite nouveau nouvelle apres entre museum musee exposition edition publication termine'.split())
+
+def tokens(s):
+    return set(re.findall(r'[a-z0-9]{3,}',fold(s)))-STOP
+
+def queries(item):
+    anchors=[a for a in item.get('anchors',[]) if len(tokens(a))>=2]
+    # Expressions propres et titres d'œuvre, jamais la rubrique seule.
+    names=re.findall(r'[A-ZÀ-ÖØ-Þ][\w’\'-]+(?: (?:[A-ZÀ-ÖØ-Þ][\w’\'-]+|de|du|et|la|le)){1,5}',item['title'])
+    return list(dict.fromkeys(anchors+names))[:4]
+
+def candidate(page,query,item):
+    info=(page.get('imageinfo') or [{}])[0];meta=info.get('extmetadata') or {}
+    title=page.get('title','')
+    description=_meta_value(meta,'ImageDescription')
+    artist=_meta_value(meta,'Artist')
+    license=_meta_value(meta,'LicenseShortName')
+    license_url=_meta_value(meta,'LicenseUrl')
+    text=' '.join((title,description,artist,_meta_value(meta,'Categories')))
+    if BAD_SIGNS.search(text) or re.search(r'\b(?:ai art|generative ai|synthetic media)\b',text,re.I):return None
+    if re.search(r'logo|icon|placeholder|banner|flag|map|cosplay|fan art',title,re.I):return None
+    if not re.fullmatch(r'CC BY [234]\.0|CC0 1\.0',license,re.I):return None
+    if not license_url.startswith('https://creativecommons.org/') or not artist:return None
+    # Une expression spécifique complète doit être présente dans la notice.
+    if len(tokens(query))<2 or not tokens(query)<=tokens(title+' '+description):return None
+    if not tokens(query)<=tokens(item['title']+' '+' '.join(item.get('anchors',[]))):return None
+    url=info.get('thumburl') or info.get('url')
+    if not _valid_image_url(url):return None
+    notice=info.get('descriptionurl','')
+    if urlparse(notice).hostname!='commons.wikimedia.org':return None
+    return {'article':item['url'],'notice':notice,'image_url':url,'credit':artist[:200],
+            'licence':license,'licence_url':license_url,'correspondance':query,'titre':title}
+
+def download(session,record,path):
+    with session.get(record['image_url'],timeout=(4,15),stream=True,allow_redirects=False) as r:
+        r.raise_for_status()
+        if r.status_code!=200:raise ValueError('Redirection image')
+        data=bytearray()
+        for block in r.iter_content(65536):
+            data.extend(block)
+            if len(data)>8_000_000:raise ValueError('Image trop grande')
+    with Image.open(io.BytesIO(data)) as src:
+        if min(src.size)<340 or src.width*src.height>30_000_000:raise ValueError('Dimensions image')
+        image=ImageOps.exif_transpose(src).convert('RGB')
+        image.thumbnail((1600,1600))
+        image.save(path,'JPEG',quality=92)
+    record['sha256']=hashlib.sha256(path.read_bytes()).hexdigest()
+    return record
+
+def official_candidates(html,item):
+    """Uniquement une licence explicite attachée au visuel, jamais le copyright du site."""
+    soup=BeautifulSoup(html,'html.parser')
+    for figure in soup.select('article figure, main figure'):
+        img=figure.find('img')
+        if not img:continue
+        caption=figure.find('figcaption')
+        description=' '.join((img.get('alt',''),caption.get_text(' ',strip=True) if caption else ''))
+        if BAD_SIGNS.search(description):continue
+        match=next((q for q in queries(item) if len(tokens(q))>=2 and tokens(q)<=tokens(description)),None)
+        if not match:continue
+        link=figure.select_one('a[rel~="license"]')
+        credit=figure.select_one('[itemprop="creator"], [itemprop="creditText"]')
+        if not link or not credit:continue
+        licence_url=link.get('href','')
+        m=re.fullmatch(r'https://creativecommons.org/(licenses/by/([234]\.0)|publicdomain/zero/1\.0)/?',licence_url)
+        if not m:continue
+        artist=credit.get_text(' ',strip=True)
+        if not artist or len(artist)>200 or BAD_SIGNS.search(artist):continue
+        url=urljoin(item['url'],img.get('src',''))
+        p=urlparse(url)
+        if p.scheme!='https' or p.hostname!=urlparse(item['url']).hostname or p.username or p.password or p.port not in (None,443):continue
+        yield {'article':item['url'],'notice':item['url'],'image_url':url,'credit':artist,
+               'licence':'CC BY '+m[2] if m[2] else 'CC0 1.0','licence_url':licence_url,
+               'correspondance':match,'titre':description[:180]}
+
+def resolve(item,folder,session,seen):
+    path=folder/(hashlib.sha256(item['url'].encode()).hexdigest()[:20]+'.jpg')
+    try:
+        for record in official_candidates(fetch(item['url'],session),item):
+            if record['image_url'] in seen:continue
+            try:download(session,record,path)
+            except (OSError,ValueError,requests.RequestException):continue
+            if record['sha256'] in seen:continue
+            seen.update((record['image_url'],record['sha256']))
+            return path,record
+    except (requests.RequestException,ValueError,TypeError,KeyError):pass
+    for query in queries(item):
+        try:
+            r=session.get(API,params={'action':'query','generator':'search','gsrsearch':'"'+query+'"',
+                'gsrnamespace':6,'gsrlimit':8,'prop':'imageinfo','iiprop':'url|extmetadata',
+                'iiurlwidth':1000,'format':'json','formatversion':2},timeout=(4,12))
+            r.raise_for_status()
+            for page in (r.json().get('query') or {}).get('pages',[]):
+                record=candidate(page,query,item)
+                if not record or record['notice'] in seen:continue
+                path=folder/(hashlib.sha256(item['url'].encode()).hexdigest()[:20]+'.jpg')
+                try:download(session,record,path)
+                except (OSError,ValueError,requests.RequestException):continue
+                if record['sha256'] in seen:continue
+                seen.update((record['notice'],record['sha256']))
+                return path,record
+        except (requests.RequestException,ValueError,TypeError,KeyError):continue
+    raise RuntimeError('Aucun visuel authentique autorisé et pertinent : '+item['title'])
+
+def resolve_all(items,folder,*,session=None,resolved=None):
+    folder=Path(folder);folder.mkdir(parents=True,exist_ok=True)
+    session=session or requests.Session()
+    session.headers.update({'User-Agent':'Illyadera/1.0 (editorial image verification)'})
+    paths={};proofs=[];seen=set()
+    for item in items:
+        path,proof=resolved[item['url']] if resolved is not None else resolve(item,folder,session,seen)
+        paths[item['url']]=path;proofs.append(proof)
+    # Couverture : montage des cinq images validées, aucune image supplémentaire.
+    cover=Image.new('RGB',(1000,1000))
+    for i,item in enumerate(items):
+        box=(0,0,500,500) if i==0 else [(500,0,1000,500),(0,500,334,1000),(334,500,667,1000),(667,500,1000,1000)][i-1]
+        with Image.open(paths[item['url']]) as src:
+            cover.paste(ImageOps.fit(src,(box[2]-box[0],box[3]-box[1])),box[:2])
+    paths['cover']=folder/'cover.jpg';cover.save(paths['cover'],quality=92)
+    return paths,proofs
