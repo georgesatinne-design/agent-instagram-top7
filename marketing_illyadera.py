@@ -60,7 +60,7 @@ def tags(kind,topic=None):
 def key(s):
     return ''.join(c for c in unicodedata.normalize('NFKD',str(s).lower()) if not unicodedata.combining(c) and c.isalnum())
 def metrics(post):
-    aliases={'reach':'reach','accountsreached':'reach','portee':'reach','impressions':'views','views':'views','likes':'likes','likecount':'likes','comments':'comment','commentcount':'comment','shares':'share','sharecount':'share','saves':'save','saved':'save','savecount':'save','savedcount':'save','follows':'follows','followersgained':'follows','followscount':'follows','nonfollowersreach':'nonfollowers_reach','nonfollowerreach':'nonfollowers_reach','sends':'sends','sendcount':'sends','profilevisits':'profile_visits','plays':'plays','averagewatchtime':'watch_time','avgwatchtime':'watch_time','averagetimewatched':'watch_time','viewthroughrate':'completion'}
+    aliases={'reach':'reach','accountsreached':'reach','portee':'reach','impressions':'views','views':'views','likes':'likes','likecount':'likes','comments':'comment','commentcount':'comment','shares':'share','sharecount':'share','saves':'save','saved':'save','savecount':'save','savedcount':'save','follows':'follows','followersgained':'follows','followscount':'follows','nonfollowersreach':'nonfollowers_reach','nonfollowerreach':'nonfollowers_reach','sends':'sends','sendcount':'sends','profilevisits':'profile_visits','plays':'plays','averagetimewatched':'watch_time','averagewatchtime':'watch_time','avgwatchtime':'watch_time','averagetimewatched':'watch_time','viewthroughrate':'completion'}
     out={};conflicting=set()
     for item in post.get('metrics') or []:
         if not isinstance(item,dict):continue
@@ -151,9 +151,12 @@ def main():
         try:previous=json.loads(STATE.read_text(encoding='utf8')).get('experience_reels',{}).get('observations',[])
         except (OSError,ValueError,TypeError):previous=[]
         result['experience_reels']=evaluate(sample(sent,ROOT,now,previous))
+        from reel_retention import report
+        result['retention_reels']=report(sent,ROOT,now)
     except Exception as exc:
         result=summarize([],now);result['status']='ACCES_METRIQUES_NON_CONFIRME';result['cause']=type(exc).__name__
         result['diffusion_tops']={'etat':'LECTURE_NON_CONFIRMEE'}
+        result['retention_reels']={'etat':'ACCES_NON_CONFIRME','reels':[]}
         try:result['experience_reels']={**json.loads(STATE.read_text(encoding='utf8')).get('experience_reels',{}),'etat':'ACCES_NON_CONFIRME','choix':None}
         except (OSError,ValueError,TypeError):result['experience_reels']={'etat':'ACCES_NON_CONFIRME','choix':None,'observations':[]}
     from marketing_veille import collect_watch

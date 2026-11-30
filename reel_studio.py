@@ -8,7 +8,7 @@ from PIL import Image,ImageDraw,ImageOps,ImageFont
 from functools import lru_cache
 
 FPS=30
-STUDIO_VERSION='STUDIO_MOTION_V8'
+STUDIO_VERSION='STUDIO_MOTION_V9'
 W,H=720,1280
 NIGHT='#30143F';YELLOW='#FFDE32';CREAM='#FFF8EE'
 # Extraction de la région photographique seule sur une page déjà validée.
@@ -215,12 +215,6 @@ def render_video(files,fact,dest,*,root,lines,voice,synthesize,run,inspect,profi
     from reel_archives import enrich
     archives=enrich(fact,load_archives(files,fact,root),root)
     beats=script_beats(lines,archives,profile,genre)
-    # Affecter les archives restantes uniquement à leur scène ou à une ouverture du sujet.
-    used={b['page'] for b in beats}
-    for key,(_,proof) in archives.items():
-        if key<=5 or key in used:continue
-        options=[b for b in beats if b['scene']==proof['page'] and b['shot']>0 and b['page']<=5 and sum(z['page']==b['page'] for z in beats)>1]
-        if options:options[-1]['page']=key;used.add(key)
     dest.parent.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         from reel_alignment import LocalAligner
@@ -234,6 +228,10 @@ def render_video(files,fact,dest,*,root,lines,voice,synthesize,run,inspect,profi
             b['frames']=max(30,math.ceil((seconds+(.08 if profile=='B' else .14))*FPS));wavs.append(pcm)
             b['voice_seconds']=round(seconds,3)
             b['word_times']=aligner.timings(pcm,b['text'],seconds)
+        from reel_video_archives import find as find_clips
+        from reel_director import direct
+        clips=find_clips(fact,tmp)
+        beats=direct(beats,archives,FPS,clips)
         total=sum(b['frames'] for b in beats);duration=total/FPS
         first_reveal=sum(b['frames'] for b in beats if b['scene']==1)/FPS
         if first_reveal>6:raise RuntimeError('Accroche trop longue : révélation après six secondes')
@@ -251,11 +249,17 @@ def render_video(files,fact,dest,*,root,lines,voice,synthesize,run,inspect,profi
             proc=subprocess.Popen(cmd,stdin=subprocess.PIPE,stderr=err)
             try:
                 for b in beats:
-                    art=archives[b['page']][0]
                     mode=choose(previous_beat,b);b['transition']=mode
                     span=min(8,max(1,b['frames']//5))
                     for local in range(b['frames']):
-                        im=frame(b,art,local,b['frames'],counter/max(1,total-1))
+                        shot=next(p for p in b['visual_plan'] if p['start']<=local<p['end'])
+                        art=archives[shot['page']][0]
+                        if shot.get('clip') in clips:
+                            frames=clips[shot['clip']]['frames']
+                            # Never loop an archive or fabricate additional motion.
+                            idx=local-shot['start']
+                            if idx<len(frames):art=frames[idx]
+                        im=frame({**b,'variant':shot['variant']},art,local,b['frames'],counter/max(1,total-1))
                         if local<span and counter>=18:im=apply(previous_frame,im,mode,local/span)
                         if counter<12:im=opening
                         elif counter<18:im=Image.blend(opening,im,(counter-11)/6)
@@ -274,7 +278,7 @@ def render_video(files,fact,dest,*,root,lines,voice,synthesize,run,inspect,profi
             quality=inspect_av(pending,duration)
             pending.replace(dest)
         finally:pending.unlink(missing_ok=True)
-        timeline={'version':STUDIO_VERSION,'profile':profile,'duration':seconds,'fps':FPS,'shots':len(beats),'archive_count':len(archives),
+        timeline={'version':STUDIO_VERSION,'profile':profile,'duration':seconds,'fps':FPS,'shots':sum(len(b['visual_plan']) for b in beats),'archive_count':len(archives),
                   'archives':[p for _,p in archives.values()],'beats':beats,'audio':'voix française Piper, lit rythmique original 104 BPM et ducking',
                   'source_image_generation':False,'subtitle_alignment':'horodatages acoustiques Whisper, groupes de repli sans surlignage',
                   'aligned_words':sum(sum(w is not None for w in b['word_times']) for b in beats),
@@ -283,7 +287,9 @@ def render_video(files,fact,dest,*,root,lines,voice,synthesize,run,inspect,profi
                   'layers':'fond indépendant, archive au premier plan, cadre, ombre et graphismes',
                   'universe':genre,'narration':'Piper, groupes syntaxiques et débit adapté à chaque étape',
                   'first_reveal_s':round(first_reveal,2),'script':lines,'quality':quality,
-                  'archive_used_count':len({b['page'] for b in beats}),
+                  'archive_used_count':len({p['page'] for b in beats for p in b['visual_plan']}),
+                  'video_archives':[c['proof'] for k,c in clips.items() if any(p.get('clip')==k for b in beats for p in b['visual_plan'])],
+                  'direction':'decoupage par scene, duree, dates et types de plans',
                   'transitions':list(dict.fromkeys(b['transition'] for b in beats))}
         (dest.parent/'montage.json').write_text(json.dumps(timeline,ensure_ascii=False,indent=2),encoding='utf8')
     return seconds

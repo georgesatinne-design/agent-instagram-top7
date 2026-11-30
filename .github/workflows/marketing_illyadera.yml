@@ -2,7 +2,7 @@ name: Marketing Illyadera - analyse des performances réelles
 on:
   push:
     branches: [main]
-    paths: ['marketing_illyadera.py', 'reel_learning.py', 'marketing_veille.py', 'marketing_experiences.py', 'marketing_decisions.py', 'pilotage_illyadera.py', '.github/workflows/marketing_illyadera.yml']
+    paths: ['marketing_illyadera.py', 'reel_learning.py', 'reel_retention.py', 'tests/test_reel_v9.py', 'marketing_veille.py', 'marketing_experiences.py', 'marketing_decisions.py', 'pilotage_illyadera.py', '.github/workflows/marketing_illyadera.yml']
   workflow_dispatch:
   schedule:
     - cron: '13 7 * * 1'
@@ -36,6 +36,7 @@ jobs:
       - run: python -m pip install -r requirements.txt
       - run: python -m unittest discover -s tests -p 'test_marketing_illyadera.py' -v
       - run: python -m unittest discover -s tests -p 'test_reel_learning.py' -v
+      - run: python -m unittest discover -s tests -p 'test_reel_v9.py' -v
       - name: Analyser les résultats sans modifier Buffer
         run: |
           python marketing_illyadera.py
