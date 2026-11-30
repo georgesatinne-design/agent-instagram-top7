@@ -49,14 +49,25 @@ def prepare(repo,*,now=None,buffer=None):
     if old.get('etat')=='EN_COURS':
         write(OUT/'plan.json',old);return
     used=[u for p in STATE.glob('*.json') if not (revising and p==receipt) for u in (read(p,{}) or {}).get('urls',[])]
-    items=collect(day,used=used)
-    from .illustrations import resolve_all
+    from .illustrations import resolve_all,resolve
     import tempfile
     with tempfile.TemporaryDirectory() as tmp:
-        illustrations,proofs=resolve_all(items,Path(tmp))
+        import requests
+        session=requests.Session()
+        session.headers.update({'User-Agent':'Illyadera/1.0 (editorial image verification)'})
+        cache={};seen=set()
+        def eligible(item):
+            if item['url'] not in cache:
+                try:cache[item['url']]=resolve(item,Path(tmp),session,seen)
+                except RuntimeError:cache[item['url']]=None
+            return cache[item['url']] is not None
+        items=collect(day,used=used,session=session,eligible=eligible)
+        illustrations,proofs=resolve_all(items,Path(tmp),session=session,resolved=cache)
         text=caption(items,day)
         credits='\n\nVisuels (recadrés) :\n'+'\n'.join(f"{p['credit']} — {p['licence']} — {p['notice']} — {p['licence_url']}" for p in proofs)
         # Préserver toutes les mentions obligatoires, ne jamais tronquer les crédits.
+        if len(text+credits)>2200:
+            text=PREFIX+' — '+day.strftime('%d/%m/%Y')+'\n\n'+'\n'.join(f"{i}. {x['title']} — {x['source']}" for i,x in enumerate(items,1))
         if len(text+credits)>2200:raise ValueError('Légende et crédits trop longs')
         text+=credits
         digest=hashlib.sha256(json.dumps({'items':items,'design':DESIGN_VERSION,'images':proofs},sort_keys=True,ensure_ascii=False).encode()).hexdigest()[:18]
@@ -81,7 +92,7 @@ def send(*,buffer=None,now=None):
     exact=[p for p in same if p['text'].strip()==plan['text'].strip() and parse(p['dueAt'])==parse(due)]
     previous=plan.get('previous') or {}
     visual_only=bool(previous and previous.get('text','').strip()==plan['text'].strip())
-    if len(exact)==1 and len(same)==1 and not visual_only:
+    if len(exact)==1 and len(same)==1 and not visual_only and (not previous or exact[0]['id']==previous.get('id_buffer')):
         plan.update(etat='PROGRAMME',id_buffer=exact[0]['id']);write(path,plan)
         registry=read_registry();target=registry.get(date,{})
         if target.get('id_buffer')==exact[0]['id'] and target.get('etat')=='PROGRAMME':
@@ -102,6 +113,7 @@ def send(*,buffer=None,now=None):
         and previous.get('id_buffer')==same[0]['id']==prior.get('id_buffer')
         and previous.get('text','').strip()==same[0]['text'].strip()==prior.get('text','').strip()
         and parse(previous['due'])==parse(due)) if previous else False
+    if previous and not revision_owned:raise RuntimeError('Révision non identifiée : aucun envoi')
     if owned or revision_owned:
         identifier=same[0]['id']
         final_guard('ACTUS',due,api_key='',channel_id='',post=None,buffer=buffer,expected_id=identifier,now=now)
@@ -121,7 +133,8 @@ def send(*,buffer=None,now=None):
     post=result.get('post') or {}
     if result.get('message') or not post.get('id') or post.get('status')!='scheduled' or parse(post['dueAt'])!=parse(due):raise RuntimeError('Buffer sans confirmation')
     live=[p for p in buffer.list_scheduled() if not is_story(p) and parse_due(p['dueAt']).date().isoformat()==date]
-    if len(live)!=1 or live[0]['id']!=post['id'] or live[0]['text'].strip()!=plan['text'].strip():raise RuntimeError('Relecture Buffer non confirmée')
+    if (previous and post['id']!=previous['id_buffer']):raise RuntimeError('Identifiant de révision modifié')
+    if len(live)!=1 or parse(live[0]['dueAt'])!=parse(due) or live[0]['id']!=post['id'] or live[0]['text'].strip()!=plan['text'].strip():raise RuntimeError('Relecture Buffer non confirmée')
     plan.update(etat='PROGRAMME',id_buffer=post['id'],confirmation_utc=dt.datetime.now(dt.timezone.utc).isoformat());write(path,plan)
     if owned:
         target['etat']='SUPPLANTE_PAR_ACTUS';save_registry(registry)

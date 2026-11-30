@@ -3,7 +3,7 @@ from functools import lru_cache
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
-VERSION='ACTUS_NEWS_V3'
+VERSION='ACTUS_NEWS_V4'
 BG='#30143F'
 YELLOW='#FFDE32'
 CREAM='#FFF8EE'
@@ -63,6 +63,7 @@ def mark(im,photo=None,label='9e ART'):
 def render(items,folder,day,*,illustrations=None):
     if len(items)!=5:raise ValueError('Cinq actualités requises')
     folder=Path(folder);folder.mkdir(parents=True,exist_ok=True)
+    if illustrations is not None and any(k not in illustrations for k in ['cover',*(x['url'] for x in items)]):raise ValueError('Illustration manquante')
     illustrations=illustrations or {}
     names=[]
     for i in range(6):

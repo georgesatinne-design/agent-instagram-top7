@@ -3,7 +3,7 @@ Aucune génération, aucun téléchargement de visuel sans preuve de réutilisat
 """
 import hashlib,io,re
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import urlparse,urljoin
 import requests
 from PIL import Image,ImageOps
 from .collecte import fold,fetch,allowed
@@ -31,7 +31,7 @@ def candidate(page,query,item):
     text=' '.join((title,description,artist,_meta_value(meta,'Categories')))
     if BAD_SIGNS.search(text) or re.search(r'\b(?:ai art|generative ai|synthetic media)\b',text,re.I):return None
     if re.search(r'logo|icon|placeholder|banner|flag|map|cosplay|fan art',title,re.I):return None
-    if not re.fullmatch(r'CC BY(?:-SA)? [234]\.0|CC0 1\.0',license,re.I):return None
+    if not re.fullmatch(r'CC BY [234]\.0|CC0 1\.0',license,re.I):return None
     if not license_url.startswith('https://creativecommons.org/') or not artist:return None
     # Une expression spécifique complète doit être présente dans la notice.
     if len(tokens(query))<2 or not tokens(query)<=tokens(title+' '+description):return None
@@ -59,7 +59,43 @@ def download(session,record,path):
     record['sha256']=hashlib.sha256(path.read_bytes()).hexdigest()
     return record
 
+def official_candidates(html,item):
+    """Uniquement une licence explicite attachée au visuel, jamais le copyright du site."""
+    soup=BeautifulSoup(html,'html.parser')
+    for figure in soup.select('article figure, main figure'):
+        img=figure.find('img')
+        if not img:continue
+        caption=figure.find('figcaption')
+        description=' '.join((img.get('alt',''),caption.get_text(' ',strip=True) if caption else ''))
+        if BAD_SIGNS.search(description):continue
+        match=next((q for q in queries(item) if len(tokens(q))>=2 and tokens(q)<=tokens(description)),None)
+        if not match:continue
+        link=figure.select_one('a[rel~="license"]')
+        credit=figure.select_one('[itemprop="creator"], [itemprop="creditText"]')
+        if not link or not credit:continue
+        licence_url=link.get('href','')
+        m=re.fullmatch(r'https://creativecommons.org/(licenses/by/([234]\\.0)|publicdomain/zero/1\\.0)/?',licence_url)
+        if not m:continue
+        artist=credit.get_text(' ',strip=True)
+        if not artist or len(artist)>200 or BAD_SIGNS.search(artist):continue
+        url=urljoin(item['url'],img.get('src',''))
+        p=urlparse(url)
+        if p.scheme!='https' or p.hostname!=urlparse(item['url']).hostname or p.username or p.password or p.port not in (None,443):continue
+        yield {'article':item['url'],'notice':item['url'],'image_url':url,'credit':artist,
+               'licence':'CC BY '+m[2] if m[2] else 'CC0 1.0','licence_url':licence_url,
+               'correspondance':match,'titre':description[:180]}
+
 def resolve(item,folder,session,seen):
+    path=folder/(hashlib.sha256(item['url'].encode()).hexdigest()[:20]+'.jpg')
+    try:
+        for record in official_candidates(fetch(item['url'],session),item):
+            if record['image_url'] in seen:continue
+            try:download(session,record,path)
+            except (OSError,ValueError,requests.RequestException):continue
+            if record['sha256'] in seen:continue
+            seen.update((record['image_url'],record['sha256']))
+            return path,record
+    except (requests.RequestException,ValueError,TypeError,KeyError):pass
     for query in queries(item):
         try:
             r=session.get(API,params={'action':'query','generator':'search','gsrsearch':'"'+query+'"',
@@ -78,13 +114,13 @@ def resolve(item,folder,session,seen):
         except (requests.RequestException,ValueError,TypeError,KeyError):continue
     raise RuntimeError('Aucun visuel authentique autorisé et pertinent : '+item['title'])
 
-def resolve_all(items,folder,*,session=None):
+def resolve_all(items,folder,*,session=None,resolved=None):
     folder=Path(folder);folder.mkdir(parents=True,exist_ok=True)
     session=session or requests.Session()
     session.headers.update({'User-Agent':'Illyadera/1.0 (editorial image verification)'})
     paths={};proofs=[];seen=set()
     for item in items:
-        path,proof=resolve(item,folder,session,seen)
+        path,proof=resolved[item['url']] if resolved is not None else resolve(item,folder,session,seen)
         paths[item['url']]=path;proofs.append(proof)
     # Couverture : montage des cinq images validées, aucune image supplémentaire.
     cover=Image.new('RGB',(1000,1000))

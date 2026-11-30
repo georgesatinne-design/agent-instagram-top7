@@ -149,7 +149,7 @@ def select(items,day,used=()):
         if len(chosen)==5:break
     if len(chosen)!=5 or len(counts)<3:raise RuntimeError('Moins de cinq sujets fiables et diversifiés : aucune actualité inventée')
     return chosen
-def collect(day,*,used=(),session=None):
+def collect(day,*,used=(),session=None,eligible=None):
     session=session or requests.Session()
     seed=json.loads((ROOT/'premier_numero.json').read_text(encoding='utf8'))
     if day.isoformat()==seed['edition']:
@@ -158,7 +158,7 @@ def collect(day,*,used=(),session=None):
         # if a temporary network failure prevents a fresh read.
         for x in seed['items']:
             x['official']=SOURCES[urlparse(x['url']).hostname][1]
-        return select(seed['items'],day,used)
+        return select([x for x in seed['items'] if eligible is None or eligible(x)],day,used)
     items=[];errors=[]
     for host,(source,official,index,feed) in SOURCES.items():
         candidates={}
@@ -174,4 +174,12 @@ def collect(day,*,used=(),session=None):
                 item=article(fetch(url,session),url,day_hint)
                 if item:items.append(item)
             except (requests.RequestException,ValueError,KeyError):continue
+    if eligible is not None:
+        # Sélectionner d'abord les meilleurs sujets, puis remplacer les sujets non illustrables.
+        pool=list(items)
+        while True:
+            chosen=select(pool,day,used)
+            rejected={x['url'] for x in chosen if not eligible(x)}
+            if not rejected:return chosen
+            pool=[x for x in pool if x['url'] not in rejected]
     return select(items,day,used)
