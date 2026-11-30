@@ -8,6 +8,7 @@ from PIL import Image,ImageDraw,ImageOps,ImageFont
 from functools import lru_cache
 
 FPS=30
+STUDIO_VERSION='STUDIO_MOTION_V5'
 W,H=720,1280
 NIGHT='#30143F';YELLOW='#FFDE32';CREAM='#FFF8EE'
 # Extraction de la région photographique seule sur une page déjà validée.
@@ -67,15 +68,15 @@ def phrase_groups(text,max_words=8):
         else:out.append(' '.join(current))
     return out
 
-def script_beats(lines,archives):
+def script_beats(lines,archives,profile='A'):
     if len(lines)!=5:raise ValueError('Cinq étapes narratives requises')
     beats=[]
     for scene,line in enumerate(lines,1):
         # Un plan par unité de voix; les photos documentent leur étape ou
         # restent explicitement des archives du sujet, sans créer de scène fictive.
         page=scene if scene in archives else (1 if scene==2 else max(archives))
-        for j,group in enumerate(phrase_groups(line)):
-            beats.append({'scene':scene,'page':page,'text':group,'shot':len(beats),'variant':j%3})
+        for j,group in enumerate(phrase_groups(line,6 if profile=='B' else 8)):
+            beats.append({'scene':scene,'page':page,'text':group,'shot':len(beats),'variant':(scene+j-1)%3})
     if len(beats)<6:raise ValueError('Récit trop court pour un montage dynamique')
     return beats
 
@@ -130,9 +131,12 @@ def frame(beat,art,local,total,global_progress):
         art2=art2.resize((max(1,round(art2.width*(.94+.06*e))),max(1,round(art2.height*(.94+.06*e)))),Image.Resampling.BILINEAR)
         im.paste(art2,((W-art2.width)//2,145+(695-art2.height)//2))
     d=ImageDraw.Draw(im)
-    # Entrée discrète au premier plan de chaque étape, sans flash blanc.
-    if local<5:
-        d.polygon(((0,112),(max(0,100-local*20),112),(0,900)),fill=YELLOW)
+    # Transition graphique façon cases de BD : mouvement bref, pas de flash.
+    if local<6:
+        width=round(105*(1-ease(local/6)))
+        d.polygon(((0,112),(width,112),(0,900)),fill=YELLOW)
+    # Filet oblique de signature en marge, jamais sur le sous-titre.
+    d.polygon(((680,730),(720,695),(720,890),(680,915)),fill=YELLOW)
     d.rectangle((0,0,W,112),fill=NIGHT)
     d.text((36,60),'Illy',font=face(42,'script'),fill=CREAM,anchor='lm')
     x=36+round(d.textlength('Illy',font=face(42,'script')))
@@ -140,17 +144,21 @@ def frame(beat,art,local,total,global_progress):
     d.text((655,60),'LE 9e ART',font=face(24),fill=YELLOW,anchor='rm')
     d.rectangle((36,98,650,103),fill='#745680')
     d.rectangle((36,98,36+round(614*global_progress),103),fill=YELLOW)
-    d.rounded_rectangle((36,130,245,175),radius=12,fill=NIGHT)
-    d.text((48,152),('LE SAVAIS-TU ?' if scene==1 else 'LA RÉVÉLATION' if scene==2 else 'À TON TOUR' if scene==5 else 'ARCHIVES DU SUJET'),font=face(17),fill=YELLOW,anchor='lm')
+    # Bandeau compact constant + numéro de case : langage de la BD.
+    label='LE SAVAIS-TU ?' if scene==1 else 'LA RÉVÉLATION' if scene==2 else 'À TON TOUR' if scene==5 else 'ARCHIVES DU SUJET'
+    d.rounded_rectangle((36,130,278,175),radius=12,fill=NIGHT)
+    d.text((48,152),label,font=face(17),fill=YELLOW,anchor='lm')
+    d.rounded_rectangle((580,130,650,175),radius=10,fill=YELLOW)
+    d.text((615,152),f'{scene:02d}',font=face(22),fill=NIGHT,anchor='mm')
     # Sous-titres dans la zone centrale, hors boutons de droite et légende basse.
-    caption_layer(d,beat['text'],t,947)
+    caption_layer(d,beat['text'],t,947-round(15*(1-ease(min(1,local/5)))))
     if scene==5:d.text((343,1095),'ANECDOTE DU 9e ART',font=face(22),fill=YELLOW,anchor='mm')
     return im
 
 def audio_track(beats,wavs,out):
-    rate=48000;track=array.array('h')
-    # FFmpeg met toutes les voix au même format. Mixage des ponctuations
-    # sonores originales (impulsions amorties), jamais de morceau emprunté.
+    """Voix au premier plan, lit rythmique original et ducking par enveloppe.
+    Aucun morceau tiers, aucune musique commerciale ni prélèvement sonore."""
+    rate=48000;track=array.array('h');position=0;envelope=0.
     for i,(beat,wav) in enumerate(zip(beats,wavs)):
         with wave.open(str(wav),'rb') as f:
             if f.getframerate()!=rate or f.getnchannels()!=1 or f.getsampwidth()!=2:raise ValueError('PCM incohérent')
@@ -158,17 +166,27 @@ def audio_track(beats,wavs,out):
         target=round(beat['frames']*rate/FPS)
         if len(samples)>target:raise ValueError('Voix coupée')
         samples.extend([0]*(target-len(samples)))
-        if i and beat['scene']!=beats[i-1]['scene']:
-            for n in range(min(len(samples),round(rate*.11))):
-                effect=math.sin(2*math.pi*(145*n/rate+220*(n/rate)**2))*math.exp(-n/(rate*.025))*500
-                samples[n]=max(-32768,min(32767,round(samples[n]+effect)))
-        track.extend(samples)
+        change=i==0 or beat['scene']!=beats[i-1]['scene']
+        for n,sample in enumerate(samples):
+            t=(position+n)/rate
+            envelope=max(abs(sample),envelope*.9995)
+            duck=.28 if envelope>1600 else .7
+            # Percussions synthétisées originales à 104 BPM, très discrètes.
+            phase=t%(60/104)
+            kick=math.sin(2*math.pi*(72*phase-30*phase*phase))*math.exp(-phase*32)*360
+            tick_phase=t%(30/104)
+            tick=(math.sin(2*math.pi*1230*tick_phase)+.4*math.sin(2*math.pi*2320*tick_phase))*math.exp(-tick_phase*85)*115
+            local=n/rate
+            swoosh=math.sin(2*math.pi*(155*local+400*local*local))*math.exp(-local*34)*420 if change and local<.14 else 0
+            samples[n]=max(-30000,min(30000,round(sample+(kick+tick)*duck+swoosh)))
+        track.extend(samples);position+=target
+    # Préserver la narration complète. Très courte extinction du lit sonore.
     with wave.open(str(out),'wb') as f:
         f.setnchannels(1);f.setsampwidth(2);f.setframerate(rate);f.writeframes(track.tobytes())
 
-def render_video(files,fact,dest,*,root,lines,voice,synthesize,run,inspect):
+def render_video(files,fact,dest,*,root,lines,voice,synthesize,run,inspect,profile='A'):
     archives=load_archives(files,fact,root)
-    beats=script_beats(lines,archives)
+    beats=script_beats(lines,archives,profile)
     dest.parent.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         tmp=Path(tmp);wavs=[]
@@ -177,7 +195,7 @@ def render_video(files,fact,dest,*,root,lines,voice,synthesize,run,inspect):
             synthesize(voice,b['text'],raw)
             run('ffmpeg','-hide_banner','-loglevel','error','-y','-i',raw,'-af','loudnorm=I=-16:TP=-1.5:LRA=7','-ar','48000','-ac','1','-c:a','pcm_s16le',pcm)
             with wave.open(str(pcm),'rb') as f:seconds=f.getnframes()/f.getframerate()
-            b['frames']=max(36,math.ceil((seconds+.12)*FPS));wavs.append(pcm)
+            b['frames']=max(30,math.ceil((seconds+(.08 if profile=='B' else .14))*FPS));wavs.append(pcm)
         total=sum(b['frames'] for b in beats);duration=total/FPS
         if not 18<=duration<=60:raise RuntimeError('Durée narration hors fenêtre 18–60 s')
         audio=tmp/'voice_mix.wav';audio_track(beats,wavs,audio)
@@ -200,10 +218,11 @@ def render_video(files,fact,dest,*,root,lines,voice,synthesize,run,inspect):
         try:
             run('ffmpeg','-hide_banner','-loglevel','error','-y','-i',video,'-i',audio,'-map','0:v:0','-map','1:a:0','-c:v','copy','-c:a','aac','-b:a','160k','-ar','48000','-movflags','+faststart',pending)
             seconds=inspect(pending)
+            if abs(seconds-duration)>.20:raise RuntimeError('Désynchronisation audio vidéo')
             pending.replace(dest)
         finally:pending.unlink(missing_ok=True)
-        timeline={'version':'STUDIO_MOTION_V4','duration':seconds,'fps':FPS,'shots':len(beats),'archive_count':len(archives),
-                  'archives':[p for _,p in archives.values()],'beats':beats,'audio':'voix française Piper et ponctuations sonores originales',
+        timeline={'version':STUDIO_VERSION,'profile':profile,'duration':seconds,'fps':FPS,'shots':len(beats),'archive_count':len(archives),
+                  'archives':[p for _,p in archives.values()],'beats':beats,'audio':'voix française Piper, lit rythmique original 104 BPM et ducking',
                   'source_image_generation':False,'subtitle_alignment':'par groupe de voix réellement synthétisé'}
         (dest.parent/'montage.json').write_text(json.dumps(timeline,ensure_ascii=False,indent=2),encoding='utf8')
     return seconds

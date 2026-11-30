@@ -147,9 +147,15 @@ def main():
     try:
         sent=collect(Buffer());result=summarize(sent,now)
         result['diffusion_tops']=audit_sent_tops(ROOT,sent,now)
+        from reel_learning import sample,evaluate
+        try:previous=json.loads(STATE.read_text(encoding='utf8')).get('experience_reels',{}).get('observations',[])
+        except (OSError,ValueError,TypeError):previous=[]
+        result['experience_reels']=evaluate(sample(sent,ROOT,now,previous))
     except Exception as exc:
         result=summarize([],now);result['status']='ACCES_METRIQUES_NON_CONFIRME';result['cause']=type(exc).__name__
         result['diffusion_tops']={'etat':'LECTURE_NON_CONFIRMEE'}
+        try:result['experience_reels']={**json.loads(STATE.read_text(encoding='utf8')).get('experience_reels',{}),'etat':'ACCES_NON_CONFIRME','choix':None}
+        except (OSError,ValueError,TypeError):result['experience_reels']={'etat':'ACCES_NON_CONFIRME','choix':None,'observations':[]}
     from marketing_veille import collect_watch
     from pilotage_illyadera import health
     result['veille']=collect_watch()

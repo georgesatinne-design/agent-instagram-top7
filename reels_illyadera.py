@@ -19,7 +19,7 @@ REG=ROOT/'anecdotes_state'/'programmes.json'
 STATE=ROOT/'reels_state'
 PUBLIC=ROOT/'public_media'/'reels_illyadera'
 PLAN=ROOT/'sorties'/'reels_illyadera'/'plan.json'
-VERSION='REEL_FR_MOTION_STUDIO_V4'
+VERSION='REEL_FR_MOTION_STUDIO_V5'
 VOICE_MODEL='fr_FR-siwis-medium'
 MODEL_REVISION='49a0d23f04e055f1766e5ad15ea2d121a90fa17a'
 VOICE_PATH=Path(os.environ.get('ILLYADERA_VOICE_MODEL','/tmp/illyadera-voice/fr_FR-siwis-medium.onnx'))
@@ -115,9 +115,9 @@ def inspect_video(path):
     dur=float(p['format']['duration'])
     if len(video)!=1 or len(audio)!=1 or (video[0]['width'],video[0]['height'])!=(1080,1920) or video[0]['codec_name']!='h264' or audio[0]['codec_name']!='aac' or not 18<=dur<=60 or not 10000<path.stat().st_size<35_000_000:raise RuntimeError('Vidéo hors spécification')
     return round(dur,2)
-def render(files,fact,dest):
+def render(files,fact,dest,profile='A'):
     from reel_studio import render_video
-    return render_video(files,fact,dest,root=ROOT,lines=scene_script(fact),voice=load_voice(),synthesize=synthesize,run=run,inspect=inspect_video)
+    return render_video(files,fact,dest,root=ROOT,lines=scene_script(fact),voice=load_voice(),synthesize=synthesize,run=run,inspect=inspect_video,profile=profile)
 def prepare(repo,buffer=None,now=None):
     now=aware(now);day=next_wednesday(now);key=day.isoformat()
     buffer=buffer or Buffer();record=(read(REG,{}) or {}).get(key,{})
@@ -138,9 +138,11 @@ def prepare(repo,buffer=None,now=None):
     fact=next((x for x in bank() if x['id']==record.get('fact_id')),None)
     if not fact or not editorial_eligible(fact) or fingerprint(fact)!=record.get('empreinte_fait'):raise RuntimeError('Fait non éligible ou modifié')
     files=source_files(record)
-    revision=hashlib.sha256((VERSION+'|'+post['id']+'|'+json.dumps(scene_script(fact),ensure_ascii=False)+'|'+','.join(sha(p) for p in files)).encode()).hexdigest()[:18]
+    from reel_learning import select_profile
+    profile=select_profile(day,ROOT)
+    revision=hashlib.sha256((VERSION+'|'+profile+'|'+post['id']+'|'+json.dumps(scene_script(fact),ensure_ascii=False)+'|'+','.join(sha(p) for p in files)).encode()).hexdigest()[:18]
     dest=PUBLIC/key/revision/'reel.mp4'
-    duration=inspect_video(dest) if dest.is_file() and (dest.parent/'montage.json').is_file() else render(files,fact,dest)
+    duration=inspect_video(dest) if dest.is_file() and (dest.parent/'montage.json').is_file() else render(files,fact,dest,profile)
     plan={'date':key,'due':post['dueAt'],'id_buffer':post['id'],'text':post['text'],'fact_id':fact['id'],
           'record_revision':record['revision'],'revision':revision,'file':dest.relative_to(ROOT).as_posix(),
           'sha256':sha(dest),'duration':duration,'url':f'https://raw.githubusercontent.com/{repo}/main/{dest.relative_to(ROOT).as_posix()}','etat':'PRET','version':VERSION}
@@ -148,7 +150,7 @@ def prepare(repo,buffer=None,now=None):
     if kind(post) in ('reel','reels'):plan['ancienne_revision']=old.get('revision')
     plan['voix']=VOICE_MODEL;plan['model_revision']=MODEL_REVISION
     montage=json.loads((dest.parent/'montage.json').read_text(encoding='utf8'))
-    plan['montage']={k:montage[k] for k in ('version','fps','shots','archive_count','audio','subtitle_alignment')}
+    plan['montage']={k:montage[k] for k in ('version','fps','shots','archive_count','audio','subtitle_alignment','profile')}
     write(PLAN,plan);print('REEL_PRET',key,fact['id'],duration,'s',dest.stat().st_size,'octets')
 def verify_remote(plan):
     from urllib.parse import urlparse
