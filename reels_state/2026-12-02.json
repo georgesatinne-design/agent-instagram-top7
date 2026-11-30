@@ -10,7 +10,7 @@
   "sha256": "af7b030c2753962e4902faf45bd3a98f833180552fc7c338b1e18c3c85dc3c43",
   "duration": 20.57,
   "url": "https://raw.githubusercontent.com/georgesatinne-design/agent-instagram-top7/main/public_media/reels_illyadera/2026-12-02/2ba05787b7a34b0aac/reel.mp4",
-  "etat": "EN_COURS",
+  "etat": "PROGRAMME",
   "version": "REEL_FR_MOTION_STUDIO_V4",
   "type_avant": "reel",
   "ancienne_revision": "d0795ed471eb1683fe",
@@ -26,5 +26,7 @@
   },
   "sources_avant": [
     "https://raw.githubusercontent.com/georgesatinne-design/agent-instagram-top7/main/public_media/reels_illyadera/2026-12-02/d0795ed471eb1683fe/reel.mp4"
-  ]
+  ],
+  "confirmation_utc": "2026-11-30T15:39:12.818925+01:00",
+  "source_buffer": "https://raw.githubusercontent.com/georgesatinne-design/agent-instagram-top7/main/public_media/reels_illyadera/2026-12-02/2ba05787b7a34b0aac/reel.mp4"
 }
