@@ -50,5 +50,130 @@
     "conflits_attribution": 0,
     "limite": "File programmée uniquement; ni preuve de diffusion Instagram ni preuve du média exact. Aucun renvoi automatique."
   },
-  "date_utc": "2026-11-29T20:52:13.892012+00:00"
+  "qualite_editoriale": {
+    "ACTUS": [
+      {
+        "edition": "2026-11-30",
+        "sujets": 5,
+        "visuels_valides": 5,
+        "visuels_distincts": 5,
+        "sources": 5,
+        "redaction_tracee": 0,
+        "da": "ACTUS_NEWS_V6",
+        "etat": "COMPLET"
+      }
+    ],
+    "BD": [
+      {
+        "edition": "BD_2026-11-08",
+        "statut": "POST_PROGRAMME",
+        "pages": 8,
+        "preuve_image": "NON_MESUREE"
+      },
+      {
+        "edition": "BD_2026-11-15",
+        "statut": "POST_PROGRAMME",
+        "pages": 8,
+        "preuve_image": "NON_MESUREE"
+      },
+      {
+        "edition": "BD_7796b5d7d78a1b131aaa",
+        "statut": "BROUILLON_DEPOSE",
+        "pages": 8,
+        "preuve_image": "NON_MESUREE"
+      }
+    ],
+    "MANGA": [
+      {
+        "edition": "MANGA_2026-11-15",
+        "statut": "POST_PROGRAMME",
+        "pages": 8,
+        "preuve_image": "NON_MESUREE"
+      },
+      {
+        "edition": "MANGA_2026-11-22",
+        "statut": "POST_PROGRAMME",
+        "pages": 8,
+        "preuve_image": "NON_MESUREE"
+      }
+    ],
+    "COMICS": [
+      {
+        "edition": "COMICS_HEBDO_2026_W47",
+        "statut": "POST_PROGRAMME",
+        "pages": 6,
+        "preuve_image": "NON_MESUREE"
+      },
+      {
+        "edition": "COMICS_HEBDO_2026_W48",
+        "statut": "POST_PROGRAMME",
+        "pages": 6,
+        "preuve_image": "NON_MESUREE"
+      }
+    ],
+    "ANECDOTES": [
+      {
+        "anecdote": "bruxelles-centre-doc",
+        "visuels_distincts": 4,
+        "etat": "COMPLET"
+      },
+      {
+        "anecdote": "hokusai-manga-carnets",
+        "visuels_distincts": 3,
+        "etat": "COMPLET"
+      },
+      {
+        "anecdote": "saphir-theatre-takarazuka",
+        "visuels_distincts": 3,
+        "etat": "COMPLET"
+      },
+      {
+        "anecdote": "lucky-luke-goscinny",
+        "visuels_distincts": 5,
+        "etat": "COMPLET"
+      },
+      {
+        "anecdote": "lucky-luke-80",
+        "visuels_distincts": 5,
+        "etat": "COMPLET"
+      },
+      {
+        "anecdote": "bruxelles-1989",
+        "visuels_distincts": 4,
+        "etat": "COMPLET"
+      },
+      {
+        "anecdote": "hogarth-heritage-huit-images",
+        "visuels_distincts": 3,
+        "etat": "COMPLET"
+      },
+      {
+        "anecdote": "yellowkid-guerre-journaux",
+        "visuels_distincts": 3,
+        "etat": "COMPLET"
+      },
+      {
+        "anecdote": "dore-cinq-cents-gravures",
+        "visuels_distincts": 3,
+        "etat": "COMPLET"
+      },
+      {
+        "anecdote": "lucky-luke-morris",
+        "visuels_distincts": 5,
+        "etat": "COMPLET"
+      },
+      {
+        "anecdote": "topffer-geneve",
+        "visuels_distincts": 4,
+        "etat": "COMPLET"
+      },
+      {
+        "anecdote": "bruxelles-textile",
+        "visuels_distincts": 4,
+        "etat": "COMPLET"
+      }
+    ]
+  },
+  "corrections_documentaires": [],
+  "date_utc": "2026-11-30T03:07:19.347257+00:00"
 }
