@@ -8,4 +8,4 @@ class HeaderV7(unittest.TestCase):
         with patch.object(d,'text',wraps=d.text) as calls:
             draw_header(d)
         self.assertEqual([c.args[1] for c in calls.call_args_list],['Illy','adera',' / LE FIL DU 9e ART'])
-        self.assertEqual(VERSION,'ACTUS_NEWS_V7')
+        self.assertEqual(VERSION,'ACTUS_NEWS_V8')

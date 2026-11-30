@@ -14,4 +14,5 @@ class NoTechnicalFooters(unittest.TestCase):
             return original(d,text,*a,**kw)
         with TemporaryDirectory() as folder,patch.object(design,'fit',side_effect=capture):
             self.assertEqual(len(render(items,folder,day,proofs=[{'correspondance':'test'}]*5)),6)
-        self.assertFalse(any(any(w in t.lower() for w in ('crédits en légende','visuel documentaire','titre relayé','sans illustration')) for t in calls))
+        self.assertFalse(any(x['source'] in t for x in items for t in calls))
+        self.assertFalse(any(any(w in t.lower() for w in ('crédits en légende','visuel documentaire','titre relayé','sans illustration','source /','source :','sources en légende')) for t in calls))

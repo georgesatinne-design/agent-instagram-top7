@@ -3,7 +3,7 @@ from functools import lru_cache
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
-VERSION='ACTUS_NEWS_V7'
+VERSION='ACTUS_NEWS_V8'
 BG='#30143F'
 YELLOW='#FFDE32'
 CREAM='#FFF8EE'
@@ -96,7 +96,6 @@ def render(items,folder,day,*,illustrations=None,proofs=None):
             fit(d,item['title'],(50,238,980,200),size=83,minimum=43,kind='headline',leading=1.03)
             label='À RETENIR';body=item['body']
             mark(im,illustrations.get(item['url']),item['theme'])
-            fit(d,'SOURCE / '+item['source'],(628,1136,394,78),size=25,minimum=20,kind='bold',color=YELLOW)
         d.line((628,513,1026,513),fill=YELLOW,width=5)
         d.text((628,543),label,font=face(23,'bold'),fill=YELLOW,anchor='lt')
         fit(d,body,(628,596,394,518),size=40,minimum=27,leading=1.16)
