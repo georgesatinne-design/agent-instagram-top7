@@ -27,4 +27,9 @@ class SourceReliabilityTests(unittest.TestCase):
         fact={'url_source':p['url'],'preuves_independantes':[p,dict(p,url='https://www.citebd.org/autre')]}
         self.assertFalse(independent_proofs(fact))
         fact['preuves_independantes'][1]['url']='https://www.bnf.fr/test'
+        self.assertFalse(independent_proofs(fact))  # même page, autre domaine
+        fact['preuves_independantes'][1]['page_sha256']='c'*64
         self.assertTrue(independent_proofs(fact))
+        fact['url_source']='https://www.bnf.fr/test'
+        fact['preuves_independantes'][0]['url']='https://gallica.bnf.fr/test'
+        self.assertFalse(independent_proofs(fact))
