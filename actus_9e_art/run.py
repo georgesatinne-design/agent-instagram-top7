@@ -42,7 +42,7 @@ def prepare(repo,*,now=None,buffer=None):
     if (day-parse_due(now).date()).days>4:raise RuntimeError('Hors fenêtre de collecte du lundi')
     receipt=STATE/(day.isoformat()+'.json');old=read(receipt,{})
     # Explicit, one-time editorial correction of the first issue only.
-    revision=2 if day.isoformat()=='2026-11-30' else 1
+    revision=3 if day.isoformat()=='2026-11-30' else 1
     revising=old.get('etat')=='PROGRAMME' and old.get('revision',1)<revision
     if old.get('etat')=='PROGRAMME' and not revising:write(OUT/'plan.json',{'skip':True});return
     # A persisted intent is reused exactly, never recreated with new content.
@@ -50,14 +50,24 @@ def prepare(repo,*,now=None,buffer=None):
         write(OUT/'plan.json',old);return
     used=[u for p in STATE.glob('*.json') if not (revising and p==receipt) for u in (read(p,{}) or {}).get('urls',[])]
     items=collect(day,used=used)
-    text=caption(items,day)
-    digest=hashlib.sha256(json.dumps({'items':items,'design':DESIGN_VERSION},sort_keys=True,ensure_ascii=False).encode()).hexdigest()[:18]
-    folder=ROOT/'public_media'/'actus_9e_art'/day.isoformat()/digest
-    names=render(items,folder,day)
+    from .illustrations import resolve_all
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        illustrations,proofs=resolve_all(items,Path(tmp))
+        text=caption(items,day)
+        credits='\n\nVisuels (recadrés) :\n'+'\n'.join(f"{p['credit']} — {p['licence']} — {p['notice']} — {p['licence_url']}" for p in proofs)
+        # Préserver toutes les mentions obligatoires, ne jamais tronquer les crédits.
+        if len(text+credits)>2200:raise ValueError('Légende et crédits trop longs')
+        text+=credits
+        digest=hashlib.sha256(json.dumps({'items':items,'design':DESIGN_VERSION,'images':proofs},sort_keys=True,ensure_ascii=False).encode()).hexdigest()[:18]
+        folder=ROOT/'public_media'/'actus_9e_art'/day.isoformat()/digest
+        names=render(items,folder,day,illustrations=illustrations)
+        write(folder/'preuves_images.json',proofs)
     plan={'date':day.isoformat(),'due':due,'etat':'PRET','text':text,'urls':[x['url'] for x in items],
           'folder':str(folder.relative_to(ROOT)),'names':names,'base_url':f'https://raw.githubusercontent.com/{repo}/main/{folder.relative_to(ROOT).as_posix()}/'}
     plan['revision']=revision
     plan['design_version']=DESIGN_VERSION
+    plan['preuves_images']=proofs
     if revising:plan['previous']={k:old[k] for k in ('id_buffer','text','due')}
     write(OUT/'plan.json',plan)
 def send(*,buffer=None,now=None):
@@ -69,7 +79,9 @@ def send(*,buffer=None,now=None):
     posts=buffer.list_scheduled()
     same=[p for p in posts if not is_story(p) and parse_due(p['dueAt']).date().isoformat()==date]
     exact=[p for p in same if p['text'].strip()==plan['text'].strip() and parse(p['dueAt'])==parse(due)]
-    if len(exact)==1 and len(same)==1:
+    previous=plan.get('previous') or {}
+    visual_only=bool(previous and previous.get('text','').strip()==plan['text'].strip())
+    if len(exact)==1 and len(same)==1 and not visual_only:
         plan.update(etat='PROGRAMME',id_buffer=exact[0]['id']);write(path,plan)
         registry=read_registry();target=registry.get(date,{})
         if target.get('id_buffer')==exact[0]['id'] and target.get('etat')=='PROGRAMME':
@@ -95,7 +107,7 @@ def send(*,buffer=None,now=None):
         final_guard('ACTUS',due,api_key='',channel_id='',post=None,buffer=buffer,expected_id=identifier,now=now)
         if not any(p==same[0] for p in buffer.list_scheduled()):raise RuntimeError('Post modifié')
         query=EDIT;key='editPost';payload={'id':identifier}
-    elif same:raise RuntimeError('Créneau occupé par une publication non identifiée')
+    elif same or previous:raise RuntimeError('Créneau occupé ou publication à réviser absente : aucune création')
     else:
         free_capacity_for_priority(due,buffer=buffer,registry=registry,now=now,priority='ACTUS')
         final_guard('ACTUS',due,api_key='',channel_id='',post=None,buffer=buffer,now=now)
