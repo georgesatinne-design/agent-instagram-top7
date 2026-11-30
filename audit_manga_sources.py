@@ -20,6 +20,7 @@ SOURCES = {
     "bede_bd_manga": "https://www.bede.fr/meilleures-ventes",
     "actualitte_edistat": "https://actualitte.com/thematique/70/meilleures-ventes",
     "bdzoom_manga": "https://www.bdzoom.com/mangas/",
+    "livreshebdo_niq": "https://www.livreshebdo.fr/meilleuresVentes",
 }
 ALLOWED = {urlparse(u).hostname for u in SOURCES.values()}
 USER_AGENT = "Mozilla/5.0 (compatible; AgentTop7MangaDiagnostic/1.0; sources publiques)"
@@ -106,6 +107,11 @@ def fetch_source(name: str, url: str, *, session=None) -> dict:
             result["inspection"] = bede_report(body)
         elif name in ("actualitte_edistat", "bdzoom_manga"):
             result["articles_detectes"] = article_links(body, url)
+        elif name == "livreshebdo_niq":
+            result["inspection"] = {
+                "presence_palmares": bool(re.search(r"meilleures\s+ventes|palmar[eè]s", soup.get_text(" ", strip=True), re.I)),
+                "note": "Source de recoupement NielsenIQ/Livres Hebdo ; accès et périmètre à vérifier. Aucun rang manga déduit de cette page."
+            }
         elif name == "edistat_top200":
             result["inspection"] = {
                 "presence_rangs": bool(re.search(r"\b(?:palmar[eè]s|top\s*200)\b", soup.get_text(" ", strip=True), re.I)),
