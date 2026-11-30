@@ -1,0 +1,35 @@
+name: Reels - montage sémantique Kyutai (laboratoire)
+on:
+  push:
+    branches: ['illyadera/reels-refonte-pilote']
+    paths: ['reel_semantic_planner.py','reel_semantic_render.py','reel_storyboards/**','tests/test_reel_semantic_planner.py','.github/workflows/reel_semantic_pilot.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  montage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core
+          python -m pip install pillow numpy
+          python -m unittest discover -s tests -p 'test_reel_semantic_planner.py' -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: casting-kyutai
+          run-id: 46492917927
+          github-token: ${{ github.token }}
+          path: /tmp/casting
+      - run: python reel_semantic_render.py --casting /tmp/casting --out /tmp/semantic
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: semantic-reel-kyutai
+          path: /tmp/semantic/

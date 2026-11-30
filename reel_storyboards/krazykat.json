@@ -1,0 +1,186 @@
+{
+  "fact_id": "krazykat-brique-amour",
+  "title": "Krazy Kat",
+  "beats": [
+    {
+      "role": "hook",
+      "text": "Le savais-tu ? Dans cette BD, un lancer de brique, c'est une déclaration d'amour !",
+      "subjects": [
+        "krazy"
+      ],
+      "headline": "UNE BRIQUE = JE T’AIME ?",
+      "action_word": "lancer",
+      "symbol": "brick"
+    },
+    {
+      "role": "context",
+      "text": "Au début du vingtième siècle, le dessinateur George Herriman publie Krazy Kat dans les journaux américains.",
+      "subjects": [
+        "oeuvre"
+      ],
+      "headline": "KRAZY KAT",
+      "detail": "Début du XXe siècle · George Herriman"
+    },
+    {
+      "role": "introduction",
+      "text": "Krazy est amoureux d'une souris, Ignatz.",
+      "subjects": [
+        "krazy",
+        "ignatz"
+      ],
+      "headline": "KRAZY → IGNATZ",
+      "symbol": "heart",
+      "action_word": "souris"
+    },
+    {
+      "role": "conflict",
+      "text": "Sauf qu'Ignatz déteste Krazy",
+      "subjects": [
+        "krazy",
+        "ignatz"
+      ],
+      "headline": "MAIS IGNATZ LE DÉTESTE",
+      "continuity": true
+    },
+    {
+      "role": "action",
+      "text": "et lui lance des briques !",
+      "subjects": [
+        "krazy",
+        "ignatz"
+      ],
+      "headline": "",
+      "symbol": "throw",
+      "action_word": "lance",
+      "continuity": true
+    },
+    {
+      "role": "reveal",
+      "text": "Et là, surprise : Krazy prend ça pour une preuve d'affection.",
+      "subjects": [
+        "krazy",
+        "ignatz"
+      ],
+      "headline": "UNE PREUVE D’AFFECTION",
+      "symbol": "heart",
+      "action_word": "preuve",
+      "continuity": true
+    },
+    {
+      "role": "twist",
+      "text": "Ajoute à ça un policier amoureux de Krazy,",
+      "subjects": [
+        "offisa",
+        "krazy"
+      ],
+      "headline": "LE POLICIER OFFISA PUP",
+      "symbol": "heart",
+      "action_word": "amoureux"
+    },
+    {
+      "role": "action",
+      "text": "qui passe son temps à vouloir arrêter Ignatz.",
+      "subjects": [
+        "offisa",
+        "ignatz"
+      ],
+      "headline": "IL VEUT ARRÊTER IGNATZ",
+      "symbol": "arrow",
+      "action_word": "arrêter"
+    },
+    {
+      "role": "payoff",
+      "text": "Voilà le triangle amoureux imaginé par Herriman : un amour impossible, un policier protecteur... et une brique.",
+      "subjects": [
+        "krazy",
+        "ignatz",
+        "offisa"
+      ],
+      "headline": "LE TRIANGLE AMOUREUX",
+      "symbol": "brick",
+      "action_word": "brique"
+    }
+  ],
+  "assets": [
+    {
+      "id": "cat",
+      "name": "Krazy",
+      "subjects": [
+        "krazy"
+      ],
+      "kind": "character",
+      "source": 0,
+      "crop": [
+        0.16,
+        0.103,
+        0.293,
+        0.177
+      ],
+      "roles": [
+        "hook",
+        "introduction",
+        "reaction",
+        "reveal"
+      ],
+      "vertical": 0.9,
+      "motion": 0.9
+    },
+    {
+      "id": "mouse",
+      "name": "Ignatz",
+      "subjects": [
+        "ignatz"
+      ],
+      "kind": "character",
+      "source": 0,
+      "crop": [
+        0.3,
+        0.122,
+        0.337,
+        0.164
+      ],
+      "roles": [
+        "introduction",
+        "conflict",
+        "action"
+      ],
+      "vertical": 0.9,
+      "motion": 0.9
+    },
+    {
+      "id": "cop",
+      "name": "Offisa Pup",
+      "subjects": [
+        "offisa"
+      ],
+      "kind": "character",
+      "source": 0,
+      "crop": [
+        0.473,
+        0.25,
+        0.585,
+        0.317
+      ],
+      "roles": [
+        "twist",
+        "action"
+      ],
+      "vertical": 0.9,
+      "motion": 0.8
+    },
+    {
+      "id": "page",
+      "name": "Planche originale",
+      "subjects": [
+        "oeuvre"
+      ],
+      "kind": "archive",
+      "source": 1,
+      "roles": [
+        "context"
+      ],
+      "vertical": 0.9,
+      "motion": 0.4
+    }
+  ]
+}

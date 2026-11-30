@@ -1,0 +1,114 @@
+"""Moteur générique de réalisation. Aucune connaissance d'un titre particulier.
+Les intentions du parolier et les annotations documentaires sont des entrées,
+non des mots-clés qui déclenchent un changement arbitraire de page."""
+from difflib import SequenceMatcher
+from reel_sync_story import tokens
+import math
+TEMPLATES={'hook':('hero','archive','type'),'context':('archive','type'),'introduction':('hero','pair','archive','type'),'conflict':('pair','archive','type'),'action':('pair','archive','type'),'reaction':('pair','hero','archive','type'),'reveal':('pair','hero','archive','type'),'twist':('hero','pair','archive','type'),'payoff':('relationship','pair','hero','archive','type')}
+CAPTION_MAX=9
+def align(beats,heard,duration,tempo=1):
+    """Aligner des unités sémantiques arbitraires à une prise effectivement reconnue."""
+    expected=[];groups=[]
+    for b in beats:
+        lo=len(expected);expected.extend(tokens(b['text']));groups.append((lo,len(expected)))
+    rec=[]
+    for w in heard:
+        a=float(w['start'])/tempo;z=float(w['end'])/tempo
+        if not (math.isfinite(a) and math.isfinite(z) and 0<=a<z<=duration+.15):continue
+        for t in tokens(w['word']):rec.append((t,a,z))
+    matcher=SequenceMatcher(None,expected,[w[0] for w in rec],autojunk=False)
+    found={}
+    for block in matcher.get_matching_blocks():
+        for i in range(block.size):found[block.a+i]=rec[block.b+i]
+    coverage=len(found)/max(1,len(expected))
+    if coverage<.82:raise ValueError('Lecture insuffisamment reconnue')
+    result=[]
+    for i,(lo,hi) in enumerate(groups):
+        anchor=next((found[j] for j in range(lo,min(lo+2,hi)) if j in found),None)
+        if anchor is None:raise ValueError('Ancre de narration absente: '+beats[i]['text'])
+        row={**beats[i],'start':0. if i==0 else anchor[1],'captions':[]}
+        if 'action_word' in row:
+            key=tokens(row['action_word'])
+            hits=[found[j][1] for j in range(lo,hi) if expected[j] in key and j in found]
+            if not hits:raise ValueError('Action sans ancre acoustique')
+            row['action_at']=hits[0]
+        # Les sous-titres ne commandent pas les coupes de caméra.
+        words=row['text'].split();offset=lo
+        group=[]
+        for word in words:
+            group.append(word)
+            if len(group)>=7 and len(tokens(' '.join(group)))>0:
+                if len(words)-sum(len(c['text'].split()) for c in row['captions'])-len(group)<=2:continue
+                match=next((found[j] for j in range(offset,min(offset+2,hi)) if j in found),None)
+                if match is None:raise ValueError('Sous-titre sans ancre')
+                row['captions'].append({'start':max(row['start'],match[1]),'text':' '.join(group)})
+                offset+=len(tokens(' '.join(group)));group=[]
+        if group:
+            match=next((found[j] for j in range(offset,min(offset+2,hi)) if j in found),None)
+            if match is None:
+                if not row['captions']:raise ValueError('Sous-titre sans ancre')
+                row['captions'][-1]['text']+=' '+' '.join(group)
+            else:row['captions'].append({'start':max(row['start'],match[1]),'text':' '.join(group)})
+        if row['captions']:row['captions'][0]['start']=row['start']
+        result.append(row)
+    for i,b in enumerate(result):
+        b['end']=result[i+1]['start'] if i+1<len(result) else duration
+        if b['end']-b['start']<.35:raise ValueError('Unité narrative trop courte')
+    return result,coverage
+
+def score(asset,beat,previous=()):
+    if not asset.get('verified') or not asset.get('notice') or not asset.get('sha256'):return None
+    subjects=set(beat.get('subjects',[]));actual=set(asset.get('subjects',[]))
+    if not subjects&actual:return None
+    if beat.get('subject_required') and not subjects<=actual:return None
+    if asset.get('kind')=='character' and not actual<=subjects:return None
+    # Une photo d'un auteur ne peut pas être remplacée par une planche anonyme.
+    if beat.get('required_role') and beat['required_role'] not in asset.get('roles',[]):return None
+    value=50*len(subjects&actual)/max(1,len(subjects))+15*(beat['role'] in asset.get('roles',[]))
+    value+=10*float(asset.get('vertical',0))+5*float(asset.get('motion',0))
+    value+=8*(asset['id'] in previous) if beat.get('continuity') else -12*(asset['id'] in previous)
+    return round(value,2)
+
+def plan(beats,assets):
+    out=[]
+    for b in beats:
+        previous=out[-1]['assets'] if out else []
+        candidates=sorted([(score(a,b,previous),a) for a in assets if score(a,b,previous) is not None],key=lambda x:(-x[0],x[1]['id']))
+        chosen=[];template='type';reason='Typographie factuelle : aucun visuel suffisamment pertinent'
+        for t in TEMPLATES[b['role']]:
+            if t=='type':break
+            if t in ('pair','relationship'):
+                subjects=b.get('subjects',[])
+                if len(subjects)!=(2 if t=='pair' else 3):continue
+                picks=[]
+                for subject in subjects:
+                    a=next((a for v,a in candidates if a['kind']=='character' and a['subjects']==[subject]),None)
+                    if a:picks.append(a)
+                if len(picks)!=len(subjects):continue
+                chosen=picks
+            else:
+                eligible=[a for v,a in candidates if a['kind']==('archive' if t=='archive' else 'character')]
+                if not eligible:continue
+                chosen=eligible[:1]
+            template=t;reason='Correspondance documentée des sujets et de la fonction narrative';break
+        row={**b,'template':template,'assets':[a['id'] for a in chosen],'reason':reason,'ranking':[{'id':a['id'],'score':v} for v,a in candidates]}
+        # Raccord de composition sur les mêmes personnages; coupe uniquement si nécessaire.
+        row['transition']='continue' if out and template==out[-1]['template'] and row['assets']==previous else 'cut'
+        out.append(row)
+    verify(out,assets)
+    return out
+
+def verify(shots,assets):
+    catalog={a['id']:a for a in assets}
+    if not shots or shots[0]['start']!=0 or shots[0]['role']!='hook' or shots[-1]['role']!='payoff':raise ValueError('Ouverture/chute absentes')
+    for i,s in enumerate(shots):
+        if not s.get('reason') or not s['end']>s['start']:raise ValueError('Plan sans justification ou durée')
+        if i and abs(s['start']-shots[i-1]['end'])>.001:raise ValueError('Discontinuité')
+        if s['template']!='type' and not s['assets']:raise ValueError('Visuel absent')
+        for aid in s['assets']:
+            if aid not in catalog or score(catalog[aid],s) is None:raise ValueError('Visuel hors sujet')
+        if 'action_at' in s and not s['start']<=s['action_at']<s['end']:raise ValueError('Action hors plan')
+        if s['transition']=='continue' and (not i or s['assets']!=shots[i-1]['assets'] or s['template']!=shots[i-1]['template']):raise ValueError('Faux raccord')
+        for c in s['captions']:
+            if not s['start']<=c['start']<s['end']:raise ValueError('Sous-titre hors séquence')
+    return {'status':'PASS','shots':len(shots),'cuts':sum(s['transition']=='cut' for s in shots),'fallbacks':sum(s['template']=='type' for s in shots)}
