@@ -67,6 +67,8 @@ def health():
             report[file]['cadence']='MANUEL_OU_EVENEMENT' if limit is None else 'PLANIFIE'
         except (requests.RequestException,ValueError,KeyError,TypeError,AttributeError):
             report[file]={'etat':'ACCES_NON_CONFIRME'}
+    from qualite_illyadera import quality_snapshot,repair_advice
+    quality=quality_snapshot(Path('.'))
     readable=sum(r['etat']!='ACCES_NON_CONFIRME' for r in report.values())
     return {'etat':'LECTURE_DIRECTE' if readable==len(report) else ('LECTURE_PARTIELLE' if readable else 'ACCES_NON_CONFIRME'),
-            'workflows':report,'politique':'Un succès technique ne prouve pas une publication. Pas de relance après mutation incertaine sans réconciliation des reçus. Aucun secret ni log brut conservé.'}
+            'workflows':report,'qualite_editoriale':quality,'corrections_documentaires':repair_advice(quality),'politique':'Un succès technique ne prouve pas une publication. Pas de relance après mutation incertaine sans réconciliation des reçus. Aucun secret ni log brut conservé.'}

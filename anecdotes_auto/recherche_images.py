@@ -449,6 +449,7 @@ def discover(fact,*,session=None,cache=None,existing_proofs=(),min_required=3,bu
                     proof={**record,'titre_commons':record['titre'],'url_commons':origin,'auteur':record['credit'],
                            'page':page,'role':role,'pertinence':'Deux ancres narratives confirmées sur la page source',
                            'epoque':'non attestée','famille_source':origin,'fact_id':fact['id'],'illustration_IA':False}
+                    write(dest.with_suffix('.json'),proof)
                     selected.append(dest);proofs.append(proof);hashes.append(fingerprint);origins.add(origin);ok=True;break
                 except (requests.RequestException,OSError,ValueError,KeyError):continue
         if not ok:logs.append(f'p{page}: image pertinente introuvable')

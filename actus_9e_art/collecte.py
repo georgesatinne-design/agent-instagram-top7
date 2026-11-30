@@ -11,7 +11,7 @@ from urllib.parse import urlparse,urljoin,urldefrag
 from pathlib import Path
 import requests
 from bs4 import BeautifulSoup
-from .editorial import important,score,brief,editorial_score,compose_brief
+from .editorial import important,score,brief,editorial_score,compose_brief,rewrite_brief
 
 ROOT=Path(__file__).resolve().parent
 SOURCES={
@@ -124,7 +124,7 @@ def article(html,url,fallback_date=None):
     if not important(title):return None
     description=clean(meta('og:description') or meta('description'))
     paragraphs=[p.get_text(' ',strip=True) for p in soup.select('article p, main p')]
-    rédaction=compose_brief(title,description,paragraphs)
+    rédaction=rewrite_brief(title,description,paragraphs)
     if not rédaction:return None
     body=rédaction['text']
     if len(title)>85:

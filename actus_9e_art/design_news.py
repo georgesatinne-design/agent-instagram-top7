@@ -3,7 +3,7 @@ from functools import lru_cache
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
-VERSION='ACTUS_NEWS_V5'
+VERSION='ACTUS_NEWS_V6'
 BG='#30143F'
 YELLOW='#FFDE32'
 CREAM='#FFF8EE'
@@ -87,15 +87,10 @@ def render(items,folder,day,*,illustrations=None,proofs=None):
             fit(d,item['title'],(50,238,980,200),size=83,minimum=43,kind='headline',leading=1.03)
             label='À RETENIR';body=item['body']
             mark(im,illustrations.get(item['url']),item['theme'])
-            fit(d,('TITRE RELAYÉ / ' if item.get('quote') else 'SOURCE / ')+item['source'],(628,1136,394,78),size=25,minimum=20,kind='bold',color=YELLOW)
+            fit(d,'SOURCE / '+item['source'],(628,1136,394,78),size=25,minimum=20,kind='bold',color=YELLOW)
         d.line((628,513,1026,513),fill=YELLOW,width=5)
         d.text((628,543),label,font=face(23,'bold'),fill=YELLOW,anchor='lt')
         fit(d,body,(628,596,394,518),size=40,minimum=27,leading=1.16)
-        if proofs:
-            if i==0:note='Montage de visuels documentaires · crédits en légende' if illustrations.get('cover') else 'Édition documentaire · sources en légende'
-            elif proofs[i-1].get('etat')=='SANS_VISUEL':note='Information sourcée · sans illustration autorisée'
-            else:note='Visuel documentaire : '+proofs[i-1]['correspondance']+' · crédits en légende'
-            fit(d,note,(50,1205,976,50),size=22,minimum=16,kind='regular')
         d.line((50,1263,1026,1263),fill=CREAM,width=2)
         d.text((50,1291),day.strftime('%d.%m.%Y')+'  /  BD · MANGA · COMICS',font=face(22,'mono'),fill=CREAM,anchor='lt')
         if i<5:

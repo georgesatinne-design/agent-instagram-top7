@@ -76,3 +76,25 @@ def compose_brief(title,description,paragraphs):
     cleaned=re.sub(r'^(?:Ainsi|En effet|À noter que|Pour rappel),?\s+','',sentence,flags=re.I)
     cleaned=cleaned[0].upper()+cleaned[1:]
     return {'text':cleaned,'evidence':raw,'method':'extraction factuelle hiérarchisée'}
+
+
+def rewrite_brief(title,description,paragraphs):
+    """Brève sans LLM payant : fait central + détail autonome attesté.
+    Chaque segment est lié à une phrase source, sans déduction de dates."""
+    first=compose_brief(title,description,paragraphs)
+    if not first:return None
+    text=first['text']
+    # Les reformulations sont limitées aux connecteurs et formulations équivalentes.
+    transformations=((r'\bva paraître\b','paraîtra'),(r'\bva être publié\b','sera publié'),
+                     (r'\bva être publiée\b','sera publiée'),(r'\ba annoncé que\b','a indiqué que'))
+    for pattern,replacement in transformations:text=re.sub(pattern,replacement,text,flags=re.I)
+    evidence=[first['evidence']]
+    if len(text)<145:
+        for block in paragraphs[:8]:
+            second=compose_brief(title,'',[block])
+            if not second or second['evidence']==first['evidence']:continue
+            if len(keywords(second['text'])-keywords(text))<3:continue
+            if len(text+' '+second['text'])>230:continue
+            if len(keywords(text)&keywords(second['text']))<1:continue
+            text+=' '+second['text'];evidence.append(second['evidence']);break
+    return {'text':text,'evidence':evidence,'method':'brève factuelle réordonnée, reformulations bornées'}

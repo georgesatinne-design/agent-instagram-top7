@@ -211,7 +211,7 @@ def _candidates(book,get,diagnostics=None):
     title=book.get('titre') or book.get('title') or ''
     if ean and (ean in PUBLISHER_PAGES or book.get('publisher_url')):
         yield from publisher_candidates(book,get)
-    if ean and os.environ.get('ILLYADERA_ISBN_DYNAMIC')=='1':
+    if ean and os.environ.get('ILLYADERA_ISBN_DYNAMIC','1')=='1':
         from isbn_catalogues import candidates,IMAGE_HOSTS
         SAFE_IMAGE_HOSTS.update(IMAGE_HOSTS)
         extra=tuple(x for x in (PUBLISHER_PAGES.get(ean),book.get('publisher_url')) if x)+RETAIL_PAGES.get(ean,())

@@ -10,6 +10,8 @@ on:
       - 'reconciliation_auto.py'
       - 'audit_coherence.py'
       - 'audit_buffer.py'
+      - 'qualite_illyadera.py'
+      - 'pilotage_illyadera.py'
       - '.github/workflows/audit_buffer_lecture_seule.yml'
 permissions:
   contents: write
