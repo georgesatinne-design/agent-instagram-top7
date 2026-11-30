@@ -10,7 +10,7 @@ import re
 from urllib.parse import urlparse,urljoin,urldefrag
 from bs4 import BeautifulSoup
 import requests
-from .catalogue import ROOT,STATE,SOURCES,read,write,valid_url,valid_fact,normalized,independent_proofs
+from .catalogue import ROOT,STATE,SOURCES,read,write,valid_url,valid_fact,normalized,independent_proofs,source_organization
 from .preuves_persistantes import load_pending,remember,corroborate
 
 NAME=r"[A-ZÀ-ÖØ-Þ][\w'’.-]*(?: (?:[A-ZÀ-ÖØ-Þ][\w'’.-]*|de|du|des|la|le|of|the|van|von|and|et)){0,7}"
@@ -24,10 +24,7 @@ def fold(s):return ' '.join(normalized(s).replace('’',"'").split())
 def digest(s):return hashlib.sha256(s.encode('utf8')).hexdigest()
 def identity(s):return 'L'+digest(fold(s))[:24]
 def organization(url):
-    h=urlparse(url).hostname or ''
-    if h in ('www.bnf.fr','catalogue.bnf.fr','gallica.bnf.fr'):return 'bnf.fr'
-    if h in ('www.loc.gov','guides.loc.gov'):return 'loc.gov'
-    return h.removeprefix('www.')
+    return source_organization(url)
 
 def sentences(html):
     soup=BeautifulSoup(html,'html.parser')
@@ -122,6 +119,9 @@ def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8):
             return dt.timedelta(0)<=age<dt.timedelta(hours=6 if visited[u].get('erreur') else 24*7)
         except (KeyError,TypeError,ValueError):return False
     queue=[u for u in queue if not recent(u)]
+    # Les pistes qualifiées passent avant les portails génériques au sein de chaque organisme.
+    weights={x.get('url'):x.get('priorite',0) for x in links if isinstance(x,dict) and isinstance(x.get('priorite'),(int,float))}
+    queue.sort(key=lambda u:-weights.get(u,0))
     # Domain round robin, not a long run of generic links from the same site.
     groups={}
     for u in queue:groups.setdefault(organization(u),[]).append(u)
