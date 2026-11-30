@@ -22,3 +22,57 @@ def brief(title,description,paragraphs):
             if not re.search(r'\b(a|ont|est|sont|sera|seront|ouvre|annonce|devoile|remporte|publie|parait|sort|termine|acheve|reunit|presente|accueille|se tiendra)\b',normal(sentence)):continue
             return sentence
     return None
+
+# Barème documenté, indépendant de la facilité à trouver une photographie.
+def editorial_score(item):
+    t=normal(item['title']);b=normal(item.get('body',''))
+    reasons={}
+    rules=[
+      ('distinction majeure',35,r'\b(grand prix|laureat\w*|remporte|recompens\w*|palmares)\b'),
+      ('fin de serie',35,r'\b(s.acheve|prend fin|se termine|c.est fini|dernier chapitre)\b'),
+      ('evenement de creation',27,r'\b(crossover|nouvelle serie|adaptation annoncee|acquisition)\b'),
+      ('actualite structurelle',32,r'\b(record|fermeture|fusion|rachat|deces|disparition|loi|reforme)\b'),
+      ('selection nationale',24,r'\b(selection finale|finalistes?)\b'),
+      ('institution culturelle',18,r'\b(exposition|retrospective|entre au musee|festival|patrimoine)\b'),
+      ('annonce concrete',12,r'\b(annonce|devoile|revele|lance|publiera|ouvre|ouverture)\b')]
+    for label,points,pattern in rules:
+        if re.search(pattern,t):reasons[label]=points
+    if item.get('official'):reasons['source primaire']=6
+    if item.get('corroboration_verified'):reasons['confirmation independante']=9
+    if re.search(r'\b\d+\b',b):reasons['detail concret']=3
+    if re.search(r'\b(extrait|premieres planches|couverture|visuel|teaser)\b',t) and not re.search(r'\b(crossover|nouvelle serie)\b',t):reasons['simple promotion']=-20
+    if re.search(r'\b(edition collector|reimpression|reedition|nouveau tome)\b',t):reasons['sortie ordinaire']=-12
+    # Une annonce ne cumule pas artificiellement plusieurs catégories majeures.
+    base=max((v for k,v in reasons.items() if v>=12),default=0)
+    return base+sum(v for k,v in reasons.items() if v<12),reasons
+
+def keywords(s):
+    return set(re.findall(r'[a-z0-9]{4,}',normal(s)))-set('cette avec pour dans plus ainsi comme nous vous leur leurs sont sera cette celui celles bande dessinee manga comics roman graphique annonce nouveau nouvelle'.split())
+
+def compose_brief(title,description,paragraphs):
+    """Réécriture prudente et gratuite, fondée sur les phrases de la source.
+    Réordonner les détails et supprimer le discours promotionnel, sans inventer
+    de verbes, dates, noms ou relations. Retourner aussi la preuve textuelle."""
+    pool=[]
+    for block in [description,*paragraphs[:10]]:
+        block=' '.join(str(block or '').split())
+        if re.search(r'cookie|newsletter|abonnez|javascript|cliquez|notre site|lire la suite',normal(block)):continue
+        for raw in re.split(r'(?<=[.!?])\s+',block):
+            sentence=raw.strip()
+            if sentence and sentence[-1] not in '.!?…' and 55<=len(sentence)<=220:sentence+='.'
+            if not 55<=len(sentence)<=230 or not 9<=len(sentence.split())<=38:continue
+            if sentence[-1]!='.' or sentence.endswith('...') or sentence==title:continue
+            if re.match(r'^(il|elle|ils|elles|ce dernier|cette derniere|celui-ci|celle-ci|en effet|par ailleurs|pour rappel)\b',normal(sentence)):continue
+            if not re.search(r'\b(a|ont|est|sont|sera|seront|ouvre|annonce|devoile|remporte|publie|parait|sort|termine|acheve|reunit|presente|accueille|se tiendra|figurent|compte|succede|devient|distingu\w*|reten\w*)\b',normal(sentence)):continue
+            if re.search(r'\b(incroyable|incontournable|ne manquez pas|decouvrez|on vous|nous vous|immanquable)\b',normal(sentence)):continue
+            overlap=len(keywords(title)&keywords(sentence))
+            if not overlap:continue
+            detail=len(keywords(sentence)-keywords(title))
+            rank=3*min(overlap,5)+min(detail,12)+3*bool(re.search(r'\d',sentence))-abs(len(sentence)-140)/50
+            pool.append((rank,sentence,raw))
+    if not pool:return None
+    _,sentence,raw=max(pool,key=lambda x:x[0])
+    # Suppression de connecteurs introductifs purement discursifs.
+    cleaned=re.sub(r'^(?:Ainsi|En effet|À noter que|Pour rappel),?\s+','',sentence,flags=re.I)
+    cleaned=cleaned[0].upper()+cleaned[1:]
+    return {'text':cleaned,'evidence':raw,'method':'extraction factuelle hiérarchisée'}

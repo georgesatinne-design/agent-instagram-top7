@@ -11,7 +11,7 @@ from urllib.parse import urlparse,urljoin,urldefrag
 from pathlib import Path
 import requests
 from bs4 import BeautifulSoup
-from .editorial import important,score,brief
+from .editorial import important,score,brief,editorial_score,compose_brief
 
 ROOT=Path(__file__).resolve().parent
 SOURCES={
@@ -124,22 +124,23 @@ def article(html,url,fallback_date=None):
     if not important(title):return None
     description=clean(meta('og:description') or meta('description'))
     paragraphs=[p.get_text(' ',strip=True) for p in soup.select('article p, main p')]
-    body=brief(title,description,paragraphs)
-    if not body:return None
+    rédaction=compose_brief(title,description,paragraphs)
+    if not rédaction:return None
+    body=rédaction['text']
     if len(title)>85:
         short=re.split(r'\s+[–—|]\s+',title)[0]
         if len(short)<=85 and important(short):title=short
         else:return None
-    return dict(title=title,body=body,theme=kind,source=SOURCES[host][0],url=url,date=day.isoformat(),official=SOURCES[host][1],quote=True)
+    return dict(title=title,body=body,theme=kind,source=SOURCES[host][0],url=url,date=day.isoformat(),official=SOURCES[host][1],quote=True,redaction=rédaction)
 
 def select(items,day,used=(),seed_compat=False):
     chosen=[];counts={};themes={};seen=set(used)
     def words(s):return set(re.findall(r'[a-z0-9]{4,}',fold(s)))-{'dans','pour','avec','bande','dessinee','manga','comics','nouvelle','prix','edition','2026','2027'}
-    def rank(x):return (-score(x),-dt.date.fromisoformat(x['date']).toordinal(),not x.get('official',False),x['url'])
+    def rank(x):return (-editorial_score(x)[0],-dt.date.fromisoformat(x['date']).toordinal(),not x.get('official',False),x['url'])
     # Diversité des sources d'abord, puis la priorité éditoriale existante.
     remaining=sorted(items,key=rank)
     while remaining:
-        x=min(remaining,key=lambda item:(-score(item),counts.get(item['source'],0),themes.get(item['theme'],0),rank(item)))
+        x=min(remaining,key=lambda item:(-editorial_score(item)[0]+5*themes.get(item['theme'],0)+3*counts.get(item['source'],0),rank(item)))
         remaining.remove(x)
         if not allowed(x['url']) or x['url'] in seen or not broad_interest(x['title']) or not important(x['title']):continue
         age=(day-dt.date.fromisoformat(x['date'])).days
@@ -148,7 +149,7 @@ def select(items,day,used=(),seed_compat=False):
         if counts.get(x['source'],0)>=2 or themes.get(x['theme'],0)>=2:continue
         w=words(x['title'])
         if any(len(w&words(y['title']))>=2 and len(w&words(y['title']))/max(1,min(len(w),len(words(y['title']))))>=0.65 for y in chosen):continue
-        chosen.append(x);seen.add(x['url']);counts[x['source']]=counts.get(x['source'],0)+1;themes[x['theme']]=themes.get(x['theme'],0)+1
+        chosen.append({**x,'importance':editorial_score(x)[0],'criteres_importance':editorial_score(x)[1]});seen.add(x['url']);counts[x['source']]=counts.get(x['source'],0)+1;themes[x['theme']]=themes.get(x['theme'],0)+1
         if len(chosen)==5:break
     if len(chosen)!=5 or len(counts)<3:raise RuntimeError('Moins de cinq sujets fiables et diversifiés : aucune actualité inventée')
     return chosen

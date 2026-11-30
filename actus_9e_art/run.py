@@ -89,6 +89,7 @@ def prepare(repo,*,now=None,buffer=None):
     plan['design_version']=DESIGN_VERSION
     plan['preuves_images']=proofs
     plan['sujets']=items
+    plan['editorial_version']='ACTUS_EDITORIAL_V2'
     if revising:plan['previous']={k:old[k] for k in ('id_buffer','text','due')}
     write(OUT/'plan.json',plan)
 def send(*,buffer=None,now=None):

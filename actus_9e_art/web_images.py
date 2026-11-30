@@ -51,12 +51,12 @@ def phrase(s):
 def confirms(text,anchor):
     return ' '+phrase(anchor)+' ' in ' '+phrase(text)+' '
 
-def web_candidates(item,session,queries):
+def web_candidates(item,session,queries,*,query_suffix=None):
     # Les titres/œuvres précis sont les clés, jamais la catégorie seule.
     anchors=list(dict.fromkeys(item.get('image_anchors',[])+queries))[:15]
     pages=[(u,'') for u in item.get('image_sources',[])]
     for anchor in anchors[:5]:
-        pages.extend(search_pages(session,'"'+anchor+'" '+('manga couverture éditeur' if item.get('theme')=='MANGA' else 'bande dessinée illustration')))
+        pages.extend(search_pages(session,'"'+anchor+'" '+(query_suffix or ('manga couverture éditeur' if item.get('theme')=='MANGA' else 'bande dessinée illustration'))))
     seen=set()
     for url,result_title in pages[:30]:
         if url in seen or url==item['url']:continue

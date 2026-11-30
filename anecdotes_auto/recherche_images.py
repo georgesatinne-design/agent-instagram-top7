@@ -434,6 +434,23 @@ def discover(fact,*,session=None,cache=None,existing_proofs=(),min_required=3,bu
                 except (PhotosIndisponibles,requests.RequestException,OSError,ValueError,KeyError) as exc:
                     logs.append(f'{provider} p{page}: {type(exc).__name__} {str(exc)[:65]}')
             if ok:break
+        if not ok and budget>0:
+            budget-=1
+            from illyadera_image_search import anecdote_web_candidates
+            from actus_9e_art.illustrations import download
+            from actus_9e_art.web_images import public_url
+            for record in anecdote_web_candidates(fact,(page,role,query,must,secondary),session):
+                if not public_url(record['image_url']):continue
+                try:
+                    dest=cache/(hashlib.sha256(record['image_url'].encode()).hexdigest()[:24]+'.jpg')
+                    download(session,record,dest)
+                    fingerprint=_phash(dest);origin=record['notice']
+                    if origin in origins or any((fingerprint^h).bit_count()<=6 for h in hashes):continue
+                    proof={**record,'titre_commons':record['titre'],'url_commons':origin,'auteur':record['credit'],
+                           'page':page,'role':role,'pertinence':'Deux ancres narratives confirmées sur la page source',
+                           'epoque':'non attestée','famille_source':origin,'fact_id':fact['id'],'illustration_IA':False}
+                    selected.append(dest);proofs.append(proof);hashes.append(fingerprint);origins.add(origin);ok=True;break
+                except (requests.RequestException,OSError,ValueError,KeyError):continue
         if not ok:logs.append(f'p{page}: image pertinente introuvable')
     if len(selected)<min_required or 1 not in [p['page'] for p in proofs]:
         raise PhotosIndisponibles(f'Photothèque multi-sources insuffisante pour {fact["id"]}: '

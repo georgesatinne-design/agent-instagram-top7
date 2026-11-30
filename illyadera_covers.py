@@ -267,6 +267,9 @@ def _candidates(book,get,diagnostics=None):
                                {'ean':ean,'reference':product_title,'page':page_url})
         except (requests.RequestException,ValueError,TypeError,KeyError):
             pass
+    if ean:
+        from illyadera_image_search import cover_web_candidates
+        yield from cover_web_candidates(book,get)
     if not ean:
         # Uniquement à défaut d'ISBN : titre ET tome cohérents ; pas de recherche images floue.
         try:
