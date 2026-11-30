@@ -37,6 +37,8 @@ def cover_frame(art,hook,genre):
     from reel_studio import W,H,NIGHT,YELLOW,CREAM,face,wrap
     # Tous les éléments importants restent dans la zone centrale carrée
     # et a fortiori dans un recadrage 3:4 de la grille.
+    import re
+    hook=re.sub(r'\s+([?!:;])',r'\1',hook)
     im=Image.new('RGB',(W,H),NIGHT);d=ImageDraw.Draw(im)
     photo=ImageOps.contain(art,(600,365),Image.Resampling.LANCZOS)
     x=(W-photo.width)//2;y=285+(365-photo.height)//2

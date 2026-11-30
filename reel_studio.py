@@ -8,7 +8,7 @@ from PIL import Image,ImageDraw,ImageOps,ImageFont
 from functools import lru_cache
 
 FPS=30
-STUDIO_VERSION='STUDIO_MOTION_V9'
+STUDIO_VERSION='STUDIO_MOTION_V9_1'
 W,H=720,1280
 NIGHT='#30143F';YELLOW='#FFDE32';CREAM='#FFF8EE'
 # Extraction de la région photographique seule sur une page déjà validée.
@@ -227,7 +227,8 @@ def render_video(files,fact,dest,*,root,lines,voice,synthesize,run,inspect,profi
             with wave.open(str(pcm),'rb') as f:seconds=f.getnframes()/f.getframerate()
             b['frames']=max(30,math.ceil((seconds+(.08 if profile=='B' else .14))*FPS));wavs.append(pcm)
             b['voice_seconds']=round(seconds,3)
-            b['word_times']=aligner.timings(pcm,b['text'],seconds)
+        from reels_illyadera import spoken
+        aligner.full_timings(wavs,beats,tmp/'voice_alignment.wav',FPS,spoken)
         from reel_video_archives import find as find_clips
         from reel_director import direct
         clips=find_clips(fact,tmp)
@@ -291,5 +292,9 @@ def render_video(files,fact,dest,*,root,lines,voice,synthesize,run,inspect,profi
                   'video_archives':[c['proof'] for k,c in clips.items() if any(p.get('clip')==k for b in beats for p in b['visual_plan'])],
                   'direction':'decoupage par scene, duree, dates et types de plans',
                   'transitions':list(dict.fromkeys(b['transition'] for b in beats))}
+        from reel_review import verify_timeline,contact_sheet
+        timeline['review']=verify_timeline(timeline)
+        contact_sheet(dest,timeline,dest.parent/'review.jpg')
+        timeline['review']['contact_sheet_sha256']=hashlib.sha256((dest.parent/'review.jpg').read_bytes()).hexdigest()
         (dest.parent/'montage.json').write_text(json.dumps(timeline,ensure_ascii=False,indent=2),encoding='utf8')
     return seconds

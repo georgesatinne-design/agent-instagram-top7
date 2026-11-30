@@ -16,7 +16,7 @@ def select_profile(day,root):
         p=json.loads((Path(root)/'marketing_state'/'strategie.json').read_text(encoding='utf8'))
         age=(day-dt.date.fromisoformat(p['date'])).days
         r=p.get('experience_reels',{})
-        if 0<=age<=14 and r.get('version')=='V9' and r.get('etat')=='SIGNAL_CONFIRME' and r.get('choix') in ('A','B'):
+        if 0<=age<=14 and r.get('version')=='V9_1' and r.get('etat')=='SIGNAL_CONFIRME' and r.get('choix') in ('A','B'):
             # Une semaine sur quatre reste une exploration; le signal n'est pas causal.
             return assignment(day) if ((day-START).days//7)%4==3 else r['choix']
     except (OSError,ValueError,TypeError,KeyError):pass
@@ -27,10 +27,10 @@ def sample(posts,root,now,previous=()):
     for path in (Path(root)/'reels_state').glob('*.json'):
         try:
             r=json.loads(path.read_text(encoding='utf8'))
-            if r.get('etat')=='PROGRAMME' and r.get('version')=='REEL_FR_MOTION_STUDIO_V9' and r.get('montage',{}).get('profile') in ('A','B'):
+            if r.get('etat')=='PROGRAMME' and r.get('version')=='REEL_FR_MOTION_STUDIO_V9_1' and r.get('montage',{}).get('profile') in ('A','B'):
                 received[r['id_buffer']]=r
         except (OSError,ValueError,KeyError,TypeError):continue
-    rows={r['edition']:r for r in previous if isinstance(r,dict) and r.get('edition') and r.get('profile') in ('A','B') and r.get('version')=='V9'}
+    rows={r['edition']:r for r in previous if isinstance(r,dict) and r.get('edition') and r.get('profile') in ('A','B') and r.get('version')=='V9_1'}
     for post in posts:
         r=received.get(post.get('id'))
         if not r or classify(post)!='REEL':continue
@@ -42,7 +42,7 @@ def sample(posts,root,now,previous=()):
             if not 7<=age<=14:continue
             m=metrics(post);reach=m.get('reach',0)
             if reach<=0 or 'share' not in m:continue
-            row={'version':'V9','edition':r['date'],'profile':r['montage']['profile'],'age_jours':round(age,2),'partages_par_portee':m['share']/reach}
+            row={'version':'V9_1','edition':r['date'],'profile':r['montage']['profile'],'age_jours':round(age,2),'partages_par_portee':m['share']/reach}
             from reel_retention import watch_seconds
             watch=watch_seconds(post)
             if watch is not None and float(r.get('duration',0))>0:row['visionnage_normalise']=watch/float(r['duration'])
@@ -53,7 +53,7 @@ def sample(posts,root,now,previous=()):
 def evaluate(rows):
     arms={a:[r for r in rows if r.get('profile')==a] for a in ('A','B')}
     n={a:len(v) for a,v in arms.items()}
-    result={'version':'V9','etat':'COLLECTE','choix':None,'effectifs':n,'fenetre_jours':[7,14],'indicateur':'partages_par_portee','observations':rows,'limite':'Comparaison observationnelle, pas de causalité démontrée.'}
+    result={'version':'V9_1','etat':'COLLECTE','choix':None,'effectifs':n,'fenetre_jours':[7,14],'indicateur':'partages_par_portee','observations':rows,'limite':'Comparaison observationnelle, pas de causalité démontrée.'}
     if min(n.values())<MIN_ARM:return result
     med={a:statistics.median(r['partages_par_portee'] for r in v) for a,v in arms.items()}
     result['medianes']=med
