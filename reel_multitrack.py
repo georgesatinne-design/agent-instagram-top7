@@ -104,7 +104,8 @@ def draw(m,timeline,t,archive,preview=False,clean=False):
     else:
         place(im,art,(12,260,1030,850 if mode!='end' else 745),angle)
         if mode=='end':label(im,c.get('label',''),1045,53,max_lines=1)
-    if c['beat']=='hook' and t<1.1:label(im,'ANECDOTE BD',290,42,max_lines=1)
+    if c['beat']=='hook' and t<1.1:
+        label(im,c.get('label','ANECDOTE BD'),295,48,max_lines=1)
     if not clean:
         sub=next((x['text'] for x in reversed(timeline['captions']) if x['start']<=t<x['end']),'')
         if sub:label(im,sub,1140,58,color='white',caption=True,width=760)

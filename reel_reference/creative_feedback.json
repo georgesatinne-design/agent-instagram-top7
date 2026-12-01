@@ -23,5 +23,11 @@
     "L'archive, la voix et le montage doivent raconter une découverte commune.",
     "Écoute et visionnage réels requis avant validation artistique."
   ],
-  "publication_allowed": false
+  "publication_allowed": false,
+  "latest_review": {
+    "date": "2026-12-01",
+    "render": "multipiste_v2",
+    "owner_feedback": "Le reste s'est amélioré, mais le rendu est toujours trop PowerPoint et la narration manque de force et de pouvoir de rétention.",
+    "action": "Nouvelle intrigue de démonstration; aucune validation artistique."
+  }
 }

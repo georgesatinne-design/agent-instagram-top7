@@ -1,0 +1,33 @@
+name: Reels - nouveau récit curiosité et montage, laboratoire
+on:
+  push:
+    branches: ['illyadera/reels-manuel-integral-20261201']
+    paths: ['.github/workflows/reel_curiosite.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    if: github.ref == 'refs/heads/illyadera/reels-manuel-integral-20261201'
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core sox
+          python -m pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -r requirements.txt soundfile faster-whisper qwen-tts
+      - run: python -m unittest discover -s tests -p test_reel_curiosity_contract.py -v
+      - run: python -m reel_directed_demo --manifest reel_storyboards/verbeek_curiosite.json --out /tmp/illyadera-curiosite --voice
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: verbeek-curiosite-nouveau-recit
+          path: /tmp/illyadera-curiosite/
+          retention-days: 7

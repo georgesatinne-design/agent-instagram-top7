@@ -32,6 +32,9 @@ def validate(m):
     if m.get('film_version'):
         from reel_film_grammar import validate_film
         validate_film(m)
+    if m.get('narrative_version'):
+        from reel_curiosity_contract import review
+        review(m)
     return m
 
 def crop(im,box):
@@ -174,6 +177,8 @@ def audition(m,out):
     directions=[
         ('complice','Voix française native, adulte, conversation complice entre amis. Regardez le dessin avec une curiosité réelle. Première phrase très brève, pause juste avant la découverte, étonnement souriant sur un chiot. Ensuite explique simplement, accélère légèrement le geste, laisse respirer la comparaison, chute courte avec admiration. Pas de voix publicitaire, pas de récitation, pas de monotonie. Ne prononce aucun commentaire, seulement le texte.'),
         ('documentaire','Narrateur français natif, naturel, chaleureux et passionné par le dessin. Ouverture vive et précise. Mets un contraste audible entre vieux monsieur et chiot, puis une pause courte. Contexte fluide, surprise et émerveillement sans jouer la comédie. Termine avec une cadence descendante et une conclusion nette. Uniquement les mots fournis.')]
+    if m.get('narrative_version'):
+        directions=[('complice','Français natif, conversation vivante, comme un ami montrant une illusion sur son téléphone. Question brève, vraie curiosité, petite respiration avant le geste. Sourire audible sur Le voilà. Relance étonnée sur toute la page, explication légère et fluide, pause pour regarder le panier, chute courte et admirative. Pas de récitation, de ton publicitaire ou de surjeu. Dis uniquement le texte.'),('documentaire','Narration française naturelle, énergique mais posée, une énigme visuelle. Distingue question, réponse, relance et découverte par les intentions et les silences. Prononce Gustave Verbeek avec soin. Termine avec une cadence nette. Uniquement le texte fourni.')]
     rows=[];accepted=[]
     for idx,(name,direction) in enumerate(directions):
         torch.manual_seed(73+idx*86)
@@ -221,6 +226,9 @@ def main():
     need(candidates,'Aucune prise admissible : essai incomplet')
     for target,audit,shots in candidates:
         folder=target.parent
+        if m.get('narrative_version'):
+            from reel_curiosity_contract import review
+            (folder/'curiosity_review.json').write_text(json.dumps(review(m,shots),ensure_ascii=False,indent=2))
         from reel_manual_audio import mix
         # The rotation is the sound cue, not a gratuitous sound on every cut.
         for s in shots:
