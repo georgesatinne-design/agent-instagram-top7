@@ -2,7 +2,7 @@
 Les intentions du parolier et les annotations documentaires sont des entrées,
 non des mots-clés qui déclenchent un changement arbitraire de page."""
 from difflib import SequenceMatcher
-from reel_sync_story import tokens
+from reel_voice_language import tokens
 import math
 TEMPLATES={'hook':('hero','archive','type'),'context':('archive','type'),'introduction':('pair','hero','archive','type'),'conflict':('pair','archive','type'),'action':('pair','archive','type'),'reaction':('pair','hero','archive','type'),'reveal':('pair','hero','archive','type'),'twist':('pair','hero','archive','type'),'payoff':('relationship','pair','hero','archive','type')}
 CAPTION_MAX=7
@@ -29,7 +29,7 @@ def align(beats,heard,duration,tempo=1):
         row={**beats[i],'start':0. if i==0 else anchor[1],'captions':[]}
         if 'action_word' in row:
             key=tokens(row['action_word'])
-            hits=[found[j][1] for j in range(lo,hi) if expected[j] in key and j in found]
+            hits=[found[j][1] for j in range(lo,hi-len(key)+1) if expected[j:j+len(key)]==key and all(k in found for k in range(j,j+len(key)))]
             if not hits:raise ValueError('Action sans ancre acoustique')
             row['action_at']=hits[0]
         row['events']=[]
@@ -56,6 +56,9 @@ def align(beats,heard,duration,tempo=1):
             options=[]
             match=next((found[k] for k in range(offsets[j],min(offsets[j]+2,hi)) if k in found),None)
             if match is None and j!=0:continue
+            # A recognized year can expand to several tokens sharing one timestamp.
+            # Never split such a single acoustic unit across caption starts.
+            if j and match and offsets[j]-1 in found and match[1]<=found[offsets[j]-1][1]:continue
             for z in range(j+1,min(len(words),j+CAPTION_MAX)+1):
                 if z not in memo or not fits(words[j:z]):continue
                 length=z-j;cost=1+abs(length-4)*.20+(1.6 if length<3 else 0)

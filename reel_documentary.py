@@ -184,6 +184,7 @@ def encode(shots,images,hook,mixed,target,duration,*,clean=False):
 def main(manifest_path,out):
     out.mkdir(parents=True,exist_ok=True)
     m=validate_direction(json.loads(manifest_path.read_text()))
+    (out/'manifest_used.json').write_text(json.dumps(m,ensure_ascii=False,indent=2),encoding='utf8')
     from reel_editorial_decisions import write_report
     write_report(m,out)
     assets,images=assets_for(m)  # Verify originals before synthesis.
@@ -209,6 +210,7 @@ def main(manifest_path,out):
     mixed,sound=mix(voice,shots,out)
     from shutil import copy2
     copy2(voice,out/'voice_original.wav')
+    (out/'voice_audit.json').write_text(json.dumps(audit,ensure_ascii=False,indent=2),encoding='utf8')
     # Measure every discrete caption state and the active annotation.
     from reel_visual_geometry import summarize
     geometry=[]
@@ -243,7 +245,7 @@ def main(manifest_path,out):
     grid=Image.new('RGB',(270*3,480*math.ceil(len(thumbs)/3)),p.INK)
     for i,im in enumerate(thumbs):grid.paste(im,((i%3)*270,(i//3)*480))
     grid.save(out/'review.jpg',quality=90)
-    trace(out,'rendered',['production_dossier.json','captions.srt','description.txt','direction.json','cover.jpg','validation_manual.json','reel.mp4','mobile.mp4','first_frame.jpg','review.jpg','attention_target.json','attention_measured.json','master_without_captions.mp4','voice_original.wav','mix.wav','sfx.wav','last_frame.jpg','export_contract.json','storyboard_preview.jpg','editorial_self_review.json','hook_candidates.json','hook_contact_sheet.jpg','visual_geometry_target.json','visual_geometry_measured.json'])
+    trace(out,'rendered',['production_dossier.json','captions.srt','description.txt','direction.json','cover.jpg','validation_manual.json','reel.mp4','mobile.mp4','first_frame.jpg','review.jpg','attention_target.json','attention_measured.json','master_without_captions.mp4','voice_original.wav','mix.wav','sfx.wav','last_frame.jpg','export_contract.json','storyboard_preview.jpg','editorial_self_review.json','hook_candidates.json','hook_contact_sheet.jpg','visual_geometry_target.json','visual_geometry_measured.json','manifest_used.json','voice_audit.json'])
     (out/'preview_status.json').write_text(json.dumps({'phase':'RENDU_TECHNIQUE','publication_allowed':False,'voice_measured':True,'human_review':False},indent=2))
     print('DOCUMENTARY_REEL',duration,coverage,technical,motion,sound['encoded_master'])
 if __name__=='__main__':
