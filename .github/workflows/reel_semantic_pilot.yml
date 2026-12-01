@@ -33,5 +33,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: manual-9e-art-v6
+          name: manual-9e-art-v6-1
           path: /tmp/semantic/

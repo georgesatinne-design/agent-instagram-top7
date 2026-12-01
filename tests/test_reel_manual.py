@@ -32,3 +32,14 @@ class ManualTest(unittest.TestCase):
         p=policy()
         self.assertEqual(len(p['qa']['technical']),20)
         self.assertEqual(len(p['qa']['strategic']),27)
+
+    def test_caption_partition_long_ending(self):
+        from reel_semantic_planner import align
+        text='Voilà le triangle amoureux imaginé par Herriman : un amour impossible, un policier protecteur... et une brique.'
+        words=text.split()
+        heard=[{'word':w,'start':i*.3,'end':i*.3+.25} for i,w in enumerate(words)]
+        rows,_=align([{'text':text}],heard,len(words)*.3)
+        captions=rows[0]['captions']
+        self.assertEqual(' '.join(c['text'] for c in captions),text)
+        d=ImageDraw.Draw(Image.new('RGB',(1080,1920)))
+        for c in captions:text_layout(d,c['text'],755,58,50,2)

@@ -40,23 +40,30 @@ def align(beats,heard,duration,tempo=1):
             if hit is None:raise ValueError('Événement visuel sans ancre: '+ev['word'])
             row['events'].append({**ev,'at':hit})
         row['events'].sort(key=lambda ev:ev['at'])
-        # Les sous-titres ne commandent pas les coupes de caméra.
-        words=row['text'].split();offset=lo
-        group=[]
-        for word in words:
-            group.append(word)
-            if len(group)>=5 and len(tokens(' '.join(group)))>0:
-                if len(words)-sum(len(c['text'].split()) for c in row['captions'])-len(group)<=2 and len(group)<7:continue
-                match=next((found[j] for j in range(offset,min(offset+2,hi)) if j in found),None)
-                if match is None:raise ValueError('Sous-titre sans ancre')
-                row['captions'].append({'start':max(row['start'],match[1]),'text':' '.join(group)})
-                offset+=len(tokens(' '.join(group)));group=[]
-        if group:
-            match=next((found[j] for j in range(offset,min(offset+2,hi)) if j in found),None)
-            if match is None:
-                if not row['captions']:raise ValueError('Sous-titre sans ancre')
-                row['captions'][-1]['text']+=' '+' '.join(group)
-            else:row['captions'].append({'start':max(row['start'],match[1]),'text':' '.join(group)})
+        # Partition des mots sur la largeur réelle, sans fusion aveugle en fin de phrase.
+        from PIL import Image,ImageDraw
+        from reel_motion_continuous import text_layout
+        d=ImageDraw.Draw(Image.new('RGB',(1080,1920)))
+        words=row['text'].split()
+        offsets=[lo]
+        for word in words:offsets.append(offsets[-1]+len(tokens(word)))
+        def fits(part):
+            try:text_layout(d,' '.join(part),755,58,50,2);return True
+            except ValueError:return False
+        # Dynamic programming: keep groups of 3-5 words when possible, never exceed 7.
+        memo={len(words):(0,[])}
+        for j in range(len(words)-1,-1,-1):
+            options=[]
+            match=next((found[k] for k in range(offsets[j],min(offsets[j]+2,hi)) if k in found),None)
+            if match is None and j!=0:continue
+            for z in range(j+1,min(len(words),j+CAPTION_MAX)+1):
+                if z not in memo or not fits(words[j:z]):continue
+                length=z-j;cost=1+abs(length-4)*.20+(1.6 if length<3 else 0)
+                if z<len(words) and words[z-1].endswith((',',':',';','!','?','.')):cost-=.25
+                options.append((cost+memo[z][0],[{'start':row['start'] if j==0 else max(row['start'],match[1]),'text':' '.join(words[j:z])}]+memo[z][1]))
+            if options:memo[j]=min(options,key=lambda x:x[0])
+        if 0 not in memo:raise ValueError('Sous-titres impossibles à aligner sans réduire la lisibilité')
+        row['captions']=memo[0][1]
         if row['captions']:row['captions'][0]['start']=row['start']
         result.append(row)
     for i,b in enumerate(result):
@@ -127,6 +134,7 @@ def verify(shots,assets):
             if e['mode']=='focus' and e.get('subject') not in s['subjects']:raise ValueError('Focus hors sujet')
             if e['mode'].startswith('archive_') and s['template']!='archive':raise ValueError('Détail sans archive')
             if e['mode']=='edge' and not {e.get('actor'),e.get('target')}<=set(s['subjects']):raise ValueError('Relation hors sujet')
-        for c in s['captions']:
+        for j,c in enumerate(s['captions']):
             if not s['start']<=c['start']<s['end']:raise ValueError('Sous-titre hors séquence')
+            if j and c['start']<=s['captions'][j-1]['start']:raise ValueError('Sous-titre sans durée')
     return {'status':'PASS','shots':len(shots),'cuts':sum(s['transition']=='cut' for s in shots),'fallbacks':sum(s['template']=='type' for s in shots)}

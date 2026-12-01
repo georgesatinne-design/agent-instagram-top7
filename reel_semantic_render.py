@@ -49,6 +49,12 @@ def main(casting,out,manifest_path):
     mixed,sound=mix(audio,shots,out)
     cover(shots[0],images,meta,hook,manifest['editorial']['cover_title']).save(out/'cover.jpg',quality=94)
     (out/'storyboard.json').write_text(json.dumps({'coverage':coverage,'quality':review,'shots':shots,'assets':assets,'voice_sha256':hashlib.sha256(audio.read_bytes()).hexdigest(),'publication':False},ensure_ascii=False,indent=2))
+    # Preflight all discrete states plus animation endpoints, before encoding.
+    for s in shots:
+        marks={s['start'],max(s['start'],s['end']-1/p.FPS)}
+        for at in [c['start'] for c in s['captions']]+[e['at'] for e in s.get('events',[])]+([s['action_at']] if 'action_at' in s else []):
+            marks.update(min(s['end']-1/p.FPS,max(s['start'],at+d)) for d in (0,.12,.36))
+        for sec in sorted(marks):draw(s,sec,images,meta,hook,s['stage_start'])
     n=math.ceil(duration*p.FPS);target=out/'reel.mp4'
     proc=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{p.W}x{p.H}','-r',str(p.FPS),'-i','pipe:0','-i',str(mixed),'-c:v','libx264','-preset','veryfast','-crf','17','-maxrate','18M','-bufsize','36M','-profile:v','high','-threads','2','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','aac','-ar','48000','-ac','2','-b:a','256k','-movflags','+faststart',str(target)],stdin=subprocess.PIPE)
     try:
