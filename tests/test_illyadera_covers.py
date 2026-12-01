@@ -26,12 +26,14 @@ class CoverTests(unittest.TestCase):
  def test_reject_unexpected_host(self):
   self.assertFalse(c._safe('https://attacker.invalid/cover.jpg'))
   self.assertFalse(c._safe('http://covers.openlibrary.org/cover.jpg'))
+ @patch.dict('os.environ',{'ILLYADERA_ISBN_DYNAMIC':'0'})
  def test_fallback_openlibrary_exact_isbn(self):
   book={'rang':1,'titre':'Blue Lock T35','ean':'9782344071120'}
   def get(url,**kwargs):
    if url=='https://openlibrary.org/isbn/9782344071120.json':return FakeResponse(url,mime='application/json',data={'title':'Blue Lock tome 35','isbn_13':['9782344071120']})
    if 'openlibrary.org' in url:return FakeResponse(url,jpg())
    raise RuntimeError('Should not need other suppliers')
+  # Isolate the historical fallback chain; the dynamic catalogues have dedicated tests.
   # _candidates generator is lazy, so first successful cover doesn't call Google.
   mod=types.ModuleType('sources');covers=types.ModuleType('sources.couvertures')
   covers.cover_path=lambda d,t:Path(d)/(hashlib.sha256(t.encode()).hexdigest()[:20]+'.png')
@@ -42,6 +44,7 @@ class CoverTests(unittest.TestCase):
    self.assertTrue(Path(result['chemin']).is_file())
    second=c.resolve_cover(book,td,get=lambda **kwargs:(_ for _ in ()).throw(RuntimeError('cache expected')))
    self.assertTrue(second['ok'])
+ @patch.dict('os.environ',{'ILLYADERA_ISBN_DYNAMIC':'0'})
  def test_fallback_google_does_not_accept_wrong_tome(self):
   book={'rang':1,'titre':'Blue Lock T35','ean':'9782344071120'}
   def get(url,**kwargs):
