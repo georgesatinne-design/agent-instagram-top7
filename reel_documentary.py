@@ -71,13 +71,16 @@ def draw(s,sec,images,hook,cover=False):
         # Real duo first, then the interpretive graphic. No counterfeit dialogue.
         d.rectangle((0,0,1080,1920),fill=p.CREAM)
         panel(im,piece,(0,420,1080,380),False)
-        txt(im,"BRIQUES ET AMOUR",335,76,p.INK)
-        # One graphic composition contrasting the hostile object with affection.
-        p.brick_symbol(im,280,900,1.3)
-        d.text((485,900),'≠',font=p.font(80),fill=p.INK,anchor='mm')
-        d.ellipse((605,840,705,940),fill='#A62E58');d.ellipse((685,840,785,940),fill='#A62E58')
-        d.polygon(((605,895),(785,895),(695,1005)),fill='#A62E58')
-        txt(im,"LE PARADOXE",1035,46,p.INK)
+        txt(im,v['headline'],335,76,p.INK)
+        # Any interpretive pictogram must be explicitly specified for this subject.
+        if v.get('symbolic_contrast')=='brick_heart':
+            p.brick_symbol(im,280,900,1.3)
+            d.text((485,900),'≠',font=p.font(80),fill=p.INK,anchor='mm')
+            d.ellipse((605,840,705,940),fill='#A62E58');d.ellipse((685,840,785,940),fill='#A62E58')
+            d.polygon(((605,895),(785,895),(695,1005)),fill='#A62E58')
+            txt(im,"LE PARADOXE",1035,46,p.INK)
+        elif v.get('translation'):
+            txt(im,v['translation'],1035,46,p.INK)
     elif mode=='document':
         # Wide view for orientation; no manufactured newspaper or source.
         d.rectangle((0,0,1080,1920),fill=p.CREAM)
@@ -88,7 +91,7 @@ def draw(s,sec,images,hook,cover=False):
         d.rectangle((0,0,1080,1920),fill=p.YELLOW)
         rect=panel(im,piece,(0,420,1080,650),False)
         txt(im,v['headline'],335,105,p.INK)
-        if s.get('action_at') is not None and sec>=s['action_at']:
+        if v.get('highlight') and s.get('action_at') is not None and sec>=s['action_at']:
             overlay(im,rect,v['highlight'],p.smooth((sec-s['action_at'])/.24))
     elif mode=='translation':
         # Subtitle and translation separated: translation is editorial, not a modified speech bubble.
@@ -102,13 +105,13 @@ def draw(s,sec,images,hook,cover=False):
         # Last panel arrives when the speaker invites the viewer to look; then stable.
         rect=panel(im,piece,(0,410,1080,670),False)
         txt(im,v['headline'],335,65,p.INK)
-        if s.get('action_at') is not None and sec>=s['action_at']:
+        if v.get('highlight') and s.get('action_at') is not None and sec>=s['action_at']:
             overlay(im,rect,v['highlight'],p.smooth((sec-s['action_at'])/.25))
     elif mode=='ending':
         d.rectangle((0,0,1080,1920),fill=p.YELLOW)
         panel(im,piece,(100,430,800,575))
         txt(im,v['headline'],335,65,p.INK)
-        txt(im,"KRAZY KAT",1038,48,p.INK)
+        txt(im,hook['subject'].upper(),1038,48,p.INK)
     if not cover:
         c=next((x['text'] for x in reversed(s['captions']) if x['start']<=sec),'')
         cap(im,c)
@@ -118,16 +121,19 @@ def draw(s,sec,images,hook,cover=False):
 def main(manifest_path,out):
     out.mkdir(parents=True,exist_ok=True)
     m=validate_direction(json.loads(manifest_path.read_text()))
+    from reel_editorial_decisions import write_report
+    write_report(m,out)
+    assets,images=assets_for(m)  # Verify originals before synthesis.
     from reel_voice_native import prepare_voice
     voice,audit=prepare_voice(m,out,out)
     with wave.open(str(voice),'rb') as f:duration=f.getnframes()/f.getframerate()
     shots,coverage=align(m['beats'],audit['heard'],duration,1)
-    assets,images=assets_for(m)
+    write_report(m,out,shots)
     for s in shots:
         s.update(template=s['visual']['mode'],assets=[s['visual']['asset']],transition='cut',reason=s['justification'],events=s.get('events',[]))
     report=dossier(m,shots,assets,duration,audit,out)
     from reel_manual_trace import trace
-    trace(out,'brief',['production_dossier.json','captions.srt','description.txt'])
+    trace(out,'brief',['production_dossier.json','captions.srt','description.txt','attention_target.json','attention_measured.json'])
     # Detailed reproducible composition, not just a generic template name.
     (out/'direction.json').write_text(json.dumps({'manual_sections':[18,26,39,43,47,49,54,124,127,128,138,142,143,144,145],'shots':shots,'voice_sha256':hashlib.sha256(voice.read_bytes()).hexdigest(),'publication':False},ensure_ascii=False,indent=2))
     mixed,sound=mix(voice,shots,out)
@@ -167,7 +173,7 @@ def main(manifest_path,out):
     grid=Image.new('RGB',(270*3,480*math.ceil(len(thumbs)/3)),p.INK)
     for i,im in enumerate(thumbs):grid.paste(im,((i%3)*270,(i//3)*480))
     grid.save(out/'review.jpg',quality=90)
-    trace(out,'rendered',['production_dossier.json','captions.srt','description.txt','direction.json','cover.jpg','validation_manual.json','reel.mp4','mobile.mp4','first_frame.jpg','review.jpg'])
+    trace(out,'rendered',['production_dossier.json','captions.srt','description.txt','direction.json','cover.jpg','validation_manual.json','reel.mp4','mobile.mp4','first_frame.jpg','review.jpg','attention_target.json','attention_measured.json'])
     print('DOCUMENTARY_REEL',duration,coverage,technical,motion,sound['encoded_master'])
 if __name__=='__main__':
     a=argparse.ArgumentParser();a.add_argument('--manifest',type=Path,required=True);a.add_argument('--out',type=Path,required=True);x=a.parse_args();main(x.manifest,x.out)

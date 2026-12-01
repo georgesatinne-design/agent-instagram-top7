@@ -44,6 +44,8 @@ def trace(out, phase, artifacts=()):
     groups = {
         'production_dossier.json': (8,10,11,24,26,118,120,127,128),
         'direction.json': (24,39,43,47,49,54,138,142,143,144,145),
+        'attention_target.json': (1,2,3,4,5,120,126,127,129,131,132,134,136,138,139,140,141),
+        'attention_measured.json': (126,127,129,130,131,138,139,140,141),
         'captions.srt': (58,59,60,61),
         'validation_manual.json': (94,97),
         'cover.jpg': (98,),
