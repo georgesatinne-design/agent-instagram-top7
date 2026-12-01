@@ -268,7 +268,9 @@
           "mode": "wide",
           "purpose": "Révéler la planche complète.",
           "angle": 0,
-          "asset": "christmas1904"
+          "asset": "christmas1904",
+          "camera_from": "case",
+          "camera_seconds": 0.85
         },
         {
           "from": "reading_order",
@@ -380,7 +382,9 @@
           "mode": "row",
           "purpose": "Première rangée après rotation.",
           "angle": 180,
-          "asset": "christmas1904"
+          "asset": "christmas1904",
+          "camera_from": "page",
+          "camera_seconds": 0.65
         },
         {
           "from": "continuation",

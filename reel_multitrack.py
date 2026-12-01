@@ -74,16 +74,24 @@ def camera(c,t):
         return round(a['angle']+(z['angle']-a['angle'])*u,4)
     return c['angle']
 
+def camera_region(m,c,t):
+    target=m['regions'][c['region']]
+    if not c.get('camera_from'):return target
+    origin=m['regions'][c['camera_from']]
+    u=smooth((t-c['start'])/c['camera_seconds'])
+    return [a+(b-a)*u for a,b in zip(origin,target)]
+
 def frame_key(timeline,t):
     c=current(timeline,t)
     sub=next((x['text'] for x in reversed(timeline['captions']) if x['start']<=t<x['end']),'')
-    return (c['start'],camera(c,t),sub)
+    move=round(smooth((t-c['start'])/c['camera_seconds']),5) if c.get('camera_from') else None
+    return (c['start'],camera(c,t),sub,move,c['beat']=='hook' and t<1.1)
 
 def draw(m,timeline,t,archive,preview=False,clean=False):
     c=current(timeline,t);mode=c['mode'];angle=camera(c,t)
     # Paper is a neutral stage; proof is the composition, not a framed slide.
     im=Image.new('RGB',(1080,1920),PAPER)
-    art=crop(archive,m['regions'][c['region']])
+    art=crop(archive,camera_region(m,c,t))
     if mode=='compare':
         place(im,art,(20,325,1010,370))
         place(im,art.transpose(Image.Transpose.ROTATE_180),(20,725,1010,370))
@@ -102,10 +110,12 @@ def draw(m,timeline,t,archive,preview=False,clean=False):
     elif mode=='row':
         place(im,art,(12,300,1030,800),angle)
     else:
-        place(im,art,(12,260,1030,850 if mode!='end' else 745),angle)
+        # Reserve a separate strip for the question instead of covering the original.
+        opening=c['beat']=='hook' and t<1.1
+        place(im,art,(12,365 if opening else 270,1030,745 if opening or mode=='end' else 840),angle)
         if mode=='end':label(im,c.get('label',''),1045,53,max_lines=1)
     if c['beat']=='hook' and t<1.1:
-        label(im,c.get('label','ANECDOTE BD'),295,48,max_lines=1)
+        label(im,c.get('label','ANECDOTE BD'),320,48,max_lines=1)
     if not clean:
         sub=next((x['text'] for x in reversed(timeline['captions']) if x['start']<=t<x['end']),'')
         if sub:label(im,sub,1140,58,color='white',caption=True,width=760)

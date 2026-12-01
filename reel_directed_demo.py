@@ -205,7 +205,15 @@ def main():
     (x.out/'script.txt').write_text('\n'.join(b['text'] for b in m['beats']),encoding='utf8')
     shots,duration=target_shots(m)
     (x.out/'direction_target.json').write_text(json.dumps({'shots':shots,'timing':'cible','publication_allowed':False},ensure_ascii=False,indent=2))
-    if not x.reuse:
+    if m.get('film_version')=='multipiste_v2':
+        from reel_multitrack import make_timeline,draw as draw_multi
+        timeline=make_timeline(m,shots)
+        for clip in timeline['video']:
+            for sec in (clip['start'],(clip['start']+clip['end'])/2,max(clip['start'],clip['end']-.001)):
+                draw_multi(m,timeline,sec,archive)
+        # The first three seconds are checked at actual frame cadence, including accents.
+        for i in range(min(90,math.ceil(duration*30))):draw_multi(m,timeline,i/30,archive)
+    if not x.reuse and not x.voice:
         target=encode(m,shots,archive,x.out/'demonstration_muette.mp4',duration,preview=True)
         (x.out/'motion_preview.json').write_text(json.dumps(verify_events(target,shots),ensure_ascii=False,indent=2))
     if not x.voice and not x.reuse:return

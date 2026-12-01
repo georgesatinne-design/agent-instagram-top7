@@ -30,10 +30,15 @@ def label(im,s,y,size=54,*,max_lines=2,color=DARK,width=810,caption=False):
     if not s:return
     d=ImageDraw.Draw(im);f,lines=text_layout(d,s,width,size,40,max_lines)
     boxes=[]
+    pad=10 if caption else 0
     for i,line in enumerate(lines):
         xy=(485,y+i*round(f.size*1.12));box=d.textbbox(xy,line,font=f,anchor='mm')
-        need(box[0]>=80 and box[2]<=890 and box[1]>=270 and box[3]<=1250,'Texte hors zone: '+s)
         boxes.append((xy,line,box))
+    low=min(b[2][1] for b in boxes);high=max(b[2][3] for b in boxes)
+    need(high-low<=980-2*pad,'Bloc de texte trop haut : '+s)
+    shift=max(270+pad-low,min(0,1250-pad-high))
+    boxes=[((xy[0],xy[1]+shift),line,(b[0],b[1]+shift,b[2],b[3]+shift)) for xy,line,b in boxes]
+    need(all(b[0]>=80 and b[2]<=890 and b[1]>=270+pad and b[3]<=1250-pad for _,_,b in boxes),'Texte hors zone: '+s)
     if caption:
         x0=min(b[2][0] for b in boxes)-17;y0=min(b[2][1] for b in boxes)-10
         x1=max(b[2][2] for b in boxes)+17;y1=max(b[2][3] for b in boxes)+10

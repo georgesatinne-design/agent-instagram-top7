@@ -60,6 +60,12 @@ def compile_tracks(manifest,shots):
                 grid=spec.get('regions',[])
                 need(2<=len(grid)<=8 and len(set(grid))==len(grid) and set(grid)<=set(regions),'Grille non documentée')
                 clip['regions']=grid
+            if spec.get('camera_from'):
+                origin=spec['camera_from'];span=spec.get('camera_seconds',.8)
+                need(mode in ('wide','row','close') and origin in regions and origin!=region,'Trajectoire non documentée')
+                need(type(span) in (float,int) and math.isfinite(span) and .25<=span<=2,'Durée caméra invalide')
+                need(b-a>=.25,'Trajectoire trop courte')
+                clip['camera_from']=origin;clip['camera_seconds']=min(span,b-a)
             if spec.get('label'):clip['label']=spec['label']
             video.append(clip)
         need(abs(prior-shot['end'])<.002,'Fin de séquence non couverte')
