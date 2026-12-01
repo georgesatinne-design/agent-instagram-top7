@@ -112,6 +112,21 @@
     ],
     "ANECDOTES": [
       {
+        "anecdote": "bruxelles-centre-doc",
+        "visuels_distincts": 4,
+        "etat": "COMPLET"
+      },
+      {
+        "anecdote": "hokusai-manga-carnets",
+        "visuels_distincts": 3,
+        "etat": "COMPLET"
+      },
+      {
+        "anecdote": "saphir-theatre-takarazuka",
+        "visuels_distincts": 3,
+        "etat": "COMPLET"
+      },
+      {
         "anecdote": "lucky-luke-goscinny",
         "visuels_distincts": 5,
         "etat": "COMPLET"
@@ -142,37 +157,22 @@
         "etat": "COMPLET"
       },
       {
+        "anecdote": "topffer-geneve",
+        "visuels_distincts": 4,
+        "etat": "COMPLET"
+      },
+      {
         "anecdote": "bruxelles-textile",
         "visuels_distincts": 4,
-        "etat": "COMPLET"
-      },
-      {
-        "anecdote": "topffer-professeur",
-        "visuels_distincts": 4,
-        "etat": "COMPLET"
-      },
-      {
-        "anecdote": "verbeek-bd-a-retourner",
-        "visuels_distincts": 3,
-        "etat": "COMPLET"
-      },
-      {
-        "anecdote": "saphir-theatre-takarazuka",
-        "visuels_distincts": 3,
         "etat": "COMPLET"
       },
       {
         "anecdote": "yellowkid-guerre-journaux",
         "visuels_distincts": 3,
         "etat": "COMPLET"
-      },
-      {
-        "anecdote": "topffer-geneve",
-        "visuels_distincts": 4,
-        "etat": "COMPLET"
       }
     ]
   },
   "corrections_documentaires": [],
-  "date_utc": "2026-11-30T20:51:21.731118+00:00"
+  "date_utc": "2026-12-01T06:18:45.194360+00:00"
 }
