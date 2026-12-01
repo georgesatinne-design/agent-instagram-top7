@@ -1,7 +1,5 @@
-"""Voix Kyutai Estelle approuvée; nouvelle prise pour le nouveau scénario.
-Aucun autre moteur de secours. Relecture ASR de la piste après adaptation du débit.
-Laboratoire seulement: publication conditionnée à la vérification des licences."""
-import hashlib,json,re,subprocess
+"""Casting local français. Sélection technique provisoire; écoute et droits obligatoires."""
+import hashlib,json,re,subprocess,os,wave
 from pathlib import Path
 from reel_parolier import spoken
 from reel_voice_language import tokens, spoken_dates
@@ -20,7 +18,7 @@ def subject_tokens(text):
     words=tokens(text)
     return ['kat' if w=='cat' and i>0 and words[i-1]=='krazy' else w for i,w in enumerate(words)]
 
-def _take(manifest,casting,out,*,segmented=False):
+def _take(manifest,casting,out,*,segmented=False,engine='estelle'):
     import soundfile as sf
     import numpy as np
     text=' '.join(b['text'] for b in manifest['beats'])
@@ -29,7 +27,15 @@ def _take(manifest,casting,out,*,segmented=False):
     def synth(phrase,path):
         # Spell out years for the voice; canonical written script remains unchanged.
         phrase=re.sub(r'(?<![\w.,])(?:18\d{2}|19\d{2}|20\d{2})(?!\w|[.,]\d)',lambda m:year(int(m.group())),phrase)
-        subprocess.run(['pocket-tts','generate','--language','french_24l','--voice','estelle','--text',spoken(phrase),'--output-path',str(path)],check=True,timeout=900)
+        if engine=='estelle':
+            subprocess.run(['pocket-tts','generate','--language','french_24l','--voice','estelle','--text',spoken(phrase),'--output-path',str(path)],check=True,timeout=900)
+        elif engine=='siwis':
+            from piper import PiperVoice,SynthesisConfig
+            model=Path(os.environ.get('ILLYADERA_VOICE_MODEL','/tmp/illyadera-voice/fr_FR-siwis-medium.onnx'))
+            if not model.is_file() or not model.with_suffix('.onnx.json').is_file():raise ValueError('Modèle SIWIS absent')
+            voice=PiperVoice.load(str(model),use_cuda=False)
+            with wave.open(str(path),'wb') as f:voice.synthesize_wav(spoken(phrase),f,syn_config=SynthesisConfig())
+        else:raise ValueError('Moteur non autorisé')
     if segmented:
         # Keep the opening separate and group remaining narrative units.
         beats=manifest['beats'];parts=[beats[0]['text'],' '.join(b['text'] for b in beats[1:])]
@@ -59,15 +65,37 @@ def _take(manifest,casting,out,*,segmented=False):
     (out/'voice_recognition_debug.json').write_text(json.dumps({'heard':heard,'expected_prefix':prefix,'observed_prefix':observed[:len(prefix)],'expected':expected,'observed':observed,'coverage':coverage,'opcodes':match.get_opcodes(),'segmented':segmented},ensure_ascii=False,indent=2))
     if not heard or heard[0]['start']>.35 or observed[:len(prefix)]!=prefix:raise ValueError('Sujet non entendu dès l’ouverture')
     if coverage<.86 or any(op in ('insert','replace') and d-c>=6 for op,a,b,c,d in match.get_opcodes()):raise ValueError('Lecture à vérifier')
-    audit={'engine':'kyutai','voice':'estelle','language':'french_24l','heard':heard,'coverage':coverage,'tempo':ratio,'natural_wpm':natural_wpm,'segmented':segmented,'wpm':words*60/sf.info(audio).duration,'sha256':hashlib.sha256(audio.read_bytes()).hexdigest(),'publication':False}
+    audit={'engine':'kyutai' if engine=='estelle' else 'piper','voice':engine,'language':'french_24l' if engine=='estelle' else 'fr_FR-siwis-medium','heard':heard,'coverage':coverage,'tempo':ratio,'natural_wpm':natural_wpm,'segmented':segmented,'wpm':words*60/sf.info(audio).duration,'sha256':hashlib.sha256(audio.read_bytes()).hexdigest(),'publication':False}
     (out/'voice_audit.json').write_text(json.dumps(audit,ensure_ascii=False,indent=2))
     return audio,audit
 
+def rank_technical(rows):
+    return sorted([r for r in rows if r.get('status')=='ELIGIBLE_TECHNIQUE'],key=lambda r:(-r['coverage'],abs(r['wpm']-155),r['engine'],r['attempt']))
+
 def prepare_voice(manifest,casting,out):
-    errors=[]
-    for i in range(3):
-        folder=out/('voice_take_'+str(i+1));folder.mkdir(exist_ok=True)
-        try:return _take(manifest,casting,folder,segmented=i>0)
-        except ValueError as exc:
-            errors.append(str(exc));print('VOICE_TAKE_REJECTED',i+1,str(exc))
-    raise ValueError('Trois prises non conformes : '+str(errors))
+    from reel_semantic_planner import align
+    rows=[];accepted={}
+    for engine in ('estelle','siwis'):
+        for i in range(2):
+            folder=out/f'casting_{engine}_{i+1}';folder.mkdir(exist_ok=True)
+            row={'engine':engine,'attempt':i+1,'folder':folder.name,'status':'REFUSE','perceptual_review':False}
+            try:
+                voice,audit=_take(manifest,casting,folder,segmented=i>0,engine=engine)
+                with wave.open(str(voice),'rb') as f:duration=f.getnframes()/f.getframerate()
+                align(manifest['beats'],audit['heard'],duration,1)
+                row.update(status='ELIGIBLE_TECHNIQUE',coverage=audit['coverage'],wpm=audit['wpm'],duration_s=duration,sha256=audit['sha256'])
+                accepted[(engine,i+1)]=(voice,audit)
+            except (ValueError,RuntimeError,ImportError,OSError,subprocess.SubprocessError) as exc:
+                row['reason']=str(exc)
+                print('CASTING_REFUSE',engine,i+1,str(exc))
+            rows.append(row)
+            if row['status']=='ELIGIBLE_TECHNIQUE':break
+    ranked=rank_technical(rows);choice=ranked[0] if ranked else None
+    report={'candidates':rows,'selected_technical':choice,'perceptual_winner':None,'publication_allowed':False,
+            'criteria':'Même scénario, ouverture et couverture ASR, alignement, débit proche de 155; naturel, émotion et diction à écouter.',
+            'rights_review_required':True}
+    (out/'voice_comparison.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf8')
+    if not choice:raise ValueError('Aucune voix techniquement admissible')
+    voice,audit=accepted[(choice['engine'],choice['attempt'])]
+    audit['selection']='provisoire technique, écoute et droits requis'
+    return voice,audit

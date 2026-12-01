@@ -74,7 +74,7 @@ def dossier(m,shots,assets,duration,audit,out):
     report={**brief,'brief':e,'resources':resources,'plans':rows,'duration_s':duration,'voice_wpm':audit.get('wpm'),'asr_coverage':audit.get('coverage'),'reward_times':rewards,'max_reward_gap_s':max(b-a for a,b in zip(rewards,rewards[1:])) if len(rewards)>1 else None,'guidance':p['timing'],'publication':False}
     write_srt(shots,out/'captions.srt')
     (out/'production_dossier.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf8')
-    (out/'description.txt').write_text(e['description']+'\n\nSources :\n'+'\n'.join(x['url'] for x in e['sources'])+'\nCrédits :\n'+'\n'.join(dict.fromkeys(a['notice'] for a in assets))+'\nVoix synthétique Kyutai Estelle — attribution et licence à vérifier avant diffusion.\n',encoding='utf8')
+    (out/'description.txt').write_text(e['description']+'\n\nSources :\n'+'\n'.join(x['url'] for x in e['sources'])+'\nCrédits :\n'+'\n'.join(dict.fromkeys(a['notice'] for a in assets))+'\nVoix synthétique '+str(audit.get('engine','non identifié'))+' / '+str(audit.get('voice','non identifiée'))+' — attribution et licence à vérifier avant diffusion.\n',encoding='utf8')
     return report
 def checklist(out,dossier,technical,motion,sound):
     p=policy();auto={'direct_hook':'contract','one_promise':'declared','semantic_images':'structural','caption_sync':'ASR','motivated_motion':'encoded motion check','transitions':'storyboard','safe_text':'actual text bounds','sfx_sync':'event anchors'}

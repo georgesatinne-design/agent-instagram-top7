@@ -22,7 +22,7 @@
   ],
   "project": {
     "language": "fr",
-    "voice": "Kyutai Estelle french_24l",
+    "voice": "Casting français local : Estelle ou meilleure candidate validée, choix technique provisoire et écoute/droits avant diffusion",
     "palette": "Illyadera : encre violette, jaune, papier",
     "ai_images": false,
     "format_label": [
@@ -100,7 +100,7 @@
       140,
       170
     ],
-    "project_voice_note": "Prise approuvée conservée si texte inchangé; réécrire plutôt que forcer le débit. 176–184 seulement si écoute validée.",
+    "project_voice_note": "Débit naturel, réécrire avant de forcer la vitesse. Comparer les prises sur un même récit, vérifier noms et dates.",
     "hook_s": [
       0.5,
       2

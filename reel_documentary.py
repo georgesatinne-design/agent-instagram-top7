@@ -165,8 +165,9 @@ def preflight(m,images,out):
     draw({**m['beats'][0],'captions':[]},0,images,h,True).save(out/'cover.jpg',quality=94)
     (out/'preview_status.json').write_text(json.dumps({'phase':'COMPOSITIONS_SEULEMENT','publication_allowed':False,'voice_measured':False,'human_review':False},indent=2))
 def encode(shots,images,hook,mixed,target,duration,*,clean=False):
+    from reel_preview_export import COLOR_FILTER
     n=math.ceil(duration*30)
-    cmd=['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','1080x1920','-r','30','-i','pipe:0','-i',str(mixed),'-c:v','libx264','-preset','veryfast','-crf','17','-profile:v','high','-maxrate','18M','-bufsize','36M','-threads','2','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','aac','-ar','48000','-ac','2','-b:a','256k','-movflags','+faststart',str(target)]
+    cmd=['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','1080x1920','-r','30','-i','pipe:0','-i',str(mixed),'-c:v','libx264','-preset','veryfast','-crf','17','-profile:v','high','-maxrate','18M','-bufsize','36M','-threads','2','-vf',COLOR_FILTER,'-pix_fmt','yuv420p','-color_range','tv','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','aac','-ar','48000','-ac','2','-b:a','256k','-movflags','+faststart+write_colr',str(target)]
     proc=subprocess.Popen(cmd,stdin=subprocess.PIPE);last=None;frame=None
     try:
         for j in range(n):
@@ -245,7 +246,7 @@ def main(manifest_path,out):
     grid=Image.new('RGB',(270*3,480*math.ceil(len(thumbs)/3)),p.INK)
     for i,im in enumerate(thumbs):grid.paste(im,((i%3)*270,(i//3)*480))
     grid.save(out/'review.jpg',quality=90)
-    trace(out,'rendered',['production_dossier.json','captions.srt','description.txt','direction.json','cover.jpg','validation_manual.json','reel.mp4','mobile.mp4','first_frame.jpg','review.jpg','attention_target.json','attention_measured.json','master_without_captions.mp4','voice_original.wav','mix.wav','sfx.wav','last_frame.jpg','export_contract.json','storyboard_preview.jpg','editorial_self_review.json','hook_candidates.json','hook_contact_sheet.jpg','visual_geometry_target.json','visual_geometry_measured.json','manifest_used.json','voice_audit.json'])
+    trace(out,'rendered',['production_dossier.json','captions.srt','description.txt','direction.json','cover.jpg','validation_manual.json','reel.mp4','mobile.mp4','first_frame.jpg','review.jpg','attention_target.json','attention_measured.json','master_without_captions.mp4','voice_original.wav','mix.wav','sfx.wav','last_frame.jpg','export_contract.json','storyboard_preview.jpg','editorial_self_review.json','hook_candidates.json','hook_contact_sheet.jpg','visual_geometry_target.json','visual_geometry_measured.json','manifest_used.json','voice_audit.json','voice_comparison.json'])
     (out/'preview_status.json').write_text(json.dumps({'phase':'RENDU_TECHNIQUE','publication_allowed':False,'voice_measured':True,'human_review':False},indent=2))
     print('DOCUMENTARY_REEL',duration,coverage,technical,motion,sound['encoded_master'])
 if __name__=='__main__':

@@ -61,6 +61,7 @@ def trace(out, phase, artifacts=()):
         'export_contract.json': (95,96),
         'voice_original.wav': (69,96),
         'voice_audit.json': (15,20,64,69,143),
+        'voice_comparison.json': (15,20,69,77),
         'manifest_used.json': (11,14,24,26,118),
         'mix.wav': (69,96),
         'sfx.wav': (75,96),
