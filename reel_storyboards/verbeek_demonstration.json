@@ -161,6 +161,50 @@
           "word": "chiot",
           "kind": "puppy"
         }
+      ],
+      "edit": [
+        {
+          "from": "start",
+          "to": "action",
+          "region": "case",
+          "mode": "close",
+          "purpose": "Reconnaître le monsieur.",
+          "angle": 0,
+          "asset": "christmas1904",
+          "optional": true
+        },
+        {
+          "from": "action",
+          "to": {
+            "anchor": "action",
+            "offset": 0.66
+          },
+          "region": "case",
+          "mode": "turn",
+          "purpose": "Retourner la case à l’invitation orale.",
+          "angle": 0,
+          "asset": "christmas1904",
+          "end_angle": 180
+        },
+        {
+          "from": {
+            "anchor": "action",
+            "offset": 0.66
+          },
+          "to": "end",
+          "region": "case",
+          "mode": "close",
+          "purpose": "Reconnaître le chiot.",
+          "angle": 180,
+          "asset": "christmas1904"
+        }
+      ],
+      "sound_edit": [
+        {
+          "at": "action",
+          "kind": "page_turn",
+          "purpose": "Geste de lecture visible"
+        }
       ]
     },
     {
@@ -198,6 +242,52 @@
           "word": "normalement",
           "kind": "normal_reading"
         }
+      ],
+      "edit": [
+        {
+          "from": "start",
+          "to": "draws",
+          "region": "page",
+          "mode": "wide",
+          "purpose": "Situer l’archive.",
+          "angle": 0,
+          "asset": "christmas1904"
+        },
+        {
+          "from": "draws",
+          "to": "reading_order",
+          "region": "row_top",
+          "mode": "row",
+          "purpose": "Lire la première rangée.",
+          "angle": 0,
+          "asset": "christmas1904"
+        },
+        {
+          "from": "reading_order",
+          "to": "normal_reading",
+          "region": "page",
+          "mode": "grid",
+          "purpose": "Identifier les six cases.",
+          "angle": 0,
+          "asset": "christmas1904",
+          "regions": [
+            "case_left",
+            "case_middle",
+            "case",
+            "case_lower_left",
+            "case_lower_middle",
+            "case_lower_right"
+          ]
+        },
+        {
+          "from": "normal_reading",
+          "to": "end",
+          "region": "row_bottom",
+          "mode": "row",
+          "purpose": "Achever la première lecture.",
+          "angle": 0,
+          "asset": "christmas1904"
+        }
       ]
     },
     {
@@ -228,6 +318,69 @@
           "word": "suite",
           "kind": "continuation"
         }
+      ],
+      "edit": [
+        {
+          "from": "start",
+          "to": "action",
+          "region": "page",
+          "mode": "wide",
+          "purpose": "Retrouver la feuille.",
+          "angle": 0,
+          "asset": "christmas1904",
+          "optional": true
+        },
+        {
+          "from": "action",
+          "to": {
+            "anchor": "action",
+            "offset": 0.66
+          },
+          "region": "page",
+          "mode": "turn",
+          "purpose": "Retourner la planche.",
+          "angle": 0,
+          "asset": "christmas1904",
+          "end_angle": 180
+        },
+        {
+          "from": {
+            "anchor": "action",
+            "offset": 0.66
+          },
+          "to": "same_drawings",
+          "region": "page",
+          "mode": "wide",
+          "purpose": "Constater la page retournée.",
+          "angle": 180,
+          "asset": "christmas1904",
+          "optional": true
+        },
+        {
+          "from": "same_drawings",
+          "to": "continuation",
+          "region": "row_bottom",
+          "mode": "row",
+          "purpose": "Nouvelle première rangée.",
+          "angle": 180,
+          "asset": "christmas1904"
+        },
+        {
+          "from": "continuation",
+          "to": "end",
+          "region": "row_top",
+          "mode": "row",
+          "purpose": "Nouvelle seconde rangée.",
+          "angle": 180,
+          "asset": "christmas1904"
+        }
+      ],
+      "sound_edit": [
+        {
+          "at": "action",
+          "kind": "page_turn",
+          "purpose": "Rotation de la page"
+        }
       ]
     },
     {
@@ -255,6 +408,42 @@
         {
           "word": "exactement",
           "kind": "same_proof"
+        }
+      ],
+      "edit": [
+        {
+          "from": "start",
+          "to": "puppy",
+          "region": "case",
+          "mode": "close",
+          "purpose": "Rappeler le monsieur.",
+          "angle": 0,
+          "asset": "christmas1904"
+        },
+        {
+          "from": "puppy",
+          "to": "same_proof",
+          "region": "case",
+          "mode": "close",
+          "purpose": "Montrer le chiot.",
+          "angle": 180,
+          "asset": "christmas1904"
+        },
+        {
+          "from": "same_proof",
+          "to": "end",
+          "region": "case",
+          "mode": "compare",
+          "purpose": "Comparer le même dessin dans les deux orientations.",
+          "angle": 0,
+          "asset": "christmas1904"
+        }
+      ],
+      "sound_edit": [
+        {
+          "at": "puppy",
+          "kind": "reveal_tick",
+          "purpose": "Souligner la découverte"
         }
       ]
     },
@@ -284,6 +473,52 @@
         {
           "word": "Voilà",
           "kind": "closing"
+        }
+      ],
+      "edit": [
+        {
+          "from": "start",
+          "to": "six_drawings",
+          "region": "page",
+          "mode": "grid",
+          "purpose": "Douze moments issus de cette feuille.",
+          "angle": 180,
+          "asset": "christmas1904",
+          "regions": [
+            "case_left",
+            "case_middle",
+            "case",
+            "case_lower_left",
+            "case_lower_middle",
+            "case_lower_right"
+          ]
+        },
+        {
+          "from": "six_drawings",
+          "to": "closing",
+          "region": "page",
+          "mode": "grid",
+          "purpose": "Six dessins originaux.",
+          "angle": 0,
+          "asset": "christmas1904",
+          "regions": [
+            "case_left",
+            "case_middle",
+            "case",
+            "case_lower_left",
+            "case_lower_middle",
+            "case_lower_right"
+          ]
+        },
+        {
+          "from": "closing",
+          "to": "end",
+          "region": "case",
+          "mode": "end",
+          "purpose": "Chute mémorable sur le chiot.",
+          "angle": 180,
+          "asset": "christmas1904",
+          "label": "6 DESSINS · 12 SCÈNES"
         }
       ]
     }

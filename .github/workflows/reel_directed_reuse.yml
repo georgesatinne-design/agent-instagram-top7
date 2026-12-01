@@ -1,4 +1,4 @@
-name: Reels - nouveau montage archive-first, prises Verbeek existantes
+name: Reels - montage déclaré par scénario, prises Verbeek existantes
 on:
   push:
     branches: ['illyadera/reels-manuel-integral-20261201']
@@ -31,10 +31,11 @@ jobs:
           python -m pip install -r requirements.txt
       - run: python -m unittest discover -s tests -p test_reel_film_grammar.py -v
       - run: python -m unittest discover -s tests -p test_reel_multitrack.py -v
+      - run: python -m unittest discover -s tests -p test_reel_timeline_contract.py -v
       - run: python -m reel_directed_demo --manifest reel_storyboards/verbeek_demonstration.json --out /tmp/verbeek-revised --reuse /tmp/verbeek-source
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: verbeek-montage-multipiste
+          name: verbeek-montage-declaratif
           path: /tmp/verbeek-revised/
           retention-days: 7

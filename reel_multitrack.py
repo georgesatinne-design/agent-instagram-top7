@@ -13,6 +13,9 @@ def event(s,kind):
     return next(e['at'] for e in s.get('events',[]) if e['kind']==kind)
 
 def make_timeline(m,shots):
+    if any('edit' in s for s in shots):
+        from reel_timeline_contract import compile_tracks
+        return compile_tracks(m,shots)
     visual=[];captions=[];sound=[]
     def add(s,a,b,region,mode,purpose,angle=0,keys=None):
         if b-a<.08:return
@@ -68,7 +71,7 @@ def current(timeline,t):
 def camera(c,t):
     if c['mode']=='turn':
         a,z=c['keyframes'];u=smooth((t-a['at'])/(z['at']-a['at']))
-        return round(180*u,4)
+        return round(a['angle']+(z['angle']-a['angle'])*u,4)
     return c['angle']
 
 def frame_key(timeline,t):
@@ -82,22 +85,25 @@ def draw(m,timeline,t,archive,preview=False,clean=False):
     im=Image.new('RGB',(1080,1920),PAPER)
     art=crop(archive,m['regions'][c['region']])
     if mode=='compare':
-        place(im,art,(80,330,810,335))
-        place(im,art.transpose(Image.Transpose.ROTATE_180),(80,735,810,335))
+        place(im,art,(20,325,1010,370))
+        place(im,art.transpose(Image.Transpose.ROTATE_180),(20,725,1010,370))
         label(im,'AVANT',298,42,max_lines=1)
         label(im,'APRÈS',704,42,max_lines=1)
     elif mode=='grid':
-        regions=['case_left','case_middle','case','case_lower_left','case_lower_middle','case_lower_right']
+        regions=list(c.get('regions',['case_left','case_middle','case','case_lower_left','case_lower_middle','case_lower_right']))
         if angle==180:regions=list(reversed(regions))
         for i,r in enumerate(regions):
             tile=crop(archive,m['regions'][r])
             if angle==180:tile=tile.transpose(Image.Transpose.ROTATE_180)
-            place(im,tile,(65+(i%2)*445,315+(i//2)*245,420,220))
+            # Preserve natural row-major reading; 3 columns for six panels.
+            cols=3 if len(regions)==6 else 2
+            rows=math.ceil(len(regions)/cols);cw=1010//cols;ch=770//rows
+            place(im,tile,(25+(i%cols)*cw,315+(i//cols)*ch,cw-8,ch-8))
     elif mode=='row':
-        place(im,art,(30,345,925,680),angle)
+        place(im,art,(12,300,1030,800),angle)
     else:
-        place(im,art,(25,310,925,765),angle)
-        if mode=='end':label(im,'6 DESSINS · 12 SCÈNES',1028,53,max_lines=1)
+        place(im,art,(12,260,1030,850 if mode!='end' else 745),angle)
+        if mode=='end':label(im,c.get('label',''),1045,53,max_lines=1)
     if c['beat']=='hook' and t<1.1:label(im,'ANECDOTE BD',290,42,max_lines=1)
     if not clean:
         sub=next((x['text'] for x in reversed(timeline['captions']) if x['start']<=t<x['end']),'')
@@ -113,6 +119,9 @@ def audit(timeline,shots):
     need(any(c['mode']=='compare' for c in clips),'Comparaison absente')
     need(len(clips)>len(shots),'Une seule image par phrase')
     flags=[]
+    for a,b in zip(clips,clips[1:]):
+        if all(a.get(k)==b.get(k) for k in ('asset','region','mode','angle','regions')) and not a.get('keyframes') and not b.get('keyframes'):
+            flags.append({'code':'COUPE_SANS_CHANGEMENT_VISUEL','start':b['start']})
     for c in clips:
         if c['end']-c['start']>4 and c['mode']!='compare':
             flags.append({'code':'PLAN_LONG_A_JUGER','start':c['start']})
