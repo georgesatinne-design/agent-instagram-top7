@@ -18,6 +18,14 @@ def review_manifest(m):
         ids=v['comparison']['assets'] if v['mode']=='comparison' else [v['asset']]
         question=(i==0 and contract.get('opening_question'))
         if contract:
+            if i==0 and question and contract.get('answer_claim')!=claim:
+                blocking.append({'plan':1,'code':'QUESTION_SANS_REPONSE_LIEE'})
+            if i==1 and contract.get('opening_question') and claim!=contract.get('answer_claim'):
+                blocking.append({'plan':2,'code':'REPONSE_RETARDEE'})
+            if claim in original and i>0 and original[claim].get('wordings') and b['text'] not in original[claim]['wordings']:
+                blocking.append({'plan':i+1,'code':'FORMULATION_NON_ANNOTEE'})
+            if claim in original and set(b['proof'])!=set(original[claim]['proof']):
+                blocking.append({'plan':i+1,'code':'PREUVE_MODIFIEE'})
             if not claim or claim not in original:
                 blocking.append({'plan':i+1,'code':'ASSERTION_INCONNUE'})
             elif not set(original[claim]['requires'])<=delivered:

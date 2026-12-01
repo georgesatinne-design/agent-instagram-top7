@@ -17,7 +17,7 @@
     "memorable": "Avant l'album, il y avait le feuilleton.",
     "certainty": "confirmed",
     "rights_status": "preview_only",
-    "voice_rights": "Licence et attribution Estelle à vérifier avant diffusion.",
+    "voice_rights": "Licence et attribution de la voix retenue à vérifier avant diffusion.",
     "cover_title": "AVANT L’ALBUM, LE FEUILLETON",
     "description": "La Famille Fenouillard de Christophe apparaît dans les journaux illustrés en 1889. Les archives conservées témoignent des débuts de ce récit.",
     "duration_reason": "Format court de découverte, durée à mesurer sur la voix.",
@@ -114,11 +114,13 @@
       "questions": [
         {
           "type": "mystere",
-          "text": "où les personnages apparaissent-ils en 1889 ?"
+          "text": "quand commence le feuilleton ?",
+          "answer_claim": "first"
         },
         {
           "type": "observation",
-          "text": "que montre cette page de journal de 1889 ?"
+          "text": "de quelle année date ce début en feuilleton ?",
+          "answer_claim": "first"
         }
       ],
       "requires": [],
@@ -140,11 +142,13 @@
       "questions": [
         {
           "type": "histoire",
-          "text": "quel journal accueille les personnages à leurs débuts ?"
+          "text": "quel journal accueille les personnages à leurs débuts ?",
+          "answer_claim": "press"
         },
         {
           "type": "comparaison",
-          "text": "découvrons-nous d'abord un journal ou un album ?"
+          "text": "dans quel journal paraissent-ils ?",
+          "answer_claim": "press"
         }
       ],
       "requires": [
@@ -167,7 +171,8 @@
       "requires": [
         "press"
       ],
-      "visual_evidence_level": "archive_a_examiner"
+      "visual_evidence_level": "archive_a_examiner",
+      "short_text": "Sur cette archive, la famille s'appelle encore Cornouillet."
     },
     {
       "id": "album",
@@ -184,7 +189,8 @@
       "requires": [
         "name"
       ],
-      "visual_evidence_level": "archive_a_examiner"
+      "visual_evidence_level": "archive_a_examiner",
+      "short_text": "En 1895, l'album de Christophe porte le titre La Famille Fenouillard."
     },
     {
       "id": "conclusion",
@@ -216,7 +222,8 @@
         "first",
         "album"
       ],
-      "visual_evidence_level": "comparaison_documentaire"
+      "visual_evidence_level": "comparaison_documentaire",
+      "short_text": "Avant l'album, il y avait le feuilleton."
     }
   ],
   "assets": [

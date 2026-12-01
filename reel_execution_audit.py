@@ -9,7 +9,7 @@ STEPS=[
  ('Vérification',['plan/manifest.json','inventory.json']),
  ('Stratégie',['plan/attention_target.json']),
  ('Accroches',['render/hook_candidates.json','render/hook_contact_sheet.jpg']),
- ('Écriture',['plan/manifest.json','render/editorial_self_review.json']),
+ ('Écriture',['plan/manifest.json','plan/scenario_comparison.json','render/editorial_self_review.json']),
  ('Voix et ressources',['render/voice_original.wav','render/voice_audit.json']),
  ('Storyboard',['render/direction.json','render/visual_geometry_measured.json']),
  ('Montage et son',['render/reel.mp4','render/mix.wav','render/captions.srt']),
