@@ -31,13 +31,14 @@ def validate_direction(m):
             need(all(aid in catalog and catalog[aid]['kind']=='archive' and b.get('claim_id') in catalog[aid].get('claim_ids',[]) for aid in ids),'Comparaison non reliée à l’assertion')
             need(catalog[ids[0]]['sha256']!=catalog[ids[1]]['sha256'],'Documents identiques')
     return m
-def txt(im,text,y,size=75,fg=p.CREAM,x=485,width=780,max_lines=2):
+def txt(im,text,y,size=75,fg=p.CREAM,x=485,width=780,max_lines=2,*,audit=None,kind='editorial'):
     if not text:return
     d=ImageDraw.Draw(im);f,lines=text_layout(d,text,width,size,38,max_lines)
     for i,line in enumerate(lines):
         xy=(x,y+i*int(f.size*1.10));box=d.textbbox(xy,line,font=f,anchor='mm')
         need(box[0]>=80 and box[2]<=890 and box[1]>=270 and box[3]<=1250,'Texte hors zone: '+text)
         d.text(xy,line,font=f,fill=fg,anchor='mm')
+        if audit is not None:audit['text'].append({'text':line,'box':list(box),'font_px':f.size,'kind':kind})
 def panel(im,art,box,framed=True):
     # Image originale, aucune interpolation de mouvement ni déformation.
     x,y,w,h=box;tile=ImageOps.contain(art,(w,h),Image.Resampling.LANCZOS)
@@ -52,98 +53,114 @@ def overlay(im,rect,crop,progress):
     # One single outline, not masking the original text.
     dr.rounded_rectangle(box,radius=12,outline=(255,222,50,int(255*progress)),width=12)
     im.alpha_composite(layer)
-def cap(im,text):
+def cap(im,text,audit=None):
     if not text:return
     d=ImageDraw.Draw(im);f,lines=text_layout(d,text,750,58,50,2)
     h=int(f.size*1.16);top=1220-2*h
     d.rounded_rectangle((80,top-12,890,1240),radius=15,fill=p.INK)
-    for i,line in enumerate(lines):txt(im,line,top+h/2+i*h+(2-len(lines))*h/2,f.size)
-def draw(s,sec,images,hook,cover=False):
+    if audit is not None:audit['masks'].append({'kind':'subtitle_background','box':[80,top-12,890,1240]})
+    for i,line in enumerate(lines):txt(im,line,top+h/2+i*h+(2-len(lines))*h/2,f.size,audit=audit,kind='subtitle')
+def draw(s,sec,images,hook,cover=False,*,audit=None):
     v=s['visual'];mode=v['mode'];art=images[v['asset']];crop=v.get('crop')
     piece=p.crop(art,crop) if crop else art
     im=Image.new('RGBA',(1080,1920),p.INK);d=ImageDraw.Draw(im)
+    if audit is not None:
+        audit.update({'mode':mode,'point_focal':s.get('focal'),'text':[],'panels':[],'masks':[]})
+    def put_text(*args,**kwargs):
+        return txt(im,*args,audit=audit,**kwargs)
+    def put_panel(image,box,framed=True,*,aid=None,source_crop=None):
+        rect=panel(im,image,box,framed)
+        if audit is not None:
+            from reel_visual_geometry import panel_record
+            audit['panels'].append(panel_record(aid or v['asset'],image.size,rect,source_crop))
+        return rect
     # Three distinct mise-en-scènes: archive, contrast, close reading. Brand is subordinate.
     if mode=='proof_hook':
         # The real transaction is the first visual, not an isolated icon.
         d.rectangle((0,0,1080,1920),fill=p.CREAM)
-        panel(im,piece,(0,480,1080,645),False)
         d.polygon(((0,0),(1080,0),(1080,465),(0,540)),fill=p.INK)
-        txt(im,hook['format'],300,44,p.YELLOW)
-        txt(im,hook['subject'].upper(),385,105,p.CREAM)
-        txt(im,hook['benefit'],465,58,p.CREAM)
+        put_panel(piece,(80,565,810,500),False,source_crop=crop)
+        put_text(hook['format'],300,44,p.YELLOW)
+        put_text(hook['subject'].upper(),385,105,p.CREAM,max_lines=1)
+        put_text(hook['benefit'],465,58,p.CREAM)
         d.rectangle((0,1260,1080,1920),fill=p.YELLOW)
     elif mode=='contrast':
         # Real duo first, then the interpretive graphic. No counterfeit dialogue.
         d.rectangle((0,0,1080,1920),fill=p.CREAM)
-        panel(im,piece,(0,420,1080,380),False)
-        txt(im,v['headline'],335,76,p.INK)
+        put_panel(piece,(0,420,1080,380),False,source_crop=crop)
+        put_text(v['headline'],335,76,p.INK)
         # Any interpretive pictogram must be explicitly specified for this subject.
         if v.get('symbolic_contrast')=='brick_heart':
             p.brick_symbol(im,280,900,1.3)
             d.text((485,900),'≠',font=p.font(80),fill=p.INK,anchor='mm')
             d.ellipse((605,840,705,940),fill='#A62E58');d.ellipse((685,840,785,940),fill='#A62E58')
             d.polygon(((605,895),(785,895),(695,1005)),fill='#A62E58')
-            txt(im,"LE PARADOXE",1035,46,p.INK)
+            put_text("LE PARADOXE",1035,46,p.INK)
         elif v.get('translation'):
-            txt(im,v['translation'],1035,46,p.INK)
+            put_text(v['translation'],1035,46,p.INK)
     elif mode=='document':
         # Wide view for orientation; no manufactured newspaper or source.
         d.rectangle((0,0,1080,1920),fill=p.CREAM)
-        panel(im,art,(100,395,870,680))
-        txt(im,v['headline'],335,85,p.INK)
-        txt(im,v['translation'],1035,44,p.INK)
+        put_panel(art,(100,395,870,680))
+        put_text(v['headline'],335,85,p.INK)
+        put_text(v['translation'],1035,44,p.INK)
     elif mode=='detail':
         d.rectangle((0,0,1080,1920),fill=p.YELLOW)
-        rect=panel(im,piece,(0,420,1080,650),False)
-        txt(im,v['headline'],335,105,p.INK)
+        rect=put_panel(piece,(0,420,1080,650),False,source_crop=crop)
+        put_text(v['headline'],335,105,p.INK)
         if v.get('highlight') and s.get('action_at') is not None and sec>=s['action_at']:
             overlay(im,rect,v['highlight'],p.smooth((sec-s['action_at'])/.24))
+            if audit is not None:audit['panels'][-1]['annotation']=v['highlight']
     elif mode=='translation':
         # Subtitle and translation separated: translation is editorial, not a modified speech bubble.
         d.rectangle((0,0,1080,1920),fill=p.CREAM)
-        panel(im,piece,(0,425,1080,505),False)
-        txt(im,v['headline'],335,70,p.INK)
+        put_panel(piece,(0,425,1080,505),False,source_crop=crop)
+        put_text(v['headline'],335,70,p.INK)
         d.rectangle((0,950,1080,1080),fill=p.INK)
-        txt(im,v['translation'],985,48,p.CREAM)
+        put_text(v['translation'],985,48,p.CREAM)
     elif mode=='reveal':
         d.rectangle((0,0,1080,1920),fill=p.CREAM)
         # Last panel arrives when the speaker invites the viewer to look; then stable.
-        rect=panel(im,piece,(0,410,1080,670),False)
-        txt(im,v['headline'],335,65,p.INK)
+        rect=put_panel(piece,(0,410,1080,670),False,source_crop=crop)
+        put_text(v['headline'],335,65,p.INK)
         if v.get('highlight') and s.get('action_at') is not None and sec>=s['action_at']:
             overlay(im,rect,v['highlight'],p.smooth((sec-s['action_at'])/.25))
+            if audit is not None:audit['panels'][-1]['annotation']=v['highlight']
     elif mode=='comparison':
         # Two originals, same display bounds, no forced alignment or deformation.
         c=v['comparison']
         d.rectangle((0,0,1080,1920),fill=p.CREAM)
-        txt(im,v['headline'],335,68,p.INK)
+        put_text(v['headline'],335,68,p.INK)
         for aid,label,box,x in zip(c['assets'],c['labels'],[(80,425,385,565),(505,425,385,565)],[272,697]):
-            panel(im,images[aid],box)
+            put_panel(images[aid],box,aid=aid)
             # Allow two lines before shrinking: preserve readable labels and the subtitle band.
-            txt(im,label,1004,43,p.INK,x=x,width=330,max_lines=2)
+            put_text(label,1004,43,p.INK,x=x,width=330,max_lines=2)
     elif mode=='ending':
         d.rectangle((0,0,1080,1920),fill=p.YELLOW)
-        panel(im,piece,(100,430,800,575))
-        txt(im,v['headline'],335,65,p.INK)
-        txt(im,hook['subject'].upper(),1038,48,p.INK)
+        put_panel(piece,(100,430,800,575),source_crop=crop)
+        put_text(v['headline'],335,65,p.INK)
+        put_text(hook['subject'].upper(),1038,48,p.INK)
     if not cover:
         c=next((x['text'] for x in reversed(s['captions']) if x['start']<=sec),'')
-        cap(im,c)
+        cap(im,c,audit)
     # Signature is placed outside content, never a logo-only shot.
     d=ImageDraw.Draw(im);d.text((860,1315),'Illyadera',font=p.font(40,True),fill=p.CREAM if mode=='proof_hook' else p.INK,anchor='rm')
     return im.convert('RGB')
 def preflight(m,images,out):
     """Produce actual composed frames before costly synthesis; no fake timestamps."""
     out.mkdir(parents=True,exist_ok=True)
-    thumb=[]
+    from reel_visual_geometry import summarize
+    thumb=[];geometry=[]
     for i,b in enumerate(m['beats']):
-        shot={**b,'captions':[]}
-        frame=draw(shot,0,images,m['hook'])
+        shot={**b,'captions':[]};audit={}
+        frame=draw(shot,0,images,m['hook'],audit=audit)
+        geometry.append({'plan':i+1,**summarize(audit)})
         frame.save(out/f'plan_{i+1:02}.jpg',quality=92)
         thumb.append(ImageOps.contain(frame,(270,480)))
     grid=Image.new('RGB',(810,480*math.ceil(len(thumb)/3)),p.INK)
     for i,im in enumerate(thumb):grid.paste(im,((i%3)*270,(i//3)*480))
     grid.save(out/'storyboard_preview.jpg',quality=92)
+    (out/'visual_geometry_target.json').write_text(json.dumps({'plans':geometry,'publication_allowed':False,'scope':'mesures géométriques de compositions sans sous-titres; pas de reconnaissance du contenu'},ensure_ascii=False,indent=2),encoding='utf8')
     h={**m['hook'],'benefit':m['editorial']['cover_title']}
     draw({**m['beats'][0],'captions':[]},0,images,h,True).save(out/'cover.jpg',quality=94)
     (out/'preview_status.json').write_text(json.dumps({'phase':'COMPOSITIONS_SEULEMENT','publication_allowed':False,'voice_measured':False,'human_review':False},indent=2))
@@ -192,10 +209,15 @@ def main(manifest_path,out):
     mixed,sound=mix(voice,shots,out)
     from shutil import copy2
     copy2(voice,out/'voice_original.wav')
-    # Pre-render discrete caption states; only a bounded highlight needs intermediate images.
-    for s in shots:
-        for t in [s['start']]+[c['start'] for c in s['captions']]+([s['action_at']+.1] if 'action_at' in s else []):
-            draw(s,min(t,s['end']-.001),images,m['hook'])
+    # Measure every discrete caption state and the active annotation.
+    from reel_visual_geometry import summarize
+    geometry=[]
+    for i,s in enumerate(shots):
+        for t in sorted(set([s['start']]+[c['start'] for c in s['captions']]+([s['action_at']+.1] if 'action_at' in s else []))):
+            sec=min(t,s['end']-.001);audit={}
+            draw(s,sec,images,m['hook'],audit=audit)
+            geometry.append({'plan':i+1,'second':sec,**summarize(audit)})
+    (out/'visual_geometry_measured.json').write_text(json.dumps({'states':geometry,'publication_allowed':False,'scope':'géométrie aux états composés, non jugement visuel humain'},ensure_ascii=False,indent=2),encoding='utf8')
     target=out/'reel.mp4'
     n=encode(shots,images,m['hook'],mixed,target,duration)
     technical=inspect(target,duration)
@@ -221,7 +243,7 @@ def main(manifest_path,out):
     grid=Image.new('RGB',(270*3,480*math.ceil(len(thumbs)/3)),p.INK)
     for i,im in enumerate(thumbs):grid.paste(im,((i%3)*270,(i//3)*480))
     grid.save(out/'review.jpg',quality=90)
-    trace(out,'rendered',['production_dossier.json','captions.srt','description.txt','direction.json','cover.jpg','validation_manual.json','reel.mp4','mobile.mp4','first_frame.jpg','review.jpg','attention_target.json','attention_measured.json','master_without_captions.mp4','voice_original.wav','mix.wav','sfx.wav','last_frame.jpg','export_contract.json','storyboard_preview.jpg','editorial_self_review.json','hook_candidates.json','hook_contact_sheet.jpg'])
+    trace(out,'rendered',['production_dossier.json','captions.srt','description.txt','direction.json','cover.jpg','validation_manual.json','reel.mp4','mobile.mp4','first_frame.jpg','review.jpg','attention_target.json','attention_measured.json','master_without_captions.mp4','voice_original.wav','mix.wav','sfx.wav','last_frame.jpg','export_contract.json','storyboard_preview.jpg','editorial_self_review.json','hook_candidates.json','hook_contact_sheet.jpg','visual_geometry_target.json','visual_geometry_measured.json'])
     (out/'preview_status.json').write_text(json.dumps({'phase':'RENDU_TECHNIQUE','publication_allowed':False,'voice_measured':True,'human_review':False},indent=2))
     print('DOCUMENTARY_REEL',duration,coverage,technical,motion,sound['encoded_master'])
 if __name__=='__main__':

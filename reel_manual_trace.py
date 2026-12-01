@@ -54,6 +54,8 @@ def trace(out, phase, artifacts=()):
         'editorial_self_review.json': (14,19,20,21,22,26,27,93,126,127,128,129,138,140,141),
         'hook_candidates.json': (17,18,120,121,122,124),
         'hook_contact_sheet.jpg': (18,92,120,124),
+        'visual_geometry_target.json': (26,43,47,48,49,58,138,139),
+        'visual_geometry_measured.json': (26,43,47,48,49,58,94,138,139),
         'last_frame.jpg': (94,95),
         'master_without_captions.mp4': (96,),
         'export_contract.json': (95,96),
