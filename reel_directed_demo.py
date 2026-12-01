@@ -29,6 +29,9 @@ def validate(m):
         need(b['motion'] in ('flip','still','still_rotated','comparison'),'Technique inconnue')
         if b['motion']=='flip':need(tokens(b['action_word']) and tokens(b['action_word'])[0] in tokens(b['text']),'Mot de synchronisation absent')
     for a,b,c,d in m['regions'].values():need(0<=a<c<=1 and 0<=b<d<=1,'Zone invalide')
+    if m.get('film_version'):
+        from reel_film_grammar import validate_film
+        validate_film(m)
     return m
 
 def crop(im,box):
@@ -56,6 +59,9 @@ def rotate_fixed(art,degrees):
     stage.paste(art,((edge-art.width)//2,(edge-art.height)//2))
     return stage.rotate(degrees,resample=Image.Resampling.BICUBIC,expand=False,fillcolor=INK)
 def draw(m,shot,t,archive,*,clean=False,preview=False):
+    if m.get('film_version'):
+        from reel_film_grammar import draw as draw_film
+        return draw_film(m,shot,t,archive,clean=clean,preview=preview)
     im=Image.new('RGB',(1080,1920),INK);d=ImageDraw.Draw(im)
     art=crop(archive,m['regions'][shot['region']])
     motion=shot['motion']
@@ -90,6 +96,7 @@ def target_shots(m):
         row={**b,'start':t,'end':end,'captions':[]}
         if b['motion']=='flip':
             ix=tokens(b['text']).index(tokens(b['action_word'])[0]);row['action_at']=t+ix*60/155
+        row['events']=[{**e,'at':t+tokens(b['text']).index(tokens(e['word'])[0])*60/155} for e in b.get('visual_events',[])]
         rows.append(row);t=end
     return rows,t
 def measured_shots(m,heard,duration):
@@ -111,7 +118,10 @@ def encode(m,shots,archive,out,duration,audio=None,preview=False):
             t=i/FPS;s=next((s for s in reversed(shots) if s['start']<=t),shots[0])
             cap=next((x['text'] for x in reversed(s.get('captions',[])) if x['start']<=t),'')
             u=round(rotation_progress(t,s['action_at']),4) if s['motion']=='flip' else 0
-            key=(s['start'],cap,u)
+            if m.get('film_version'):
+                from reel_film_grammar import state
+                key=(s['start'],cap,state(s,t))
+            else:key=(s['start'],cap,u)
             if key!=last:frame=draw(m,s,t,archive,preview=preview).tobytes();last=key
             proc.stdin.write(frame)
         proc.stdin.close()
@@ -209,7 +219,9 @@ def main():
         mixed,sound=mix(target,shots,folder)
         result=encode(m,shots,archive,folder/'reel_a_ecouter.mp4',audit['duration_s'],mixed)
         write_srt(shots,folder/'captions.srt')
+        (folder/'direction_measured.json').write_text(json.dumps(shots,ensure_ascii=False,indent=2),encoding='utf8')
         from reel_quality import inspect
-        report={'motion':verify_events(result,shots),'export':export_contract(result),'encoding':inspect(result,audit['duration_s']),'artistic_validated':False,'publication_allowed':False}
+        from reel_film_grammar import validate_delivery
+        report={'motion':verify_events(result,shots),'export':export_contract(result),'encoding':validate_delivery(result,shots),'artistic_validated':False,'publication_allowed':False,'review_status':'A_VISIONNER_AVEC_SON'}
         (folder/'render_audit.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
 if __name__=='__main__':main()

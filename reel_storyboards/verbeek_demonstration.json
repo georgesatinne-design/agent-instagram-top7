@@ -90,6 +90,18 @@
       0.073,
       0.985,
       0.467
+    ],
+    "row_top": [
+      0.027,
+      0.073,
+      0.985,
+      0.26
+    ],
+    "row_bottom": [
+      0.027,
+      0.267,
+      0.985,
+      0.467
     ]
   },
   "beats": [
@@ -108,6 +120,11 @@
       ],
       "acoustic_aliases": {
         "retournez": "retourner"
+      },
+      "film": {
+        "layout": "rotation",
+        "cue": "RETOURNEZ LA CASE",
+        "purpose": "Grande case lisible; rotation sur l'invitation orale, puis stabilité pour découvrir le chiot."
       }
     },
     {
@@ -122,6 +139,21 @@
       "proof": [
         "INSTITUTION",
         "ARCHIVE"
+      ],
+      "film": {
+        "layout": "reading_order",
+        "regions": [
+          "row_top",
+          "row_bottom"
+        ],
+        "anchor": "six",
+        "purpose": "Passer de la planche entière à ses deux rangées, dans l'ordre de lecture, pour démontrer les six cases."
+      },
+      "visual_events": [
+        {
+          "word": "six",
+          "kind": "reading_order"
+        }
       ]
     },
     {
@@ -137,7 +169,12 @@
       "proof": [
         "INSTITUTION",
         "ARCHIVE"
-      ]
+      ],
+      "film": {
+        "layout": "rotation",
+        "cue": "LA SUITE",
+        "purpose": "Rotation de la page entière, avec retour sur la case de preuve."
+      }
     },
     {
       "role": "reveal",
@@ -151,7 +188,11 @@
       "observation_reason": "Comparer le visage et le panier sans mouvement concurrent.",
       "proof": [
         "ARCHIVE"
-      ]
+      ],
+      "film": {
+        "layout": "stacked_comparison",
+        "purpose": "Comparer les mêmes pixels à grande taille en deux images superposées, sans titre concurrent."
+      }
     },
     {
       "role": "payoff",
@@ -165,8 +206,14 @@
       "proof": [
         "INSTITUTION",
         "ARCHIVE"
-      ]
+      ],
+      "film": {
+        "layout": "payoff",
+        "cue": "6 DESSINS → 12 SCÈNES",
+        "purpose": "Revenir sur le chiot et résumer l'effet, sans écran final autonome."
+      }
     }
   ],
-  "publication_allowed": false
+  "publication_allowed": false,
+  "film_version": "archive_first_v1"
 }
