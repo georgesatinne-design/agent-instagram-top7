@@ -1,8 +1,9 @@
 {
   "lecture": "BUFFER_DIRECT",
-  "total": 7,
+  "total": 8,
   "limite_gratuite": 10,
   "par_categorie": {
+    "ACTUS": 1,
     "MANGA": 1,
     "ANECDOTE": 5,
     "COMICS_HEBDO": 1
@@ -21,7 +22,7 @@
     "etat": "AUCUN_ECART_SUR_RECUS_CONTROLES",
     "par_format": {
       "ACTUS": {
-        "echeance_passee_non_verifiee": 1
+        "coherent": 1
       },
       "ANECDOTE": {
         "echeance_passee_non_verifiee": 3,
@@ -42,7 +43,7 @@
         "coherent": 1
       },
       "STORY": {
-        "echeance_passee_non_verifiee": 4
+        "echeance_passee_non_verifiee": 3
       }
     },
     "posts_sans_recu_futur_identifie": {},
@@ -147,6 +148,11 @@
         "etat": "COMPLET"
       },
       {
+        "anecdote": "yellowkid-guerre-journaux",
+        "visuels_distincts": 3,
+        "etat": "COMPLET"
+      },
+      {
         "anecdote": "dore-cinq-cents-gravures",
         "visuels_distincts": 3,
         "etat": "COMPLET"
@@ -165,14 +171,9 @@
         "anecdote": "bruxelles-textile",
         "visuels_distincts": 4,
         "etat": "COMPLET"
-      },
-      {
-        "anecdote": "yellowkid-guerre-journaux",
-        "visuels_distincts": 3,
-        "etat": "COMPLET"
       }
     ]
   },
   "corrections_documentaires": [],
-  "date_utc": "2026-12-01T06:18:45.194360+00:00"
+  "date_utc": "2026-11-30T13:20:15.219436+00:00"
 }

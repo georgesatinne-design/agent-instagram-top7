@@ -215,10 +215,16 @@ def _commons_results(query,session,*,limit=18):
         if not title.startswith('File:') or not FILE_EXT.search(title):continue
         if info.get('mime') not in ('image/jpeg','image/png','image/webp'):continue
         desc=_field(meta,'ImageDescription')
-        lic=norm(_field(meta,'LicenseShortName')+' '+_field(meta,'UsageTerms'))
-        if not ('cc0' in lic or 'cc-zero' in lic or 'public domain' in lic or 'domaine public' in lic or 'cc by' in lic):continue
+        label=_field(meta,'LicenseShortName')
+        lic=norm(label+' '+_field(meta,'UsageTerms'))
+        from image_policy import open_credit_license
+        # A candidate is not a rights clearance. Reject incomplete attribution.
+        if 'cc by' in lic or 'cc-by' in lic:
+            if not open_credit_license(label,_field(meta,'LicenseUrl'),_field(meta,'Artist')):continue
+        elif not ('cc0' in lic or 'cc-zero' in lic or 'public domain' in lic or 'domaine public' in lic):continue
         results.append({'provider':'commons','title':title[5:],'description':desc,
                         'meta_text':title+' '+desc,'license_label':lic.strip(),'creator':_field(meta,'Artist'),
+                        'license_url':_field(meta,'LicenseUrl'),
                         'url':info.get('thumburl') or info.get('url'),
                         'page_url':'https://commons.wikimedia.org/wiki/'+title.replace(' ','_')})
     return results

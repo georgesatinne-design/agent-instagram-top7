@@ -1,0 +1,40 @@
+name: Reels - laboratoire parolier et voix narrative
+on:
+  push:
+    branches: ['illyadera/reels-refonte-pilote']
+    paths: ['reel_parolier.py', 'reel_story_pilot.py', 'tests/test_reel_parolier.py', '.github/workflows/reel_story_pilot.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  narration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chatterbox, qwen]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg sox fonts-dejavu-core
+          python -m pip install pillow numpy soundfile faster-whisper
+          python -m unittest discover -s tests -p 'test_reel_parolier.py' -v
+      - if: matrix.engine == 'chatterbox'
+        run: |
+          python -m pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install chatterbox-tts
+      - if: matrix.engine == 'qwen'
+        run: |
+          python -m pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install qwen-tts
+      - run: python reel_story_pilot.py --engine ${{ matrix.engine }} --out /tmp/illyadera-parolier
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: narration-${{ matrix.engine }}
+          path: /tmp/illyadera-parolier/

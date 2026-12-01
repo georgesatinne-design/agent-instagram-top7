@@ -1,0 +1,242 @@
+{
+  "fact_id": "fenouillard-feuilleton",
+  "edition_id": "fenouillard-documentary-preview-1",
+  "title": "La Famille Fenouillard : du feuilleton à l'album",
+  "subject": "Famille Fenouillard",
+  "category": "BD",
+  "editorial": {
+    "model": "evolution",
+    "function": "expertise",
+    "audience": "lecteurs curieux de BD franco-belge et de ses origines",
+    "secondary_audience": "amateurs de presse illustrée et de patrimoine",
+    "emotion": "Curiosité et découverte",
+    "recipient": "un lecteur intéressé par l'histoire des albums",
+    "share_reason": "Comprendre que le feuilleton précède ici l'album.",
+    "promise": "Découvrir les débuts de la Famille Fenouillard dans la presse illustrée.",
+    "payoff": "Les archives de 1889 et de 1895 illustrent le passage du feuilleton à l'album.",
+    "memorable": "Avant l'album, il y avait le feuilleton.",
+    "certainty": "confirmed",
+    "rights_status": "preview_only",
+    "voice_rights": "Licence et attribution Estelle à vérifier avant diffusion.",
+    "cover_title": "AVANT L’ALBUM, LE FEUILLETON",
+    "description": "La Famille Fenouillard de Christophe apparaît dans les journaux illustrés en 1889. Les archives conservées témoignent des débuts de ce récit.",
+    "duration_reason": "Format court de découverte, durée à mesurer sur la voix.",
+    "sound": "Voix et silence pour observer les documents.",
+    "hypothesis": "Le rapprochement de deux documents datés rend l'origine du récit intelligible. Hypothèse à tester.",
+    "priority": false,
+    "sources": [
+      {
+        "id": "BNF",
+        "url": "https://www.bnf.fr/fr/2020-anneeBD",
+        "reference": "Ressources numériques – 2020, année de la bande dessinée; dossier existant du dépôt",
+        "kind": "institutional",
+        "checked": "2026-11-26",
+        "supports": "Apparition dans le Journal de la jeunesse et œuvre écrite et dessinée de 1889 à 1893, d'après le relevé existant."
+      },
+      {
+        "id": "ARCH1889",
+        "url": "https://commons.wikimedia.org/wiki/File:Famille_Cornouillet,_future_famille_Fenouillard.JPEG",
+        "reference": "Notice de l'archive et preuve photo du dépôt",
+        "kind": "primary_artwork",
+        "checked": "2026-11-26",
+        "supports": "Première apparition dans le Journal de la jeunesse sous le nom Cornouillet, janvier 1889, selon le registre photo."
+      },
+      {
+        "id": "ARCH1895",
+        "url": "https://commons.wikimedia.org/wiki/File:Christophe_-_La_Famille_Fenouillard,_1895_(page_1_crop).jpg",
+        "reference": "Page de l'album de 1895, preuve photo du dépôt",
+        "kind": "primary_artwork",
+        "checked": "2026-11-26",
+        "supports": "Page numérisée de l'album de Christophe datée de 1895."
+      }
+    ],
+    "ratings": {
+      "notoriete": {
+        "note": 3,
+        "why": "Sujet patrimonial, moins familier que les héros contemporains; hypothèse."
+      },
+      "surprise": {
+        "note": 4,
+        "why": "Première publication en feuilleton puis album."
+      },
+      "emotion": {
+        "note": 3,
+        "why": "Curiosité patrimoniale, sans conflit artificiel."
+      },
+      "partage": {
+        "note": 4,
+        "why": "Découverte concise sur les origines de la BD."
+      },
+      "accessibilite": {
+        "note": 4,
+        "why": "Différence entre journal et album aisée à expliquer."
+      },
+      "visuel": {
+        "note": 4,
+        "why": "Archives de 1889 et 1895 disponibles dans le stock."
+      },
+      "originalite": {
+        "note": 3,
+        "why": "Angle de l'évolution éditoriale."
+      },
+      "revelation": {
+        "note": 4,
+        "why": "Deux états datés du récit à rapprocher."
+      },
+      "actualite": {
+        "note": 2,
+        "why": "Sujet intemporel, aucune actualité vérifiée."
+      },
+      "clarte": {
+        "note": 4,
+        "why": "Une idée centrale."
+      },
+      "fiabilite": {
+        "note": 4,
+        "why": "Notice BnF et archives du dépôt, à relire avant diffusion."
+      }
+    }
+  },
+  "claims": [
+    {
+      "id": "first",
+      "role": "context",
+      "text": "Le feuilleton commence en 1889.",
+      "headline": "1889 : LE FEUILLETON",
+      "information": "Le récit est d'abord publié en feuilleton.",
+      "focal": "La page du journal de 1889",
+      "risk": "Ne pas faire croire que l'album de 1895 est la première apparition.",
+      "proof": [
+        "BNF",
+        "ARCH1889"
+      ],
+      "opening": true,
+      "questions": [
+        {
+          "type": "mystere",
+          "text": "où les personnages apparaissent-ils en 1889 ?"
+        },
+        {
+          "type": "observation",
+          "text": "que montre cette page de journal de 1889 ?"
+        }
+      ]
+    },
+    {
+      "id": "press",
+      "role": "micro_reward",
+      "text": "Les personnages apparaissent dans le Journal de la jeunesse.",
+      "headline": "LE JOURNAL DE LA JEUNESSE",
+      "information": "Identifier le support de la première apparition.",
+      "focal": "Le document du Journal de la jeunesse",
+      "risk": "Ne pas attribuer une page à une édition différente.",
+      "proof": [
+        "BNF",
+        "ARCH1889"
+      ],
+      "opening": true,
+      "questions": [
+        {
+          "type": "histoire",
+          "text": "quel journal accueille les personnages à leurs débuts ?"
+        },
+        {
+          "type": "comparaison",
+          "text": "découvrons-nous d'abord un journal ou un album ?"
+        }
+      ]
+    },
+    {
+      "id": "name",
+      "role": "micro_reward",
+      "text": "Sur cette première archive, la famille porte encore le nom Cornouillet.",
+      "headline": "LA FAMILLE CORNOUILLET",
+      "information": "Découvrir le nom de la famille sur la première archive.",
+      "focal": "La page conservée de 1889",
+      "risk": "La lecture du détail doit rester possible.",
+      "proof": [
+        "ARCH1889"
+      ],
+      "opening": false
+    },
+    {
+      "id": "album",
+      "role": "reveal",
+      "text": "En 1895, une page de l'album de Christophe porte le titre de La Famille Fenouillard.",
+      "headline": "1895 : L’ALBUM",
+      "information": "Le document de 1895 montre l'autre état éditorial.",
+      "focal": "Page de l'album de 1895",
+      "risk": "Ne pas avancer de cause non documentée.",
+      "proof": [
+        "ARCH1895"
+      ],
+      "opening": false
+    },
+    {
+      "id": "conclusion",
+      "role": "payoff",
+      "text": "Avant l'album, il y avait le feuilleton : deux documents pour retrouver les origines de cette famille de bande dessinée.",
+      "headline": "DU JOURNAL À L’ALBUM",
+      "information": "Synthèse du parcours éditorial sans causalité inventée.",
+      "focal": "La page de l'album",
+      "risk": "Conclusion brève, sans sollicitation forcée.",
+      "proof": [
+        "BNF",
+        "ARCH1895"
+      ],
+      "opening": false
+    }
+  ],
+  "assets": [
+    {
+      "id": "journal1889",
+      "name": "Journal de la jeunesse, janvier 1889",
+      "kind": "archive",
+      "subjects": [
+        "fenouillard",
+        "journal"
+      ],
+      "roles": [
+        "hook",
+        "context",
+        "action"
+      ],
+      "vertical": 0.8,
+      "motion": 0,
+      "path": "anecdotes_state/photos_authentiques/actifs_v5/f37c33e96f430ff4690cd1.jpg",
+      "sha256": "c9cc12a3197e3071be888eb6f6da99ba775786ea19f0401f42ba4556798b3519",
+      "function": "proof",
+      "rights_status": "preview_only",
+      "integrity": "Scan original; proportions préservées.",
+      "claim_ids": [
+        "first",
+        "press",
+        "name"
+      ]
+    },
+    {
+      "id": "album1895",
+      "name": "Page de l'album de 1895",
+      "kind": "archive",
+      "subjects": [
+        "fenouillard",
+        "album"
+      ],
+      "roles": [
+        "reveal",
+        "payoff"
+      ],
+      "vertical": 0.8,
+      "motion": 0,
+      "path": "anecdotes_state/photos_authentiques/actifs_v5/6f9f7b44a740eabcf94490.jpg",
+      "sha256": "647c7eec05b17aecdd4510bcf2d1ebc36d49d028c7dbb93909e894314deb7925",
+      "function": "proof",
+      "rights_status": "preview_only",
+      "integrity": "Scan original; proportions préservées.",
+      "claim_ids": [
+        "album",
+        "conclusion"
+      ]
+    }
+  ]
+}

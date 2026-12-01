@@ -1,0 +1,547 @@
+{
+  "fact_id": "krazykat-brique-amour",
+  "edition_id": "krazykat-cheminee-1921",
+  "title": "Krazy Kat — une cheminée entière",
+  "hook": {
+    "subject": "Krazy Kat",
+    "category": "BD américaine",
+    "benefit": "UNE CHEMINÉE POUR UN CHAT ?",
+    "format": "ANECDOTE BD",
+    "image_subjects": [
+      "chimney"
+    ],
+    "spoken_prefix": "Krazy Kat",
+    "proof": "https://commons.wikimedia.org/wiki/File:Krazy_Kat_1921-11-20_original.jpg"
+  },
+  "assets": [
+    {
+      "id": "page1921",
+      "name": "Planche du 20 novembre 1921",
+      "subjects": [
+        "chimney"
+      ],
+      "kind": "archive",
+      "roles": [
+        "hook",
+        "context",
+        "introduction",
+        "conflict",
+        "action",
+        "reveal",
+        "payoff"
+      ],
+      "vertical": 0.9,
+      "motion": 0.4,
+      "path": "anecdotes_state/photos_authentiques/actifs_v5/2ad8638eb7468f51b4daed.jpg",
+      "sha256": "8dcb5f05b50d5ea0fe8b4b58254759a3dd31396d872e751b10e1d8e02604eb26",
+      "function": "proof",
+      "rights_status": "preview_only",
+      "integrity": "Scan original, recadrage non destructif, sans modification de dessin"
+    },
+    {
+      "id": "page1920",
+      "name": "Planche du 5 septembre 1920",
+      "subjects": [
+        "characters"
+      ],
+      "kind": "archive",
+      "roles": [
+        "hook",
+        "context",
+        "introduction",
+        "conflict",
+        "action",
+        "reveal",
+        "payoff"
+      ],
+      "vertical": 0.9,
+      "motion": 0.9,
+      "path": "anecdotes_state/photos_authentiques/actifs_v5/4f9f601ca95930e0777242.jpg",
+      "sha256": "589de12952804d8d5819dc109c5adc5972f5d9b03e4f52e1e76739ac99013b82",
+      "function": "proof",
+      "rights_status": "preview_only",
+      "integrity": "Scan original, recadrage non destructif, sans modification de dessin"
+    }
+  ],
+  "beats": [
+    {
+      "role": "hook",
+      "text": "Krazy Kat : cette souris achète une cheminée entière.",
+      "subjects": [
+        "chimney"
+      ],
+      "visual": {
+        "mode": "proof_hook",
+        "asset": "page1921",
+        "crop": [
+          0.035,
+          0.285,
+          0.395,
+          0.545
+        ],
+        "headline": "UNE CHEMINÉE ?",
+        "translation": ""
+      },
+      "information": "Une transaction inattendue, objet et sujet immédiatement identifiables.",
+      "focal": "UNE CHEMINÉE ?",
+      "justification": "Une transaction inattendue, objet et sujet immédiatement identifiables.",
+      "proof": [
+        "ART1921"
+      ],
+      "asset_function": "proof",
+      "narrative_value": "hook",
+      "risk": "Ne pas déformer le sens ou masquer une bulle.",
+      "sound": "voice_only",
+      "transition_reason": "Preuve dès la première image"
+    },
+    {
+      "role": "introduction",
+      "text": "D'habitude, Ignatz lance des briques à Krazy, qui y voit des preuves d'amour.",
+      "subjects": [
+        "characters"
+      ],
+      "visual": {
+        "mode": "contrast",
+        "asset": "page1920",
+        "crop": [
+          0.147,
+          0.1,
+          0.342,
+          0.185
+        ],
+        "headline": "BRIQUES ≠ HAINE ?",
+        "translation": "",
+        "symbolic_contrast": "brick_heart"
+      },
+      "information": "Le paradoxe habituel rend l’escalade suivante intelligible; pictogrammes explicitement graphiques.",
+      "focal": "BRIQUES ≠ HAINE ?",
+      "justification": "Le paradoxe habituel rend l’escalade suivante intelligible; pictogrammes explicitement graphiques.",
+      "proof": [
+        "LOC"
+      ],
+      "asset_function": "context",
+      "narrative_value": "micro_reward",
+      "risk": "La case présente le duo, pas un lancer de brique.",
+      "sound": "voice_only",
+      "transition_reason": "Coupe sur information nouvelle"
+    },
+    {
+      "role": "context",
+      "text": "Mais en mille neuf cent vingt et un, la souris voit beaucoup plus grand.",
+      "subjects": [
+        "chimney"
+      ],
+      "visual": {
+        "mode": "document",
+        "asset": "page1921",
+        "crop": null,
+        "headline": "1921",
+        "translation": "20 novembre"
+      },
+      "information": "Situer la véritable planche dans le temps, montrer l'ensemble avant d'isoler les cases.",
+      "focal": "1921",
+      "justification": "Situer la véritable planche dans le temps, montrer l'ensemble avant d'isoler les cases.",
+      "proof": [
+        "ART1921"
+      ],
+      "asset_function": "proof",
+      "narrative_value": "rehook",
+      "risk": "Ne pas déformer le sens ou masquer une bulle.",
+      "sound": "voice_only",
+      "transition_reason": "Coupe sur information nouvelle"
+    },
+    {
+      "role": "action",
+      "text": "Pour moins de deux dollars, elle achète une cheminée.",
+      "subjects": [
+        "chimney"
+      ],
+      "visual": {
+        "mode": "detail",
+        "asset": "page1921",
+        "crop": [
+          0.035,
+          0.285,
+          0.395,
+          0.545
+        ],
+        "headline": "1,98 $",
+        "translation": "",
+        "highlight": [
+          0.53,
+          0.39,
+          0.99,
+          0.65
+        ],
+        "word": "dollars"
+      },
+      "information": "Révéler le prix exact visible dans la bulle; préserver l'intégralité du texte de la case.",
+      "focal": "1,98 $",
+      "justification": "Révéler le prix exact visible dans la bulle; préserver l'intégralité du texte de la case.",
+      "proof": [
+        "ART1921"
+      ],
+      "asset_function": "proof",
+      "narrative_value": "micro_reward",
+      "risk": "Ne pas déformer le sens ou masquer une bulle.",
+      "sound": "reveal_tick",
+      "transition_reason": "Coupe sur information nouvelle",
+      "action_word": "dollars"
+    },
+    {
+      "role": "conflict",
+      "text": "Son plan ? La faire tomber sur Krazy.",
+      "subjects": [
+        "chimney"
+      ],
+      "visual": {
+        "mode": "translation",
+        "asset": "page1921",
+        "crop": [
+          0.697,
+          0.297,
+          0.979,
+          0.535
+        ],
+        "headline": "SON PLAN",
+        "translation": "Faire tomber la cheminée sur Krazy."
+      },
+      "information": "Montrer sa véritable intention et traduire la bulle séparément; aucun geste inventé.",
+      "focal": "SON PLAN",
+      "justification": "Montrer sa véritable intention et traduire la bulle séparément; aucun geste inventé.",
+      "proof": [
+        "ART1921"
+      ],
+      "asset_function": "proof",
+      "narrative_value": "micro_reward",
+      "risk": "Ne pas déformer le sens ou masquer une bulle.",
+      "sound": "voice_only",
+      "transition_reason": "Coupe sur information nouvelle"
+    },
+    {
+      "role": "action",
+      "text": "Sauf que le chat est introuvable.",
+      "subjects": [
+        "chimney"
+      ],
+      "visual": {
+        "mode": "translation",
+        "asset": "page1921",
+        "crop": [
+          0.042,
+          0.554,
+          0.49,
+          0.676
+        ],
+        "headline": "KRAZY A DISPARU",
+        "translation": "Il est parti sans un mot."
+      },
+      "information": "La réponse de la tante justifie l'obstacle.",
+      "focal": "KRAZY A DISPARU",
+      "justification": "La réponse de la tante justifie l'obstacle.",
+      "proof": [
+        "ART1921"
+      ],
+      "asset_function": "proof",
+      "narrative_value": "rehook",
+      "risk": "Ne pas déformer le sens ou masquer une bulle.",
+      "sound": "voice_only",
+      "transition_reason": "Coupe sur information nouvelle"
+    },
+    {
+      "role": "action",
+      "text": "Ignatz réclame donc son argent.",
+      "subjects": [
+        "chimney"
+      ],
+      "visual": {
+        "mode": "translation",
+        "asset": "page1921",
+        "crop": [
+          0.402,
+          0.681,
+          0.685,
+          0.957
+        ],
+        "headline": "REMBOURSEZ-MOI !",
+        "translation": "Rendez-moi mon argent !"
+      },
+      "information": "Conséquence montrée directement dans la bulle, traduction séparée.",
+      "focal": "REMBOURSEZ-MOI !",
+      "justification": "Conséquence montrée directement dans la bulle, traduction séparée.",
+      "proof": [
+        "ART1921"
+      ],
+      "asset_function": "proof",
+      "narrative_value": "micro_reward",
+      "risk": "Ne pas déformer le sens ou masquer une bulle.",
+      "sound": "voice_only",
+      "transition_reason": "Coupe sur information nouvelle"
+    },
+    {
+      "role": "reveal",
+      "text": "Et regardez la dernière case : Krazy est perché sur la cheminée !",
+      "subjects": [
+        "chimney"
+      ],
+      "visual": {
+        "mode": "reveal",
+        "asset": "page1921",
+        "crop": [
+          0.735,
+          0.675,
+          0.985,
+          0.962
+        ],
+        "headline": "REGARDEZ EN HAUT",
+        "translation": "",
+        "highlight": [
+          0.08,
+          0.015,
+          0.52,
+          0.32
+        ],
+        "word": "perché"
+      },
+      "information": "Le chat apparaît au sommet de la cheminée. La dernière case constitue la récompense visuelle.",
+      "focal": "REGARDEZ EN HAUT",
+      "justification": "Le chat apparaît au sommet de la cheminée. La dernière case constitue la récompense visuelle.",
+      "proof": [
+        "ART1921"
+      ],
+      "asset_function": "proof",
+      "narrative_value": "reveal",
+      "risk": "Ne pas déformer le sens ou masquer une bulle.",
+      "sound": "reveal_tick",
+      "transition_reason": "Coupe sur information nouvelle",
+      "action_word": "perché"
+    },
+    {
+      "role": "payoff",
+      "text": "Une histoire d'amour qui ne manque vraiment pas de briques.",
+      "subjects": [
+        "chimney"
+      ],
+      "visual": {
+        "mode": "ending",
+        "asset": "page1921",
+        "crop": [
+          0.735,
+          0.675,
+          0.985,
+          0.962
+        ],
+        "headline": "TOUT ÇA POUR DES BRIQUES !",
+        "translation": ""
+      },
+      "information": "Retour au paradoxe de la première image sans CTA, chute mémorable.",
+      "focal": "TOUT ÇA POUR DES BRIQUES !",
+      "justification": "Retour au paradoxe de la première image sans CTA, chute mémorable.",
+      "proof": [
+        "ART1921"
+      ],
+      "asset_function": "proof",
+      "narrative_value": "payoff",
+      "risk": "Ne pas déformer le sens ou masquer une bulle.",
+      "sound": "voice_only",
+      "transition_reason": "Coupe sur information nouvelle"
+    }
+  ],
+  "editorial": {
+    "model": "insolite",
+    "function": "expertise",
+    "audience": "lecteurs curieux de BD et amateurs d'humour absurde",
+    "secondary_audience": "grand public amateur d'histoires d'amour improbables",
+    "emotion": "Curiosité, amusement, surprise",
+    "recipient": "un ami amateur de BD ou d'humour absurde",
+    "share_reason": "Un gag absurde qui se raconte à un ami, avec la preuve visible.",
+    "promise": "Découvrir pourquoi Ignatz achète une cheminée et comment son plan échoue.",
+    "payoff": "Krazy est visible au sommet de la cheminée dans la dernière case, après la demande de remboursement.",
+    "memorable": "Une histoire d'amour qui ne manque vraiment pas de briques.",
+    "certainty": "confirmed",
+    "sources": [
+      {
+        "id": "LOC",
+        "url": "https://www.loc.gov/item/2003674037/",
+        "reference": "Summary, Notes (notice de l’œuvre vers 1942)",
+        "kind": "institutional_primary_catalogue",
+        "checked": "2026-12-01",
+        "supports": "Amour de Krazy, haine d'Ignatz, briques interprétées comme amour; rôle d'Offisa Pup; Herriman et la presse américaine. La notice ne sert pas d'autorisation de reproduire l'image de 1942."
+      },
+      {
+        "id": "ART1920",
+        "url": "https://commons.wikimedia.org/wiki/File:Krazy_Kat_1920-09-05_original.jpg",
+        "reference": "Planche datée du 5 septembre 1920, preuve locale SHA-256",
+        "kind": "primary_artwork",
+        "checked": "2026-11-26",
+        "supports": "Personnages et existence de la série à cette époque; pas une scène de lancer prouvée."
+      },
+      {
+        "id": "ART1921",
+        "url": "https://commons.wikimedia.org/wiki/File:Krazy_Kat_1921-11-20_original.jpg",
+        "reference": "Planche datée du 20 novembre 1921, preuve locale SHA-256",
+        "kind": "primary_artwork",
+        "checked": "2026-11-26",
+        "supports": "Planche originale lue directement : annonce de vente, prix 1,98 dollar, intention de faire tomber la cheminée, réponse de la tante, demande de remboursement et dernière case avec Krazy au sommet."
+      }
+    ],
+    "priority": false,
+    "rights_status": "preview_only",
+    "voice_rights": "Licence et attribution Kyutai à confirmer avant publication commerciale; aucune fausse attribution de témoignage.",
+    "cover_title": "UNE CHEMINÉE POUR UN CHAT ?",
+    "description": "Dans cette planche de Krazy Kat du 20 novembre 1921, Ignatz achète une cheminée entière pour réaliser son plan. Mais la dernière case renverse la situation.",
+    "cta": "none",
+    "hypothesis": "Un gag raconté par ses véritables cases rend l’anecdote plus concrète et mémorable qu’une fiche de personnages.",
+    "duration_reason": "Gag narratif complet : environ 30 secondes, durée mesurée sur la nouvelle voix.",
+    "sound": "Voix Kyutai, deux accents originaux, silence pour observer la dernière case.",
+    "ratings": {
+      "notoriete": {
+        "note": 2,
+        "why": "Œuvre patrimoniale peu connue du grand public actuel; jugement éditorial."
+      },
+      "surprise": {
+        "note": 5,
+        "why": "La brique inverse le sens habituel d’un geste hostile."
+      },
+      "emotion": {
+        "note": 4,
+        "why": "Comique absurde et affection non réciproque."
+      },
+      "partage": {
+        "note": 4,
+        "why": "Paradoxe facile à répéter à un lecteur."
+      },
+      "accessibilite": {
+        "note": 4,
+        "why": "Triangle amoureux compréhensible sans connaissance préalable."
+      },
+      "visuel": {
+        "note": 5,
+        "why": "Les cases originales démontrent les étapes et la chute du gag."
+      },
+      "originalite": {
+        "note": 4,
+        "why": "Angle centré sur une inversion précise."
+      },
+      "revelation": {
+        "note": 5,
+        "why": "Dernière case observable, retour à la promesse initiale."
+      },
+      "actualite": {
+        "note": 2,
+        "why": "Patrimoine, sans actualité vérifiée."
+      },
+      "clarte": {
+        "note": 5,
+        "why": "Une seule relation paradoxale à expliquer."
+      },
+      "fiabilite": {
+        "note": 5,
+        "why": "Notice institutionnelle explicite et planches datées."
+      }
+    },
+    "hooks": [
+      {
+        "id": "H01",
+        "type": "contradiction",
+        "spoken": "Krazy Kat : cette souris achète une cheminée entière.",
+        "screen": "UNE CHEMINÉE POUR UN CHAT ?",
+        "visual": "Case de la transaction; œuvre et série identifiables.",
+        "reason": "Une action étrange avant l’explication.",
+        "source": "ART1921",
+        "clarity": 5,
+        "curiosity": 5,
+        "fidelity": 5,
+        "proof": 5,
+        "mute": 5,
+        "friction": 5,
+        "selected": true
+      },
+      {
+        "id": "H02",
+        "type": "mystere",
+        "spoken": "Krazy Kat : pourquoi cette souris achète-t-elle une cheminée ?",
+        "screen": "POURQUOI UNE CHEMINÉE ?",
+        "visual": "Case de la vente.",
+        "reason": "Question claire mais moins affirmative.",
+        "source": "ART1921",
+        "clarity": 4,
+        "curiosity": 5,
+        "fidelity": 5,
+        "proof": 5,
+        "mute": 4,
+        "friction": 4,
+        "selected": false
+      },
+      {
+        "id": "H03",
+        "type": "preuve",
+        "spoken": "Krazy Kat : une cheminée à moins de deux dollars, mais pour quoi faire ?",
+        "screen": "1,98 $",
+        "visual": "Bulle du prix.",
+        "reason": "Détail concret mais plus de mots.",
+        "source": "ART1921",
+        "clarity": 4,
+        "curiosity": 5,
+        "fidelity": 5,
+        "proof": 5,
+        "mute": 4,
+        "friction": 4,
+        "selected": false
+      },
+      {
+        "id": "H04",
+        "type": "paradoxe",
+        "spoken": "Krazy Kat : quand une brique ne suffit plus.",
+        "screen": "UNE BRIQUE NE SUFFIT PLUS",
+        "visual": "Cheminée originale.",
+        "reason": "Suppose la connaissance du gag récurrent.",
+        "source": "ART1921",
+        "clarity": 3,
+        "curiosity": 5,
+        "fidelity": 5,
+        "proof": 5,
+        "mute": 3,
+        "friction": 3,
+        "selected": false
+      },
+      {
+        "id": "H05",
+        "type": "histoire",
+        "spoken": "Krazy Kat : en 1921, une souris a un plan complètement absurde.",
+        "screen": "LE PLAN D’IGNATZ",
+        "visual": "Case de la cheminée.",
+        "reason": "Le sujet du plan reste vague.",
+        "source": "ART1921",
+        "clarity": 3,
+        "curiosity": 4,
+        "fidelity": 5,
+        "proof": 5,
+        "mute": 3,
+        "friction": 3,
+        "selected": false
+      }
+    ],
+    "visual_hooks": [
+      {
+        "id": "V01",
+        "composition": "Case de la vente en grand, titre court et signature de série",
+        "focal": "Cheminée et souris",
+        "risk": "Bulle trop petite, ne pas l’utiliser comme texte principal",
+        "selected": true
+      },
+      {
+        "id": "V02",
+        "composition": "Détail vertical de la cheminée",
+        "focal": "Objet",
+        "risk": "Souris moins identifiable"
+      },
+      {
+        "id": "V03",
+        "composition": "Annonce originale à vendre",
+        "focal": "Annonce",
+        "risk": "Anglais et texte dense"
+      }
+    ]
+  }
+}
