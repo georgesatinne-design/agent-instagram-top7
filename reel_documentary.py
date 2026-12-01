@@ -126,6 +126,8 @@ def main(manifest_path,out):
     for s in shots:
         s.update(template=s['visual']['mode'],assets=[s['visual']['asset']],transition='cut',reason=s['justification'],events=s.get('events',[]))
     report=dossier(m,shots,assets,duration,audit,out)
+    from reel_manual_trace import trace
+    trace(out,'brief',['production_dossier.json','captions.srt','description.txt'])
     # Detailed reproducible composition, not just a generic template name.
     (out/'direction.json').write_text(json.dumps({'manual_sections':[18,26,39,43,47,49,54,124,127,128,138,142,143,144,145],'shots':shots,'voice_sha256':hashlib.sha256(voice.read_bytes()).hexdigest(),'publication':False},ensure_ascii=False,indent=2))
     mixed,sound=mix(voice,shots,out)
@@ -165,6 +167,7 @@ def main(manifest_path,out):
     grid=Image.new('RGB',(270*3,480*math.ceil(len(thumbs)/3)),p.INK)
     for i,im in enumerate(thumbs):grid.paste(im,((i%3)*270,(i//3)*480))
     grid.save(out/'review.jpg',quality=90)
+    trace(out,'rendered',['production_dossier.json','captions.srt','description.txt','direction.json','cover.jpg','validation_manual.json','reel.mp4','mobile.mp4','first_frame.jpg','review.jpg'])
     print('DOCUMENTARY_REEL',duration,coverage,technical,motion,sound['encoded_master'])
 if __name__=='__main__':
     a=argparse.ArgumentParser();a.add_argument('--manifest',type=Path,required=True);a.add_argument('--out',type=Path,required=True);x=a.parse_args();main(x.manifest,x.out)

@@ -1,0 +1,1126 @@
+{
+  "source_version": "1.0",
+  "source_sha256": "88ba22ecd38c469022b2a9c2c7f987d77ba739d5d813371bbb767daf1bba67a6",
+  "sections": [
+    {
+      "id": 1,
+      "reference": "001 — Comprendre la véritable fonction du montage (p. 4)",
+      "requirement": "Documenter la fonction de chaque décision de montage",
+      "candidate_modules": "reel_manual.py / reel_semantic_planner.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 2,
+      "reference": "002 — Les six missions d’un Réel (p. 4)",
+      "requirement": "Tracer les six missions et leur résultat attendu",
+      "candidate_modules": "reel_manual.py / reel_semantic_planner.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 3,
+      "reference": "003 — Comprendre la psychologie du spectateur (p. 4)",
+      "requirement": "Identifier les ressorts de curiosité, émotion et identification",
+      "candidate_modules": "reel_manual.py / reel_semantic_planner.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 4,
+      "reference": "004 — La courbe d’attention (p. 4)",
+      "requirement": "Construire une courbe d’intention narrative non assimilée à la rétention mesurée",
+      "candidate_modules": "reel_manual.py / reel_semantic_planner.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 5,
+      "reference": "005 — Les quatre piliers de la qualité (p. 5)",
+      "requirement": "Évaluer séparément sujet, scénario, montage et révélation",
+      "candidate_modules": "reel_manual.py / reel_semantic_planner.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 6,
+      "reference": "006 — Définir les catégories de contenus (p. 5)",
+      "requirement": "Diversifier les familles de sujets et alterner connus/confidentiels",
+      "candidate_modules": "anecdotes_auto/catalogue.py / reel_manual.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 7,
+      "reference": "007 — Définir la promesse du compte (p. 6)",
+      "requirement": "Écrire la promesse du compte et vérifier le ton",
+      "candidate_modules": "anecdotes_auto/catalogue.py / reel_manual.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 8,
+      "reference": "008 — Évaluer une anecdote avant de produire (p. 6)",
+      "requirement": "Calculer et justifier les sept notes /35, fiabilité bloquante",
+      "candidate_modules": "anecdotes_auto/catalogue.py / reel_manual.py",
+      "initial_assessment": "Partiel : score_subject calcule les deux grilles et exige une justification; notes saisies, pas génération autonome."
+    },
+    {
+      "id": 9,
+      "reference": "009 — Trouver un angle plutôt qu’un thème (p. 6)",
+      "requirement": "Définir un angle et une promesse centrale unique",
+      "candidate_modules": "anecdotes_auto/catalogue.py / reel_manual.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 10,
+      "reference": "010 — Vérifier systématiquement les anecdotes (p. 6)",
+      "requirement": "Créer fiche par affirmation avec source primaire, recoupement et incertitude",
+      "candidate_modules": "anecdotes_auto/catalogue.py / reel_manual.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 11,
+      "reference": "011 — Préparer les ressources visuelles (p. 7)",
+      "requirement": "Classer médias par fonction, vérifier identité, édition et résolution",
+      "candidate_modules": "anecdotes_auto/catalogue.py / reel_manual.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 12,
+      "reference": "012 — Organiser les fichiers (p. 7)",
+      "requirement": "Séparer originaux, dérivés, scénario, audio, exports et statistiques",
+      "candidate_modules": "anecdotes_auto/catalogue.py / reel_manual.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 13,
+      "reference": "013 — Respecter les droits d’auteur (p. 7)",
+      "requirement": "Vérifier droits par usage, preuve, crédits et modifications, y compris voix et musique",
+      "candidate_modules": "anecdotes_auto/catalogue.py / reel_manual.py",
+      "initial_assessment": "Partiel : prévisualisation autorisée dans laboratoire; droits Estelle et statut réel du compte non confirmés."
+    },
+    {
+      "id": 14,
+      "reference": "014 — Déterminer la bonne durée (p. 8)",
+      "requirement": "Justifier durée par complexité, sans seuil universel",
+      "candidate_modules": "reel_manual.py / reel_parolier.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 15,
+      "reference": "015 — Le nombre de mots (p. 8)",
+      "requirement": "Compter les mots et mesurer débit réel, réécrire avant accélération",
+      "candidate_modules": "reel_manual.py / reel_parolier.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 16,
+      "reference": "016 — La structure narrative fondamentale (p. 8)",
+      "requirement": "Choisir structure avec contexte, progression, révélation et conclusion",
+      "candidate_modules": "reel_manual.py / reel_parolier.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 17,
+      "reference": "017 — Le hook : les premières secondes (p. 9)",
+      "requirement": "Comparer accroches sans générique ni promesse trompeuse",
+      "candidate_modules": "reel_manual.py / reel_parolier.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 18,
+      "reference": "018 — Le hook visuel (p. 9)",
+      "requirement": "Tester première image et titre court en zone sûre sans son",
+      "candidate_modules": "reel_manual.py / reel_parolier.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 19,
+      "reference": "019 — Créer une boucle de curiosité (p. 9)",
+      "requirement": "Ouvrir une question et la résoudre sans attente artificielle",
+      "candidate_modules": "reel_manual.py / reel_parolier.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 20,
+      "reference": "020 — Écrire pour l’oral (p. 10)",
+      "requirement": "Relire à voix haute, phrases courtes et prononciations",
+      "candidate_modules": "reel_manual.py / reel_parolier.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 21,
+      "reference": "021 — Le re-hook : relancer l’attention (p. 10)",
+      "requirement": "Justifier chaque relance par information ou rupture réelle",
+      "candidate_modules": "reel_manual.py / reel_parolier.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 22,
+      "reference": "022 — La révélation finale (p. 10)",
+      "requirement": "Montrer la réponse et laisser comprendre, possibilité de récompenses distribuées",
+      "candidate_modules": "reel_manual.py / reel_parolier.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 23,
+      "reference": "023 — Le call to action (CTA) (p. 10)",
+      "requirement": "Choisir un seul CTA naturel ou aucun",
+      "candidate_modules": "reel_manual.py / reel_parolier.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 24,
+      "reference": "024 — Pourquoi le storyboard est indispensable (p. 10)",
+      "requirement": "Fiche B.4 par plan et timecodes issus de la voix",
+      "candidate_modules": "reel_semantic_planner.py / reel_manual.py",
+      "initial_assessment": "Partiel : dossier exporte plans et fonctions; le moteur ne génère pas seul les annotations documentaires."
+    },
+    {
+      "id": 25,
+      "reference": "025 — Exemple de storyboard générique (60 secondes) (p. 10)",
+      "requirement": "Utiliser exemple 60 s comme modèle adaptable, pas gabarit rigide",
+      "candidate_modules": "reel_semantic_planner.py / reel_manual.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 26,
+      "reference": "026 — La correspondance sémantique (p. 11)",
+      "requirement": "Associer voix et preuve ou contexte au mot pertinent",
+      "candidate_modules": "reel_semantic_planner.py / reel_manual.py",
+      "initial_assessment": "Partiel : dossier exporte plans et fonctions; le moteur ne génère pas seul les annotations documentaires."
+    },
+    {
+      "id": 27,
+      "reference": "027 — Classer les images en trois niveaux (p. 11)",
+      "requirement": "Hiérarchiser preuve, accompagnement et ambiance",
+      "candidate_modules": "reel_semantic_planner.py / reel_manual.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 28,
+      "reference": "028 — Prévoir des plans de coupe (B-roll) (p. 11)",
+      "requirement": "Utiliser B-roll original et autorisé seulement si utile",
+      "candidate_modules": "reel_semantic_planner.py / reel_manual.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 29,
+      "reference": "029 — Configuration du format vidéo (p. 12)",
+      "requirement": "Contrôler export vertical, cadence, colorimétrie, codec et audio",
+      "candidate_modules": "reel_documentary.py / reel_manual.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 30,
+      "reference": "030 — Les zones de sécurité (p. 12)",
+      "requirement": "Tester limites essentielles 80–890 / 270–1250 et interface mobile",
+      "candidate_modules": "reel_documentary.py / reel_manual.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 31,
+      "reference": "031 — Préparer les pistes de montage (p. 13)",
+      "requirement": "Séparer pistes images, annotations, titres, sous-titres, voix, musique, SFX",
+      "candidate_modules": "reel_documentary.py / reel_manual.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 32,
+      "reference": "032 — Monter la voix avant les images (p. 13)",
+      "requirement": "Verrouiller montage radio avant image",
+      "candidate_modules": "reel_voice_native.py / reel_manual_audio.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 33,
+      "reference": "033 — Le ton de voix recherché (p. 13)",
+      "requirement": "Diriger les intentions vocales et écouter",
+      "candidate_modules": "reel_voice_native.py / reel_manual_audio.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 34,
+      "reference": "034 — Enregistrer correctement (p. 13)",
+      "requirement": "Appliquer conseils de prise physique si applicable, sinon justifier N/A",
+      "candidate_modules": "reel_voice_native.py / reel_manual_audio.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 35,
+      "reference": "035 — Nettoyer la voix (p. 14)",
+      "requirement": "Traiter voix sans artefacts et comparer",
+      "candidate_modules": "reel_voice_native.py / reel_manual_audio.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 36,
+      "reference": "036 — Supprimer les temps morts sans supprimer l’humanité (p. 14)",
+      "requirement": "Supprimer temps morts mais préserver pauses",
+      "candidate_modules": "reel_voice_native.py / reel_manual_audio.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 37,
+      "reference": "037 — Utiliser une voix synthétique (p. 14)",
+      "requirement": "Vérifier noms, dates et intonations de la voix synthétique, transparence",
+      "candidate_modules": "reel_voice_native.py / reel_manual_audio.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 38,
+      "reference": "038 — Procéder en plusieurs passes (p. 14)",
+      "requirement": "Tracer les dix passes de montage et corrections",
+      "candidate_modules": "reel_voice_native.py / reel_manual_audio.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 39,
+      "reference": "039 — La fréquence des changements visuels (p. 15)",
+      "requirement": "Adapter durée et nombre de plans à la lisibilité",
+      "candidate_modules": "reel_motion_continuous.py / reel_documentary.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 40,
+      "reference": "040 — Couper au bon moment (p. 15)",
+      "requirement": "Ancrer la coupe à la parole et éviter révélation prématurée",
+      "candidate_modules": "reel_motion_continuous.py / reel_documentary.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 41,
+      "reference": "041 — Le rythme par contrastes (p. 15)",
+      "requirement": "Alterner vitesses, densité, mouvement, fixe, silence",
+      "candidate_modules": "reel_motion_continuous.py / reel_documentary.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 42,
+      "reference": "042 — Les ruptures de rythme (pattern interrupts) (p. 16)",
+      "requirement": "Motiver ruptures de rythme, bannir effets gratuits",
+      "candidate_modules": "reel_motion_continuous.py / reel_documentary.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 43,
+      "reference": "043 — Animer le regard avant d’animer le dessin (p. 16)",
+      "requirement": "Guider regard plutôt qu’animer les personnages",
+      "candidate_modules": "reel_motion_continuous.py / reel_documentary.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 44,
+      "reference": "044 — Les images clés (keyframes) (p. 16)",
+      "requirement": "Définir clés X/Y/échelle/opacité et vérifier bords",
+      "candidate_modules": "reel_motion_continuous.py / reel_documentary.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 45,
+      "reference": "045 — Les différents types de zoom (p. 16)",
+      "requirement": "Choisir zoom, dézoom ou fixe selon intention",
+      "candidate_modules": "reel_motion_continuous.py / reel_documentary.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 46,
+      "reference": "046 — Interpolation et courbes d’animation (p. 17)",
+      "requirement": "Choisir interpolation et vérifier vitesse réelle",
+      "candidate_modules": "reel_motion_continuous.py / reel_documentary.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 47,
+      "reference": "047 — Le panoramique virtuel dans une planche (p. 17)",
+      "requirement": "Respecter ordre des cases et sens de lecture, dont manga",
+      "candidate_modules": "reel_motion_continuous.py / reel_documentary.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 48,
+      "reference": "048 — Adapter une case horizontale au vertical (p. 17)",
+      "requirement": "Adapter vertical sans étirer ni supprimer contexte nécessaire",
+      "candidate_modules": "reel_motion_continuous.py / reel_documentary.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 49,
+      "reference": "049 — Surlignage et guidage du regard (p. 18)",
+      "requirement": "Annoter sur couche séparée et synchroniser le détail",
+      "candidate_modules": "reel_motion_continuous.py / reel_documentary.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 50,
+      "reference": "050 — La révélation par masque (p. 18)",
+      "requirement": "Révéler par masque sans faux alignement",
+      "candidate_modules": "reel_motion_continuous.py / reel_documentary.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 51,
+      "reference": "051 — Parallaxe et effet 2,5D (p. 18)",
+      "requirement": "N’utiliser parallaxe que si intégrité et droits permettent, sinon cadrage simple",
+      "candidate_modules": "reel_motion_continuous.py / reel_documentary.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 52,
+      "reference": "052 — Animation des bulles et onomatopées (p. 18)",
+      "requirement": "Distinguer bulles originales et textes ajoutés",
+      "candidate_modules": "reel_motion_continuous.py / reel_documentary.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 53,
+      "reference": "053 — IA générative pour les illustrations (p. 18)",
+      "requirement": "Appliquer contrainte Illyadera zéro illustration IA, ne pas inventer d’archive",
+      "candidate_modules": "reel_motion_continuous.py / reel_documentary.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 54,
+      "reference": "054 — La coupe franche (p. 18)",
+      "requirement": "Choisir coupe franche par défaut",
+      "candidate_modules": "reel_semantic_planner.py / reel_documentary.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 55,
+      "reference": "055 — Transitions adaptées au 9ᵉ art (p. 18)",
+      "requirement": "Justifier type et durée de transition",
+      "candidate_modules": "reel_semantic_planner.py / reel_documentary.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 56,
+      "reference": "056 — Le match cut (p. 19)",
+      "requirement": "Vérifier match cut sans correspondance trompeuse",
+      "candidate_modules": "reel_semantic_planner.py / reel_documentary.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 57,
+      "reference": "057 — J-cuts et L-cuts (p. 19)",
+      "requirement": "Tester J/L cuts si bénéfiques, préserver synchronisation",
+      "candidate_modules": "reel_semantic_planner.py / reel_documentary.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 58,
+      "reference": "058 — Pourquoi les sous-titres sont indispensables (p. 20)",
+      "requirement": "Vérifier compréhension muette et transcription",
+      "candidate_modules": "reel_semantic_planner.py / reel_motion_continuous.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 59,
+      "reference": "059 — Distinguer les catégories de texte (p. 20)",
+      "requirement": "Distinguer titres, cartouches, sous-titres et annotations",
+      "candidate_modules": "reel_semantic_planner.py / reel_motion_continuous.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 60,
+      "reference": "060 — Paramètres typographiques (p. 20)",
+      "requirement": "Appliquer tailles et contraste adaptés, tester téléphone",
+      "candidate_modules": "reel_semantic_planner.py / reel_motion_continuous.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 61,
+      "reference": "061 — Mise en forme des sous-titres (p. 21)",
+      "requirement": "Limiter lignes et maintenir preuves visibles",
+      "candidate_modules": "reel_semantic_planner.py / reel_motion_continuous.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 62,
+      "reference": "062 — Sous-titres dynamiques (p. 21)",
+      "requirement": "Animer sous-titres uniquement si lisible et utile",
+      "candidate_modules": "reel_semantic_planner.py / reel_motion_continuous.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 63,
+      "reference": "063 — Mettre certains mots en couleur (p. 21)",
+      "requirement": "Accentuer quelques mots seulement, sans concurrencer œuvre",
+      "candidate_modules": "reel_semantic_planner.py / reel_motion_continuous.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 64,
+      "reference": "064 — Synchronisation précise (p. 21)",
+      "requirement": "Vérifier horodatages acoustiques, noms, dates et texte intégral",
+      "candidate_modules": "reel_semantic_planner.py / reel_motion_continuous.py",
+      "initial_assessment": "Partiel : reçu V9.1: 23 mots alignés sur 54; verify_timeline tolère les horodatages absents."
+    },
+    {
+      "id": 65,
+      "reference": "065 — Construire une signature reconnaissable (p. 21)",
+      "requirement": "Préserver signature Illyadera",
+      "candidate_modules": "reel_reference/manual_v1.json / reel_documentary.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 66,
+      "reference": "066 — Proposition de palette graphique (p. 21)",
+      "requirement": "Appliquer palette propriétaire, pas remplacer par palette proposée",
+      "candidate_modules": "reel_reference/manual_v1.json / reel_documentary.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 67,
+      "reference": "067 — Textures et graphismes (p. 22)",
+      "requirement": "Textures discrètes, graphismes subordonnés aux preuves",
+      "candidate_modules": "reel_reference/manual_v1.json / reel_documentary.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 68,
+      "reference": "068 — Logo et générique (p. 22)",
+      "requirement": "Aucun générique, logo non intrusif",
+      "candidate_modules": "reel_reference/manual_v1.json / reel_documentary.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 69,
+      "reference": "069 — Comprendre l’importance du son (p. 22)",
+      "requirement": "Donner fonction narrative à chaque couche audio",
+      "candidate_modules": "reel_manual_audio.py / reel_quality.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 70,
+      "reference": "070 — Choisir la musique selon l’histoire (p. 22)",
+      "requirement": "Musique autorisée ou silence, adaptée à l’histoire",
+      "candidate_modules": "reel_manual_audio.py / reel_quality.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 71,
+      "reference": "071 — Construire une progression musicale (p. 22)",
+      "requirement": "Faire évoluer la musique au service des moments",
+      "candidate_modules": "reel_manual_audio.py / reel_quality.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 72,
+      "reference": "072 — Bruitages adaptés à la BD (p. 23)",
+      "requirement": "Bruitages originaux ou autorisés et justifiés",
+      "candidate_modules": "reel_manual_audio.py / reel_quality.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 73,
+      "reference": "073 — Synchroniser les bruitages (p. 23)",
+      "requirement": "Synchroniser bruitage à action réelle",
+      "candidate_modules": "reel_manual_audio.py / reel_quality.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 74,
+      "reference": "074 — Régler le mixage audio (p. 23)",
+      "requirement": "Mesurer niveaux, LUFS et true peak, vérifier intelligibilité",
+      "candidate_modules": "reel_manual_audio.py / reel_quality.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 75,
+      "reference": "075 — Ducking (p. 24)",
+      "requirement": "Ducking contrôlé sous voix",
+      "candidate_modules": "reel_manual_audio.py / reel_quality.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 76,
+      "reference": "076 — Silence comme effet (p. 24)",
+      "requirement": "Utiliser silence comme effet motivé",
+      "candidate_modules": "reel_manual_audio.py / reel_quality.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 77,
+      "reference": "077 — Tester le son en conditions réelles (p. 24)",
+      "requirement": "Écouter sur téléphone, écouteurs et sans image",
+      "candidate_modules": "reel_manual_audio.py / reel_quality.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 78,
+      "reference": "078 — Harmoniser sans dénaturer (p. 24)",
+      "requirement": "Préserver couleurs et proportions, harmoniser uniquement ce qui est autorisé",
+      "candidate_modules": "reel_documentary.py / reel_reference/manual_v1.json",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 79,
+      "reference": "079 — Traiter les archives (p. 24)",
+      "requirement": "Restaurer archives sans falsifier, garder originaux",
+      "candidate_modules": "reel_documentary.py / reel_reference/manual_v1.json",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 80,
+      "reference": "080 — Filmer physiquement les albums (p. 24)",
+      "requirement": "Si tournage album disponible, respecter droits et reflets, sinon N/A",
+      "candidate_modules": "reel_documentary.py / reel_reference/manual_v1.json",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 81,
+      "reference": "081 — Format sans visage (p. 25)",
+      "requirement": "Évaluer format sans visage pour sujet et preuves",
+      "candidate_modules": "reel_documentary.py / reel_reference/manual_v1.json",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 82,
+      "reference": "082 — Face caméra (p. 25)",
+      "requirement": "Face caméra optionnelle selon moyens, sinon N/A",
+      "candidate_modules": "reel_documentary.py / reel_reference/manual_v1.json",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 83,
+      "reference": "083 — Format hybride (p. 25)",
+      "requirement": "Format hybride optionnel si utile, sinon N/A",
+      "candidate_modules": "reel_documentary.py / reel_reference/manual_v1.json",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 84,
+      "reference": "084 — Éviter les fins interminables (p. 25)",
+      "requirement": "Terminer après réponse sans prolongement",
+      "candidate_modules": "reel_manual.py / reel_documentary.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 85,
+      "reference": "085 — Boucle visuelle (p. 25)",
+      "requirement": "Boucle visuelle seulement si naturelle",
+      "candidate_modules": "reel_manual.py / reel_documentary.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 86,
+      "reference": "086 — Boucle narrative (p. 25)",
+      "requirement": "Boucle narrative sans tronquer la révélation",
+      "candidate_modules": "reel_manual.py / reel_documentary.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 87,
+      "reference": "087 — Script : représenter le mouvement dans une image immobile (p. 26)",
+      "requirement": "Utiliser exemple traits de vitesse comme exercice, pas fait à recycler",
+      "candidate_modules": "reel_manual.py / reel_documentary.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 88,
+      "reference": "088 — Storyboard détaillé de cet exemple (p. 26)",
+      "requirement": "Comparer storyboard exemple à storyboard réellement mesuré",
+      "candidate_modules": "reel_manual.py / reel_documentary.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 89,
+      "reference": "089 — Illustration du principe de montage (p. 27)",
+      "requirement": "Faire correspondre mécanisme montré et parole",
+      "candidate_modules": "reel_manual.py / reel_documentary.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 90,
+      "reference": "090 — Fiche technique d’un plan (p. 27)",
+      "requirement": "Fiche de chaque plan complexe avec paramètres précis",
+      "candidate_modules": "reel_manual.py / reel_documentary.py",
+      "initial_assessment": "Partiel : dossier exporte plans et fonctions; le moteur ne génère pas seul les annotations documentaires."
+    },
+    {
+      "id": 91,
+      "reference": "091 — Le test des trois visionnages (p. 27)",
+      "requirement": "Visionner avec son, muet, audio seul et smartphone, vérifier MP4",
+      "candidate_modules": "reel_manual.py / reel_review.py",
+      "initial_assessment": "Partiel : checklist initialise 20+27 points et garde publication_allowed=False; revue humaine non réalisée."
+    },
+    {
+      "id": 92,
+      "reference": "092 — Test de la première image (p. 28)",
+      "requirement": "Tester frame 0 isolée en petit écran",
+      "candidate_modules": "reel_manual.py / reel_review.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 93,
+      "reference": "093 — Test de suppression (p. 28)",
+      "requirement": "Tester suppression des éléments non utiles",
+      "candidate_modules": "reel_manual.py / reel_review.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 94,
+      "reference": "094 — Checklist de validation technique (20 points) (p. 28)",
+      "requirement": "Enregistrer chacun des 20 contrôles avec preuve et blocage essentiel",
+      "candidate_modules": "reel_manual.py / reel_review.py",
+      "initial_assessment": "Partiel : checklist initialise 20+27 points et garde publication_allowed=False; revue humaine non réalisée."
+    },
+    {
+      "id": 95,
+      "reference": "095 — Réglages recommandés (p. 28)",
+      "requirement": "Mesurer paramètres réels, codec, cadence, taille et audio, adapter débit",
+      "candidate_modules": "reel_documentary.py / reel_manual.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 96,
+      "reference": "096 — Conserver plusieurs versions (p. 29)",
+      "requirement": "Conserver master, version plateforme et dérivés sans filigrane",
+      "candidate_modules": "reel_documentary.py / reel_manual.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 97,
+      "reference": "097 — Adapter aux réseaux (p. 29)",
+      "requirement": "Vérifier exigences et droits par plateforme si adaptation demandée",
+      "candidate_modules": "reel_documentary.py / reel_manual.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 98,
+      "reference": "098 — La couverture du Réel (p. 29)",
+      "requirement": "Créer et examiner couverture dédiée",
+      "candidate_modules": "reel_documentary.py / reel_manual.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 99,
+      "reference": "099 — Rédiger la description (p. 30)",
+      "requirement": "Rédiger description, crédits et sources conformes",
+      "candidate_modules": "reel_documentary.py / reel_manual.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 100,
+      "reference": "100 — Choisir le moment de publication (p. 30)",
+      "requirement": "Préserver calendrier existant, comparer horaires sur données réelles",
+      "candidate_modules": "marketing_illyadera.py / reel_manual_performance.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 101,
+      "reference": "101 — Fréquence de publication (p. 30)",
+      "requirement": "Ne pas imposer fréquence indicative ni modifier cadence sans accord",
+      "candidate_modules": "marketing_illyadera.py / reel_manual_performance.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 102,
+      "reference": "102 — Les facteurs importants (p. 30)",
+      "requirement": "Distinguer facteurs observables, pas coefficients algorithmiques inventés",
+      "candidate_modules": "marketing_illyadera.py / reel_manual_performance.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 103,
+      "reference": "103 — Indicateurs à surveiller (p. 30)",
+      "requirement": "Collecter indicateurs réels et null pour indisponibles",
+      "candidate_modules": "marketing_illyadera.py / reel_manual_performance.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 104,
+      "reference": "104 — Calculer les indicateurs utiles (p. 31)",
+      "requirement": "Calculer ratios sans confondre temps moyen et complétion, envois et partages",
+      "candidate_modules": "marketing_illyadera.py / reel_manual_performance.py",
+      "initial_assessment": "Partiel : ratios/compare/experiment présents dans laboratoire; import Buffer non relié, aucune mesure prétendue."
+    },
+    {
+      "id": 105,
+      "reference": "105 — Analyser les courbes de rétention (p. 31)",
+      "requirement": "Analyser courbe si disponible, sinon non mesuré",
+      "candidate_modules": "marketing_illyadera.py / reel_manual_performance.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 106,
+      "reference": "106 — Diagnostiquer les problèmes (p. 32)",
+      "requirement": "Relier chutes à hypothèses vérifiables",
+      "candidate_modules": "marketing_illyadera.py / reel_manual_performance.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 107,
+      "reference": "107 — Tester les variantes (p. 32)",
+      "requirement": "Tester une variable à la fois sur contenus comparables",
+      "candidate_modules": "marketing_illyadera.py / reel_manual_performance.py",
+      "initial_assessment": "Partiel : ratios/compare/experiment présents dans laboratoire; import Buffer non relié, aucune mesure prétendue."
+    },
+    {
+      "id": 108,
+      "reference": "108 — Constituer un historique de performances (p. 32)",
+      "requirement": "Historiser résultats avec versions et âge",
+      "candidate_modules": "marketing_illyadera.py / reel_manual_performance.py",
+      "initial_assessment": "Partiel : ratios/compare/experiment présents dans laboratoire; import Buffer non relié, aucune mesure prétendue."
+    },
+    {
+      "id": 109,
+      "reference": "109 — Créer une bibliothèque de modèles (p. 33)",
+      "requirement": "Bibliothèque de modèles vérifiés, pas duplication mécanique",
+      "candidate_modules": "marketing_illyadera.py / reel_manual_performance.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 110,
+      "reference": "110 — Créer plusieurs modèles narratifs (p. 33)",
+      "requirement": "Choisir modèle narratif adapté parmi alternatives",
+      "candidate_modules": "marketing_illyadera.py / reel_manual_performance.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 111,
+      "reference": "111 — Production par lots (p. 33)",
+      "requirement": "Produire par lots avec validation indépendante par dossier",
+      "candidate_modules": "marketing_illyadera.py / reel_manual_performance.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 112,
+      "reference": "112 — Ce qu’Instagram cherche à favoriser (p. 36)",
+      "requirement": "Vérifier signaux publics actuels sans inventer pondérations",
+      "candidate_modules": "reel_manual.py / reel_manual_performance.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 113,
+      "reference": "113 — Comprendre la propagation (p. 36)",
+      "requirement": "Distinguer propagation, intérêt et partages réels",
+      "candidate_modules": "reel_manual.py / reel_manual_performance.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 114,
+      "reference": "114 — Hiérarchie des facteurs de succès (p. 37)",
+      "requirement": "Prioriser sujet, hook, rétention, valeur et partage sans garantie",
+      "candidate_modules": "reel_manual.py / reel_manual_performance.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 115,
+      "reference": "115 — Sujet familier + information inconnue (p. 37)",
+      "requirement": "Associer familier et inconnu lorsque pertinent",
+      "candidate_modules": "reel_manual.py / reel_manual_performance.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 116,
+      "reference": "116 — Audience élargie (p. 37)",
+      "requirement": "Définir audience principale et secondaire",
+      "candidate_modules": "reel_manual.py / reel_manual_performance.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 117,
+      "reference": "117 — Émotions à rechercher (p. 38)",
+      "requirement": "Choisir émotion sans manipulation",
+      "candidate_modules": "reel_manual.py / reel_manual_performance.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 118,
+      "reference": "118 — Grille pondérée de potentiel viral (p. 38)",
+      "requirement": "Calculer et justifier grille /100, vérifier faits et droits séparément",
+      "candidate_modules": "reel_manual.py / reel_manual_performance.py",
+      "initial_assessment": "Partiel : score_subject calcule les deux grilles et exige une justification; notes saisies, pas génération autonome."
+    },
+    {
+      "id": 119,
+      "reference": "119 — Exploiter les opportunités éditoriales (p. 39)",
+      "requirement": "Vérifier dates d’opportunités et conserver sujets intemporels",
+      "candidate_modules": "reel_manual.py / reel_manual_performance.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 120,
+      "reference": "120 — Travailler les premières secondes séparément (p. 39)",
+      "requirement": "Produire 5 hooks, 10 et 3 compositions si prioritaire",
+      "candidate_modules": "reel_manual.py / reel_parolier.py",
+      "initial_assessment": "Partiel : validate_brief impose nombre et sélection des hooks; manifestes annotés manuellement."
+    },
+    {
+      "id": 121,
+      "reference": "121 — Décomposer les trois premières secondes (p. 39)",
+      "requirement": "Examiner première frame, 15 et 90 premières images selon 30 fps",
+      "candidate_modules": "reel_manual.py / reel_parolier.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 122,
+      "reference": "122 — Le triple hook (p. 39)",
+      "requirement": "Comparer complémentarité voix, visuel et texte",
+      "candidate_modules": "reel_manual.py / reel_parolier.py",
+      "initial_assessment": "Partiel : validate_brief impose nombre et sélection des hooks; manifestes annotés manuellement."
+    },
+    {
+      "id": 123,
+      "reference": "123 — Bibliothèque avancée d’accroches (p. 39)",
+      "requirement": "Mobiliser familles de hooks sans copier les exemples",
+      "candidate_modules": "reel_manual.py / reel_parolier.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 124,
+      "reference": "124 — Le hook par la preuve (p. 40)",
+      "requirement": "Privilégier preuve visible si pertinente",
+      "candidate_modules": "reel_manual.py / reel_parolier.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 125,
+      "reference": "125 — Promesses à éviter (p. 40)",
+      "requirement": "Écarter promesses non tenues et superlatifs infondés",
+      "candidate_modules": "reel_manual.py / reel_parolier.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 126,
+      "reference": "126 — Rythme de montage et rythme informationnel (p. 41)",
+      "requirement": "Tracer rythmes informationnel, visuel, émotionnel et sonore",
+      "candidate_modules": "reel_semantic_planner.py / reel_manual.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 127,
+      "reference": "127 — Micro-récompenses (p. 41)",
+      "requirement": "Dater micro-récompenses et première récompense sans seuil absolu",
+      "candidate_modules": "reel_semantic_planner.py / reel_manual.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 128,
+      "reference": "128 — Le principe du « mais » et du « donc » (p. 41)",
+      "requirement": "Organiser progression causale ou démonstrative, pas connecteurs vides",
+      "candidate_modules": "reel_semantic_planner.py / reel_manual.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 129,
+      "reference": "129 — Supprimer la friction cognitive (p. 41)",
+      "requirement": "Réduire friction, noms et contexte superflus sans sacrifier exactitude",
+      "candidate_modules": "reel_semantic_planner.py / reel_manual.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 130,
+      "reference": "130 — Montage anticipatif (p. 42)",
+      "requirement": "Anticiper légèrement les visuels si utile et sans spoiler",
+      "candidate_modules": "reel_semantic_planner.py / reel_manual.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 131,
+      "reference": "131 — Modèle de rétention pour 45 secondes (p. 42)",
+      "requirement": "Adapter modèle 45 s au récit réel et vérifier risque de chute",
+      "candidate_modules": "reel_semantic_planner.py / reel_manual.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 132,
+      "reference": "132 — Le partage avant l’écriture (p. 42)",
+      "requirement": "Définir raison de partager avant script",
+      "candidate_modules": "reel_manual.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 133,
+      "reference": "133 — Les motivations du partage (p. 43)",
+      "requirement": "Choisir motivation sociale ou émotionnelle vérifiable",
+      "candidate_modules": "reel_manual.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 134,
+      "reference": "134 — Le test du destinataire (p. 43)",
+      "requirement": "Identifier destinataire concret",
+      "candidate_modules": "reel_manual.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 135,
+      "reference": "135 — Valeur sociale de l’information (p. 43)",
+      "requirement": "Formuler valeur sociale de l’information",
+      "candidate_modules": "reel_manual.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 136,
+      "reference": "136 — Construire une phrase mémorable (p. 43)",
+      "requirement": "Écrire phrase mémorable fidèle",
+      "candidate_modules": "reel_manual.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 137,
+      "reference": "137 — CTA et partage ne sont pas la même chose (p. 43)",
+      "requirement": "Distinguer CTA et motivation de partage",
+      "candidate_modules": "reel_manual.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 138,
+      "reference": "138 — Le spectateur ne peut pas tout regarder en même temps (p. 44)",
+      "requirement": "Un point focal dominant à la fois",
+      "candidate_modules": "reel_documentary.py / reel_motion_continuous.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 139,
+      "reference": "139 — Continuité du regard (p. 44)",
+      "requirement": "Préserver continuité du regard entre coupes",
+      "candidate_modules": "reel_documentary.py / reel_motion_continuous.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 140,
+      "reference": "140 — Mouvement informatif (p. 44)",
+      "requirement": "Mouvement informatif, pas agitation",
+      "candidate_modules": "reel_documentary.py / reel_motion_continuous.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 141,
+      "reference": "141 — Le plan respirant (p. 44)",
+      "requirement": "Prévoir plans stables pour observation",
+      "candidate_modules": "reel_documentary.py / reel_motion_continuous.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 142,
+      "reference": "142 — Bibliothèque de techniques avancées (p. 44)",
+      "requirement": "Choisir techniques avancées adaptées, non obligatoires",
+      "candidate_modules": "reel_documentary.py / reel_motion_continuous.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 143,
+      "reference": "143 — Synchronisation sur la voix (p. 45)",
+      "requirement": "Synchroniser sur mots importants mesurés",
+      "candidate_modules": "reel_documentary.py / reel_motion_continuous.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 144,
+      "reference": "144 — Trois vitesses de montage (p. 45)",
+      "requirement": "Alterner trois vitesses selon récit",
+      "candidate_modules": "reel_documentary.py / reel_motion_continuous.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 145,
+      "reference": "145 — Effets qui nuisent au confort (p. 45)",
+      "requirement": "Éviter secousses, tangage, surcharge et inconfort",
+      "candidate_modules": "reel_documentary.py / reel_motion_continuous.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 146,
+      "reference": "146 — Étudier les vidéos qui fonctionnent déjà (p. 45)",
+      "requirement": "Analyser succès et échecs publics comparables",
+      "candidate_modules": "marketing_veille.py / reel_manual_performance.py",
+      "initial_assessment": "Non démontré : veille éditoriale existe, mais corpus Reel B.6 et comparaison des échecs non démontrés."
+    },
+    {
+      "id": 147,
+      "reference": "147 — Constituer un corpus d’analyse (p. 46)",
+      "requirement": "Constituer corpus cible 50 si disponible, documenter échantillon",
+      "candidate_modules": "marketing_veille.py / reel_manual_performance.py",
+      "initial_assessment": "Non démontré : veille éditoriale existe, mais corpus Reel B.6 et comparaison des échecs non démontrés."
+    },
+    {
+      "id": 148,
+      "reference": "148 — Les éléments à relever (p. 46)",
+      "requirement": "Remplir fiche B.6, distinguer observé et supposé",
+      "candidate_modules": "marketing_veille.py / reel_manual_performance.py",
+      "initial_assessment": "Non démontré : veille éditoriale existe, mais corpus Reel B.6 et comparaison des échecs non démontrés."
+    },
+    {
+      "id": 149,
+      "reference": "149 — Identifier les vidéos exceptionnellement performantes (p. 46)",
+      "requirement": "Comparer à médiane pertinente, ne pas inventer chiffres privés",
+      "candidate_modules": "marketing_veille.py / reel_manual_performance.py",
+      "initial_assessment": "Non démontré : veille éditoriale existe, mais corpus Reel B.6 et comparaison des échecs non démontrés."
+    },
+    {
+      "id": 150,
+      "reference": "150 — Transformer observation en hypothèse (p. 46)",
+      "requirement": "Transformer constat en hypothèse transférable sans copier",
+      "candidate_modules": "marketing_veille.py / reel_manual_performance.py",
+      "initial_assessment": "Non démontré : veille éditoriale existe, mais corpus Reel B.6 et comparaison des échecs non démontrés."
+    },
+    {
+      "id": 151,
+      "reference": "151 — Répartir les contenus selon leur fonction (p. 46)",
+      "requirement": "Classer contenus découverte, expertise, fidélisation, mix indicatif",
+      "candidate_modules": "marketing_illyadera.py / reel_manual_performance.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 152,
+      "reference": "152 — Séries reconnaissables (p. 47)",
+      "requirement": "Développer séries reconnaissables sans monotonie",
+      "candidate_modules": "marketing_illyadera.py / reel_manual_performance.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 153,
+      "reference": "153 — Transformer les vues en abonnements (p. 47)",
+      "requirement": "Mesurer conversion vues vers visites et abonnements si disponible",
+      "candidate_modules": "marketing_illyadera.py / reel_manual_performance.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 154,
+      "reference": "154 — Collaborations stratégiques (p. 47)",
+      "requirement": "Évaluer collaborations sans automatiser interactions ni achat",
+      "candidate_modules": "marketing_illyadera.py / reel_manual_performance.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 155,
+      "reference": "155 — Éligibilité aux recommandations (p. 47)",
+      "requirement": "Vérifier éligibilité réelle du compte et droits au moment de publier",
+      "candidate_modules": "marketing_illyadera.py / reel_manual_performance.py",
+      "initial_assessment": "Partiel : prévisualisation autorisée dans laboratoire; droits Estelle et statut réel du compte non confirmés."
+    },
+    {
+      "id": 156,
+      "reference": "156 — Ne pas juger uniquement les vues (p. 48)",
+      "requirement": "Analyser autres métriques que vues, distinguer inconnues",
+      "candidate_modules": "reel_manual_performance.py / marketing_illyadera.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 157,
+      "reference": "157 — Construire ses propres seuils (p. 48)",
+      "requirement": "Construire médianes internes par cohortes",
+      "candidate_modules": "reel_manual_performance.py / marketing_illyadera.py",
+      "initial_assessment": "Partiel : ratios/compare/experiment présents dans laboratoire; import Buffer non relié, aucune mesure prétendue."
+    },
+    {
+      "id": 158,
+      "reference": "158 — Réels d’essai (p. 48)",
+      "requirement": "Trial Reels seulement si disponible et autorisé, vérifier modalités",
+      "candidate_modules": "reel_manual_performance.py / marketing_illyadera.py",
+      "initial_assessment": "Partiel : Couverture individuelle non certifiée; module candidat à vérifier par exécution et rendu."
+    },
+    {
+      "id": 159,
+      "reference": "159 — Programme d’expérimentation (10 semaines) (p. 48)",
+      "requirement": "Planifier expériences 10 semaines à une variable sans imposer cadence",
+      "candidate_modules": "reel_manual_performance.py / marketing_illyadera.py",
+      "initial_assessment": "Partiel : ratios/compare/experiment présents dans laboratoire; import Buffer non relié, aucune mesure prétendue."
+    },
+    {
+      "id": 160,
+      "reference": "160 — Protocole d’analyse après publication (p. 49)",
+      "requirement": "Mesurer 24h,72h,7j,30j, décider sur tendances et échantillons comparables",
+      "candidate_modules": "reel_manual_performance.py / marketing_illyadera.py",
+      "initial_assessment": "Partiel : ratios/compare/experiment présents dans laboratoire; import Buffer non relié, aucune mesure prétendue."
+    }
+  ]
+}
