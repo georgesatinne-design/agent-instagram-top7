@@ -1,0 +1,344 @@
+{
+  "version": "ILLYADERA_MANUEL_1.0",
+  "source": {
+    "title": "Créer des Réels qui donnent envie de partager la BD",
+    "date": "2026-12-01",
+    "pages": 57,
+    "sections": 160,
+    "sha256": "88ba22ecd38c469022b2a9c2c7f987d77ba739d5d813371bbb767daf1bba67a6",
+    "original": "PDF fourni par le propriétaire, non republié sur le dépôt public"
+  },
+  "priority": [
+    "exactitude",
+    "droits",
+    "intégrité des œuvres",
+    "compréhension",
+    "promesse tenue",
+    "lisibilité",
+    "narration",
+    "attention",
+    "partage",
+    "fidélisation"
+  ],
+  "project": {
+    "language": "fr",
+    "voice": "Kyutai Estelle french_24l",
+    "palette": "Illyadera : encre violette, jaune, papier",
+    "ai_images": false,
+    "format_label": [
+      "ANECDOTE BD",
+      "ANECDOTE MANGA",
+      "ANECDOTE COMICS"
+    ],
+    "no_intro": true,
+    "publication": "validation préalable, aucun changement Buffer ni calendrier",
+    "no_oscillation": true
+  },
+  "editorial": {
+    "simple_weights": {
+      "surprise": 1,
+      "notoriete": 1,
+      "clarte": 1,
+      "visuel": 1,
+      "emotion": 1,
+      "fiabilite": 1,
+      "partage": 1
+    },
+    "weighted": {
+      "notoriete": 10,
+      "surprise": 15,
+      "emotion": 10,
+      "partage": 20,
+      "accessibilite": 10,
+      "visuel": 10,
+      "originalite": 10,
+      "revelation": 10,
+      "actualite": 5
+    },
+    "simple_thresholds": [
+      21,
+      28
+    ],
+    "weighted_thresholds": [
+      55,
+      70,
+      85
+    ],
+    "models": [
+      "secret",
+      "evolution",
+      "mythe",
+      "auteur",
+      "technique",
+      "insolite",
+      "archive"
+    ],
+    "hook_min": 5,
+    "priority_hook_min": 10,
+    "priority_visual_min": 3,
+    "functions": [
+      "decouverte",
+      "expertise",
+      "fidelisation"
+    ],
+    "mix_indicative": [
+      50,
+      30,
+      20
+    ]
+  },
+  "timing": {
+    "duration_s": [
+      35,
+      60
+    ],
+    "simple_s": [
+      20,
+      35
+    ],
+    "voice_wpm_reference": [
+      140,
+      170
+    ],
+    "project_voice_note": "Prise approuvée conservée si texte inchangé; réécrire plutôt que forcer le débit. 176–184 seulement si écoute validée.",
+    "hook_s": [
+      0.5,
+      2
+    ],
+    "dynamic_s": [
+      1,
+      2.5
+    ],
+    "explanation_s": [
+      2,
+      4
+    ],
+    "observation_s": [
+      3,
+      7
+    ],
+    "revelation_s": [
+      2.5,
+      5
+    ],
+    "micro_reward_s": [
+      5,
+      10
+    ],
+    "first_reward_s": [
+      3,
+      8
+    ],
+    "one_shot_movement_s": [
+      0.15,
+      0.5
+    ],
+    "annotation_s": [
+      0.2,
+      0.4
+    ],
+    "zoom_light_percent": [
+      4,
+      12
+    ],
+    "no_periodic_motion": true
+  },
+  "video": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "codec": "h264",
+    "pixel_format": "yuv420p",
+    "color": "bt709",
+    "profile": "high",
+    "bitrate_target": "12M",
+    "bitrate_max": "18M",
+    "audio_codec": "aac",
+    "audio_rate": 48000,
+    "audio_channels": 2,
+    "audio_bitrate": "256k",
+    "safe": [
+      80,
+      270,
+      890,
+      1250
+    ],
+    "subtitle_px": [
+      52,
+      72
+    ],
+    "subtitle_words": [
+      3,
+      7
+    ],
+    "subtitle_max_lines": 2
+  },
+  "audio": {
+    "master_lufs": [
+      -16,
+      -14
+    ],
+    "true_peak_max": -1,
+    "music_relative_db": [
+      -25,
+      -15
+    ],
+    "voice_highpass_hz": [
+      60,
+      100
+    ],
+    "natural_pause_s": [
+      0.1,
+      0.3
+    ],
+    "dramatic_pause_s": [
+      0.3,
+      0.7
+    ],
+    "music": "instrumentale et licence documentée, ou silence",
+    "sfx": "ponctuation motivée, originale ou autorisée",
+    "no_unlicensed_audio": true
+  },
+  "qa": {
+    "technical": [
+      "facts",
+      "rights",
+      "first_frame",
+      "direct_hook",
+      "one_promise",
+      "semantic_images",
+      "proportions",
+      "visible_details",
+      "motivated_motion",
+      "transitions",
+      "caption_sync",
+      "names_dates",
+      "safe_text",
+      "voice",
+      "music_balance",
+      "sfx_sync",
+      "payoff",
+      "short_end",
+      "mute",
+      "phone"
+    ],
+    "strategic": [
+      "audience",
+      "surprise",
+      "emotion",
+      "recipient",
+      "verified",
+      "hooks",
+      "first_frame",
+      "spoken_hook",
+      "triple_hook",
+      "mute",
+      "early_reward",
+      "progression",
+      "short_context",
+      "real_rehooks",
+      "distinct_moments",
+      "no_padding",
+      "focus",
+      "motivated_cuts",
+      "proof_visible",
+      "rhythm",
+      "sound",
+      "payoff",
+      "retell",
+      "return",
+      "original_value",
+      "eligibility",
+      "comparison"
+    ],
+    "human_required": [
+      "with_sound",
+      "without_sound",
+      "audio_only",
+      "phone",
+      "integrity",
+      "emotional_pacing"
+    ]
+  },
+  "performance": {
+    "hours": [
+      24,
+      72,
+      168,
+      720
+    ],
+    "metrics": [
+      "views",
+      "reach",
+      "average_watch_s",
+      "completion",
+      "sends",
+      "shares",
+      "likes",
+      "comments",
+      "saves",
+      "profile_visits",
+      "follows",
+      "nonfollowers",
+      "retention_curve"
+    ],
+    "experiment_variables": [
+      "spoken_hook",
+      "visual_hook",
+      "duration",
+      "visual_change_frequency",
+      "reveal_position",
+      "captions",
+      "human_presence",
+      "emotion",
+      "cta",
+      "category"
+    ],
+    "minimum_comparable_per_arm": 6,
+    "benchmark_target": 50,
+    "unknown": null,
+    "causal_claims": false
+  },
+  "sections": [
+    {
+      "range": "1-13",
+      "implementation": "fiche éditoriale, sources, droits, grille simple et registre"
+    },
+    {
+      "range": "14-23,120-137",
+      "implementation": "hook alternatif et triple hook, script oral, récompenses, partage, fin"
+    },
+    {
+      "range": "24-57,138-145",
+      "implementation": "storyboard mesuré, cadrage, points focaux, coupe franche, événements bornés, aucun tangage"
+    },
+    {
+      "range": "58-80",
+      "implementation": "typographie, charte, sécurité, audio, couleurs, intégrité"
+    },
+    {
+      "range": "81-97",
+      "implementation": "boucle motivée, QA, fichiers master/mobile/SRT/cover, stéréo"
+    },
+    {
+      "range": "98-111,146-160",
+      "implementation": "couverture, description, cadence existante, modèles, benchmark, mesures, expériences"
+    },
+    {
+      "range": "112-119",
+      "implementation": "score pondéré, choix audience et potentiel de partage"
+    },
+    {
+      "range": "Parties 23,38; annexes A,B,C",
+      "implementation": "contrat de production, validations, livrables et actualisation"
+    }
+  ],
+  "external_review": {
+    "checked": "2026-12-01",
+    "meta_best_practices": "https://about.fb.com/news/2024/10/best-practices-education-hub-creators-instagram/",
+    "trial_reels": "https://about.fb.com/news/2024/12/trial-reels-try-content-non-followers-first-see-what-perfoms-best/",
+    "originality": "https://about.fb.com/news/2026/01/2026-ai-drives-performance/",
+    "status": "annonces officielles relues, accès Trial Reels et statut réel du compte non contrôlés; revérifier avant diffusion",
+    "rights": "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000006278911"
+  }
+}

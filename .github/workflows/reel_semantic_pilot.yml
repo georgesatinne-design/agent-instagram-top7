@@ -2,7 +2,7 @@ name: Reels - montage sémantique Kyutai (laboratoire)
 on:
   push:
     branches: ['illyadera/reels-refonte-pilote']
-    paths: ['reel_semantic_planner.py','reel_semantic_render.py','reel_motion_continuous.py','reel_voice_native.py','reel_motion_qc.py','reel_sync_story.py','tests/test_reel_motion_continuous.py','reel_storyboards/**','tests/test_reel_semantic_planner.py','.github/workflows/reel_semantic_pilot.yml']
+    paths: ['reel_semantic_planner.py','reel_semantic_render.py','reel_manual*.py','reel_reference/**','tests/test_reel_manual.py','reel_motion_continuous.py','reel_voice_native.py','reel_motion_qc.py','reel_sync_story.py','tests/test_reel_motion_continuous.py','reel_storyboards/**','tests/test_reel_semantic_planner.py','.github/workflows/reel_semantic_pilot.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,6 +22,7 @@ jobs:
           python -m pip install pillow numpy
           python -m unittest discover -s tests -p 'test_reel_semantic_planner.py' -v
           python -m unittest discover -s tests -p 'test_reel_motion_continuous.py' -v
+          python -m unittest discover -s tests -p 'test_reel_manual.py' -v
       - uses: actions/download-artifact@v4
         with:
           name: motion-fullscreen-v4
@@ -32,5 +33,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: motion-editorial-v5
+          name: manual-9e-art-v6
           path: /tmp/semantic/

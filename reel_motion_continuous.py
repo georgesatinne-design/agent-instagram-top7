@@ -33,11 +33,31 @@ def composite(im,art,x,y,width):
     w=math.ceil(width)+8;h=math.ceil(height)+8
     tile=art.transform((w,h),Image.Transform.AFFINE,(1/scale,0,art.width/2-(x-left)/scale,0,1/scale,art.height/2-(y-top)/scale),resample=Image.Resampling.BICUBIC)
     im.alpha_composite(tile,(left,top))
-def label(im,s,x,y,width=900,size=70,fg=p.INK):
+SAFE=(80,270,890,1250)
+def text_layout(d,s,maxw,preferred,min_size=40,max_lines=2):
+    for size in range(preferred,min_size-1,-2):
+        f=p.font(size);lines=[];line=''
+        for word in s.split():
+            test=(line+' '+word).strip()
+            if line and d.textlength(test,font=f)>maxw:lines.append(line);line=word
+            else:line=test
+        if line:lines.append(line)
+        if len(lines)<=max_lines and all(d.textlength(x,font=f)<=maxw for x in lines):return f,lines
+    raise ValueError('Texte illisible dans zone sûre : '+s)
+def label(im,s,x,y,width=780,size=70,fg=p.INK):
     if not s:return
-    d=ImageDraw.Draw(im);f,lines=p.words(d,s,width,size)
-    # Reserve actual measured bounds rather than guessed line widths.
-    for i,line in enumerate(lines):d.text((x,y+i*int(f.size*1.12)),line,font=f,fill=fg,anchor='mm')
+    d=ImageDraw.Draw(im);x=max(80+width/2,min(890-width/2,x)) if width<=810 else 485
+    width=min(width,790);f,lines=text_layout(d,s,width,size,38,2)
+    for i,line in enumerate(lines):
+        xy=(x,y+i*int(f.size*1.12));box=d.textbbox(xy,line,font=f,anchor='mm')
+        if not (80<=box[0] and box[2]<=890 and 270<=box[1] and box[3]<=1250):raise ValueError('Texte hors zone sûre : '+s+' '+str(box))
+        d.text(xy,line,font=f,fill=fg,anchor='mm')
+def captions(im,s):
+    if not s:return
+    d=ImageDraw.Draw(im);f,lines=text_layout(d,s,755,58,50,2)
+    h=int(f.size*1.16);top=1220-len(lines)*h
+    d.rounded_rectangle((80,top-12,890,1238),radius=18,fill=p.INK)
+    for i,line in enumerate(lines):label(im,line,485,top+h/2+i*h,750,f.size,p.CREAM)
 def arrow(d,a,b,u,color):
     x,y=a;xx,yy=b;ex=x+(xx-x)*u;ey=y+(yy-y)*u
     d.line((x,y,ex,ey),fill=color,width=12)
@@ -72,12 +92,12 @@ def fit(im,art,x,y,maxw,maxh,offset=(0,0)):
     w=min(maxw,maxh*art.width/art.height)
     composite(im,art,x+offset[0],y+offset[1],w)
 
-def nameplate(im,name,x,y,maxw=420):
-    d=ImageDraw.Draw(im);f=p.font(42)
-    if d.textlength(name,font=f)>maxw-28:f=p.font(34)
-    w=min(maxw,d.textlength(name,font=f)+46)
-    d.rounded_rectangle((x-w/2,y-36,x+w/2,y+36),radius=12,fill=p.INK)
-    d.text((x,y),name,font=f,fill=p.CREAM,anchor='mm')
+def nameplate(im,name,x,y,maxw=340):
+    d=ImageDraw.Draw(im);f,lines=text_layout(d,name,maxw-30,44,32,1)
+    x=max(80+maxw/2,min(890-maxw/2,x))
+    w=d.textlength(name,font=f)+30
+    d.rounded_rectangle((x-w/2,y-31,x+w/2,y+31),radius=10,fill=p.INK)
+    label(im,name,x,y,maxw-8,f.size,p.CREAM)
 
 def draw(s,sec,images,meta,hook,stage_start):
     role=s['role'];template=s['template'];ids=s['assets'];local=sec-s['start']
@@ -86,10 +106,10 @@ def draw(s,sec,images,meta,hook,stage_start):
     im=Image.new('RGBA',(p.W,p.H),bg);d=ImageDraw.Draw(im)
     # Fixed world geometry: large ink-on-paper compositions, not a moving background.
     if role=='hook':
-        d.polygon(((0,535),(1080,535),(1080,1420),(0,1730)),fill=p.YELLOW)
-        label(im,hook['subject'].upper(),540,250,940,116,p.YELLOW)
-        label(im,hook['category'],540,350,900,46,p.CREAM)
-        label(im,hook['benefit'].upper(),540,420,940,67,p.CREAM)
+        d.polygon(((0,575),(1080,575),(1080,1420),(0,1730)),fill=p.YELLOW)
+        label(im,hook['subject'].upper(),485,372,790,106,p.YELLOW)
+        
+        label(im,hook['benefit'].upper(),485,465,790,65,p.CREAM)
     elif template=='archive':
         d.rectangle((0,185,1080,1330),fill=p.INK)
     elif template=='pair':
@@ -101,28 +121,28 @@ def draw(s,sec,images,meta,hook,stage_start):
         art=images[ids[0]]
         # Establishing shot, then an explicitly annotated detail of this same archive.
         detail=e.get('crop') if e and mode=='archive_detail' else None
-        fixed_archive(im,art,(25,370,1030,820),detail)
-        d.rounded_rectangle((36,200,1044,355),radius=17,fill=p.INK)
-        label(im,e.get('headline',s.get('headline','')) if e else s.get('headline',''),540,260,960,62,p.YELLOW)
-        d.rounded_rectangle((38,1200,1042,1310),radius=14,fill=p.INK)
-        label(im,e.get('detail',s.get('detail','')) if e else s.get('detail',''),540,1250,940,43,p.CREAM)
+        fixed_archive(im,art,(0,455,1080,590),detail)
+        d.rounded_rectangle((40,320,1040,450),radius=17,fill=p.INK)
+        label(im,e.get('headline',s.get('headline','')) if e else s.get('headline',''),485,365,790,57,p.YELLOW)
+        d.rounded_rectangle((80,1045,890,1100),radius=14,fill=p.INK)
+        label(im,e.get('detail',s.get('detail','')) if e else s.get('detail',''),485,1071,780,42,p.CREAM)
     elif role!='hook':
         headline=e.get('headline',s.get('headline','')) if e else s.get('headline','')
         if headline:
             # One brief directional entrance of the keyword, then perfectly stationary.
             dx,_=entry(sec-e['at'],0,0) if e else (0,0)
-            label(im,headline,540+dx,260,940,70)
+            label(im,headline,485+dx,365,790,65)
     coords={}
     if template=='hero':
         aid=ids[0];art=images[aid]
         if role=='hook':
             # All the essential information is present at frame zero.
-            fit(im,art,475,940,930,650)
-        else:fit(im,art,540,850,1020,840)
-        coords[meta[aid]['subjects'][0]]=(475,940)
+            fit(im,art,355,850,650,505)
+        else:fit(im,art,485,790,950,600)
+        coords[meta[aid]['subjects'][0]]=(355,850)
     elif template=='pair':
         # Staggered panel composition exploits the vertical frame instead of two tiny cards.
-        slots=[(280,690,540,540),(775,1050,540,500)]
+        slots=[(255,680,510,420),(755,850,540,400)]
         actor=s.get('actor');target=s.get('target')
         # A cut to a single existing character is permitted only at an explicit word event.
         focus=e.get('subject') if e and mode=='focus' else None
@@ -130,7 +150,7 @@ def draw(s,sec,images,meta,hook,stage_start):
             subject=meta[aid]['subjects'][0]
             if focus and focus!=subject:continue
             if focus:
-                x,y,mw,mh=540,850,970,820
+                x,y,mw,mh=485,760,960,550
             if role=='introduction' and i==1 and sec<s.get('action_at',0):continue
             offset=(0,0)
             if role=='introduction' and i==1:
@@ -139,9 +159,9 @@ def draw(s,sec,images,meta,hook,stage_start):
                 offset=entry(local,180,0,.24)
             fit(im,images[aid],x,y,mw,mh,offset)
             coords[subject]=(x,y)
-            nameplate(im,meta[aid]['name'].upper(),x,1255 if focus else (410 if i==0 else 1280))
+            nameplate(im,meta[aid]['name'].upper(),x,1050 if focus else (925 if i==0 else 1080))
     elif template=='relationship':
-        slots=[(540,600,480,335),(255,1060,460,345),(825,1060,460,345)]
+        slots=[(485,580,415,230),(235,890,390,235),(745,890,390,235)]
         subjects=[meta[aid]['subjects'][0] for aid in ids]
         # Draw edges only when the corresponding relation is narrated.
         for ev in s.get('events',[]):
@@ -153,7 +173,7 @@ def draw(s,sec,images,meta,hook,stage_start):
         for aid,(x,y,mw,mh) in zip(ids,slots):
             fit(im,images[aid],x,y,mw,mh)
             coords[meta[aid]['subjects'][0]]=(x,y)
-            nameplate(im,meta[aid]['name'].upper(),x,y+mh/2+45,360)
+            nameplate(im,meta[aid]['name'].upper(),x,y+mh/2+36,300)
     # Object animation is an editorial action, not an oscillating camera.
     action=s.get('action_at')
     if action is not None and sec>=action:
@@ -171,17 +191,24 @@ def draw(s,sec,images,meta,hook,stage_start):
             heart(d,540,850,40*max(.1,q))
         elif sym=='brick':
             if role=='hook':
-                p.brick_symbol(im,790+150*(1-q),760,1.25)
+                p.brick_symbol(im,730+85*(1-q),715,1.15)
             else:
                 # The last reveal occupies its own unobstructed strip.
-                p.brick_symbol(im,540,840,1.2)
+                p.brick_symbol(im,485,790,0.92)
     if role=='hook' and event(s,sec,'heart'):
-        heart(d,810,925,42)
+        heart(d,730,910,38)
     if role=='reveal' and mode=='focus':
-        heart(d,815,570,45)
-    d=ImageDraw.Draw(im);d.rounded_rectangle((50,85,1030,162),radius=16,fill=p.INK)
-    d.text((70,123),hook['format'],font=p.font(48),fill=p.YELLOW,anchor='lm')
-    d.text((1000,123),'Illyadera',font=p.font(38,True),fill=p.CREAM,anchor='rm')
+        heart(d,795,555,35)
+    d=ImageDraw.Draw(im);d.rounded_rectangle((80,270,890,327),radius=12,fill=p.INK)
+    label(im,hook['format'],325,299,470,44,p.YELLOW)
+    d.text((865,299),'Illyadera',font=p.font(35,True),fill=p.CREAM,anchor='rm')
     cap=next((c['text'] for c in reversed(s['captions']) if c['start']<=sec),'')
-    if cap:p.subtitle(im,cap)
+    if cap:captions(im,cap)
     return im.convert('RGB')
+
+def cover(s,images,meta,hook,title):
+    # Cover is composed separately: shorter profile-grid-safe title, no captions.
+    from copy import deepcopy
+    frame=deepcopy(s);frame['captions']=[]
+    h={**hook,'benefit':title}
+    return draw(frame,0,images,meta,h,0)

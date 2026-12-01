@@ -5,7 +5,7 @@ from difflib import SequenceMatcher
 from reel_sync_story import tokens
 import math
 TEMPLATES={'hook':('hero','archive','type'),'context':('archive','type'),'introduction':('pair','hero','archive','type'),'conflict':('pair','archive','type'),'action':('pair','archive','type'),'reaction':('pair','hero','archive','type'),'reveal':('pair','hero','archive','type'),'twist':('pair','hero','archive','type'),'payoff':('relationship','pair','hero','archive','type')}
-CAPTION_MAX=9
+CAPTION_MAX=7
 def align(beats,heard,duration,tempo=1):
     """Aligner des unités sémantiques arbitraires à une prise effectivement reconnue."""
     expected=[];groups=[]
@@ -45,8 +45,8 @@ def align(beats,heard,duration,tempo=1):
         group=[]
         for word in words:
             group.append(word)
-            if len(group)>=7 and len(tokens(' '.join(group)))>0:
-                if len(words)-sum(len(c['text'].split()) for c in row['captions'])-len(group)<=2:continue
+            if len(group)>=5 and len(tokens(' '.join(group)))>0:
+                if len(words)-sum(len(c['text'].split()) for c in row['captions'])-len(group)<=2 and len(group)<7:continue
                 match=next((found[j] for j in range(offset,min(offset+2,hi)) if j in found),None)
                 if match is None:raise ValueError('Sous-titre sans ancre')
                 row['captions'].append({'start':max(row['start'],match[1]),'text':' '.join(group)})

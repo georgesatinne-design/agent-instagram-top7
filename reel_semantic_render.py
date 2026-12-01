@@ -20,12 +20,14 @@ def assets_for(manifest):
             im=p.ink_layer(p.crop(im,a['crop']))
             box=im.getchannel('A').point(lambda v:255 if v>75 else 0).getbbox()
             if box:im=im.crop(box)
-        images[a['id']]=im;rows.append({**a,'verified':True,'notice':proof['url_commons']})
+        images[a['id']]=im;rows.append({**a,'verified':True,'notice':proof['url_commons'],'licence':proof['licence'],'author':proof.get('auteur'),'edition':proof.get('titre_commons'),'resolution':list(im.size)})
     return rows,images
 def main(casting,out,manifest_path):
     out.mkdir(parents=True,exist_ok=True)
     manifest=json.loads(manifest_path.read_text(encoding='utf8'))
-    from reel_motion_continuous import validate_hook,draw
+    from reel_manual import validate_brief,dossier,checklist,policy
+    contract=validate_brief(manifest)
+    from reel_motion_continuous import validate_hook,draw,cover
     hook=validate_hook(manifest)
     from reel_voice_native import prepare_voice
     if (casting/'storyboard.json').exists():
@@ -39,10 +41,16 @@ def main(casting,out,manifest_path):
     review=verify(shots,assets);meta={a['id']:a for a in assets}
     if not shots[0]['assets']:raise ValueError('Accroche sans archive pertinente')
     for i,s in enumerate(shots):s['stage_start']=shots[i-1]['stage_start'] if i and s['transition']=='continue' else s['start']
-    review['hook']=hook;review['engine']='MOTION_EDITORIAL_V5'
+    review['hook']=hook;review['engine']='MANUAL_9E_ART_V6';review['manual']=contract
+    from shutil import copy2
+    copy2(audio,out/'voice_original.wav')
+    report=dossier(manifest,shots,assets,duration,audit,out)
+    from reel_manual_audio import mix
+    mixed,sound=mix(audio,shots,out)
+    cover(shots[0],images,meta,hook,manifest['editorial']['cover_title']).save(out/'cover.jpg',quality=94)
     (out/'storyboard.json').write_text(json.dumps({'coverage':coverage,'quality':review,'shots':shots,'assets':assets,'voice_sha256':hashlib.sha256(audio.read_bytes()).hexdigest(),'publication':False},ensure_ascii=False,indent=2))
     n=math.ceil(duration*p.FPS);target=out/'reel.mp4'
-    proc=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{p.W}x{p.H}','-r',str(p.FPS),'-i','pipe:0','-i',str(audio),'-c:v','libx264','-preset','veryfast','-crf','20','-threads','2','-pix_fmt','yuv420p','-c:a','aac','-b:a','160k','-movflags','+faststart',str(target)],stdin=subprocess.PIPE)
+    proc=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{p.W}x{p.H}','-r',str(p.FPS),'-i','pipe:0','-i',str(mixed),'-c:v','libx264','-preset','veryfast','-crf','17','-maxrate','18M','-bufsize','36M','-profile:v','high','-threads','2','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','aac','-ar','48000','-ac','2','-b:a','256k','-movflags','+faststart',str(target)],stdin=subprocess.PIPE)
     try:
         # Recompose every frame; no freeze when the captions do not change.
         for j in range(n):
@@ -62,7 +70,10 @@ def main(casting,out,manifest_path):
     from reel_motion_qc import inspect_motion
     motion=inspect_motion(target,shots)
     (out/'motion_quality.json').write_text(json.dumps(motion,indent=2))
-    print('SEMANTIC_REEL',review,duration,coverage,motion)
+    from reel_manual_audio import measure
+    sound['encoded_master']=measure(target)
+    checklist(out,report,quality,motion,sound)
+    print('MANUAL_REEL',review,duration,coverage,motion,sound['encoded_master'])
 if __name__=='__main__':
     a=argparse.ArgumentParser();a.add_argument('--casting',type=Path,required=True);a.add_argument('--out',type=Path,required=True);a.add_argument('--manifest',type=Path,default=ROOT/'reel_storyboards/krazykat.json')
     x=a.parse_args();main(x.casting,x.out,x.manifest)
