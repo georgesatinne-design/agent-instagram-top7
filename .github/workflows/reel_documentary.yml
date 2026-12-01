@@ -1,0 +1,28 @@
+name: Reels - documentaire par les cases (manuel)
+on:
+  push:
+    branches: ['illyadera/reels-refonte-pilote']
+    paths: ['reel_documentary.py','reel_storyboards/krazykat_cheminee.json','tests/test_reel_documentary.py','.github/workflows/reel_documentary.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core
+          python -m pip install pillow numpy soundfile faster-whisper pocket-tts
+          python -m unittest discover -s tests -p 'test_reel_documentary.py' -v
+      - run: python reel_documentary.py --manifest reel_storyboards/krazykat_cheminee.json --out /tmp/documentary
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: documentary-manual-v7
+          path: /tmp/documentary/

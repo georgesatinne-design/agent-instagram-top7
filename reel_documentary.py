@@ -1,0 +1,170 @@
+"""Montage documentaire à partir des cases, sans personnages artificiellement animés.
+Le manifeste prescrit des modes de réalisation réutilisables et leur justification.
+Les coupes suivent la voix réelle, la preuve n'est pas remplacée par une infographie."""
+import argparse,hashlib,json,math,subprocess,wave
+from pathlib import Path
+from PIL import Image,ImageDraw,ImageOps,ImageFont
+import reel_pilot as p
+from reel_manual import validate_brief,dossier,checklist,need
+from reel_semantic_render import assets_for
+from reel_semantic_planner import align
+from reel_motion_continuous import validate_hook,text_layout
+from reel_manual_audio import mix,measure
+from reel_quality import inspect
+from reel_motion_qc import inspect_motion
+ROOT=Path(__file__).resolve().parent
+MODES={'proof_hook','contrast','document','detail','translation','reveal','ending'}
+SAFE=(80,270,890,1250)
+def validate_direction(m):
+    validate_brief(m);validate_hook(m)
+    catalog={a['id']:a for a in m['assets']}
+    for b in m['beats']:
+        v=b['visual'];a=catalog[v['asset']]
+        need(v['mode'] in MODES and a['kind']=='archive' and set(b['subjects'])<=set(a['subjects']),'Document hors sujet')
+        for crop in [v.get('crop'),v.get('highlight')]:
+            if crop is not None:need(len(crop)==4 and 0<=crop[0]<crop[2]<=1 and 0<=crop[1]<crop[3]<=1,'Crop invalide')
+        need(not v.get('highlight') or v.get('word')==b.get('action_word'),'Annotation sans synchronisation')
+        if v['mode']=='translation':need(bool(v['translation']),'Traduction manquante')
+    return m
+def txt(im,text,y,size=75,fg=p.CREAM,x=485,width=780,max_lines=2):
+    if not text:return
+    d=ImageDraw.Draw(im);f,lines=text_layout(d,text,width,size,38,max_lines)
+    for i,line in enumerate(lines):
+        xy=(x,y+i*int(f.size*1.10));box=d.textbbox(xy,line,font=f,anchor='mm')
+        need(box[0]>=80 and box[2]<=890 and box[1]>=270 and box[3]<=1250,'Texte hors zone: '+text)
+        d.text(xy,line,font=f,fill=fg,anchor='mm')
+def panel(im,art,box,framed=True):
+    # Image originale, aucune interpolation de mouvement ni déformation.
+    x,y,w,h=box;tile=ImageOps.contain(art,(w,h),Image.Resampling.LANCZOS)
+    px=x+(w-tile.width)//2;py=y+(h-tile.height)//2
+    if framed:ImageDraw.Draw(im).rectangle((px-4,py-4,px+tile.width+4,py+tile.height+4),fill=p.INK)
+    im.paste(tile,(px,py))
+    return px,py,tile.width,tile.height
+def overlay(im,rect,crop,progress):
+    x,y,w,h=rect;a,b,c,d=crop
+    box=(x+a*w,y+b*h,x+c*w,y+d*h)
+    layer=Image.new('RGBA',im.size,(0,0,0,0));dr=ImageDraw.Draw(layer)
+    # One single outline, not masking the original text.
+    dr.rounded_rectangle(box,radius=12,outline=(255,222,50,int(255*progress)),width=12)
+    im.alpha_composite(layer)
+def cap(im,text):
+    if not text:return
+    d=ImageDraw.Draw(im);f,lines=text_layout(d,text,750,58,50,2)
+    h=int(f.size*1.16);top=1220-2*h
+    d.rounded_rectangle((80,top-12,890,1240),radius=15,fill=p.INK)
+    for i,line in enumerate(lines):txt(im,line,top+h/2+i*h+(2-len(lines))*h/2,f.size)
+def draw(s,sec,images,hook,cover=False):
+    v=s['visual'];mode=v['mode'];art=images[v['asset']];crop=v.get('crop')
+    piece=p.crop(art,crop) if crop else art
+    im=Image.new('RGBA',(1080,1920),p.INK);d=ImageDraw.Draw(im)
+    # Three distinct mise-en-scènes: archive, contrast, close reading. Brand is subordinate.
+    if mode=='proof_hook':
+        # The real transaction is the first visual, not an isolated icon.
+        d.rectangle((0,0,1080,1920),fill=p.CREAM)
+        panel(im,piece,(0,480,1080,645),False)
+        d.polygon(((0,0),(1080,0),(1080,465),(0,540)),fill=p.INK)
+        txt(im,hook['format'],300,44,p.YELLOW)
+        txt(im,hook['subject'].upper(),385,105,p.CREAM)
+        txt(im,hook['benefit'],465,58,p.CREAM)
+        d.rectangle((0,1260,1080,1920),fill=p.YELLOW)
+    elif mode=='contrast':
+        # Real duo first, then the interpretive graphic. No counterfeit dialogue.
+        d.rectangle((0,0,1080,1920),fill=p.CREAM)
+        panel(im,piece,(0,420,1080,380),False)
+        txt(im,"BRIQUES ET AMOUR",335,76,p.INK)
+        # One graphic composition contrasting the hostile object with affection.
+        p.brick_symbol(im,280,900,1.3)
+        d.text((485,900),'≠',font=p.font(80),fill=p.INK,anchor='mm')
+        d.ellipse((605,840,705,940),fill='#A62E58');d.ellipse((685,840,785,940),fill='#A62E58')
+        d.polygon(((605,895),(785,895),(695,1005)),fill='#A62E58')
+        txt(im,"LE PARADOXE",1035,46,p.INK)
+    elif mode=='document':
+        # Wide view for orientation; no manufactured newspaper or source.
+        d.rectangle((0,0,1080,1920),fill=p.CREAM)
+        panel(im,art,(100,395,870,680))
+        txt(im,v['headline'],335,85,p.INK)
+        txt(im,v['translation'],1035,44,p.INK)
+    elif mode=='detail':
+        d.rectangle((0,0,1080,1920),fill=p.YELLOW)
+        rect=panel(im,piece,(0,420,1080,650),False)
+        txt(im,v['headline'],335,105,p.INK)
+        if s.get('action_at') is not None and sec>=s['action_at']:
+            overlay(im,rect,v['highlight'],p.smooth((sec-s['action_at'])/.24))
+    elif mode=='translation':
+        # Subtitle and translation separated: translation is editorial, not a modified speech bubble.
+        d.rectangle((0,0,1080,1920),fill=p.CREAM)
+        panel(im,piece,(0,425,1080,505),False)
+        txt(im,v['headline'],335,70,p.INK)
+        d.rectangle((0,950,1080,1080),fill=p.INK)
+        txt(im,v['translation'],985,48,p.CREAM)
+    elif mode=='reveal':
+        d.rectangle((0,0,1080,1920),fill=p.CREAM)
+        # Last panel arrives when the speaker invites the viewer to look; then stable.
+        rect=panel(im,piece,(0,410,1080,670),False)
+        txt(im,v['headline'],335,65,p.INK)
+        if s.get('action_at') is not None and sec>=s['action_at']:
+            overlay(im,rect,v['highlight'],p.smooth((sec-s['action_at'])/.25))
+    elif mode=='ending':
+        d.rectangle((0,0,1080,1920),fill=p.YELLOW)
+        panel(im,piece,(100,430,800,575))
+        txt(im,v['headline'],335,65,p.INK)
+        txt(im,"KRAZY KAT",1038,48,p.INK)
+    if not cover:
+        c=next((x['text'] for x in reversed(s['captions']) if x['start']<=sec),'')
+        cap(im,c)
+    # Signature is placed outside content, never a logo-only shot.
+    d=ImageDraw.Draw(im);d.text((860,1315),'Illyadera',font=p.font(40,True),fill=p.CREAM if mode=='proof_hook' else p.INK,anchor='rm')
+    return im.convert('RGB')
+def main(manifest_path,out):
+    out.mkdir(parents=True,exist_ok=True)
+    m=validate_direction(json.loads(manifest_path.read_text()))
+    from reel_voice_native import prepare_voice
+    voice,audit=prepare_voice(m,out,out)
+    with wave.open(str(voice),'rb') as f:duration=f.getnframes()/f.getframerate()
+    shots,coverage=align(m['beats'],audit['heard'],duration,1)
+    assets,images=assets_for(m)
+    for s in shots:
+        s.update(template=s['visual']['mode'],assets=[s['visual']['asset']],transition='cut',reason=s['justification'],events=s.get('events',[]))
+    report=dossier(m,shots,assets,duration,audit,out)
+    # Detailed reproducible composition, not just a generic template name.
+    (out/'direction.json').write_text(json.dumps({'manual_sections':[18,26,39,43,47,49,54,124,127,128,138,142,143,144,145],'shots':shots,'voice_sha256':hashlib.sha256(voice.read_bytes()).hexdigest(),'publication':False},ensure_ascii=False,indent=2))
+    mixed,sound=mix(voice,shots,out)
+    draw(shots[0],0,images,m['hook'],True).save(out/'cover.jpg',quality=94)
+    # Pre-render discrete caption states; only a bounded highlight needs intermediate images.
+    for s in shots:
+        for t in [s['start']]+[c['start'] for c in s['captions']]+([s['action_at']+.1] if 'action_at' in s else []):
+            draw(s,min(t,s['end']-.001),images,m['hook'])
+    target=out/'reel.mp4';n=math.ceil(duration*30)
+    cmd=['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','1080x1920','-r','30','-i','pipe:0','-i',str(mixed),'-c:v','libx264','-preset','veryfast','-crf','17','-threads','2','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','aac','-ar','48000','-ac','2','-b:a','256k','-movflags','+faststart',str(target)]
+    proc=subprocess.Popen(cmd,stdin=subprocess.PIPE);last=None;frame=None
+    try:
+        for j in range(n):
+            t=j/30;s=next((s for s in reversed(shots) if s['start']<=t),shots[0])
+            c=next((x['text'] for x in reversed(s['captions']) if x['start']<=t),'')
+            at=s.get('action_at');q=0 if at is None or t<at else min(10,1+int((t-at)*30))
+            key=(s['start'],c,q)
+            if key!=last:frame=draw(s,t,images,m['hook']).tobytes();last=key
+            proc.stdin.write(frame)
+        proc.stdin.close()
+        if proc.wait(timeout=120):raise RuntimeError('Encodage échoué')
+    finally:
+        if proc.poll() is None:proc.kill();proc.wait()
+    technical=inspect(target,duration)
+    motion=inspect_motion(target,shots)
+    sound['encoded_master']=measure(target)
+    checklist(out,report,technical,motion,sound)
+    subprocess.run(['ffmpeg','-v','error','-y','-i',str(target),'-vf','scale=540:960','-c:v','libx264','-crf','23','-c:a','aac','-b:a','128k','-movflags','+faststart',str(out/'mobile.mp4')],check=True)
+    subprocess.run(['ffmpeg','-v','error','-y','-i',str(target),'-frames:v','1',str(out/'first_frame.jpg')],check=True)
+    # Review sheet extracted from actual final video at the beginning/middle of each unit.
+    thumbs=[]
+    for i,s in enumerate(shots):
+        t=s['start']+(s['end']-s['start'])*.60
+        f=out/f'frame_{i:02}.jpg'
+        subprocess.run(['ffmpeg','-v','error','-y','-ss',str(t),'-i',str(target),'-frames:v','1','-vf','scale=270:480',str(f)],check=True)
+        with Image.open(f) as im:thumbs.append(im.copy())
+    grid=Image.new('RGB',(270*3,480*math.ceil(len(thumbs)/3)),p.INK)
+    for i,im in enumerate(thumbs):grid.paste(im,((i%3)*270,(i//3)*480))
+    grid.save(out/'review.jpg',quality=90)
+    print('DOCUMENTARY_REEL',duration,coverage,technical,motion,sound['encoded_master'])
+if __name__=='__main__':
+    a=argparse.ArgumentParser();a.add_argument('--manifest',type=Path,required=True);a.add_argument('--out',type=Path,required=True);x=a.parse_args();main(x.manifest,x.out)
