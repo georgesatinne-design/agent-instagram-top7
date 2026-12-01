@@ -16,7 +16,7 @@ def subject_tokens(text):
     words=tokens(text)
     return ['kat' if w=='cat' and i>0 and words[i-1]=='krazy' else w for i,w in enumerate(words)]
 
-def prepare_voice(manifest,casting,out):
+def _take(manifest,casting,out):
     import soundfile as sf
     import numpy as np
     text=' '.join(b['text'] for b in manifest['beats'])
@@ -25,7 +25,7 @@ def prepare_voice(manifest,casting,out):
     samples,sr=sf.read(raw);duration=len(samples)/sr
     if not np.isfinite(samples).all() or duration<15 or np.max(np.abs(samples))<.005:raise ValueError('Prise invalide')
     words=len(re.findall(r"\b[\w]+(?:['’-][\w]+)*\b",text))
-    ratio=max(.90,min(1.10,176/(words*60/duration)))
+    ratio=max(.94,min(1.12,184/(words*60/duration)))
     subprocess.run(['ffmpeg','-v','error','-y','-i',str(raw),'-af',f'highpass=f=65,loudnorm=I=-16:TP=-2:LRA=9,atempo={ratio:.8f}','-ar','48000','-ac','1','-c:a','pcm_s16le',str(audio)],check=True)
     # Trim only leading measured silence, leave consonants and internal pauses.
     data,sr=sf.read(audio);active=np.flatnonzero(np.abs(data)>.004)
@@ -41,3 +41,12 @@ def prepare_voice(manifest,casting,out):
     audit={'engine':'kyutai','voice':'estelle','language':'french_24l','heard':heard,'coverage':coverage,'tempo':ratio,'wpm':words*60/sf.info(audio).duration,'sha256':hashlib.sha256(audio.read_bytes()).hexdigest(),'publication':False}
     (out/'voice_audit.json').write_text(json.dumps(audit,ensure_ascii=False,indent=2))
     return audio,audit
+
+def prepare_voice(manifest,casting,out):
+    errors=[]
+    for i in range(3):
+        folder=out/('voice_take_'+str(i+1));folder.mkdir(exist_ok=True)
+        try:return _take(manifest,casting,folder)
+        except ValueError as exc:
+            errors.append(str(exc));print('VOICE_TAKE_REJECTED',i+1,str(exc))
+    raise ValueError('Trois prises non conformes : '+str(errors))

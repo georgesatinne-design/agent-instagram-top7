@@ -35,7 +35,7 @@ def main(casting,out,manifest_path):
     review=verify(shots,assets);meta={a['id']:a for a in assets}
     if not shots[0]['assets']:raise ValueError('Accroche sans archive pertinente')
     for i,s in enumerate(shots):s['stage_start']=shots[i-1]['stage_start'] if i and s['transition']=='continue' else s['start']
-    review['hook']=hook;review['engine']='MOTION_CONTINUOUS_V3'
+    review['hook']=hook;review['engine']='MOTION_FULLSCREEN_V4'
     (out/'storyboard.json').write_text(json.dumps({'coverage':coverage,'quality':review,'shots':shots,'assets':assets,'voice_sha256':hashlib.sha256(audio.read_bytes()).hexdigest(),'publication':False},ensure_ascii=False,indent=2))
     n=math.ceil(duration*p.FPS);target=out/'reel.mp4'
     proc=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{p.W}x{p.H}','-r',str(p.FPS),'-i','pipe:0','-i',str(audio),'-c:v','libx264','-preset','veryfast','-crf','20','-threads','2','-pix_fmt','yuv420p','-c:a','aac','-b:a','160k','-movflags','+faststart',str(target)],stdin=subprocess.PIPE)
@@ -54,7 +54,11 @@ def main(casting,out,manifest_path):
     # Lightweight, faststart preview for phones, not a zip attachment.
     subprocess.run(['ffmpeg','-v','error','-y','-i',str(target),'-vf','scale=540:960','-c:v','libx264','-preset','fast','-crf','25','-c:a','aac','-b:a','96k','-movflags','+faststart',str(out/'mobile.mp4')],check=True)
     subprocess.run(['ffmpeg','-v','error','-y','-i',str(target),'-frames:v','1',str(out/'first_frame.jpg')],check=True)
-    print('SEMANTIC_REEL',review,duration,coverage)
+    # Detect long holds on the encoded video, not on abstract timestamps.
+    from reel_motion_qc import inspect_motion
+    motion=inspect_motion(target)
+    (out/'motion_quality.json').write_text(json.dumps(motion,indent=2))
+    print('SEMANTIC_REEL',review,duration,coverage,motion)
 if __name__=='__main__':
     a=argparse.ArgumentParser();a.add_argument('--casting',type=Path,required=True);a.add_argument('--out',type=Path,required=True);a.add_argument('--manifest',type=Path,default=ROOT/'reel_storyboards/krazykat.json')
     x=a.parse_args();main(x.casting,x.out,x.manifest)

@@ -52,64 +52,93 @@ def heart(d,x,y,r):
     d.ellipse((x-2*r,y-r,x,y+r),fill=col);d.ellipse((x,y-r,x+2*r,y+r),fill=col)
     d.polygon(((x-1.94*r,y+.45*r),(x+1.94*r,y+.45*r),(x,y+2.6*r)),fill=col)
 
+def camera(t,period=1.55):
+    """Accent de caméra continu, non périodique à l'échelle d'un plan."""
+    phase=t/period
+    u=phase-math.floor(phase)
+    # Deux amplitudes successives, avec raccord à la même pose aux bornes.
+    return math.sin(math.pi*u)**2
+
 def draw(s,sec,images,meta,hook,stage_start):
     role=s['role'];template=s['template'];ids=s['assets'];t=sec-stage_start
-    im=Image.new('RGBA',(p.W,p.H),p.CREAM);d=ImageDraw.Draw(im)
-    # Diagonals move behind the foreground, not over the reading area.
-    shift=32*math.sin(t*1.5)
-    d.polygon(((0,0),(1080,0),(1080,560+shift),(0,690+shift)),fill=p.YELLOW)
-    d.polygon(((0,1260-shift),(1080,1120-shift),(1080,1920),(0,1920)),fill='#F1DFC0')
+    local=sec-s['start'];u=p.smooth(local/max(.1,s['end']-s['start']))
+    accent=camera(t)
+    bg=p.INK if role in ('hook','conflict') else p.YELLOW if role in ('reveal','payoff') else p.CREAM
+    fg=p.CREAM if bg==p.INK else p.INK
+    im=Image.new('RGBA',(p.W,p.H),bg);d=ImageDraw.Draw(im)
+    # Composition pleine hauteur: aplats hors cadre, diagonales en mouvement.
+    shift=100*math.sin(1.35*t)
+    contrast=p.YELLOW if bg==p.INK else p.CREAM if bg==p.YELLOW else '#E9D1A8'
+    d.polygon(((0,500+shift),(1080,180+shift),(1080,1420+shift),(0,1730+shift)),fill=contrast)
+    d.polygon(((0,1460-shift),(1080,1190-shift),(1080,1920),(0,1920)),fill=p.INK)
     if role=='hook':
-        # First frame already answers what, why, and format. No logo-only opening.
-        d.rectangle((0,0,1080,395),fill=p.INK)
-        label(im,hook['subject'].upper(),540,232,940,116,p.YELLOW)
-        label(im,hook['category'],540,335,900,50,p.CREAM)
-        label(im,hook['benefit'].upper(),540,440,920,77)
-    else:
-        label(im,s.get('headline',''),540,270,920,77)
+        # Format, titre et promesse entièrement visibles à l'image zéro.
+        d.rectangle((0,0,1080,535),fill=p.INK)
+        label(im,hook['subject'].upper(),540,250,940,116,p.YELLOW)
+        label(im,hook['category'],540,350,900,46,p.CREAM)
+        label(im,hook['benefit'].upper(),540,420,940,67,p.CREAM)
     if template=='archive':
         art=images[ids[0]]
-        # Contain the whole archive, then travel across an enlarged version.
-        tile=ImageOps.contain(art,(960,880),Image.Resampling.LANCZOS)
-        p.photo(im,tile,(55,460,970,790),(.5+.045*math.sin(t),.5),1.03+.075*p.smooth(t/2.5))
-        d.rounded_rectangle((60,1210,1020,1310),radius=15,fill=p.INK)
-        label(im,s.get('detail',''),540,1255,900,43,p.CREAM)
+        # Grand plan documentaire suivi d'un recadrage franc sur la même archive.
+        cut=local>=1.35
+        z=1.03+.16*p.smooth(local/1.35) if not cut else 1.34+.16*p.smooth((local-1.35)/1.8)
+        p.photo(im,art,(0,185,1080,1150),(.46+.09*u,.48+.045*u),z)
+        d.rounded_rectangle((40,200,1040,360),radius=18,fill=p.INK)
+        label(im,s.get('headline',''),540,260,940,64,p.YELLOW)
+        d.rounded_rectangle((45,1210,1035,1320),radius=15,fill=p.INK)
+        label(im,s.get('detail',''),540,1255,920,43,p.CREAM)
+    elif role!='hook':
+        d.rounded_rectangle((40,205,1040,390),radius=18,fill=bg)
+        label(im,s.get('headline',''),540,275,960,78,fg)
     slots=[]
-    if template=='hero':slots=[(540,920 if role=='hook' else 830,870,510)]
-    elif template=='pair':slots=[(295,825,470,535),(785,825,470,535)]
+    if template=='hero':slots=[(540,950 if role=='hook' else 850,1110,820)]
+    elif template=='pair':
+        # Same two characters keep their side; asymmetrical focus travels with the actor.
+        slots=[(245,825,620,740),(825,825,620,740)]
     elif template=='relationship':
-        slots=[(540,610,440,300),(285,1040,420,300),(795,1040,420,300)]
-        for a,b in ((0,1),(1,2),(2,0)):d.line((slots[a][0],slots[a][1],slots[b][0],slots[b][1]),fill=p.INK,width=8)
+        slots=[(540,625,550,365),(245,1080,520,380),(835,1080,520,380)]
+        for a,b in ((0,1),(1,2),(2,0)):d.line((slots[a][0],slots[a][1],slots[b][0],slots[b][1]),fill=p.INK,width=12)
     coords={}
     for i,(aid,(x,y,maxw,maxh)) in enumerate(zip(ids,slots)):
         art=images[aid]
         if template=='pair' and role=='introduction' and i==1 and sec<s.get('action_at',0):continue
         phase=(sum(ord(c) for c in aid)%37)/8
-        dx,dy,z=pose(t,phase,.7 if template=='relationship' else 1)
-        if role=='action' and meta[aid]['subjects']==[s.get('actor')] and sec>=s.get('action_at',1e9):
-            u=p.smooth((sec-s['action_at'])/.45);dx+=(-1 if i else 1)*55*math.sin(math.pi*u)
-        if role=='reveal' and meta[aid]['subjects']==[s.get('actor')]:
-            z+=.07*p.smooth((sec-s['start'])/.4)
+        # Wide travel and zoom, eased from a single source. No 1px stepping.
+        dx=55*math.sin(.9*t+phase);dy=37*math.sin(1.15*t+phase)
+        z=1+.095*math.sin(.9*t+phase)+.10*accent
+        if role=='hook':
+            # Immediate graphic punch, not an empty logo animation.
+            enter=1-p.smooth(local/.28)
+            z+=.20*enter;dx+=85*enter
+        if template=='pair':
+            actor=meta[aid]['subjects']==[s.get('actor')]
+            focus=p.smooth(local/.35)
+            z+=.18*focus if actor else -.10*focus
+            dx+=(-1 if i==0 else 1)*25*focus
+            if role=='action' and actor and sec>=s.get('action_at',1e9):
+                q=p.smooth((sec-s['action_at'])/.45);dx+=(-1 if i else 1)*105*math.sin(math.pi*q)
         width=min(maxw,maxh*art.width/art.height)*z
         composite(im,art,x+dx,y+dy,width)
-        # Stable text, no vibration. Labels inside a distinct safe region.
-        label(im,meta[aid]['name'].upper(),x,y+maxh/2+45,400,40)
+        # Keep names readable and independent of motion. Only once per character slot.
+        name=meta[aid]['name'].upper();ny=1265 if template!='relationship' else (850 if i==0 else 1290)
+        nx=min(850,max(210,x));d=ImageDraw.Draw(im)
+        d.rounded_rectangle((nx-190,ny-34,nx+190,ny+34),radius=13,fill=p.INK)
+        label(im,name,nx,ny,350,42,p.CREAM)
         for sub in meta[aid]['subjects']:coords[sub]=(x+dx,y+dy)
     action=s.get('action_at')
     if action is not None and sec>=action:
-        u=p.smooth((sec-action)/.6);sym=s.get('symbol');a=coords.get(s.get('actor'));b=coords.get(s.get('target'))
+        q=p.smooth((sec-action)/.48);sym=s.get('symbol');a=coords.get(s.get('actor'));b=coords.get(s.get('target'))
         if sym=='throw' and a and b:
-            x=a[0]+(b[0]-a[0])*u;y=600-150*math.sin(math.pi*u)
-            p.brick_symbol(im,x,y,.95)
-        elif sym=='arrow' and a and b:arrow(d,(a[0],550),(b[0],550),u,p.INK)
+            x=a[0]+(b[0]-a[0])*q;y=600-205*math.sin(math.pi*q)
+            p.brick_symbol(im,x,y,1.05+.24*math.sin(math.pi*q))
+        elif sym=='arrow' and a and b:arrow(d,(a[0],550),(b[0],550),q,p.INK)
         elif sym=='heart' and a and b:
-            arrow(d,(a[0],550),(b[0],550),u,'#A62E58');heart(d,540,590,34+5*math.sin(5*t))
+            arrow(d,(a[0],530),(b[0],530),q,'#A62E58');heart(d,540,555,40+8*math.sin(5*t))
         elif sym=='brick':
-            # Final object above the subtitles, separate from the character labels.
-            p.brick_symbol(im,540,710 if role=='hook' else 850,1.05+.12*math.sin(math.pi*u))
-    # Brand format from first frame onward; does not displace the subject.
+            # The object arrives on the spoken word, never a separate slideshow card.
+            p.brick_symbol(im,540+170*(1-q),760 if role=='hook' else 850,1.25+.25*math.sin(math.pi*q))
+    d=ImageDraw.Draw(im)
     d.rounded_rectangle((50,85,1030,162),radius=16,fill=p.INK)
-    # Format lisible dès image zéro, stable durant la vidéo, sans écran d'intro.
     d.text((70,123),hook['format'],font=p.font(48),fill=p.YELLOW,anchor='lm')
     d.text((1000,123),'Illyadera',font=p.font(38,True),fill=p.CREAM,anchor='rm')
     cap=next((c['text'] for c in reversed(s['captions']) if c['start']<=sec),'')

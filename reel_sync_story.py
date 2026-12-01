@@ -30,7 +30,7 @@ CUES=[
 ('un amour impossible,','heart'),
 ('un policier protecteur…','cop'),
 ('et une brique.','brick')]
-ALIASES={'20e':'vingtieme','20eme':'vingtieme','krezi':'krazy','cresi':'krazy','crezy':'krazy','cressi':'krazy','crezi':'krazy','crazy':'krazy','ignats':'ignatz','ignat':'ignatz','brick':'brique','briques':'brique','bricks':'brique','herman':'herriman','ehriman':'herriman','herimane':'herriman','djordj':'george'}
+ALIASES={'chresie':'krazy','20e':'vingtieme','20eme':'vingtieme','krezi':'krazy','cresi':'krazy','crezy':'krazy','cressi':'krazy','crezi':'krazy','crazy':'krazy','ignats':'ignatz','ignat':'ignatz','brick':'brique','briques':'brique','bricks':'brique','herman':'herriman','ehriman':'herriman','herimane':'herriman','djordj':'george'}
 def tokens(s):
     s=''.join(c for c in unicodedata.normalize('NFKD',s.casefold()) if not unicodedata.combining(c))
     out=[]

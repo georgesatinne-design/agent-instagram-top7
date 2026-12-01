@@ -2,7 +2,7 @@ name: Reels - montage sémantique Kyutai (laboratoire)
 on:
   push:
     branches: ['illyadera/reels-refonte-pilote']
-    paths: ['reel_semantic_planner.py','reel_semantic_render.py','reel_motion_continuous.py','reel_voice_native.py','tests/test_reel_motion_continuous.py','reel_storyboards/**','tests/test_reel_semantic_planner.py','.github/workflows/reel_semantic_pilot.yml']
+    paths: ['reel_semantic_planner.py','reel_semantic_render.py','reel_motion_continuous.py','reel_voice_native.py','reel_motion_qc.py','reel_sync_story.py','tests/test_reel_motion_continuous.py','reel_storyboards/**','tests/test_reel_semantic_planner.py','.github/workflows/reel_semantic_pilot.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -32,5 +32,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: motion-v3-hook
+          name: motion-fullscreen-v4
           path: /tmp/semantic/
