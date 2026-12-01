@@ -32,6 +32,14 @@ def align(beats,heard,duration,tempo=1):
             hits=[found[j][1] for j in range(lo,hi) if expected[j] in key and j in found]
             if not hits:raise ValueError('Action sans ancre acoustique')
             row['action_at']=hits[0]
+        row['events']=[]
+        for ev in row.get('visual_events',[]):
+            key=tokens(ev['word'])
+            if len(key)!=1:raise ValueError('Ancre visuelle doit être un mot')
+            hit=next((found[j][1] for j in range(lo,hi) if expected[j]==key[0] and j in found),None)
+            if hit is None:raise ValueError('Événement visuel sans ancre: '+ev['word'])
+            row['events'].append({**ev,'at':hit})
+        row['events'].sort(key=lambda ev:ev['at'])
         # Les sous-titres ne commandent pas les coupes de caméra.
         words=row['text'].split();offset=lo
         group=[]
@@ -113,6 +121,12 @@ def verify(shots,assets):
             if s.get('actor')==s.get('target') or not {s.get('actor'),s.get('target')}<=set(s['subjects']):raise ValueError('Relation incohérente')
             if s['template']=='pair' and not {s['actor'],s['target']}<={x for aid in s['assets'] for x in catalog[aid]['subjects']}:raise ValueError('Relation visuelle incomplète')
         if s['transition']=='continue' and (not i or s['assets']!=shots[i-1]['assets'] or s['template']!=shots[i-1]['template']):raise ValueError('Faux raccord')
+        for e in s.get('events',[]):
+            if not s['start']<=e['at']<s['end']:raise ValueError('Événement hors séquence')
+            if e['mode'] not in ('focus','archive_detail','archive_full','heart','edge'):raise ValueError('Événement visuel inconnu')
+            if e['mode']=='focus' and e.get('subject') not in s['subjects']:raise ValueError('Focus hors sujet')
+            if e['mode'].startswith('archive_') and s['template']!='archive':raise ValueError('Détail sans archive')
+            if e['mode']=='edge' and not {e.get('actor'),e.get('target')}<=set(s['subjects']):raise ValueError('Relation hors sujet')
         for c in s['captions']:
             if not s['start']<=c['start']<s['end']:raise ValueError('Sous-titre hors séquence')
     return {'status':'PASS','shots':len(shots),'cuts':sum(s['transition']=='cut' for s in shots),'fallbacks':sum(s['template']=='type' for s in shots)}

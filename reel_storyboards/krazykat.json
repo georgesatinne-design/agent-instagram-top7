@@ -11,7 +11,13 @@
       "headline": "UNE BRIQUE POUR DIRE JE T’AIME ?",
       "action_word": "brique",
       "symbol": "brick",
-      "continuity": false
+      "continuity": false,
+      "visual_events": [
+        {
+          "word": "aime",
+          "mode": "heart"
+        }
+      ]
     },
     {
       "role": "context",
@@ -19,8 +25,28 @@
       "subjects": [
         "oeuvre"
       ],
-      "headline": "UNE BD DES ANNÉES 1920",
-      "detail": "George Herriman · Journaux américains"
+      "headline": "DÉBUT DU XXe SIÈCLE",
+      "detail": "Une planche originale de Krazy Kat",
+      "visual_events": [
+        {
+          "word": "George",
+          "mode": "archive_detail",
+          "crop": [
+            0.375,
+            0.948,
+            0.65,
+            0.99
+          ],
+          "headline": "GEORGE HERRIMAN",
+          "detail": "Signature sur une planche originale"
+        },
+        {
+          "word": "journaux",
+          "mode": "archive_full",
+          "headline": "DANS LES JOURNAUX AMÉRICAINS",
+          "detail": "Krazy Kat · planche de 1921"
+        }
+      ]
     },
     {
       "role": "introduction",
@@ -45,7 +71,15 @@
       "headline": "SAUF QU’IGNATZ LE DÉTESTE",
       "continuity": true,
       "actor": "ignatz",
-      "target": "krazy"
+      "target": "krazy",
+      "visual_events": [
+        {
+          "word": "déteste",
+          "mode": "focus",
+          "subject": "ignatz",
+          "headline": "IGNATZ LE DÉTESTE"
+        }
+      ]
     },
     {
       "role": "action",
@@ -73,7 +107,15 @@
       "action_word": "preuve",
       "continuity": true,
       "actor": "krazy",
-      "target": "ignatz"
+      "target": "ignatz",
+      "visual_events": [
+        {
+          "word": "preuve",
+          "mode": "focus",
+          "subject": "krazy",
+          "headline": "POUR KRAZY, C’EST DE L’AMOUR"
+        }
+      ]
     },
     {
       "role": "twist",
@@ -111,7 +153,21 @@
       ],
       "headline": "UN TRIANGLE AMOUREUX ABSURDE",
       "symbol": "brick",
-      "action_word": "brique"
+      "action_word": "brique",
+      "visual_events": [
+        {
+          "word": "triangle",
+          "mode": "edge",
+          "actor": "krazy",
+          "target": "ignatz"
+        },
+        {
+          "word": "protecteur",
+          "mode": "edge",
+          "actor": "offisa",
+          "target": "krazy"
+        }
+      ]
     }
   ],
   "assets": [

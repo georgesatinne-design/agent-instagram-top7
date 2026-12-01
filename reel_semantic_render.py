@@ -28,14 +28,18 @@ def main(casting,out,manifest_path):
     from reel_motion_continuous import validate_hook,draw
     hook=validate_hook(manifest)
     from reel_voice_native import prepare_voice
-    audio,audit=prepare_voice(manifest,casting,out)
+    if (casting/'storyboard.json').exists():
+        old=json.loads((casting/'storyboard.json').read_text());voice=next((f for f in casting.glob('voice_take_*/voix.wav') if hashlib.sha256(f.read_bytes()).hexdigest()==old['voice_sha256']),None)
+        if voice is None or [s['text'] for s in old['shots']]!=[b['text'] for b in manifest['beats']]:raise ValueError('Ancienne voix/scénario non identiques')
+        audio=voice;audit=json.loads((voice.parent/'voice_audit.json').read_text())
+    else:audio,audit=prepare_voice(manifest,casting,out)
     with wave.open(str(audio),'rb') as f:duration=f.getnframes()/f.getframerate()
     beats,coverage=align(manifest['beats'],audit['heard'],duration,1)
     assets,images=assets_for(manifest);shots=plan(beats,assets)
     review=verify(shots,assets);meta={a['id']:a for a in assets}
     if not shots[0]['assets']:raise ValueError('Accroche sans archive pertinente')
     for i,s in enumerate(shots):s['stage_start']=shots[i-1]['stage_start'] if i and s['transition']=='continue' else s['start']
-    review['hook']=hook;review['engine']='MOTION_FULLSCREEN_V4'
+    review['hook']=hook;review['engine']='MOTION_EDITORIAL_V5'
     (out/'storyboard.json').write_text(json.dumps({'coverage':coverage,'quality':review,'shots':shots,'assets':assets,'voice_sha256':hashlib.sha256(audio.read_bytes()).hexdigest(),'publication':False},ensure_ascii=False,indent=2))
     n=math.ceil(duration*p.FPS);target=out/'reel.mp4'
     proc=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{p.W}x{p.H}','-r',str(p.FPS),'-i','pipe:0','-i',str(audio),'-c:v','libx264','-preset','veryfast','-crf','20','-threads','2','-pix_fmt','yuv420p','-c:a','aac','-b:a','160k','-movflags','+faststart',str(target)],stdin=subprocess.PIPE)
@@ -56,7 +60,7 @@ def main(casting,out,manifest_path):
     subprocess.run(['ffmpeg','-v','error','-y','-i',str(target),'-frames:v','1',str(out/'first_frame.jpg')],check=True)
     # Detect long holds on the encoded video, not on abstract timestamps.
     from reel_motion_qc import inspect_motion
-    motion=inspect_motion(target)
+    motion=inspect_motion(target,shots)
     (out/'motion_quality.json').write_text(json.dumps(motion,indent=2))
     print('SEMANTIC_REEL',review,duration,coverage,motion)
 if __name__=='__main__':

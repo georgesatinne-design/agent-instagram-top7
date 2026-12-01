@@ -19,18 +19,18 @@ jobs:
       - run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core
-          python -m pip install pillow numpy soundfile faster-whisper pocket-tts
+          python -m pip install pillow numpy
           python -m unittest discover -s tests -p 'test_reel_semantic_planner.py' -v
           python -m unittest discover -s tests -p 'test_reel_motion_continuous.py' -v
       - uses: actions/download-artifact@v4
         with:
-          name: casting-kyutai
-          run-id: 46492917927
+          name: motion-fullscreen-v4
+          run-id: 46544259613
           github-token: ${{ github.token }}
           path: /tmp/casting
       - run: python reel_semantic_render.py --casting /tmp/casting --out /tmp/semantic
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: motion-fullscreen-v4
+          name: motion-editorial-v5
           path: /tmp/semantic/

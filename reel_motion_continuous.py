@@ -26,9 +26,6 @@ def validate_hook(manifest):
     if not h['proof'].startswith('https://'):raise ValueError('Accroche non documentée')
     return h
 
-def pose(t,phase=0,amplitude=1):
-    """Translation et échelle fractionnaires; pas d'aléatoire image par image."""
-    return (amplitude*23*math.sin(1.7*t+phase),amplitude*14*math.sin(2.1*t+phase),1+amplitude*.055*math.sin(1.25*t+phase))
 def composite(im,art,x,y,width):
     # ROI locale: une seule interpolation bicubique, mouvement subpixel préservé.
     scale=width/art.width;height=art.height*scale
@@ -52,93 +49,137 @@ def heart(d,x,y,r):
     d.ellipse((x-2*r,y-r,x,y+r),fill=col);d.ellipse((x,y-r,x+2*r,y+r),fill=col)
     d.polygon(((x-1.94*r,y+.45*r),(x+1.94*r,y+.45*r),(x,y+2.6*r)),fill=col)
 
-def camera(t,period=1.55):
-    """Accent de caméra continu, non périodique à l'échelle d'un plan."""
-    phase=t/period
-    u=phase-math.floor(phase)
-    # Deux amplitudes successives, avec raccord à la même pose aux bornes.
-    return math.sin(math.pi*u)**2
+def ease(t,d=.28):
+    """One finite, monotone ease. No loop, overshoot, oscillation or return."""
+    return p.smooth(t/d)
+
+def entry(t,dx=0,dy=0,d=.28):
+    a=1-ease(t,d)
+    return dx*a,dy*a
+
+def event(s,sec,mode=None):
+    return next((e for e in reversed(s.get('events',[])) if e['at']<=sec and (mode is None or e['mode']==mode)),None)
+
+def fixed_archive(im,art,box,focus=None):
+    """Cut to a documented crop. No camera movement during reading."""
+    if focus:
+        art=p.crop(art,focus)
+    x,y,w,h=box
+    tile=ImageOps.contain(art,(w,h),Image.Resampling.LANCZOS)
+    im.paste(tile,(x+(w-tile.width)//2,y+(h-tile.height)//2))
+
+def fit(im,art,x,y,maxw,maxh,offset=(0,0)):
+    w=min(maxw,maxh*art.width/art.height)
+    composite(im,art,x+offset[0],y+offset[1],w)
+
+def nameplate(im,name,x,y,maxw=420):
+    d=ImageDraw.Draw(im);f=p.font(42)
+    if d.textlength(name,font=f)>maxw-28:f=p.font(34)
+    w=min(maxw,d.textlength(name,font=f)+46)
+    d.rounded_rectangle((x-w/2,y-36,x+w/2,y+36),radius=12,fill=p.INK)
+    d.text((x,y),name,font=f,fill=p.CREAM,anchor='mm')
 
 def draw(s,sec,images,meta,hook,stage_start):
-    role=s['role'];template=s['template'];ids=s['assets'];t=sec-stage_start
-    local=sec-s['start'];u=p.smooth(local/max(.1,s['end']-s['start']))
-    accent=camera(t)
-    bg=p.INK if role in ('hook','conflict') else p.YELLOW if role in ('reveal','payoff') else p.CREAM
-    fg=p.CREAM if bg==p.INK else p.INK
+    role=s['role'];template=s['template'];ids=s['assets'];local=sec-s['start']
+    e=event(s,sec);mode=e['mode'] if e else 'base'
+    bg=p.INK if role=='hook' else p.YELLOW if role=='payoff' else p.CREAM
     im=Image.new('RGBA',(p.W,p.H),bg);d=ImageDraw.Draw(im)
-    # Composition pleine hauteur: aplats hors cadre, diagonales en mouvement.
-    shift=100*math.sin(1.35*t)
-    contrast=p.YELLOW if bg==p.INK else p.CREAM if bg==p.YELLOW else '#E9D1A8'
-    d.polygon(((0,500+shift),(1080,180+shift),(1080,1420+shift),(0,1730+shift)),fill=contrast)
-    d.polygon(((0,1460-shift),(1080,1190-shift),(1080,1920),(0,1920)),fill=p.INK)
+    # Fixed world geometry: large ink-on-paper compositions, not a moving background.
     if role=='hook':
-        # Format, titre et promesse entièrement visibles à l'image zéro.
-        d.rectangle((0,0,1080,535),fill=p.INK)
+        d.polygon(((0,535),(1080,535),(1080,1420),(0,1730)),fill=p.YELLOW)
         label(im,hook['subject'].upper(),540,250,940,116,p.YELLOW)
         label(im,hook['category'],540,350,900,46,p.CREAM)
         label(im,hook['benefit'].upper(),540,420,940,67,p.CREAM)
+    elif template=='archive':
+        d.rectangle((0,185,1080,1330),fill=p.INK)
+    elif template=='pair':
+        d.polygon(((0,360),(1080,185),(1080,980),(0,1200)),fill=p.YELLOW)
+        d.polygon(((0,1200),(1080,980),(1080,1920),(0,1920)),fill='#E9D1A8')
+    else:
+        d.polygon(((0,1350),(1080,1170),(1080,1920),(0,1920)),fill=p.INK)
     if template=='archive':
         art=images[ids[0]]
-        # Grand plan documentaire suivi d'un recadrage franc sur la même archive.
-        cut=local>=1.35
-        z=1.03+.16*p.smooth(local/1.35) if not cut else 1.34+.16*p.smooth((local-1.35)/1.8)
-        p.photo(im,art,(0,185,1080,1150),(.46+.09*u,.48+.045*u),z)
-        d.rounded_rectangle((40,200,1040,360),radius=18,fill=p.INK)
-        label(im,s.get('headline',''),540,260,940,64,p.YELLOW)
-        d.rounded_rectangle((45,1210,1035,1320),radius=15,fill=p.INK)
-        label(im,s.get('detail',''),540,1255,920,43,p.CREAM)
+        # Establishing shot, then an explicitly annotated detail of this same archive.
+        detail=e.get('crop') if e and mode=='archive_detail' else None
+        fixed_archive(im,art,(25,370,1030,820),detail)
+        d.rounded_rectangle((36,200,1044,355),radius=17,fill=p.INK)
+        label(im,e.get('headline',s.get('headline','')) if e else s.get('headline',''),540,260,960,62,p.YELLOW)
+        d.rounded_rectangle((38,1200,1042,1310),radius=14,fill=p.INK)
+        label(im,e.get('detail',s.get('detail','')) if e else s.get('detail',''),540,1250,940,43,p.CREAM)
     elif role!='hook':
-        d.rounded_rectangle((40,205,1040,390),radius=18,fill=bg)
-        label(im,s.get('headline',''),540,275,960,78,fg)
-    slots=[]
-    if template=='hero':slots=[(540,950 if role=='hook' else 850,1110,820)]
-    elif template=='pair':
-        # Same two characters keep their side; asymmetrical focus travels with the actor.
-        slots=[(245,825,620,740),(825,825,620,740)]
-    elif template=='relationship':
-        slots=[(540,625,550,365),(245,1080,520,380),(835,1080,520,380)]
-        for a,b in ((0,1),(1,2),(2,0)):d.line((slots[a][0],slots[a][1],slots[b][0],slots[b][1]),fill=p.INK,width=12)
+        headline=e.get('headline',s.get('headline','')) if e else s.get('headline','')
+        if headline:
+            # One brief directional entrance of the keyword, then perfectly stationary.
+            dx,_=entry(sec-e['at'],0,0) if e else (0,0)
+            label(im,headline,540+dx,260,940,70)
     coords={}
-    for i,(aid,(x,y,maxw,maxh)) in enumerate(zip(ids,slots)):
-        art=images[aid]
-        if template=='pair' and role=='introduction' and i==1 and sec<s.get('action_at',0):continue
-        phase=(sum(ord(c) for c in aid)%37)/8
-        # Wide travel and zoom, eased from a single source. No 1px stepping.
-        dx=55*math.sin(.9*t+phase);dy=37*math.sin(1.15*t+phase)
-        z=1+.095*math.sin(.9*t+phase)+.10*accent
+    if template=='hero':
+        aid=ids[0];art=images[aid]
         if role=='hook':
-            # Immediate graphic punch, not an empty logo animation.
-            enter=1-p.smooth(local/.28)
-            z+=.20*enter;dx+=85*enter
-        if template=='pair':
-            actor=meta[aid]['subjects']==[s.get('actor')]
-            focus=p.smooth(local/.35)
-            z+=.18*focus if actor else -.10*focus
-            dx+=(-1 if i==0 else 1)*25*focus
-            if role=='action' and actor and sec>=s.get('action_at',1e9):
-                q=p.smooth((sec-s['action_at'])/.45);dx+=(-1 if i else 1)*105*math.sin(math.pi*q)
-        width=min(maxw,maxh*art.width/art.height)*z
-        composite(im,art,x+dx,y+dy,width)
-        # Keep names readable and independent of motion. Only once per character slot.
-        name=meta[aid]['name'].upper();ny=1265 if template!='relationship' else (850 if i==0 else 1290)
-        nx=min(850,max(210,x));d=ImageDraw.Draw(im)
-        d.rounded_rectangle((nx-190,ny-34,nx+190,ny+34),radius=13,fill=p.INK)
-        label(im,name,nx,ny,350,42,p.CREAM)
-        for sub in meta[aid]['subjects']:coords[sub]=(x+dx,y+dy)
+            # All the essential information is present at frame zero.
+            fit(im,art,475,940,930,650)
+        else:fit(im,art,540,850,1020,840)
+        coords[meta[aid]['subjects'][0]]=(475,940)
+    elif template=='pair':
+        # Staggered panel composition exploits the vertical frame instead of two tiny cards.
+        slots=[(280,690,540,540),(775,1050,540,500)]
+        actor=s.get('actor');target=s.get('target')
+        # A cut to a single existing character is permitted only at an explicit word event.
+        focus=e.get('subject') if e and mode=='focus' else None
+        for i,(aid,(x,y,mw,mh)) in enumerate(zip(ids,slots)):
+            subject=meta[aid]['subjects'][0]
+            if focus and focus!=subject:continue
+            if focus:
+                x,y,mw,mh=540,850,970,820
+            if role=='introduction' and i==1 and sec<s.get('action_at',0):continue
+            offset=(0,0)
+            if role=='introduction' and i==1:
+                offset=entry(sec-s.get('action_at',s['start']),180,0,.24)
+            if role=='twist' and s['transition']=='cut' and subject==actor:
+                offset=entry(local,180,0,.24)
+            fit(im,images[aid],x,y,mw,mh,offset)
+            coords[subject]=(x,y)
+            nameplate(im,meta[aid]['name'].upper(),x,1255 if focus else (410 if i==0 else 1280))
+    elif template=='relationship':
+        slots=[(540,600,480,335),(255,1060,460,345),(825,1060,460,345)]
+        subjects=[meta[aid]['subjects'][0] for aid in ids]
+        # Draw edges only when the corresponding relation is narrated.
+        for ev in s.get('events',[]):
+            if ev['mode']!='edge' or sec<ev['at']:continue
+            if ev['actor'] not in subjects or ev['target'] not in subjects:continue
+            ai=subjects.index(ev['actor']);bi=subjects.index(ev['target'])
+            x,y=slots[ai][:2];xx,yy=slots[bi][:2]
+            arrow(d,(x,y),(xx,yy),ease(sec-ev['at'],.35),'#A62E58')
+        for aid,(x,y,mw,mh) in zip(ids,slots):
+            fit(im,images[aid],x,y,mw,mh)
+            coords[meta[aid]['subjects'][0]]=(x,y)
+            nameplate(im,meta[aid]['name'].upper(),x,y+mh/2+45,360)
+    # Object animation is an editorial action, not an oscillating camera.
     action=s.get('action_at')
     if action is not None and sec>=action:
-        q=p.smooth((sec-action)/.48);sym=s.get('symbol');a=coords.get(s.get('actor'));b=coords.get(s.get('target'))
+        q=ease(sec-action,.35);sym=s.get('symbol');a=coords.get(s.get('actor'));b=coords.get(s.get('target'))
         if sym=='throw' and a and b:
-            x=a[0]+(b[0]-a[0])*q;y=600-205*math.sin(math.pi*q)
-            p.brick_symbol(im,x,y,1.05+.24*math.sin(math.pi*q))
-        elif sym=='arrow' and a and b:arrow(d,(a[0],550),(b[0],550),q,p.INK)
+            x=a[0]+(b[0]-a[0])*q;y=a[1]+(b[1]-a[1])*q-180*math.sin(math.pi*q)
+            # Pictogram only; no fabricated panel or facial animation.
+            if q<1:p.brick_symbol(im,x,y,1.05)
+            else:
+                p.brick_symbol(im,b[0],b[1]-155,.95)
+        elif sym=='arrow' and a and b:
+            arrow(d,(a[0],a[1]+90),(b[0],b[1]-90),q,p.INK)
         elif sym=='heart' and a and b:
-            arrow(d,(a[0],530),(b[0],530),q,'#A62E58');heart(d,540,555,40+8*math.sin(5*t))
+            # Reveal once, then settle. Heart appears in the gap between the figures.
+            heart(d,540,850,40*max(.1,q))
         elif sym=='brick':
-            # The object arrives on the spoken word, never a separate slideshow card.
-            p.brick_symbol(im,540+170*(1-q),760 if role=='hook' else 850,1.25+.25*math.sin(math.pi*q))
-    d=ImageDraw.Draw(im)
-    d.rounded_rectangle((50,85,1030,162),radius=16,fill=p.INK)
+            if role=='hook':
+                p.brick_symbol(im,790+150*(1-q),760,1.25)
+            else:
+                # The last reveal occupies its own unobstructed strip.
+                p.brick_symbol(im,540,840,1.2)
+    if role=='hook' and event(s,sec,'heart'):
+        heart(d,810,925,42)
+    if role=='reveal' and mode=='focus':
+        heart(d,815,570,45)
+    d=ImageDraw.Draw(im);d.rounded_rectangle((50,85,1030,162),radius=16,fill=p.INK)
     d.text((70,123),hook['format'],font=p.font(48),fill=p.YELLOW,anchor='lm')
     d.text((1000,123),'Illyadera',font=p.font(38,True),fill=p.CREAM,anchor='rm')
     cap=next((c['text'] for c in reversed(s['captions']) if c['start']<=sec),'')
