@@ -147,6 +147,11 @@
         "etat": "COMPLET"
       },
       {
+        "anecdote": "yellowkid-guerre-journaux",
+        "visuels_distincts": 3,
+        "etat": "COMPLET"
+      },
+      {
         "anecdote": "dore-cinq-cents-gravures",
         "visuels_distincts": 3,
         "etat": "COMPLET"
@@ -165,14 +170,9 @@
         "anecdote": "bruxelles-textile",
         "visuels_distincts": 4,
         "etat": "COMPLET"
-      },
-      {
-        "anecdote": "yellowkid-guerre-journaux",
-        "visuels_distincts": 3,
-        "etat": "COMPLET"
       }
     ]
   },
   "corrections_documentaires": [],
-  "date_utc": "2026-12-01T06:18:45.194360+00:00"
+  "date_utc": "2026-12-01T14:07:50.183556+00:00"
 }
