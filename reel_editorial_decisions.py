@@ -147,7 +147,8 @@ def compile_manifest(d,*,hook_id=None,compact=False):
                 'sound':'voice_only','transition_reason':'Nouvelle information ou temps d’observation',
                 'claim_id':c['id'],'requires':c.get('requires',[]),'observation_reason':c.get('observation_reason'),
                 'wording_basis':'accroche annotée' if spoken else 'formulation courte annotée' if compact and c.get('short_text') else 'assertion annotée',
-                'visual_evidence_level':c.get('visual_evidence_level','non_evalue')}
+                'visual_evidence_level':c.get('visual_evidence_level','non_evalue'),
+                'visual_reading':c.get('visual_reading') if role!='hook' else None}
     beats=[beat(first,first_asset,'hook',chosen['spoken'])]
     # For the question, explicitly distinguish the promise from its answer.
     if chosen['question']:beats[0]['information']='Question : '+chosen['spoken']

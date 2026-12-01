@@ -53,7 +53,8 @@ def hook_contact_sheet(m,images,out,draw):
     Only candidates with an explicitly linked archive are eligible for this comparison.
     """
     from copy import deepcopy
-    out=Path(out);rows=[];thumbs=[]
+    import hashlib
+    out=Path(out);rows=[];thumbs=[];seen={}
     catalog={a['id']:a for a in m['assets']}
     for h in m['editorial']['hooks']:
         aid=h.get('asset')
@@ -67,8 +68,11 @@ def hook_contact_sheet(m,images,out,draw):
         try:
             frame=draw(b,0,images,hook,True)
             f=out/('hook_'+h['id']+'.jpg');frame.save(f,quality=92)
-            thumbs.append((h['id'],ImageOps.contain(frame,(270,480))))
-            rows.append({'id':h['id'],'status':'COMPOSE','file':f.name,'selected':h['selected'],
+            pixel_hash=hashlib.sha256(frame.tobytes()).hexdigest()
+            same=seen.get(pixel_hash)
+            if not same:
+                seen[pixel_hash]=h['id'];thumbs.append((h['id'],ImageOps.contain(frame,(270,480))))
+            rows.append({'id':h['id'],'status':'COMPOSE','file':f.name,'selected':h['selected'],'same_composition_as':same,'pixel_sha256':pixel_hash,
                          'assessment':'mise en page vérifiée; intérêt et compréhension à revoir'})
         except ValueError as exc:
             rows.append({'id':h['id'],'status':'ECHEC_COMPOSITION','selected':h['selected'],'reason':str(exc)})
@@ -80,5 +84,5 @@ def hook_contact_sheet(m,images,out,draw):
     for i,(label,im) in enumerate(thumbs):
         x,y=(i%3)*270,(i//3)*510;sheet.paste(im,(x,y+30));dr.text((x+10,y+8),label,fill='white')
     sheet.save(out/'hook_contact_sheet.jpg',quality=92)
-    (out/'hook_candidates.json').write_text(json.dumps({'candidates':rows,'human_review':False,'publication_allowed':False},ensure_ascii=False,indent=2),encoding='utf8')
+    (out/'hook_candidates.json').write_text(json.dumps({'candidates':rows,'distinct_compositions':len(seen),'human_review':False,'publication_allowed':False},ensure_ascii=False,indent=2),encoding='utf8')
     return rows

@@ -172,7 +172,12 @@
         "press"
       ],
       "visual_evidence_level": "archive_a_examiner",
-      "short_text": "Sur cette archive, la famille s'appelle encore Cornouillet."
+      "short_text": "Sur cette archive, la famille s'appelle encore Cornouillet.",
+      "visual_reading": {
+        "term": "Cornouillet",
+        "asset": "journal1889",
+        "purpose": "Rendre lisible le nom imprimé, uniquement si localisé par reconnaissance de texte."
+      }
     },
     {
       "id": "album",
@@ -190,7 +195,12 @@
         "name"
       ],
       "visual_evidence_level": "archive_a_examiner",
-      "short_text": "En 1895, l'album de Christophe porte le titre La Famille Fenouillard."
+      "short_text": "En 1895, l'album de Christophe porte le titre La Famille Fenouillard.",
+      "visual_reading": {
+        "term": "Fenouillard",
+        "asset": "album1895",
+        "purpose": "Montrer le titre authentique de l'album, uniquement si localisé."
+      }
     },
     {
       "id": "conclusion",
