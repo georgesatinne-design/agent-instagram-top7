@@ -118,13 +118,20 @@ def compile_manifest(d):
     def beat(c,a,role,spoken=None):
         crop=c.get('crops',{}).get(a['id'])
         mode='proof_hook' if role=='hook' else 'ending' if role=='payoff' else 'reveal' if role=='reveal' else 'detail' if crop else 'document'
+        comparison=c.get('comparison') if role!='hook' else None
+        if comparison:
+            ids=comparison['assets']
+            need(len(ids)==2 and len(set(ids))==2 and a['id'] in ids,'Comparaison sans deux documents distincts')
+            need(set(ids)<={x['id'] for x in assets_for_claim(assets,c)},'Comparaison non documentée')
+            need(len(comparison['labels'])==2 and filled(comparison,['reason']),'Comparaison sans étiquettes ni justification')
+            mode='comparison'
         return {'role':role,'text':spoken or c['text'],'subjects':a['subjects'],'subject_required':True,
-                'visual':{'mode':mode,'asset':a['id'],'crop':crop,'headline':c['headline'],'translation':''},
+                'visual':{'mode':mode,'asset':a['id'],'crop':crop,'headline':c['headline'],'translation':'',**({'comparison':comparison} if comparison else {})},
                 'information':c['information'],'focal':c['focal'],'justification':'Archive reliée à '+c['id']+' ; '+c['information'],
                 'proof':c['proof'],'asset_function':a.get('function','context'),
                 'narrative_value':'hook' if role=='hook' else c['role'],'risk':c['risk'],
                 'sound':'voice_only','transition_reason':'Nouvelle information ou temps d’observation',
-                'claim_id':c['id']}
+                'claim_id':c['id'],'observation_reason':c.get('observation_reason')}
     beats=[beat(first,first_asset,'hook',chosen['spoken'])]
     # For the question, explicitly distinguish the promise from its answer.
     if chosen['question']:beats[0]['information']='Question : '+chosen['spoken']

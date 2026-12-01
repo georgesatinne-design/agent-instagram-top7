@@ -49,7 +49,14 @@ def trace(out, phase, artifacts=()):
         'captions.srt': (58,59,60,61),
         'validation_manual.json': (94,97),
         'cover.jpg': (98,),
-        'review.jpg': (94,),
+        'review.jpg': (91,94,),
+        'storyboard_preview.jpg': (24,26,48,92,98),
+        'last_frame.jpg': (94,95),
+        'master_without_captions.mp4': (96,),
+        'export_contract.json': (95,96),
+        'voice_original.wav': (69,96),
+        'mix.wav': (69,96),
+        'sfx.wav': (75,96),
     }
     sections=[]
     for row in data['sections']:

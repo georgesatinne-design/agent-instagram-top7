@@ -13,7 +13,7 @@ from reel_manual_audio import mix,measure
 from reel_quality import inspect
 from reel_motion_qc import inspect_motion
 ROOT=Path(__file__).resolve().parent
-MODES={'proof_hook','contrast','document','detail','translation','reveal','ending'}
+MODES={'proof_hook','contrast','document','detail','translation','reveal','ending','comparison'}
 SAFE=(80,270,890,1250)
 def validate_direction(m):
     validate_brief(m);validate_hook(m)
@@ -25,6 +25,11 @@ def validate_direction(m):
             if crop is not None:need(len(crop)==4 and 0<=crop[0]<crop[2]<=1 and 0<=crop[1]<crop[3]<=1,'Crop invalide')
         need(not v.get('highlight') or v.get('word')==b.get('action_word'),'Annotation sans synchronisation')
         if v['mode']=='translation':need(bool(v['translation']),'Traduction manquante')
+        if v['mode']=='comparison':
+            c=v['comparison'];ids=c['assets']
+            need(len(ids)==2 and len(set(ids))==2 and v['asset'] in ids and len(c['labels'])==2 and all(isinstance(x,str) and x.strip() for x in c['labels']) and bool(c.get('reason')),'Comparaison incomplète')
+            need(all(aid in catalog and catalog[aid]['kind']=='archive' and b.get('claim_id') in catalog[aid].get('claim_ids',[]) for aid in ids),'Comparaison non reliée à l’assertion')
+            need(catalog[ids[0]]['sha256']!=catalog[ids[1]]['sha256'],'Documents identiques')
     return m
 def txt(im,text,y,size=75,fg=p.CREAM,x=485,width=780,max_lines=2):
     if not text:return
@@ -107,6 +112,14 @@ def draw(s,sec,images,hook,cover=False):
         txt(im,v['headline'],335,65,p.INK)
         if v.get('highlight') and s.get('action_at') is not None and sec>=s['action_at']:
             overlay(im,rect,v['highlight'],p.smooth((sec-s['action_at'])/.25))
+    elif mode=='comparison':
+        # Two originals, same display bounds, no forced alignment or deformation.
+        c=v['comparison']
+        d.rectangle((0,0,1080,1920),fill=p.CREAM)
+        txt(im,v['headline'],335,68,p.INK)
+        for aid,label,box,x in zip(c['assets'],c['labels'],[(80,425,385,565),(505,425,385,565)],[272,697]):
+            panel(im,images[aid],box)
+            txt(im,label,1035,43,p.INK,x=x,width=330,max_lines=1)
     elif mode=='ending':
         d.rectangle((0,0,1080,1920),fill=p.YELLOW)
         panel(im,piece,(100,430,800,575))
@@ -118,51 +131,80 @@ def draw(s,sec,images,hook,cover=False):
     # Signature is placed outside content, never a logo-only shot.
     d=ImageDraw.Draw(im);d.text((860,1315),'Illyadera',font=p.font(40,True),fill=p.CREAM if mode=='proof_hook' else p.INK,anchor='rm')
     return im.convert('RGB')
+def preflight(m,images,out):
+    """Produce actual composed frames before costly synthesis; no fake timestamps."""
+    out.mkdir(parents=True,exist_ok=True)
+    thumb=[]
+    for i,b in enumerate(m['beats']):
+        shot={**b,'captions':[]}
+        frame=draw(shot,0,images,m['hook'])
+        frame.save(out/f'plan_{i+1:02}.jpg',quality=92)
+        thumb.append(ImageOps.contain(frame,(270,480)))
+    grid=Image.new('RGB',(810,480*math.ceil(len(thumb)/3)),p.INK)
+    for i,im in enumerate(thumb):grid.paste(im,((i%3)*270,(i//3)*480))
+    grid.save(out/'storyboard_preview.jpg',quality=92)
+    h={**m['hook'],'benefit':m['editorial']['cover_title']}
+    draw({**m['beats'][0],'captions':[]},0,images,h,True).save(out/'cover.jpg',quality=94)
+    (out/'preview_status.json').write_text(json.dumps({'phase':'COMPOSITIONS_SEULEMENT','publication_allowed':False,'voice_measured':False,'human_review':False},indent=2))
+def encode(shots,images,hook,mixed,target,duration,*,clean=False):
+    n=math.ceil(duration*30)
+    cmd=['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','1080x1920','-r','30','-i','pipe:0','-i',str(mixed),'-c:v','libx264','-preset','veryfast','-crf','17','-profile:v','high','-maxrate','18M','-bufsize','36M','-threads','2','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','aac','-ar','48000','-ac','2','-b:a','256k','-movflags','+faststart',str(target)]
+    proc=subprocess.Popen(cmd,stdin=subprocess.PIPE);last=None;frame=None
+    try:
+        for j in range(n):
+            t=j/30;s=next((s for s in reversed(shots) if s['start']<=t),shots[0])
+            c='' if clean else next((x['text'] for x in reversed(s['captions']) if x['start']<=t),'')
+            at=s.get('action_at');q=0 if at is None or t<at else min(10,1+int((t-at)*30))
+            key=(s['start'],c,q)
+            if key!=last:frame=draw(s,t,images,hook,clean).tobytes();last=key
+            proc.stdin.write(frame)
+        proc.stdin.close()
+        if proc.wait(timeout=120):raise RuntimeError('Encodage échoué')
+    finally:
+        if proc.poll() is None:proc.kill();proc.wait()
+    return n
 def main(manifest_path,out):
     out.mkdir(parents=True,exist_ok=True)
     m=validate_direction(json.loads(manifest_path.read_text()))
     from reel_editorial_decisions import write_report
     write_report(m,out)
     assets,images=assets_for(m)  # Verify originals before synthesis.
+    preflight(m,images,out)
     from reel_voice_native import prepare_voice
     voice,audit=prepare_voice(m,out,out)
     with wave.open(str(voice),'rb') as f:duration=f.getnframes()/f.getframerate()
     shots,coverage=align(m['beats'],audit['heard'],duration,1)
     write_report(m,out,shots)
     for s in shots:
-        s.update(template=s['visual']['mode'],assets=[s['visual']['asset']],transition='cut',reason=s['justification'],events=s.get('events',[]))
+        v=s['visual']
+        s.update(template=v['mode'],assets=v['comparison']['assets'] if v['mode']=='comparison' else [v['asset']],transition='cut',reason=s['justification'],events=s.get('events',[]))
     report=dossier(m,shots,assets,duration,audit,out)
     from reel_manual_trace import trace
     trace(out,'brief',['production_dossier.json','captions.srt','description.txt','attention_target.json','attention_measured.json'])
     # Detailed reproducible composition, not just a generic template name.
     (out/'direction.json').write_text(json.dumps({'manual_sections':[18,26,39,43,47,49,54,124,127,128,138,142,143,144,145],'shots':shots,'voice_sha256':hashlib.sha256(voice.read_bytes()).hexdigest(),'publication':False},ensure_ascii=False,indent=2))
     mixed,sound=mix(voice,shots,out)
-    draw(shots[0],0,images,m['hook'],True).save(out/'cover.jpg',quality=94)
+    from shutil import copy2
+    copy2(voice,out/'voice_original.wav')
     # Pre-render discrete caption states; only a bounded highlight needs intermediate images.
     for s in shots:
         for t in [s['start']]+[c['start'] for c in s['captions']]+([s['action_at']+.1] if 'action_at' in s else []):
             draw(s,min(t,s['end']-.001),images,m['hook'])
-    target=out/'reel.mp4';n=math.ceil(duration*30)
-    cmd=['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','1080x1920','-r','30','-i','pipe:0','-i',str(mixed),'-c:v','libx264','-preset','veryfast','-crf','17','-threads','2','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','aac','-ar','48000','-ac','2','-b:a','256k','-movflags','+faststart',str(target)]
-    proc=subprocess.Popen(cmd,stdin=subprocess.PIPE);last=None;frame=None
-    try:
-        for j in range(n):
-            t=j/30;s=next((s for s in reversed(shots) if s['start']<=t),shots[0])
-            c=next((x['text'] for x in reversed(s['captions']) if x['start']<=t),'')
-            at=s.get('action_at');q=0 if at is None or t<at else min(10,1+int((t-at)*30))
-            key=(s['start'],c,q)
-            if key!=last:frame=draw(s,t,images,m['hook']).tobytes();last=key
-            proc.stdin.write(frame)
-        proc.stdin.close()
-        if proc.wait(timeout=120):raise RuntimeError('Encodage échoué')
-    finally:
-        if proc.poll() is None:proc.kill();proc.wait()
+    target=out/'reel.mp4'
+    n=encode(shots,images,m['hook'],mixed,target,duration)
     technical=inspect(target,duration)
     motion=inspect_motion(target,shots)
     sound['encoded_master']=measure(target)
+    from reel_preview_export import export_contract
+    export=export_contract(target)
+    clean=out/'master_without_captions.mp4'
+    encode(shots,images,m['hook'],mixed,clean,duration,clean=True)
+    export_contract(clean)
+    (out/'export_contract.json').write_text(json.dumps(export,indent=2))
     checklist(out,report,technical,motion,sound)
     subprocess.run(['ffmpeg','-v','error','-y','-i',str(target),'-vf','scale=540:960','-c:v','libx264','-crf','23','-c:a','aac','-b:a','128k','-movflags','+faststart',str(out/'mobile.mp4')],check=True)
     subprocess.run(['ffmpeg','-v','error','-y','-i',str(target),'-frames:v','1',str(out/'first_frame.jpg')],check=True)
+    subprocess.run(['ffmpeg','-v','error','-y','-i',str(target),'-vf',f'select=eq(n\\,{n-1})','-frames:v','1',str(out/'last_frame.jpg')],check=True)
     # Review sheet extracted from actual final video at the beginning/middle of each unit.
     thumbs=[]
     for i,s in enumerate(shots):
@@ -173,7 +215,8 @@ def main(manifest_path,out):
     grid=Image.new('RGB',(270*3,480*math.ceil(len(thumbs)/3)),p.INK)
     for i,im in enumerate(thumbs):grid.paste(im,((i%3)*270,(i//3)*480))
     grid.save(out/'review.jpg',quality=90)
-    trace(out,'rendered',['production_dossier.json','captions.srt','description.txt','direction.json','cover.jpg','validation_manual.json','reel.mp4','mobile.mp4','first_frame.jpg','review.jpg','attention_target.json','attention_measured.json'])
+    trace(out,'rendered',['production_dossier.json','captions.srt','description.txt','direction.json','cover.jpg','validation_manual.json','reel.mp4','mobile.mp4','first_frame.jpg','review.jpg','attention_target.json','attention_measured.json','master_without_captions.mp4','voice_original.wav','mix.wav','sfx.wav','last_frame.jpg','export_contract.json','storyboard_preview.jpg'])
+    (out/'preview_status.json').write_text(json.dumps({'phase':'RENDU_TECHNIQUE','publication_allowed':False,'voice_measured':True,'human_review':False},indent=2))
     print('DOCUMENTARY_REEL',duration,coverage,technical,motion,sound['encoded_master'])
 if __name__=='__main__':
     a=argparse.ArgumentParser();a.add_argument('--manifest',type=Path,required=True);a.add_argument('--out',type=Path,required=True);x=a.parse_args();main(x.manifest,x.out)

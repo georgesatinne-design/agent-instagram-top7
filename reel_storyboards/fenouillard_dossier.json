@@ -182,9 +182,22 @@
       "risk": "Conclusion brève, sans sollicitation forcée.",
       "proof": [
         "BNF",
+        "ARCH1889",
         "ARCH1895"
       ],
-      "opening": false
+      "opening": false,
+      "comparison": {
+        "assets": [
+          "journal1889",
+          "album1895"
+        ],
+        "labels": [
+          "JOURNAL · 1889",
+          "ALBUM · 1895"
+        ],
+        "reason": "Mettre en regard les deux supports datés, sans prétendre que les compositions sont identiques."
+      },
+      "observation_reason": "Laisser le temps d'identifier les deux documents et leurs dates."
     }
   ],
   "assets": [
@@ -211,7 +224,8 @@
       "claim_ids": [
         "first",
         "press",
-        "name"
+        "name",
+        "conclusion"
       ]
     },
     {

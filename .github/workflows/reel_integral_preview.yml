@@ -1,0 +1,41 @@
+name: Reels - prévisualisation intégrale hors production
+on:
+  push:
+    branches: ['illyadera/reels-manuel-integral-20261201']
+    paths: ['.github/workflows/reel_integral_preview.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: illyadera-reel-integral-preview-only
+  cancel-in-progress: false
+jobs:
+  preview:
+    if: github.ref == 'refs/heads/illyadera/reels-manuel-integral-20261201'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core
+          python -m pip install -r requirements.txt soundfile faster-whisper pocket-tts
+      - name: Inventaire local et dossier de prévisualisation
+        run: |
+          python -m reel_candidate_inventory --out /tmp/illyadera-preview/inventory.json
+          python -m reel_editorial_decisions --dossier reel_storyboards/fenouillard_dossier.json --out /tmp/illyadera-preview/plan
+      - name: Tests de prévisualisation
+        run: python -m unittest discover -s tests -p test_reel_preview_contract.py -v
+      - name: Rendu Estelle sur le deuxième sujet
+        run: python reel_documentary.py --manifest /tmp/illyadera-preview/plan/manifest.json --out /tmp/illyadera-preview/render
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fenouillard-manual-preview
+          path: /tmp/illyadera-preview/
+          retention-days: 1
