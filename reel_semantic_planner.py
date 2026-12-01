@@ -16,7 +16,16 @@ def align(beats,heard,duration,tempo=1):
         a=float(w['start'])/tempo;z=float(w['end'])/tempo
         if not (math.isfinite(a) and math.isfinite(z) and 0<=a<z<=duration+.15):continue
         for t in tokens(w['word']):rec.append((t,a,z))
-    matcher=SequenceMatcher(None,expected,[w[0] for w in rec],autojunk=False)
+    # Exact, explicitly annotated French homophones only; never normalize proper names.
+    aliases={}
+    for b in beats:
+        for written,recognized in b.get('acoustic_aliases',{}).items():
+            if (written,recognized)!=('retournez','retourner'):
+                raise ValueError('Alias acoustique non autorisé')
+            if expected.count(written)!=1 or recognized in expected or written not in tokens(b['text']):
+                raise ValueError('Alias acoustique ambigu')
+            aliases[recognized]=written
+    matcher=SequenceMatcher(None,expected,[aliases.get(w[0],w[0]) for w in rec],autojunk=False)
     found={}
     for block in matcher.get_matching_blocks():
         for i in range(block.size):found[block.a+i]=rec[block.b+i]

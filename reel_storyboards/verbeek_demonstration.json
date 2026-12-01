@@ -105,7 +105,10 @@
       "reason": "Révélation par rotation réelle de la case, pas un effet décoratif.",
       "proof": [
         "ARCHIVE"
-      ]
+      ],
+      "acoustic_aliases": {
+        "retournez": "retourner"
+      }
     },
     {
       "role": "context",

@@ -60,15 +60,14 @@ def draw(m,shot,t,archive,*,clean=False,preview=False):
     art=crop(archive,m['regions'][shot['region']])
     motion=shot['motion']
     text(im,'ANECDOTE BD · GUSTAVE VERBEEK',294,40,YELLOW,1)
-    text(im,shot['headline'],362,68,CREAM,2)
+    text(im,shot['headline'],362,55,CREAM,2)
     if motion=='flip':
         u=rotation_progress(t,shot['action_at'])
         # Physical rotation of the same pixels. No morphing, no invented illustration.
-        put(im,rotate_fixed(art,180*u),(80,455,810,620))
+        put(im,rotate_fixed(art,180*u),(80,465,810,610))
     elif motion=='comparison':
         put(im,art,(80,460,385,490))
         put(im,art.transpose(Image.Transpose.ROTATE_180),(505,460,385,490))
-        text(im,'AVANT',990,43,YELLOW,1,width=700)
         # Separate labels with fixed positions, no intrusion into proof.
         d.rectangle((80,950,890,1040),fill=INK)
         f=font(43)
@@ -76,7 +75,7 @@ def draw(m,shot,t,archive,*,clean=False,preview=False):
         d.text((697,980),'À L’ENVERS',font=f,fill=YELLOW,anchor='mm')
     else:
         if motion=='still_rotated':art=art.transpose(Image.Transpose.ROTATE_180)
-        put(im,art,(80,450,810,620))
+        put(im,art,(80,485,810,585))
     if not clean:
         caption=next((x['text'] for x in reversed(shot.get('captions',[])) if x['start']<=t),'')
         if caption:text(im,caption,1135,58,CREAM,2)
@@ -177,7 +176,7 @@ def audition(m,out):
     return accepted
 
 def main():
-    a=argparse.ArgumentParser();a.add_argument('--manifest',type=Path,required=True);a.add_argument('--out',type=Path,required=True);a.add_argument('--voice',action='store_true');x=a.parse_args()
+    a=argparse.ArgumentParser();a.add_argument('--manifest',type=Path,required=True);a.add_argument('--out',type=Path,required=True);a.add_argument('--voice',action='store_true');a.add_argument('--reuse',type=Path);x=a.parse_args()
     x.out.mkdir(parents=True,exist_ok=True)
     m=validate(json.loads(x.manifest.read_text(encoding='utf8')));_,images=assets_for(m);archive=images['christmas1904']
     (x.out/'script.txt').write_text('\n'.join(b['text'] for b in m['beats']),encoding='utf8')
@@ -185,8 +184,23 @@ def main():
     (x.out/'direction_target.json').write_text(json.dumps({'shots':shots,'timing':'cible','publication_allowed':False},ensure_ascii=False,indent=2))
     target=encode(m,shots,archive,x.out/'demonstration_muette.mp4',duration,preview=True)
     (x.out/'motion_preview.json').write_text(json.dumps(verify_events(target,shots),ensure_ascii=False,indent=2))
-    if not x.voice:return
-    for target,audit,shots in audition(m,x.out):
+    if not x.voice and not x.reuse:return
+    if x.reuse:
+        from shutil import copy2
+        expected='\n'.join(b['text'] for b in m['beats'])
+        need((x.reuse/'script.txt').read_text(encoding='utf8')==expected,'Scénario de la prise différent')
+        candidates=[]
+        for name in ('complice','documentaire'):
+            source=x.reuse/name;folder=x.out/name;folder.mkdir(exist_ok=True)
+            audit=json.loads((source/'audit.json').read_text())
+            target=folder/'voix.wav';copy2(source/'voix.wav',target)
+            need(hashlib.sha256(target.read_bytes()).hexdigest()==audit['sha256'],'Voix modifiée')
+            need(audit['first_words_ok'] and audit['coverage']>=.90,'Diction à vérifier')
+            shots,coverage=measured_shots(m,audit['heard'],audit['duration_s'])
+            candidates.append((target,audit,shots))
+    else:candidates=audition(m,x.out)
+    need(candidates,'Aucune prise admissible : essai incomplet')
+    for target,audit,shots in candidates:
         folder=target.parent
         from reel_manual_audio import mix
         # The rotation is the sound cue, not a gratuitous sound on every cut.
