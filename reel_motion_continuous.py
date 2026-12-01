@@ -55,9 +55,9 @@ def label(im,s,x,y,width=780,size=70,fg=p.INK):
 def captions(im,s):
     if not s:return
     d=ImageDraw.Draw(im);f,lines=text_layout(d,s,755,58,50,2)
-    h=int(f.size*1.16);top=1220-len(lines)*h
+    h=int(f.size*1.16);top=1230-2*h
     d.rounded_rectangle((80,top-12,890,1238),radius=18,fill=p.INK)
-    for i,line in enumerate(lines):label(im,line,485,top+h/2+i*h,750,f.size,p.CREAM)
+    for i,line in enumerate(lines):label(im,line,485,top+h/2+i*h+(2-len(lines))*h/2,750,f.size,p.CREAM)
 def arrow(d,a,b,u,color):
     x,y=a;xx,yy=b;ex=x+(xx-x)*u;ey=y+(yy-y)*u
     d.line((x,y,ex,ey),fill=color,width=12)
@@ -121,11 +121,11 @@ def draw(s,sec,images,meta,hook,stage_start):
         art=images[ids[0]]
         # Establishing shot, then an explicitly annotated detail of this same archive.
         detail=e.get('crop') if e and mode=='archive_detail' else None
-        fixed_archive(im,art,(0,455,1080,590),detail)
+        fixed_archive(im,art,(0,455,1080,530),detail)
         d.rounded_rectangle((40,320,1040,450),radius=17,fill=p.INK)
         label(im,e.get('headline',s.get('headline','')) if e else s.get('headline',''),485,365,790,57,p.YELLOW)
-        d.rounded_rectangle((80,1045,890,1100),radius=14,fill=p.INK)
-        label(im,e.get('detail',s.get('detail','')) if e else s.get('detail',''),485,1071,780,42,p.CREAM)
+        d.rounded_rectangle((80,995,890,1050),radius=14,fill=p.INK)
+        label(im,e.get('detail',s.get('detail','')) if e else s.get('detail',''),485,1022,780,40,p.CREAM)
     elif role!='hook':
         headline=e.get('headline',s.get('headline','')) if e else s.get('headline','')
         if headline:
@@ -142,7 +142,7 @@ def draw(s,sec,images,meta,hook,stage_start):
         coords[meta[aid]['subjects'][0]]=(355,850)
     elif template=='pair':
         # Staggered panel composition exploits the vertical frame instead of two tiny cards.
-        slots=[(255,680,510,420),(755,850,540,400)]
+        slots=[(255,690,510,400),(755,805,540,345)]
         actor=s.get('actor');target=s.get('target')
         # A cut to a single existing character is permitted only at an explicit word event.
         focus=e.get('subject') if e and mode=='focus' else None
@@ -150,7 +150,7 @@ def draw(s,sec,images,meta,hook,stage_start):
             subject=meta[aid]['subjects'][0]
             if focus and focus!=subject:continue
             if focus:
-                x,y,mw,mh=485,760,960,550
+                x,y,mw,mh=485,740,960,500
             if role=='introduction' and i==1 and sec<s.get('action_at',0):continue
             offset=(0,0)
             if role=='introduction' and i==1:
@@ -159,9 +159,9 @@ def draw(s,sec,images,meta,hook,stage_start):
                 offset=entry(local,180,0,.24)
             fit(im,images[aid],x,y,mw,mh,offset)
             coords[subject]=(x,y)
-            nameplate(im,meta[aid]['name'].upper(),x,1050 if focus else (925 if i==0 else 1080))
+            nameplate(im,meta[aid]['name'].upper(),x,1015 if focus else (925 if i==0 else 1015))
     elif template=='relationship':
-        slots=[(485,580,415,230),(235,890,390,235),(745,890,390,235)]
+        slots=[(485,565,415,220),(235,850,390,215),(745,850,390,215)]
         subjects=[meta[aid]['subjects'][0] for aid in ids]
         # Draw edges only when the corresponding relation is narrated.
         for ev in s.get('events',[]):

@@ -43,3 +43,10 @@ class ManualTest(unittest.TestCase):
         self.assertEqual(' '.join(c['text'] for c in captions),text)
         d=ImageDraw.Draw(Image.new('RGB',(1080,1920)))
         for c in captions:text_layout(d,c['text'],755,58,50,2)
+
+    def test_reserved_caption_band(self):
+        from reel_motion_continuous import text_layout
+        d=ImageDraw.Draw(Image.new('RGB',(1080,1920)))
+        for t in ('Un policier protecteur... et une brique.','Krazy Kat, une BD où'):
+            f,_=text_layout(d,t,755,58,50,2)
+            self.assertGreaterEqual(1230-2*int(f.size*1.16)-12,1080)

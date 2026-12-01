@@ -41,7 +41,7 @@ def main(casting,out,manifest_path):
     review=verify(shots,assets);meta={a['id']:a for a in assets}
     if not shots[0]['assets']:raise ValueError('Accroche sans archive pertinente')
     for i,s in enumerate(shots):s['stage_start']=shots[i-1]['stage_start'] if i and s['transition']=='continue' else s['start']
-    review['hook']=hook;review['engine']='MANUAL_9E_ART_V6';review['manual']=contract
+    review['hook']=hook;review['engine']='MANUAL_9E_ART_V6_2';review['manual']=contract
     from shutil import copy2
     copy2(audio,out/'voice_original.wav')
     report=dossier(manifest,shots,assets,duration,audit,out)
