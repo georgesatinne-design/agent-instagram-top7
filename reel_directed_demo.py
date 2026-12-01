@@ -108,6 +108,12 @@ def measured_shots(m,heard,duration):
 
 def encode(m,shots,archive,out,duration,audio=None,preview=False):
     target=Path(out)
+    timeline=None
+    if m.get('film_version')=='multipiste_v2':
+        from reel_multitrack import make_timeline,draw as draw_multi,frame_key,audit as audit_timeline
+        timeline=make_timeline(m,shots)
+        (target.parent/'timeline.json').write_text(json.dumps(timeline,ensure_ascii=False,indent=2))
+        (target.parent/'creative_review.json').write_text(json.dumps(audit_timeline(timeline,shots),ensure_ascii=False,indent=2))
     args=['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','1080x1920','-r','30','-i','pipe:0']
     if audio:args+=['-i',str(audio),'-c:a','aac','-ar','48000','-ac','2','-b:a','256k']
     else:args+=['-an']
@@ -118,11 +124,13 @@ def encode(m,shots,archive,out,duration,audio=None,preview=False):
             t=i/FPS;s=next((s for s in reversed(shots) if s['start']<=t),shots[0])
             cap=next((x['text'] for x in reversed(s.get('captions',[])) if x['start']<=t),'')
             u=round(rotation_progress(t,s['action_at']),4) if s['motion']=='flip' else 0
-            if m.get('film_version'):
+            if timeline is not None:key=frame_key(timeline,t)
+            elif m.get('film_version'):
                 from reel_film_grammar import state
                 key=(s['start'],cap,state(s,t))
             else:key=(s['start'],cap,u)
-            if key!=last:frame=draw(m,s,t,archive,preview=preview).tobytes();last=key
+            if key!=last:
+                frame=(draw_multi(m,timeline,t,archive,preview=preview) if timeline is not None else draw(m,s,t,archive,preview=preview)).tobytes();last=key
             proc.stdin.write(frame)
         proc.stdin.close()
         if proc.wait(timeout=120):raise RuntimeError('Encodage échoué')
@@ -192,8 +200,9 @@ def main():
     (x.out/'script.txt').write_text('\n'.join(b['text'] for b in m['beats']),encoding='utf8')
     shots,duration=target_shots(m)
     (x.out/'direction_target.json').write_text(json.dumps({'shots':shots,'timing':'cible','publication_allowed':False},ensure_ascii=False,indent=2))
-    target=encode(m,shots,archive,x.out/'demonstration_muette.mp4',duration,preview=True)
-    (x.out/'motion_preview.json').write_text(json.dumps(verify_events(target,shots),ensure_ascii=False,indent=2))
+    if not x.reuse:
+        target=encode(m,shots,archive,x.out/'demonstration_muette.mp4',duration,preview=True)
+        (x.out/'motion_preview.json').write_text(json.dumps(verify_events(target,shots),ensure_ascii=False,indent=2))
     if not x.voice and not x.reuse:return
     if x.reuse:
         from shutil import copy2
@@ -216,7 +225,11 @@ def main():
         # The rotation is the sound cue, not a gratuitous sound on every cut.
         for s in shots:
             if s['sound']=='page_turn':s['sound']='page_turn'
-        mixed,sound=mix(target,shots,folder)
+        audio_events=shots
+        if m.get('film_version')=='multipiste_v2':
+            from reel_multitrack import make_timeline
+            audio_events=[{'sound':e['kind'],'action_at':e['at']} for e in make_timeline(m,shots)['sound_events']]
+        mixed,sound=mix(target,audio_events,folder)
         result=encode(m,shots,archive,folder/'reel_a_ecouter.mp4',audit['duration_s'],mixed)
         write_srt(shots,folder/'captions.srt')
         (folder/'direction_measured.json').write_text(json.dumps(shots,ensure_ascii=False,indent=2),encoding='utf8')

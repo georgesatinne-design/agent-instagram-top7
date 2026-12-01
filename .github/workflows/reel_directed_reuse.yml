@@ -30,10 +30,11 @@ jobs:
           sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core
           python -m pip install -r requirements.txt
       - run: python -m unittest discover -s tests -p test_reel_film_grammar.py -v
+      - run: python -m unittest discover -s tests -p test_reel_multitrack.py -v
       - run: python -m reel_directed_demo --manifest reel_storyboards/verbeek_demonstration.json --out /tmp/verbeek-revised --reuse /tmp/verbeek-source
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: verbeek-montage-archive-first
+          name: verbeek-montage-multipiste
           path: /tmp/verbeek-revised/
           retention-days: 7

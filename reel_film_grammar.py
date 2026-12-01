@@ -87,9 +87,9 @@ def draw(m,s,t,archive,*,clean=False,preview=False):
             d.text((85,290),'1 → 2 → 3',font=f,fill=DARK)
             d.text((85,670),'4 → 5 → 6',font=f,fill=DARK)
     elif layout=='stacked_comparison':
-        place(im,art,(80,305,810,365))
+        place(im,art,(80,330,810,335))
         place(im,art.transpose(Image.Transpose.ROTATE_180),(80,725,810,365))
-        label(im,'À L’ENDROIT',282,42,max_lines=1)
+        label(im,'À L’ENDROIT',300,42,max_lines=1)
         label(im,'À L’ENVERS',698,42,max_lines=1)
     elif layout=='payoff':
         place(im,art.transpose(Image.Transpose.ROTATE_180),(30,310,910,650))
