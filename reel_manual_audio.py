@@ -13,13 +13,15 @@ def mix(voice,shots,out):
     # Deterministic original percussive accents, no sampled third-party sound.
     data=np.zeros(n,dtype=np.float32);events=[]
     for s in shots:
-        if s['sound'] not in ('soft_impact','reveal_tick') or s.get('action_at') is None:continue
+        if s['sound'] not in ('soft_impact','reveal_tick','page_turn') or s.get('action_at') is None:continue
         at=s['action_at']+(.35 if s['sound']=='soft_impact' else 0)
-        i=round(rate*at);length=min(int(.15*rate),n-i)
+        i=round(rate*at);length=min(int((.36 if s['sound']=='page_turn' else .15)*rate),n-i)
         if length<=0:continue
         t=np.arange(length)/rate;env=np.minimum(t/.008,1)*np.exp(-t*32)
         hz=125 if s['sound']=='soft_impact' else 520
-        x=(np.sin(2*np.pi*hz*t)+.18*np.sin(2*np.pi*hz*1.83*t))*env*.025
+        if s['sound']=='page_turn':
+            rng=np.random.default_rng(2026+i);noise=rng.normal(0,1,length);noise=np.diff(np.r_[0,noise]);x=noise*np.sin(np.pi*t/max(t[-1],.001))**2*.008
+        else:x=(np.sin(2*np.pi*hz*t)+.18*np.sin(2*np.pi*hz*1.83*t))*env*.025
         data[i:i+length]+=x.astype(np.float32);events.append({'at':at,'kind':s['sound'],'provenance':'synthèse procédurale originale, pas un enregistrement historique','peak_dBFS':round(20*np.log10(max(.000001,float(np.max(np.abs(x))))),2)})
     sfx=out/'sfx.wav'
     with wave.open(str(sfx),'wb') as f:f.setnchannels(1);f.setsampwidth(2);f.setframerate(rate);f.writeframes((np.clip(data,-1,1)*32767).astype('<i2').tobytes())

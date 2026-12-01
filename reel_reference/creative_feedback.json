@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "source": "Retour direct du propriétaire sur le rendu Fenouillard, 2026-12-01",
+  "rejected_fact_angles": [
+    {
+      "fact_id": "fenouillard-feuilleton",
+      "angle": "du feuilleton à l'album",
+      "reason": "Sujet sans surprise suffisante, récit scolaire. Fixture de régression uniquement."
+    }
+  ],
+  "rejected_voices": [
+    {
+      "engine": "piper",
+      "voice": "siwis",
+      "scope": "nouvelle direction créative Reels",
+      "reason": "Jugée robotique, sans émotion ni dynamisme par le propriétaire."
+    }
+  ],
+  "constraints": [
+    "Aucun score ASR ne vaut une validation artistique.",
+    "Ne pas produire un nouveau Reel avec SIWIS comme solution de repli.",
+    "Pas de diaporama statique présenté comme réalisation aboutie.",
+    "L'archive, la voix et le montage doivent raconter une découverte commune.",
+    "Écoute et visionnage réels requis avant validation artistique."
+  ],
+  "publication_allowed": false
+}

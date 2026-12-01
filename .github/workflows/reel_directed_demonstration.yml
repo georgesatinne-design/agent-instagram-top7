@@ -1,0 +1,55 @@
+name: Reels - réalisation visuelle et casting expressif hors production
+on:
+  push:
+    branches: ['illyadera/reels-manuel-integral-20261201']
+    paths: ['.github/workflows/reel_directed_demonstration.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  visual:
+    if: github.ref == 'refs/heads/illyadera/reels-manuel-integral-20261201'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core
+          python -m pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p test_reel_directed_demo.py -v
+      - run: python -m reel_directed_demo --manifest reel_storyboards/verbeek_demonstration.json --out /tmp/illyadera-demo
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: verbeek-demonstration-visuelle
+          path: /tmp/illyadera-demo/
+          retention-days: 7
+  audition:
+    if: github.ref == 'refs/heads/illyadera/reels-manuel-integral-20261201'
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core sox
+          python -m pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -r requirements.txt soundfile faster-whisper qwen-tts
+      - run: python -m reel_directed_demo --manifest reel_storyboards/verbeek_demonstration.json --out /tmp/illyadera-audition --voice
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: verbeek-casting-a-ecouter
+          path: /tmp/illyadera-audition/
+          retention-days: 7

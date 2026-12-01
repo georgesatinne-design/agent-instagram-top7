@@ -1,0 +1,169 @@
+{
+  "fact_id": "verbeek-bd-a-retourner",
+  "title": "Un dessin, deux scènes",
+  "subject": "Gustave Verbeek",
+  "category": "BD",
+  "source": "https://www.citebd.org/neuvieme-art/gustave-verbeck-la-quintessence-des-debuts-de-la-bande-dessinee",
+  "archive_notice": "https://commons.wikimedia.org/wiki/File:Upside-Downs_of_Little_Lady_Lovekins_and_Old_Man_Muffaroo_(1904-12-18).gif",
+  "assets": [
+    {
+      "id": "christmas1904",
+      "name": "A Christmas Surprise, 18 décembre 1904",
+      "kind": "archive",
+      "path": "anecdotes_state/photos_authentiques/actifs_v5/3821aece5f2dcbb0ebc93f.jpg",
+      "sha256": "3ced2d31777ce020a0c7812cf2ea631d5bfe5f617e99ff78e95621bb709b9052",
+      "function": "proof",
+      "rights_status": "preview_only",
+      "integrity": "Scan du montage montrant la première lecture et les mêmes cases retournées. Isoler la première moitié; rotation géométrique de 180°, aucune retouche de dessin.",
+      "subjects": [
+        "verbeek",
+        "planche réversible"
+      ],
+      "roles": [
+        "hook",
+        "context",
+        "action",
+        "reveal",
+        "payoff"
+      ]
+    }
+  ],
+  "editorial": {
+    "promise": "Voir un personnage devenir un autre en retournant la case.",
+    "payoff": "Une planche de six dessins contient douze moments de récit.",
+    "emotion": "émerveillement et surprise",
+    "recipient": "un ami qui dessine ou aime les illusions visuelles",
+    "share_reason": "On peut lui montrer l'illusion immédiatement, sans connaître l'auteur.",
+    "certainty": "confirmed",
+    "rights_status": "preview_only",
+    "reasons": {
+      "surprise": "Transformation visible du vieux monsieur en chiot dans la même case.",
+      "clarity": "Un seul geste suffit à démontrer le principe.",
+      "visual": "Archive de 1904 inspectée; case supérieure droite et case retournée inférieure gauche.",
+      "emotion": "Découverte d'une illusion graphique, non une récitation de dates.",
+      "reveal": "Six dessins, deux lectures successives.",
+      "share": "Défi visuel reproductible."
+    }
+  },
+  "hooks": [
+    {
+      "id": "H01",
+      "spoken": "Un vieux monsieur. Retournez la case : un chiot !",
+      "screen": "UN DESSIN, DEUX SCÈNES",
+      "reason": "Démonstration concrète immédiatement visible.",
+      "selected": true
+    },
+    {
+      "id": "H02",
+      "spoken": "Ce monsieur devient un chiot si vous retournez le dessin.",
+      "screen": "RETOURNEZ LA CASE",
+      "reason": "Paradoxe explicite, mais révèle avant le geste."
+    },
+    {
+      "id": "H03",
+      "spoken": "Vous voyez ce monsieur ? Regardez ce qui se passe à l'envers.",
+      "screen": "REGARDEZ À L’ENVERS",
+      "reason": "Invitation à observer; plus lente."
+    },
+    {
+      "id": "H04",
+      "spoken": "Comment raconter deux scènes avec un seul dessin ?",
+      "screen": "DEUX SCÈNES, UN DESSIN",
+      "reason": "Mystère graphique, sujet visuel avant nom."
+    },
+    {
+      "id": "H05",
+      "spoken": "Cette BD se lit dans un sens, puis à l'envers.",
+      "screen": "UNE BD À RETOURNER",
+      "reason": "Principe général, moins surprenant sans détail."
+    }
+  ],
+  "regions": {
+    "case": [
+      0.675,
+      0.076,
+      0.983,
+      0.244
+    ],
+    "page": [
+      0.027,
+      0.073,
+      0.985,
+      0.467
+    ]
+  },
+  "beats": [
+    {
+      "role": "hook",
+      "text": "Un vieux monsieur. Retournez la case : un chiot !",
+      "region": "case",
+      "motion": "flip",
+      "action_word": "retournez",
+      "headline": "UN DESSIN, DEUX SCÈNES",
+      "sound": "page_turn",
+      "focal": "Visage et panier; le même dessin devient un chiot.",
+      "reason": "Révélation par rotation réelle de la case, pas un effet décoratif.",
+      "proof": [
+        "ARCHIVE"
+      ]
+    },
+    {
+      "role": "context",
+      "text": "En 1904, Gustave Verbeek dessine six cases à lire normalement.",
+      "region": "page",
+      "motion": "still",
+      "headline": "1904 · SIX CASES",
+      "sound": "voice_only",
+      "focal": "Les six cases du haut de la planche.",
+      "reason": "Élargir le cadrage pour comprendre la méthode.",
+      "proof": [
+        "INSTITUTION",
+        "ARCHIVE"
+      ]
+    },
+    {
+      "role": "action",
+      "text": "Puis on retourne le journal. Les mêmes dessins racontent la suite.",
+      "region": "page",
+      "motion": "flip",
+      "action_word": "retourne",
+      "headline": "LA SUITE EST À L’ENVERS",
+      "sound": "page_turn",
+      "focal": "La page entière, tournée à 180 degrés.",
+      "reason": "Le geste démontre le changement d'ordre de lecture.",
+      "proof": [
+        "INSTITUTION",
+        "ARCHIVE"
+      ]
+    },
+    {
+      "role": "reveal",
+      "text": "Le vieux monsieur devient le chiot recherché. C'est exactement le même dessin !",
+      "region": "case",
+      "motion": "comparison",
+      "headline": "MÊME DESSIN",
+      "sound": "voice_only",
+      "focal": "Comparaison du dessin original et de sa rotation.",
+      "reason": "Vérifier l'illusion côte à côte, laisser observer.",
+      "observation_reason": "Comparer le visage et le panier sans mouvement concurrent.",
+      "proof": [
+        "ARCHIVE"
+      ]
+    },
+    {
+      "role": "payoff",
+      "text": "Douze moments d'histoire, six dessins. Voilà le tour de force.",
+      "region": "case",
+      "motion": "still_rotated",
+      "headline": "12 SCÈNES · 6 DESSINS",
+      "sound": "voice_only",
+      "focal": "Le chiot dans le panier.",
+      "reason": "Conclusion mémorable, retour à la première preuve.",
+      "proof": [
+        "INSTITUTION",
+        "ARCHIVE"
+      ]
+    }
+  ],
+  "publication_allowed": false
+}
