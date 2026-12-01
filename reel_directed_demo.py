@@ -109,7 +109,7 @@ def measured_shots(m,heard,duration):
         if s['motion']=='flip':need(s['start']<=s['action_at'] and s['action_at']+.66<=s['end'],'Mouvement non logeable dans la phrase')
     return rows,coverage
 
-def encode(m,shots,archive,out,duration,audio=None,preview=False):
+def encode(m,shots,archive,out,duration,audio=None,preview=False,*,preset='veryfast'):
     target=Path(out)
     timeline=None
     if m.get('film_version')=='multipiste_v2':
@@ -120,7 +120,7 @@ def encode(m,shots,archive,out,duration,audio=None,preview=False):
     args=['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','1080x1920','-r','30','-i','pipe:0']
     if audio:args+=['-i',str(audio),'-c:a','aac','-ar','48000','-ac','2','-b:a','256k']
     else:args+=['-an']
-    args+=['-vf',COLOR_FILTER,'-c:v','libx264','-preset','veryfast','-crf','19','-profile:v','high','-threads','2','-pix_fmt','yuv420p','-color_range','tv','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-movflags','+faststart+write_colr',str(target)]
+    args+=['-vf',COLOR_FILTER,'-c:v','libx264','-preset',preset,'-crf','19','-profile:v','high','-threads','2','-pix_fmt','yuv420p','-color_range','tv','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-movflags','+faststart+write_colr',str(target)]
     proc=subprocess.Popen(args,stdin=subprocess.PIPE);last=None;frame=None
     try:
         for i in range(math.ceil(duration*FPS)):
@@ -180,17 +180,30 @@ def audition(m,out):
     if m.get('narrative_version'):
         directions=[('complice','Français natif, conversation vivante, comme un ami montrant une illusion sur son téléphone. Question brève, vraie curiosité, petite respiration avant le geste. Sourire audible sur Le voilà. Relance étonnée sur toute la page, explication légère et fluide, pause pour regarder le panier, chute courte et admirative. Pas de récitation, de ton publicitaire ou de surjeu. Dis uniquement le texte.'),('documentaire','Narration française naturelle, énergique mais posée, une énigme visuelle. Distingue question, réponse, relance et découverte par les intentions et les silences. Prononce Gustave Verbeek avec soin. Termine avec une cadence nette. Uniquement le texte fourni.')]
     rows=[];accepted=[]
+    # A third, differently directed take is attempted only if neither main take is usable.
+    directions.append(('reprise','Voix française naturelle, récit oral, phrases courtes et pauses nettes. Articule les mots du scénario, surtout les actions et les noms propres. Question et réponse distinctes, ton vivant sans surjeu. Dis uniquement le texte.'))
     for idx,(name,direction) in enumerate(directions):
+        if idx==2 and accepted:break
         torch.manual_seed(73+idx*86)
         folder=out/name;folder.mkdir(exist_ok=True)
         try:
-            waves,sr=model.generate_voice_design(text=spoken_dates(script),language='French',instruct=direction,max_new_tokens=4096)
-            raw=folder/'raw.wav';sf.write(raw,np.asarray(waves[0],dtype=np.float32).reshape(-1),sr)
+            from reel_recovery import Recovery,sha,atomic
+            checkpoint=Recovery(folder)
+            def synth():
+                waves,sr=model.generate_voice_design(text=spoken_dates(script),language='French',instruct=direction,max_new_tokens=4096)
+                sf.write(folder/'raw.wav',np.asarray(waves[0],dtype=np.float32).reshape(-1),sr)
+            checkpoint.run('synthesis',{'script':script,'direction':direction,'seed':73+idx*86,'model':'Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign','code':sha(Path(__file__))},['raw.wav'],[('voice_design',synth)])
+            raw=folder/'raw.wav'
             target=folder/'voix.wav'
-            subprocess.run(['ffmpeg','-v','error','-y','-i',str(raw),'-af','highpass=f=65,loudnorm=I=-16:TP=-2:LRA=9','-ar','48000','-ac','1','-c:a','pcm_s16le',str(target)],check=True,timeout=90)
-            audit=voice_audit(target,m)
-            audit.update(candidate=name,engine='qwen-voice-design',direction=direction,publication_allowed=False)
-            (folder/'audit.json').write_text(json.dumps(audit,ensure_ascii=False,indent=2))
+            def normalize():
+                subprocess.run(['ffmpeg','-v','error','-y','-i',str(raw),'-af','highpass=f=65,loudnorm=I=-16:TP=-2:LRA=9','-ar','48000','-ac','1','-c:a','pcm_s16le',str(target)],check=True,timeout=90)
+            checkpoint.run('normalization',{'raw':sha(raw),'code':sha(Path(__file__))},['voix.wav'],[('normalisation',normalize)])
+            def audit_voice():
+                audit=voice_audit(target,m)
+                audit.update(candidate=name,engine='qwen-voice-design',direction=direction,publication_allowed=False)
+                atomic(folder/'audit.json',audit)
+            checkpoint.run('asr',{'voice':sha(target),'script':script,'code':sha(Path(__file__))},['audit.json'],[('reconnaissance',audit_voice)])
+            audit=json.loads((folder/'audit.json').read_text())
             need(audit['first_words_ok'] and audit['coverage']>=.90,'Diction à vérifier')
             shots,coverage=measured_shots(m,audit['heard'],audit['duration_s'])
             accepted.append((target,audit,shots));rows.append({'candidate':name,'state':'A_ECOUTER','coverage':coverage,'sha256':audit['sha256']})
@@ -222,35 +235,68 @@ def main():
         expected='\n'.join(b['text'] for b in m['beats'])
         need((x.reuse/'script.txt').read_text(encoding='utf8')==expected,'Scénario de la prise différent')
         candidates=[]
-        for name in ('complice','documentaire'):
-            source=x.reuse/name;folder=x.out/name;folder.mkdir(exist_ok=True)
-            audit=json.loads((source/'audit.json').read_text())
-            target=folder/'voix.wav';copy2(source/'voix.wav',target)
-            need(hashlib.sha256(target.read_bytes()).hexdigest()==audit['sha256'],'Voix modifiée')
-            need(audit['first_words_ok'] and audit['coverage']>=.90,'Diction à vérifier')
-            shots,coverage=measured_shots(m,audit['heard'],audit['duration_s'])
-            candidates.append((target,audit,shots))
+        from reel_recovery import Recovery
+        journal=Recovery(x.out)
+        for name in ('complice','documentaire','reprise'):
+            source=x.reuse/name;folder=x.out/name
+            if not source.is_dir():continue
+            folder.mkdir(exist_ok=True)
+            try:
+                audit=json.loads((source/'audit.json').read_text())
+                target=folder/'voix.wav';copy2(source/'voix.wav',target)
+                need(hashlib.sha256(target.read_bytes()).hexdigest()==audit['sha256'],'Voix modifiée')
+                need(audit['first_words_ok'] and audit['coverage']>=.90,'Diction à vérifier')
+                shots,coverage=measured_shots(m,audit['heard'],audit['duration_s'])
+                candidates.append((target,audit,shots))
+            except (ValueError,OSError,RuntimeError,KeyError) as exc:
+                journal.event('reuse:'+name,'REFUSE',reason=str(exc))
     else:candidates=audition(m,x.out)
     need(candidates,'Aucune prise admissible : essai incomplet')
+    from reel_recovery import Recovery,sha,atomic
+    journal=Recovery(x.out)
+    finished=[]
     for target,audit,shots in candidates:
         folder=target.parent
-        if m.get('narrative_version'):
-            from reel_curiosity_contract import review
-            (folder/'curiosity_review.json').write_text(json.dumps(review(m,shots),ensure_ascii=False,indent=2))
-        from reel_manual_audio import mix
-        # The rotation is the sound cue, not a gratuitous sound on every cut.
-        for s in shots:
-            if s['sound']=='page_turn':s['sound']='page_turn'
-        audio_events=shots
-        if m.get('film_version')=='multipiste_v2':
-            from reel_multitrack import make_timeline
-            audio_events=[{'sound':e['kind'],'action_at':e['at']} for e in make_timeline(m,shots)['sound_events']]
-        mixed,sound=mix(target,audio_events,folder)
-        result=encode(m,shots,archive,folder/'reel_a_ecouter.mp4',audit['duration_s'],mixed)
-        write_srt(shots,folder/'captions.srt')
-        (folder/'direction_measured.json').write_text(json.dumps(shots,ensure_ascii=False,indent=2),encoding='utf8')
-        from reel_quality import inspect
-        from reel_film_grammar import validate_delivery
-        report={'motion':verify_events(result,shots),'export':export_contract(result),'encoding':validate_delivery(result,shots),'artistic_validated':False,'publication_allowed':False,'review_status':'A_VISIONNER_AVEC_SON'}
-        (folder/'render_audit.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+        try:
+            render_candidate(m,archive,target,audit,shots)
+            finished.append(folder.name)
+            journal.event('candidate:'+folder.name,'MASTER_TECHNIQUE_OK')
+        except (ValueError,RuntimeError,OSError,subprocess.SubprocessError) as exc:
+            journal.event('candidate:'+folder.name,'BLOQUE',reason=str(exc))
+            print('CANDIDATE_BLOCKED',folder.name,str(exc))
+    atomic(x.out/'delivery_status.json',{'masters':finished,'artistic_validated':False,'publication_allowed':False})
+    need(finished,'Aucun master technique complet; consulter recovery.json')
+
+def render_candidate(m,archive,target,audit,shots):
+    from reel_recovery import Recovery,sha,atomic
+    from reel_manual_audio import mix
+    from reel_film_grammar import validate_delivery
+    folder=target.parent;checkpoint=Recovery(folder)
+    code={p.name:sha(p) for p in ROOT.glob('reel_*.py')}
+    inputs={'voice':sha(target),'manifest':m,'shots':shots,'code':code}
+    if m.get('narrative_version'):
+        from reel_curiosity_contract import review
+        atomic(folder/'curiosity_review.json',review(m,shots))
+    audio_events=shots
+    if m.get('film_version')=='multipiste_v2':
+        from reel_multitrack import make_timeline
+        timeline=make_timeline(m,shots)
+        audio_events=[{'sound':e['kind'],'action_at':e['at']} for e in timeline['sound_events']]
+        atomic(folder/'timeline_preflight.json',timeline)
+    checkpoint.run('mix',{'voice':sha(target),'events':audio_events,'audio_code':code.get('reel_manual_audio.py')},
+        ['mix.wav','sfx.wav','sound_design.json'],[('mix_original',lambda:mix(target,audio_events,folder))])
+    mixed=folder/'mix.wav';result=folder/'reel_a_ecouter.mp4'
+    def render(preset):
+        temporary=folder/'render_attempt.mp4'
+        encode(m,shots,archive,temporary,audit['duration_s'],mixed,preset=preset)
+        # Reuse only a full, verified master. No muted or uncaptions-only fallback.
+        verify_events(temporary,shots);export_contract(temporary);validate_delivery(temporary,shots)
+        temporary.replace(result)
+    def validate_master():
+        verify_events(result,shots);export_contract(result);validate_delivery(result,shots)
+    checkpoint.run('master',{'inputs':inputs,'mix':sha(mixed)},['reel_a_ecouter.mp4'],
+        [('libx264_veryfast',lambda:render('veryfast')),('libx264_ultrafast',lambda:render('ultrafast'))],validate=validate_master)
+    write_srt(shots,folder/'captions.srt')
+    atomic(folder/'direction_measured.json',shots)
+    atomic(folder/'render_audit.json',{'motion':verify_events(result,shots),'export':export_contract(result),'encoding':validate_delivery(result,shots),'artistic_validated':False,'publication_allowed':False,'review_status':'A_VISIONNER_AVEC_SON'})
 if __name__=='__main__':main()

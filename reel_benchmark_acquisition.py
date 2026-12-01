@@ -78,10 +78,11 @@ def run(seed,out):
             folder=out/f'{i+1:02}';folder.mkdir(exist_ok=True)
             row={'title':title,'status':'NON_ANALYSE'}
             try:
-                info=metadata(s,title)
+                from reel_benchmark_recovery import get_with_retry
+                info=get_with_retry(lambda:metadata(s,title))
                 row.update(notice=info['descriptionurl'],license=info['extmetadata'].get('LicenseShortName'),license_url=info['extmetadata'].get('LicenseUrl'),artist=info['extmetadata'].get('Artist'))
                 with tempfile.TemporaryDirectory() as td:
-                    path=Path(td)/'source.webm';row['sha256']=download(s,info,path);row.update(analyze(path,folder))
+                    path=Path(td)/'source.webm';row['sha256']=get_with_retry(lambda:download(s,info,path));row.update(analyze(path,folder))
                 row['status']='MESURES_TECHNIQUES'
             except (ValueError,KeyError,StopIteration,OSError,requests.RequestException,subprocess.SubprocessError) as e:row['reason']=str(e)
             rows.append(row);(folder/'analysis.json').write_text(json.dumps(row,ensure_ascii=False,indent=2,allow_nan=False))
