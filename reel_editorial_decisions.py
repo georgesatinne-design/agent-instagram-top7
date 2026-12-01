@@ -101,11 +101,18 @@ def compile_manifest(d):
     minimum=policy()['editorial']['priority_hook_min' if priority else 'hook_min']
     need(len(hooks)>=minimum,'Accroches spécifiques insuffisantes; enrichir la recherche')
     hooks.sort(key=lambda h:(-sum(h[k] for k in ('clarity','curiosity','fidelity','proof','mute','friction')),h['id']))
-    chosen=hooks[0];chosen['selected']=True
+    # Only open with a claim whose prerequisites are available at frame zero.
+    eligible=[h for h in hooks if not next(c for c in claims if c['id']==h['claim']).get('requires')]
+    need(eligible,'Aucune accroche sans prérequis narratif')
+    chosen=eligible[0];chosen['selected']=True
     first=next(c for c in claims if c['id']==chosen['claim'])
     # A question needs a prompt answer; direct assertion already delivers its information.
     remaining=[c for c in claims if c['id']!=first['id']]
     if chosen['question']:remaining=[first]+remaining
+    available=set() if chosen['question'] else {first['id']}
+    for c in remaining:
+        need(set(c.get('requires',[]))<=available,'Prérequis narratif absent : '+c['id'])
+        available.add(c['id'])
     need(any(c['role']=='reveal' for c in remaining),'Révélation absorbée dans le hook')
     catalog={a['id']:a for a in assets}
     first_asset=catalog[chosen['asset']]
@@ -131,7 +138,8 @@ def compile_manifest(d):
                 'proof':c['proof'],'asset_function':a.get('function','context'),
                 'narrative_value':'hook' if role=='hook' else c['role'],'risk':c['risk'],
                 'sound':'voice_only','transition_reason':'Nouvelle information ou temps d’observation',
-                'claim_id':c['id'],'observation_reason':c.get('observation_reason')}
+                'claim_id':c['id'],'requires':c.get('requires',[]),'observation_reason':c.get('observation_reason'),
+                'visual_evidence_level':c.get('visual_evidence_level','non_evalue')}
     beats=[beat(first,first_asset,'hook',chosen['spoken'])]
     # For the question, explicitly distinguish the promise from its answer.
     if chosen['question']:beats[0]['information']='Question : '+chosen['spoken']
@@ -146,7 +154,8 @@ def compile_manifest(d):
     m={'fact_id':d['fact_id'],'edition_id':d['edition_id'],'title':d['title'],'editorial':e,
        'hook':{'subject':d['subject'],'category':d['category'],'benefit':chosen['screen'],'format':label,
                'image_subjects':first_asset['subjects'],'spoken_prefix':d['subject'],'proof':src[chosen['source']]['url']},
-       'assets':assets,'beats':beats,'generated':{'engine':'documentary_decisions_v1','publication_allowed':False,'review_required':True}}
+       'assets':assets,'beats':beats,'generated':{'engine':'documentary_decisions_v2','publication_allowed':False,'review_required':True},
+       'claim_contract':{'opening_claim':first['id'],'opening_question':chosen['question'],'claims':[{'id':c['id'],'requires':c.get('requires',[]),'proof':c['proof'],'role':c['role']} for c in claims]}}
     validate_brief(m)
     return m
 

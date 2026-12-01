@@ -120,7 +120,9 @@
           "type": "observation",
           "text": "que montre cette page de journal de 1889 ?"
         }
-      ]
+      ],
+      "requires": [],
+      "visual_evidence_level": "archive_a_examiner"
     },
     {
       "id": "press",
@@ -144,7 +146,11 @@
           "type": "comparaison",
           "text": "découvrons-nous d'abord un journal ou un album ?"
         }
-      ]
+      ],
+      "requires": [
+        "first"
+      ],
+      "visual_evidence_level": "archive_a_examiner"
     },
     {
       "id": "name",
@@ -157,7 +163,11 @@
       "proof": [
         "ARCH1889"
       ],
-      "opening": false
+      "opening": false,
+      "requires": [
+        "press"
+      ],
+      "visual_evidence_level": "archive_a_examiner"
     },
     {
       "id": "album",
@@ -170,7 +180,11 @@
       "proof": [
         "ARCH1895"
       ],
-      "opening": false
+      "opening": false,
+      "requires": [
+        "name"
+      ],
+      "visual_evidence_level": "archive_a_examiner"
     },
     {
       "id": "conclusion",
@@ -197,7 +211,12 @@
         ],
         "reason": "Mettre en regard les deux supports datés, sans prétendre que les compositions sont identiques."
       },
-      "observation_reason": "Laisser le temps d'identifier les deux documents et leurs dates."
+      "observation_reason": "Laisser le temps d'identifier les deux documents et leurs dates.",
+      "requires": [
+        "first",
+        "album"
+      ],
+      "visual_evidence_level": "comparaison_documentaire"
     }
   ],
   "assets": [

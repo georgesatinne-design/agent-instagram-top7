@@ -22,7 +22,11 @@ def append_observation(path,row):
     return row
 def compare(row,others,metric):
     age=row['age_hours'];tol=max(3,age*.1)
-    peers=[x for x in others if x['publication_id']!=row['publication_id'] and x['platform']==row['platform'] and x['category']==row['category'] and abs(x['age_hours']-age)<=tol and abs(x['duration_s']-row['duration_s'])<=10 and x['ratios'].get(metric) is not None]
+    def duration(x):
+        v=x.get('duration_s')
+        return v if type(v) in (int,float) and math.isfinite(v) and v>0 else None
+    target=duration(row)
+    peers=[x for x in others if target is not None and duration(x) is not None and x['publication_id']!=row['publication_id'] and x['platform']==row['platform'] and x['category']==row['category'] and abs(x['age_hours']-age)<=tol and abs(duration(x)-target)<=10 and x['ratios'].get(metric) is not None]
     # One observation per peer, nearest comparable age.
     uniq={}
     for x in sorted(peers,key=lambda x:abs(x['age_hours']-age)):uniq.setdefault(x['publication_id'],x)

@@ -119,7 +119,8 @@ def draw(s,sec,images,hook,cover=False):
         txt(im,v['headline'],335,68,p.INK)
         for aid,label,box,x in zip(c['assets'],c['labels'],[(80,425,385,565),(505,425,385,565)],[272,697]):
             panel(im,images[aid],box)
-            txt(im,label,1035,43,p.INK,x=x,width=330,max_lines=1)
+            # Allow two lines before shrinking: preserve readable labels and the subtitle band.
+            txt(im,label,1004,43,p.INK,x=x,width=330,max_lines=2)
     elif mode=='ending':
         d.rectangle((0,0,1080,1920),fill=p.YELLOW)
         panel(im,piece,(100,430,800,575))
@@ -170,6 +171,11 @@ def main(manifest_path,out):
     write_report(m,out)
     assets,images=assets_for(m)  # Verify originals before synthesis.
     preflight(m,images,out)
+    from reel_editorial_review import review_manifest, hook_contact_sheet
+    review=review_manifest(m)
+    (out/'editorial_self_review.json').write_text(json.dumps(review,ensure_ascii=False,indent=2),encoding='utf8')
+    hook_contact_sheet(m,images,out,draw)
+    if review['blocking']:raise ValueError('Révision éditoriale nécessaire : '+str(review['blocking']))
     from reel_voice_native import prepare_voice
     voice,audit=prepare_voice(m,out,out)
     with wave.open(str(voice),'rb') as f:duration=f.getnframes()/f.getframerate()
@@ -215,7 +221,7 @@ def main(manifest_path,out):
     grid=Image.new('RGB',(270*3,480*math.ceil(len(thumbs)/3)),p.INK)
     for i,im in enumerate(thumbs):grid.paste(im,((i%3)*270,(i//3)*480))
     grid.save(out/'review.jpg',quality=90)
-    trace(out,'rendered',['production_dossier.json','captions.srt','description.txt','direction.json','cover.jpg','validation_manual.json','reel.mp4','mobile.mp4','first_frame.jpg','review.jpg','attention_target.json','attention_measured.json','master_without_captions.mp4','voice_original.wav','mix.wav','sfx.wav','last_frame.jpg','export_contract.json','storyboard_preview.jpg'])
+    trace(out,'rendered',['production_dossier.json','captions.srt','description.txt','direction.json','cover.jpg','validation_manual.json','reel.mp4','mobile.mp4','first_frame.jpg','review.jpg','attention_target.json','attention_measured.json','master_without_captions.mp4','voice_original.wav','mix.wav','sfx.wav','last_frame.jpg','export_contract.json','storyboard_preview.jpg','editorial_self_review.json','hook_candidates.json','hook_contact_sheet.jpg'])
     (out/'preview_status.json').write_text(json.dumps({'phase':'RENDU_TECHNIQUE','publication_allowed':False,'voice_measured':True,'human_review':False},indent=2))
     print('DOCUMENTARY_REEL',duration,coverage,technical,motion,sound['encoded_master'])
 if __name__=='__main__':
