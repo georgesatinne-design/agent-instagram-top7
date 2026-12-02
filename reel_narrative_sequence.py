@@ -71,12 +71,8 @@ def model_plan(b,a,images,out,judge=ask):
             objection=review['problem'];need(i!=0,'Accroche de référence contestée')
         else:raise ValueError('Unité documentaire non résolue : '+str(i+1))
         beat=beat_for(u,text)
-        prompt=("Conçois cette unité en 1 à 3 plans. Évite le diaporama. Les éléments peuvent persister et évoluer. "
-          "anchor=start puis mot unique prononcé; hold/push/pull/pan/rotate/compare. Rotation uniquement autorisée; pan/compare avec autre région de même archive. "
-          "graphic_kind none/emphasis/second_proof/focus/scene. Pour scene : hold, other_region admissible, graphic_anchor mot unique du dévoilement, graphic_text 1–4 mots réellement dits, text_anchor dernier mot, relation none/link, entry fade/slide. Pour focus : sous-région incluse. Pour emphasis : mots réellement prononcés. Pour second_proof : compare. Si absent, none. sound_anchor start ou mot unique.\n"
-          +compact({'beat':beat,'regions':regions,'previous_visual':visual_history[-1:]})+"\n"+compact(style))
-        decision=stage(folder,'visual',prompt,storyboard_schema(allowed),lambda v:compile_shots(v,beat,b),images=[sheet],judge=judge,limit=520)
-        beat['shots']=compile_shots(decision,beat,b)
+        from reel_visual_decisions import select_scene
+        beat['shots']=select_scene(beat,b,allowed,visual_history,style,sheet,folder,judge)
         visual_history.append({'unit':i+1,'regions':[s['region'] for s in beat['shots']],'end':beat['shots'][-1]})
         beats.append(beat)
         atomic(folder/'decision.json',{'state':state,'beat':beat,'text_origin':origin,'review':review})
@@ -96,5 +92,5 @@ def main():
         plan,memory=reference_plan(b,a);review={'decision':'REFERENCE_A_EVALUER'}
         atomic(x.out/'narrative_memory.json',{'states':memory,'spoken':[u['text'] for u in plan['beats']],'publication_allowed':False})
     else:plan,memory,review=model_plan(b,a,images,x.out)
-    atomic(x.out/'director_plan.json',{'brief':b,'plan':plan,'director':'sequential_v5','origin':'reference_editoriale' if x.reference else 'modele_sequentiel','model':None if x.reference else MODEL,'critique':review,'artistic_validated':False,'publication_allowed':False})
+    atomic(x.out/'director_plan.json',{'brief':b,'plan':plan,'director':'sequential_v6','origin':'reference_editoriale' if x.reference else 'modele_sequentiel','model':None if x.reference else MODEL,'critique':review,'artistic_validated':False,'publication_allowed':False})
 if __name__=='__main__':main()
