@@ -1,0 +1,217 @@
+{
+  "version": 8,
+  "method": "Échantillonnage visuel 2 secondes, durée ffprobe, niveau audio volumedetect. Les bornes sont approximatives; pas de transcription ni de métriques d'audience. Aucun média utilisateur publié.",
+  "unique_visual_examples_total": 13,
+  "additional_uploads": [
+    {
+      "file": "IMG_5701.mov",
+      "duration": 63.686667,
+      "mean_db": -38.3,
+      "segments": [
+        [
+          "0–6",
+          "verre et fruits persistants; hypothèse sec / sucré"
+        ],
+        [
+          "6–10",
+          "carte, localisation Loire"
+        ],
+        [
+          "10–18",
+          "grappes plein cadre, texte progressif"
+        ],
+        [
+          "18–28",
+          "verre stable, arômes et jauges ajoutés"
+        ],
+        [
+          "28–36",
+          "interface puis associations culinaires"
+        ],
+        [
+          "36–48",
+          "comparaison d'étiquettes"
+        ],
+        [
+          "48–63",
+          "synthèse cumulative"
+        ]
+      ],
+      "transfer": "paradoxe sensoriel, carte puis preuve, une scène accumule plusieurs découvertes, synthèse utile"
+    },
+    {
+      "file": "IMG_5703.mov",
+      "duration": 69.995011,
+      "mean_db": -42.5,
+      "segments": [
+        [
+          "0–4",
+          "comparaison de deux verres"
+        ],
+        [
+          "4–14",
+          "hypothèse corrigée, second verre change d'échelle"
+        ],
+        [
+          "14–24",
+          "verre persistant, trois annotations sur l'espace et les arômes"
+        ],
+        [
+          "24–34",
+          "même forme, changement de vin et de libellé"
+        ],
+        [
+          "34–42",
+          "comparaison flûte et verre"
+        ],
+        [
+          "42–54",
+          "petit verre, puis règle générale"
+        ],
+        [
+          "54–64",
+          "tableau récapitulatif"
+        ],
+        [
+          "64–70",
+          "destinataire du partage"
+        ]
+      ],
+      "transfer": "contraste initial, transformation de propriété, relation schématique, annotations successives, synthèse"
+    },
+    {
+      "file": "IMG_5704.mov",
+      "duration": 65.005,
+      "mean_db": -42.6,
+      "segments": [
+        [
+          "0–8",
+          "rose puis nom du cépage dans un verre stable"
+        ],
+        [
+          "8–12",
+          "carte et grappe schématique"
+        ],
+        [
+          "12–20",
+          "grappe authentique, explication progressive"
+        ],
+        [
+          "20–30",
+          "verre, liste d'arômes et jauges"
+        ],
+        [
+          "30–40",
+          "interface, puis plats"
+        ],
+        [
+          "40–48",
+          "comparaison d'étiquettes"
+        ],
+        [
+          "48–65",
+          "fiche cumulative"
+        ]
+      ],
+      "transfer": "motif récurrent, alternance photo et diagramme, révélation sémantique, liste accumulative"
+    },
+    {
+      "file": "IMG_5706.mov",
+      "duration": 57.411678,
+      "mean_db": -43,
+      "segments": [
+        [
+          "0–4",
+          "deux noms permutés"
+        ],
+        [
+          "4–18",
+          "carte persistante, deux lieux puis distance"
+        ],
+        [
+          "18–26",
+          "comparatif de deux paysages et cépages"
+        ],
+        [
+          "26–38",
+          "grappe, voile, nom et moyen mnémotechnique"
+        ],
+        [
+          "38–44",
+          "carte de proximité"
+        ],
+        [
+          "44–52",
+          "comparatif final"
+        ],
+        [
+          "52–57",
+          "destinataire du partage"
+        ]
+      ],
+      "transfer": "identité distincte, cartographie, distance, comparaison par colonnes, mnémonique"
+    },
+    {
+      "file": "IMG_5700(1).mov",
+      "duration": 55.05,
+      "mean_db": -76.2,
+      "duplicate_visual_of": "IMG_5700.mov",
+      "segments": [
+        [
+          "0–8",
+          "prix puis contradiction"
+        ],
+        [
+          "8–18",
+          "paysage, définition et attributs"
+        ],
+        [
+          "18–28",
+          "compteur puis distinction de catégories"
+        ],
+        [
+          "28–38",
+          "parcelle et nombre"
+        ],
+        [
+          "38–44",
+          "interface et carte"
+        ],
+        [
+          "44–52",
+          "synthèse"
+        ],
+        [
+          "52–55",
+          "boucle ouverture"
+        ]
+      ],
+      "transfer": "compteur, démenti, preuve spatiale, synthèse et boucle"
+    }
+  ],
+  "design_contract": {
+    "principle": "Une scène est un espace dans lequel l'information évolue, pas un écran associé à une phrase.",
+    "operations": [
+      "compare",
+      "identity",
+      "progressive_annotation",
+      "counter",
+      "constraint",
+      "chronology",
+      "evidence",
+      "recap",
+      "loop",
+      "map"
+    ],
+    "priority": [
+      "une découverte réelle sur le neuvième art",
+      "preuve et droits",
+      "une question qui se résout",
+      "scène persistante",
+      "apparitions cumulatives",
+      "variation d'échelle justifiée",
+      "synthèse mémorable"
+    ],
+    "limits": "La géographie doit reposer sur des coordonnées vérifiées, les compteurs sur des nombres sourcés, aucune illustration générative; aucun chiffre de rétention supposé."
+  }
+}
