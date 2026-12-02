@@ -12,7 +12,7 @@ from reel_creative_v2 import ask
 from reel_recovery import atomic
 from reel_voice_language import tokens
 ROOT=Path(__file__).resolve().parent
-VERSION='studio-editorial-v18'
+VERSION='studio-editorial-compact-v19'
 THEMES=('HISTOIRE','PATRIMOINE','CLASSIQUE','COMICS','COULISSES','PERSONNAGES')
 MECHANISMS=('contradiction','secret_documente','transformation','rivalite','innovation','consequence','demonstration')
 ROLES=('hook','context','action','obstacle','reveal','proof','payoff')
@@ -146,16 +146,14 @@ def process(row,out,judge=ask):
     evidence=context(row);ids={x['id'] for x in row['records']+row['archives']};archive_ids={x['id'] for x in row['archives']}
     code=sha(Path(__file__));base='Version '+VERSION+' code '+code+'; preuves '+compact(evidence)
     base+='\nExigences du propriétaire : pas de diaporama, pas de narration scolaire; une découverte visuelle explicite, une preuve citée par unité et des archives associées aux assertions, pas de simple date.\nPublic novice : '+audience_context(row)+'\nLes résumés existants ne sont pas un texte à lire. Une photographie de contexte ou un portrait ne prouve pas une assertion historique; annoncer son rôle de contexte, et citer la notice factuelle correspondante. Faits extradiégétiques, histoire de création ou technique démontrable uniquement. N’invente jamais une citation, une intention, un chiffre, un lien causal ni une preuve. Les notices résumées ne prouvent pas les détails absents.'
-    angles=angle_tournament(out,base,ids,judge)
+    from reel_compact_editorial import tournament,write
+    angles=tournament(out,base,ids,archive_ids,judge)
     angle=angles['angles'][angles['selected']]
-    schema=script_schema(sorted(ids),sorted(archive_ids))
-    prompt=base+'\nAngle retenu : '+compact(angle)+'\n'+phase([5,124,126,127,128,132,133,138])+'\nÉcris un microdocumentaire oral français de 65–145 mots. Chaque unité apporte une découverte, une preuve ou une conséquence réelle. Une question ouvre et se résout; évite dates accumulées, ton scolaire, faux suspense, CTA creux. La partition visuelle doit conserver un objet, le transformer ou démontrer une relation; aucun écran par phrase.'
-    def validate(v):script_validate(v,angle,ids,archive_ids)
-    script=stage(out,'script',prompt+'\\nChamps de réalisation : 3 à 8 mots, sauf le texte parlé. JSON complet uniquement.',schema,validate,judge=judge,limit=3600)
+    script=write(out,base,angle,angles['structure'],ids,archive_ids,judge)
     for attempt in range(2):
-        critique=stage(out,'critic_'+str(attempt),base+'\nCritique indépendante du scénario : '+compact(script)+'\nÉvalue la qualité narrative, la précision historique, la pertinence exacte des archives et le risque PowerPoint. Recherche les défauts, pas la validation. Le dossier contient des notices résumées et non les sources complètes. ACCEPT_DRAFT est seulement une admission en vérification documentaire, jamais publication.',critic_schema(),critic_validate,judge=judge,limit=1100)
+        critique=stage(out,'critic_'+str(attempt),base+'\nCritique indépendante du scénario : '+compact(script)+'\nRecherche affirmation non étayée, interprétation de fiction présentée comme fait, faux suspense, répétition, intrigue scolaire, archive de contexte confondue avec preuve. RESEARCH si dossier insuffisant; REWRITE pour rédaction réparable; REJECT si angle banal. ACCEPT_DRAFT est seulement une admission en vérification, jamais publication.',critic_schema(),critic_validate,judge=judge,limit=850)
         if critique['verdict']!='REWRITE' or attempt==1:break
-        script=stage(out,'rewrite',prompt+'\nCorrige ces problèmes concrets : '+compact(critique['problems']),schema,validate,judge=judge,limit=3600)
+        script=write(out,base,angle,angles['structure'],ids,archive_ids,judge,feedback=critique['problems'])
     status='DRAFT_REQUIRES_SOURCE_AND_ART_REVIEW' if critique['verdict']=='ACCEPT_DRAFT' else critique['verdict']
     handoff={'version':VERSION,'fact_id':row['id'],'status':status,'evidence_fingerprint':hash_object(evidence),'angle':angle,'angles':angles,'script':script,'critique':critique,'archives':row['archives'],'source_records':row['records'],'visual_contract':{'persistent_objects':True,'exact_spoken_anchors':True,'verify_claim_region_and_entity':True,'no_slide_per_sentence':True,'safe_area_and_non_regression':True},'publication_allowed':False,'artistic_validated':False,'source_entailment_validated':False}
     atomic(out/'handoff.json',handoff);return handoff
