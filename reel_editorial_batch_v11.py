@@ -12,7 +12,7 @@ from reel_creative_v2 import ask
 from reel_recovery import atomic
 from reel_voice_language import tokens
 ROOT=Path(__file__).resolve().parent
-VERSION='studio-editorial-v14'
+VERSION='studio-editorial-v16'
 THEMES=('HISTOIRE','PATRIMOINE','CLASSIQUE','COMICS','COULISSES','PERSONNAGES')
 MECHANISMS=('contradiction','secret_documente','transformation','rivalite','innovation','consequence','demonstration')
 ROLES=('hook','context','action','obstacle','reveal','proof','payoff')
@@ -55,21 +55,8 @@ def inventory(root=ROOT):
     return rows
 
 def select(rows,limit,previous=()):
-    """Round-robin editorial diversity and stable order; no fabricated score."""
-    groups={};used=set(previous)
-    for r in rows:
-        if r['status']=='QUALIFY' and r['id'] not in used:groups.setdefault(r['theme'],[]).append(r)
-    for g in groups.values():g.sort(key=lambda r:(-len(r['archives']),r['id']))
-    out=[];topics=set()
-    while len(out)<limit and any(groups.values()):
-        progress=False
-        for theme in sorted(groups):
-            group=groups[theme]
-            idx=next((i for i,r in enumerate(group) if r['topic'] not in topics),None)
-            if idx is not None and len(out)<limit:
-                r=group.pop(idx);out.append(r);topics.add(r['topic']);progress=True
-        if not progress:topics.clear()
-    return out
+    from reel_editorial_portfolio import plan
+    return plan(rows,limit,previous)[0]
 
 def audience_context(row):
     # Editorial hypothesis, not measured public awareness.
@@ -171,7 +158,10 @@ def run(root,out,limit,judge=ask,inventory_only=False):
             old=read(p)
             if old.get('version')==VERSION and old.get('evidence_fingerprint')==hash_object(context(row)):
                 previous.append(row['id']);results.append({'id':row['id'],'status':old['status'],'reused':True})
-    for row in select(rows,limit,previous):
+    from reel_editorial_portfolio import plan
+    selected,portfolio=plan(rows,limit,previous)
+    atomic(out/'portfolio_plan.json',portfolio)
+    for row in selected:
         try:
             h=process(row,out/row['id'],judge);results.append({'id':row['id'],'status':h['status'],'reused':False})
         except (ValueError,RuntimeError,OSError,KeyError,TypeError) as e:
