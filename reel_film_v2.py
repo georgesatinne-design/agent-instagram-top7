@@ -92,7 +92,7 @@ def voice(brief,plan,out,*,reuse=None):
     torch.set_num_threads(4)
     model=Qwen3TTSModel.from_pretrained('Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign',device_map='cpu',dtype=torch.float32,attn_implementation='sdpa')
     beats=annotated_beats(plan);script=' '.join(b['text'] for b in beats);expected=tokens(script);rows=[]
-    directions=[plan['voice_direction'],'Français natif, naturel, complice, curieux, rythme vivant, phrases respirées, aucun ton publicitaire. '+plan['voice_direction']]
+    directions=[plan['voice_direction'],'Français natif, naturel, complice, curieux, rythme vivant, phrases respirées, aucun ton publicitaire. '+plan['voice_direction'],plan['voice_direction']]
     for i,direction in enumerate(directions):
         folder=out/f'voice_{i+1}';folder.mkdir(exist_ok=True)
         try:
@@ -103,6 +103,9 @@ def voice(brief,plan,out,*,reuse=None):
                 if i==0:
                     waves,sr=model.generate_voice_design(text=text,language='French',instruct=direction,max_new_tokens=4096)
                     sf.write(folder/'raw.wav',np.asarray(waves[0]).reshape(-1),sr)
+                elif i==2:
+                    from reel_voice_segments import repair_segments
+                    repair_segments(model,beats,direction,folder)
                 else:
                     parts=[' '.join(b['text'] for b in beats[:len(beats)//2]),' '.join(b['text'] for b in beats[len(beats)//2:])]
                     segments=[];rate=None
