@@ -1,0 +1,50 @@
+name: Illyadera Studio V7 - documentaire McCay
+on:
+  push:
+    branches: ['illyadera/reels-manuel-integral-20261201']
+    paths: ['.github/workflows/reel_studio_v7.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  film:
+    if: github.ref == 'refs/heads/illyadera/reels-manuel-integral-20261201'
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Préparer le laboratoire
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core sox
+          python -m pip install -r requirements.txt
+      - name: Vérifier et prévisualiser la composition
+        run: |
+          python - <<'PY'
+          from reel_studio_v7 import *
+          out=Path('/tmp/studio-v7');out.mkdir(exist_ok=True)
+          d=read('reel_reference/studio_mccay_v7.json')
+          report=editorial(d);images,evidence=load_archives(d)
+          mock=[{'start':i*6.,'end':(i+1)*6.,'events':[],'captions':[]} for i in range(len(d['beats']))]
+          tracks,events=compile_score(d,mock);s=Studio(images,tracks,mock)
+          for i,b in enumerate(mock):
+              for j,fraction in enumerate((0,.25,.5,.75,.98)):
+                  s.frame(b['start']+fraction*6,False).save(out/f'preflight_{i+1}_{j}.jpg',quality=90)
+          atomic(out/'preflight.json',{'editorial':report,'sources':evidence,'events':events,'publication_allowed':False,'timings':'test uniquement'})
+          PY
+      - name: Produire le film avec narration et sous-titres
+        run: |
+          python -m pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install soundfile faster-whisper qwen-tts
+          python -m reel_studio_v7 --dossier reel_reference/studio_mccay_v7.json --out /tmp/studio-v7
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: illyadera-studio-v7-mccay
+          path: /tmp/studio-v7/
+          retention-days: 7
