@@ -12,7 +12,7 @@ from reel_creative_v2 import ask
 from reel_recovery import atomic
 from reel_voice_language import tokens
 ROOT=Path(__file__).resolve().parent
-VERSION='studio-editorial-compact-v19'
+VERSION='studio-editorial-recovery-v20'
 THEMES=('HISTOIRE','PATRIMOINE','CLASSIQUE','COMICS','COULISSES','PERSONNAGES')
 MECHANISMS=('contradiction','secret_documente','transformation','rivalite','innovation','consequence','demonstration')
 ROLES=('hook','context','action','obstacle','reveal','proof','payoff')
@@ -148,13 +148,31 @@ def process(row,out,judge=ask):
     base+='\nExigences du propriétaire : pas de diaporama, pas de narration scolaire; une découverte visuelle explicite, une preuve citée par unité et des archives associées aux assertions, pas de simple date.\nPublic novice : '+audience_context(row)+'\nLes résumés existants ne sont pas un texte à lire. Une photographie de contexte ou un portrait ne prouve pas une assertion historique; annoncer son rôle de contexte, et citer la notice factuelle correspondante. Faits extradiégétiques, histoire de création ou technique démontrable uniquement. N’invente jamais une citation, une intention, un chiffre, un lien causal ni une preuve. Les notices résumées ne prouvent pas les détails absents.'
     from reel_compact_editorial import tournament,write
     angles=tournament(out,base,ids,archive_ids,judge)
-    angle=angles['angles'][angles['selected']]
-    script=write(out,base,angle,angles['structure'],ids,archive_ids,judge)
-    for attempt in range(2):
-        critique=stage(out,'critic_'+str(attempt),base+'\nCritique indépendante du scénario : '+compact(script)+'\nRecherche affirmation non étayée, interprétation de fiction présentée comme fait, faux suspense, répétition, intrigue scolaire, archive de contexte confondue avec preuve. RESEARCH si dossier insuffisant; REWRITE pour rédaction réparable; REJECT si angle banal. ACCEPT_DRAFT est seulement une admission en vérification, jamais publication.',critic_schema(),critic_validate,judge=judge,limit=850)
-        if critique['verdict']!='REWRITE' or attempt==1:break
-        script=write(out,base,angle,angles['structure'],ids,archive_ids,judge,feedback=critique['problems'])
-    status='DRAFT_REQUIRES_SOURCE_AND_ART_REVIEW' if critique['verdict']=='ACCEPT_DRAFT' else critique['verdict']
+    from reel_compact_editorial import STRUCTURES
+    order=[angles['selected']]+[i for i in range(len(angles['angles'])) if i!=angles['selected']]
+    failures=[]
+    for index in order[:3]:
+        angle=angles['angles'][index];folder=out/('angle_'+str(index))
+        structure=angles['structure'] if index==angles['selected'] else 'direct'
+        try:
+            script=write(folder,base,angle,structure,ids,archive_ids,judge)
+            for attempt in range(2):
+                critique=stage(folder,'critic_'+str(attempt),base+'\nCritique indépendante du scénario : '+compact(script)+'\nRecherche affirmation non étayée, interprétation de fiction présentée comme fait, faux suspense, répétition, intrigue scolaire, archive de contexte confondue avec preuve. RESEARCH si dossier insuffisant; REWRITE pour rédaction réparable; REJECT si angle banal. ACCEPT_DRAFT est seulement une admission en vérification, jamais publication.',critic_schema(),critic_validate,judge=judge,limit=850)
+                if critique['verdict']!='REWRITE' or attempt==1:break
+                script=write(folder,base,angle,structure,ids,archive_ids,judge,feedback=critique['problems'])
+            if critique['verdict']=='ACCEPT_DRAFT':
+                status='DRAFT_REQUIRES_SOURCE_AND_ART_REVIEW';break
+            failures.append({'angle':index,'reason':critique['verdict'],'detail':critique['reason']})
+            if critique['verdict']=='RESEARCH':
+                # Missing evidence must be investigated, never patched by invention.
+                atomic(out/'editorial_repairs.json',failures)
+                raise ValueError('RESEARCH : '+critique['reason'])
+        except (ValueError,RuntimeError,OSError,KeyError,TypeError) as exc:
+            if str(exc).startswith('RESEARCH :'):raise
+            failures.append({'angle':index,'reason':str(exc)[:700]})
+        finally:atomic(out/'editorial_repairs.json',failures)
+    else:raise ValueError('Aucun scénario admissible après changement d’angle : '+compact(failures))
+    angles={**angles,'selected':index,'structure':structure}
     handoff={'version':VERSION,'fact_id':row['id'],'status':status,'evidence_fingerprint':hash_object(evidence),'angle':angle,'angles':angles,'script':script,'critique':critique,'archives':row['archives'],'source_records':row['records'],'visual_contract':{'persistent_objects':True,'exact_spoken_anchors':True,'verify_claim_region_and_entity':True,'no_slide_per_sentence':True,'safe_area_and_non_regression':True},'publication_allowed':False,'artistic_validated':False,'source_entailment_validated':False}
     atomic(out/'handoff.json',handoff);return handoff
 def run(root,out,limit,judge=ask,inventory_only=False):

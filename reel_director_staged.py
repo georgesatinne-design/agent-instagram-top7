@@ -35,6 +35,8 @@ def stage(out,name,prompt,schema,validate,*,images=(),judge=ask,limit=900):
     def generate(i):
         prior=out/(name+'.rejected.json')
         detail=prior.read_text()[-1500:] if i and prior.is_file() else ''
+        previous=out/f'{name}.attempt_{i}.json'
+        if i and previous.is_file():detail+='\nRéponse précédente (corriger, ne pas répéter) : '+previous.read_text()[-3500:]
         try:
             candidate=judge(prompt+('\nCorrige uniquement ces défauts : '+detail if detail else ''),list(images),schema=schema,max_tokens=limit if not i else min(limit+max(256,limit//2),6000),temperature=.35 if not i else .18)
             atomic(out/f'{name}.attempt_{i+1}.json',candidate)

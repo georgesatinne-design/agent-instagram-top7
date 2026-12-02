@@ -96,13 +96,13 @@ def validate_plan(v,h,regions):
     need(len(motions)>=2,'Réalisation statique sans transformations informatives')
     need(len({x['mode'] for x in motions})>=2 or len({(x['primary'],tuple(x['target'])) for x in motions})>=3,'Réalisation répétitive')
     need(v.get('publication_allowed') is False,'Laboratoire uniquement')
-def planner(h,images,root,out,judge=None,previous=None,feedback=None):
+def planner(h,images,root,out,judge=None,previous=None,feedback=None,revision=0):
     from reel_director_staged import stage,obj,arr,enum,STR,compact,phase
     from reel_creative_v2 import ask
     judge=judge or ask
     regions=regions_for(h,root)
     beats=h['script']['beats']
-    folder=out/('adaptive_repair' if feedback else 'adaptive_direction')
+    folder=out/('adaptive_repair_'+str(revision) if feedback else 'adaptive_direction')
     style=read(root/'reel_reference/style_calibration.json')['principles']
     policy=read(root/'reel_reference/manual_v1.json')
     owner=read(root/'reel_reference/creative_feedback.json')
@@ -136,7 +136,7 @@ def planner(h,images,root,out,judge=None,previous=None,feedback=None):
         prompt=guidance+'\nUnité '+str(i)+' : '+compact(b)+'\nAccroche et chute : '+compact([beats[0]['text'],beats[-1]['text']])+'\nArchives utiles : '+compact([z for z in evidence if z['id'] in ids])+'\nSources : '+compact(h['source_records'])+'\nÉtat précédent : '+compact(scenes[-1] if scenes else chosen)+'\nRégions documentées : '+compact(r)
         prompt+='\nChoisis UNE transformation utile : hold pour observer, inspect (crop contient target), pull (target contient crop), compare (deux archives visibles ensemble), reveal (une seconde archive remplace la première au moment de la découverte), focus (surlignage d’une région documentée à l’intérieur de crop), panel_compare (deux régions documentées du même document, secondary=primary et region identifie secondary_crop), rotate (uniquement région documentée rotatable, 180 degrés). Tout autre mode garde crop=target. Secondary=none hors compare/reveal/panel_compare; region=none hors rotate/focus/panel_compare. Les crops proposés sont des cadrages, pas des preuves vérifiées. Aucun zoom arbitraire. Anchor = mot unique prononcé déclenchant la transformation. Label facultatif, vide si redondant, 1–5 mots contigus terminés avant ou sur anchor. Explique en 3–10 mots la découverte visuelle et sa justification. Ne force pas le même mode pour chaque phrase. JSON complet.'
         if i==0:prompt+='\nPremier état obligatoire : '+compact(chosen)
-        if feedback:prompt+='\nDéfauts précis à corriger : '+compact([z for z in issues if z['beat']==i])
+        if feedback:prompt+='\nDéfauts précis à corriger : '+compact([z for z in issues if z['beat']==i])+'\nDiagnostic technique : '+str(feedback.get('technical_error',''))[:700]
         def check(x):
             validate_scene(x,b,regions)
             if i==0:need(x['primary']==chosen['primary'] and x['crop']==chosen['crop'],'Premier plan différent de l’ouverture choisie')

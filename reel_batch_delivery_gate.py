@@ -5,9 +5,10 @@ from pathlib import Path
 def read(p):
     return json.loads(p.read_text(encoding='utf8'))
 
-def inspect(out,strict=False):
+def inspect(out,strict=False,only=None):
     films=[];invalid=[]
     for movie in sorted(out.glob('*/film_studio_v11.mp4')):
+        if only is not None and movie.parent.name!=only:continue
         try:
             d=read(movie.parent/'delivery.json')
             r=read(movie.parent/'render_receipt.json')
