@@ -12,7 +12,7 @@ from reel_creative_v2 import ask
 from reel_recovery import atomic
 from reel_voice_language import tokens
 ROOT=Path(__file__).resolve().parent
-VERSION='studio-editorial-v17'
+VERSION='studio-editorial-v18'
 THEMES=('HISTOIRE','PATRIMOINE','CLASSIQUE','COMICS','COULISSES','PERSONNAGES')
 MECHANISMS=('contradiction','secret_documente','transformation','rivalite','innovation','consequence','demonstration')
 ROLES=('hook','context','action','obstacle','reveal','proof','payoff')
@@ -116,7 +116,7 @@ def script_validate(v,angle,ids,archives):
     for b in beats:
         words=tokens(b['text']);key=tuple(words);total+=len(words)
         need(4<=len(words)<=30 and key not in seen,'Phrase répétée ou trop dense');seen.add(key)
-        need(set(b['evidence_ids'])<=ids and set(b['archives'])<=archives,'Preuve inconnue')
+        need(bool(b['evidence_ids']) and bool(b['archives']) and set(b['evidence_ids'])<=ids and set(b['archives'])<=archives and set(b['archives'])<=set(b['evidence_ids']),'Preuve visuelle non citée')
         need(all(b[k].strip() for k in ('new_information','viewer_question','reward','continuity_object','visual_claim','spoken_anchor')),'Unité sans fonction')
         new=tuple(tokens(b['new_information']))
         need(new not in rewards or b['role']=='payoff','Information répétée');rewards.add(new)
@@ -133,7 +133,7 @@ def process(row,out,judge=ask):
     out.mkdir(parents=True,exist_ok=True)
     evidence=context(row);ids={x['id'] for x in row['records']+row['archives']};archive_ids={x['id'] for x in row['archives']}
     code=sha(Path(__file__));base='Version '+VERSION+' code '+code+'; preuves '+compact(evidence)
-    base+='\nPublic novice : '+audience_context(row)+'\nLes résumés existants ne sont pas un texte à lire. Faits extradiégétiques, histoire de création ou technique démontrable uniquement. N’invente jamais une citation, une intention, un chiffre, un lien causal ni une preuve. Les notices résumées ne prouvent pas les détails absents.'
+    base+='\nExigences du propriétaire : pas de diaporama, pas de narration scolaire; une découverte visuelle explicite, une preuve citée par unité et des archives associées aux assertions, pas de simple date.\nPublic novice : '+audience_context(row)+'\nLes résumés existants ne sont pas un texte à lire. Faits extradiégétiques, histoire de création ou technique démontrable uniquement. N’invente jamais une citation, une intention, un chiffre, un lien causal ni une preuve. Les notices résumées ne prouvent pas les détails absents.'
     angles=angle_tournament(out,base,ids,judge)
     angle=angles['angles'][angles['selected']]
     schema=script_schema(sorted(ids),sorted(archive_ids))

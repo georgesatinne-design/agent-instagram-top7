@@ -16,6 +16,9 @@ def inspect(out):
                 raise ValueError('Master non vérifié')
             if d.get('publication_allowed') is not False or r.get('publication_allowed') is not False:
                 raise ValueError('Statut de publication incompatible')
+            if d.get('engine')=='adaptive-documentary-v18':
+                q=read(movie.parent/'review_receipt.json')
+                if q.get('sha256')!=digest or q.get('verdict')!='READY_FOR_HUMAN_REVIEW' or q.get('defects') or q.get('publication_allowed') is not False:raise ValueError('Film refusé ou critique absente')
             films.append({'id':movie.parent.name,'sha256':digest,'duration':d.get('duration'),'status':'PREVIEW_AVAILABLE'})
         except (OSError,ValueError,TypeError,AttributeError) as e:
             invalid.append({'id':movie.parent.name,'reason':str(e)})
@@ -25,7 +28,7 @@ def inspect(out):
         if p.is_file():
             try:reports[name]=read(p).get('results',[])
             except (OSError,ValueError,AttributeError):reports[name]=[]
-    return {'status':'PREVIEWS_AVAILABLE' if films and not invalid else 'NO_VERIFIED_DELIVERY' if not films else 'INVALID_DELIVERY','films':films,'invalid':invalid,'stage_results':reports,'publication_allowed':False,'artistic_validated':False}
+    return {'status':'PREVIEWS_AVAILABLE' if films else 'NO_VERIFIED_DELIVERY','films':films,'invalid':invalid,'stage_results':reports,'publication_allowed':False,'artistic_validated':False}
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('--out',type=Path,required=True);a=p.parse_args()

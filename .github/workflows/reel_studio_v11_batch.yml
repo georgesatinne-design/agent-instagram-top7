@@ -1,4 +1,4 @@
-name: Illyadera Studio V17 - production par lots
+name: Illyadera Studio - réalisation adaptative et critique
 on:
   push:
     branches: ['illyadera/reels-manuel-integral-20261201']
@@ -14,7 +14,7 @@ jobs:
   studio:
     if: github.ref == 'refs/heads/illyadera/reels-manuel-integral-20261201'
     runs-on: ubuntu-latest
-    timeout-minutes: 115
+    timeout-minutes: 145
     outputs:
       ledger_ready: ${{ steps.ledger.outputs.ready }}
     env:
@@ -68,7 +68,7 @@ jobs:
             exit 0
           fi
           python -m pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
-          python -m pip install soundfile faster-whisper qwen-tts
+          python -m pip install soundfile faster-whisper pocket-tts
           python -m reel_studio_batch_v11 --mode render --out "$OUT" --limit 3 --render-limit 3
       - name: Examiner les images effectivement encodées
         if: always()

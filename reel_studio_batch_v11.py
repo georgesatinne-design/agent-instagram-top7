@@ -15,8 +15,9 @@ from reel_studio_continuity_v9 import norm
 from reel_studio_spatial_v10 import SpatialDirector
 from reel_studio_v7 import make_voice
 from reel_voice_language import tokens
+import reel_adaptive_director as adaptive
 
-ENGINE='studio-batch-v12-opening'
+ENGINE=adaptive.ENGINE
 SAFE=(28,112,488,606)
 STOP={'le','la','les','un','une','des','de','du','et','en','il','elle','a','au','aux','ce','se','que','qui','dans','sur','par','pour','est','son','sa','ses','mais','ou','ne','pas'}
 def load_verified(h,root):
@@ -138,7 +139,7 @@ def compile_events(h,v,timed,heard):
 
 def encode(director,voice,duration,out):
     dst=out/'film_studio_v11.mp4';tmp=out/'encoding.mp4'
-    proc=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','540x960','-r','30','-i','pipe:0','-i',str(voice),'-map','0:v','-map','1:a','-vf','scale=1080:1920:flags=bicubic','-af','loudnorm=I=-15:TP=-1.5:LRA=9','-c:v','libx264','-preset','veryfast','-crf','19','-threads','3','-pix_fmt','yuv420p','-c:a','aac','-ar','48000','-ac','2','-b:a','192k','-movflags','+faststart',str(tmp)],stdin=subprocess.PIPE)
+    proc=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','540x960','-r','30','-i','pipe:0','-i',str(voice),'-map','0:v','-map','1:a','-vf','scale=1080:1920:flags=lanczos','-af','loudnorm=I=-15:TP=-1.5:LRA=9','-c:v','libx264','-preset','veryfast','-crf','19','-maxrate','18M','-bufsize','36M','-profile:v','high','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-threads','3','-pix_fmt','yuv420p','-c:a','aac','-ar','48000','-ac','2','-b:a','256k','-movflags','+faststart',str(tmp)],stdin=subprocess.PIPE)
     try:
         for i in range(math.ceil(duration*30)):proc.stdin.write(director.frame(i/30).tobytes())
         proc.stdin.close();need(proc.wait(timeout=180)==0,'Encodage échoué')
@@ -202,7 +203,7 @@ def execute(root,out,mode,limit,render_limit):
     out.mkdir(parents=True,exist_ok=True)
     if mode=='write':write_batch(root,out,limit);return
     rows=inventory(root);by={r['id']:r for r in rows};report=[]
-    code_identity={name:sha(Path(__file__).with_name(name)) for name in ('reel_studio_batch_v11.py','reel_studio_continuity_v9.py','reel_studio_spatial_v10.py','reel_studio_v7.py','reel_film_v2.py')}
+    code_identity={name:sha(Path(__file__).with_name(name)) for name in ('reel_studio_batch_v11.py','reel_studio_continuity_v9.py','reel_studio_spatial_v10.py','reel_studio_v7.py','reel_film_v2.py','reel_adaptive_director.py','reel_proof_geometry_v13.py','reel_voice_native.py')}
     candidates=[]
     portfolio=read(out/'portfolio_plan.json') if (out/'portfolio_plan.json').is_file() else {'slots':[]}
     order={x['id']:x['slot'] for x in portfolio['slots'] if x.get('id')}
@@ -217,26 +218,41 @@ def execute(root,out,mode,limit,render_limit):
         started=time.monotonic();entry={'id':h['fact_id'],'stage':mode}
         try:
             if mode=='direct':
-                visual_plan(h,load_verified(h,root),folder)
+                adaptive.planner(h,load_verified(h,root),root,folder)
                 completed+=1
                 entry['status']='COMPLETED_PREVIEW_ONLY'
             elif mode=='render':
                 if not (folder/'visual_director.json').is_file():
                     entry['status']='BLOCKED_NO_VISUAL_PLAN';continue
-                v=read(folder/'visual_director.json');validate_visual(v,h)
+                v=read(folder/'visual_director.json');adaptive.validate_plan(v,h,adaptive.regions_for(h,root))
                 identity=hash_object({'handoff':h,'visual_plan':v,'code':code_identity})
                 movie=folder/'film_studio_v11.mp4';receipt=folder/'render_receipt.json'
                 if receipt.is_file() and movie.is_file() and (folder/'delivery.json').is_file():
                     old=read(receipt);delivery=read(folder/'delivery.json')
                     if old.get('identity')==identity and old.get('sha256')==sha(movie)==delivery.get('sha256') and delivery.get('publication_allowed') is False:
                         entry['status']='REUSED_VERIFIED_PREVIEW';continue
-                dst=render(h,v,root,folder)
+                dst=adaptive.render(h,v,load_verified(h,root),root,folder,encode)
                 atomic(receipt,{'identity':identity,'sha256':sha(dst),'publication_allowed':False})
                 completed+=1;entry['status']='COMPLETED_PREVIEW_ONLY'
             elif mode=='review':
                 if not (folder/'film_studio_v11.mp4').is_file():
                     entry['status']='BLOCKED_NO_FILM';continue
-                review_encoded(h,folder);completed+=1;entry['status']='COMPLETED_PREVIEW_ONLY'
+                critique=adaptive.review(h,folder)
+                if critique['verdict']=='REVISE':
+                    from shutil import copy2
+                    rejected=folder/'rejected_first_cut';rejected.mkdir(exist_ok=True)
+                    for name in ('film_studio_v11.mp4','delivery.json','visual_director.json','review_receipt.json','render_receipt.json'):
+                        if (folder/name).is_file():copy2(folder/name,rejected/name)
+                    images=load_verified(h,root);previous=read(folder/'visual_director.json')
+                    v=adaptive.planner(h,images,root,folder,previous=previous,feedback=critique)
+                    dst=adaptive.render(h,v,images,root,folder,encode)
+                    identity=hash_object({'handoff':h,'visual_plan':v,'code':code_identity})
+                    atomic(folder/'render_receipt.json',{'identity':identity,'sha256':sha(dst),'publication_allowed':False})
+                    critique=adaptive.review(h,folder,revision=1)
+                entry['critique']=critique['verdict']
+                if critique['verdict']!='READY_FOR_HUMAN_REVIEW':
+                    entry['status']='REJECTED_BY_CRITIC';continue
+                completed+=1;entry['status']='READY_FOR_HUMAN_REVIEW'
         except (ValueError,RuntimeError,OSError,KeyError,TypeError,StopIteration,subprocess.SubprocessError) as e:
             entry.update(status='BLOCKED',reason=str(e)[:800])
         finally:

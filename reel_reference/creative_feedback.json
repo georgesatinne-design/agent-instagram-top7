@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "source": "Retour direct du propriétaire sur le rendu Fenouillard, 2026-12-01",
   "rejected_fact_angles": [
     {
@@ -21,13 +21,16 @@
     "Ne pas produire un nouveau Reel avec SIWIS comme solution de repli.",
     "Pas de diaporama statique présenté comme réalisation aboutie.",
     "L'archive, la voix et le montage doivent raconter une découverte commune.",
-    "Écoute et visionnage réels requis avant validation artistique."
+    "Écoute et visionnage réels requis avant validation artistique.",
+    "Les prototypes McCay comparatif et Verbeek V17 ne sont pas validés. Le propriétaire constate une régression, refuse les montages manuels et demande un système qui adapte les opérations à chaque anecdote.",
+    "Un film refusé par la critique ne compte pas comme livré; correction ciblée bornée et nouvelle critique sur le fichier encodé.",
+    "Utiliser la voix Estelle, pas de nouvelle piste de secours non validée."
   ],
   "publication_allowed": false,
   "latest_review": {
-    "date": "2026-12-01",
-    "render": "multipiste_v2",
-    "owner_feedback": "Le reste s'est amélioré, mais le rendu est toujours trop PowerPoint et la narration manque de force et de pouvoir de rétention.",
-    "action": "Nouvelle intrigue de démonstration; aucune validation artistique."
+    "date": "2026-12-02",
+    "render": "Verbeek V17",
+    "owner_feedback": "Régression; aucun des aspects demandés suffisamment corrigé. Ne plus produire de vidéos spécifiques manuellement; créer un système adaptable de production en chaîne.",
+    "action": "Remplacer la grammaire de réalisation et faire contrôler les films générés par l'agent."
   }
 }
