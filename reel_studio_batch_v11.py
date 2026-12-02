@@ -168,26 +168,51 @@ def review_encoded(h,out,judge=ask):
     return stage(out,'film_critic','Critique les pixels réellement décodés de ce microdocumentaire. Recherche un effet PowerPoint, des archives trop petites, des rapprochements trompeurs, des zones vides et une mauvaise hiérarchie. Les douze images ne prouvent ni le rythme continu ni la synchronisation du son; indique ces limites. Aucun verdict ne permet de publier.\n'+compact(h['script']),schema,check,images=[grid],judge=judge,limit=1100)
 
 def execute(root,out,mode,limit,render_limit):
+    """Resume useful stages without spending a rendering slot on failed inputs.
+    Audit elapsed time and keep independent subject transactions."""
+    import time
     out.mkdir(parents=True,exist_ok=True)
     if mode=='write':write_batch(root,out,limit);return
     rows=inventory(root);by={r['id']:r for r in rows};report=[]
+    code_identity={name:sha(Path(__file__).with_name(name)) for name in ('reel_studio_batch_v11.py','reel_studio_continuity_v9.py','reel_studio_spatial_v10.py','reel_studio_v7.py','reel_film_v2.py')}
     candidates=[]
     for p in sorted(out.glob('*/handoff.json')):
         h=read(p);row=by.get(h['fact_id'])
         if h['status']!='DRAFT_REQUIRES_SOURCE_AND_ART_REVIEW' or not row or h['evidence_fingerprint']!=hash_object(context(row)):continue
         candidates.append((p.parent,h))
-    for folder,h in candidates[:render_limit]:
+    completed=0
+    for folder,h in candidates:
+        if completed>=render_limit:break
+        started=time.monotonic();entry={'id':h['fact_id'],'stage':mode}
         try:
             if mode=='direct':
                 visual_plan(h,load_verified(h,root),folder)
+                completed+=1
+                entry['status']='COMPLETED_PREVIEW_ONLY'
             elif mode=='render':
-                v=read(folder/'visual_director.json');validate_visual(v,h);render(h,v,root,folder)
-            elif mode=='review':review_encoded(h,folder)
-            report.append({'id':h['fact_id'],'stage':mode,'status':'COMPLETED_PREVIEW_ONLY'})
+                if not (folder/'visual_director.json').is_file():
+                    entry['status']='BLOCKED_NO_VISUAL_PLAN';continue
+                v=read(folder/'visual_director.json');validate_visual(v,h)
+                identity=hash_object({'handoff':h,'visual_plan':v,'code':code_identity})
+                movie=folder/'film_studio_v11.mp4';receipt=folder/'render_receipt.json'
+                if receipt.is_file() and movie.is_file() and (folder/'delivery.json').is_file():
+                    old=read(receipt);delivery=read(folder/'delivery.json')
+                    if old.get('identity')==identity and old.get('sha256')==sha(movie)==delivery.get('sha256') and delivery.get('publication_allowed') is False:
+                        entry['status']='REUSED_VERIFIED_PREVIEW';continue
+                dst=render(h,v,root,folder)
+                atomic(receipt,{'identity':identity,'sha256':sha(dst),'publication_allowed':False})
+                completed+=1;entry['status']='COMPLETED_PREVIEW_ONLY'
+            elif mode=='review':
+                if not (folder/'film_studio_v11.mp4').is_file():
+                    entry['status']='BLOCKED_NO_FILM';continue
+                review_encoded(h,folder);completed+=1;entry['status']='COMPLETED_PREVIEW_ONLY'
         except (ValueError,RuntimeError,OSError,KeyError,TypeError,StopIteration,subprocess.SubprocessError) as e:
-            report.append({'id':h['fact_id'],'stage':mode,'status':'BLOCKED','reason':str(e)[:800]})
-        finally:atomic(out/(mode+'_report.json'),{'results':report,'publication_allowed':False})
-    atomic(out/(mode+'_report.json'),{'results':report,'publication_allowed':False})
+            entry.update(status='BLOCKED',reason=str(e)[:800])
+        finally:
+            entry['elapsed_seconds']=round(time.monotonic()-started,3)
+            report.append(entry)
+            atomic(out/(mode+'_report.json'),{'results':report,'completed_this_run':completed,'publication_allowed':False})
+    atomic(out/(mode+'_report.json'),{'results':report,'completed_this_run':completed,'publication_allowed':False})
 def main():
     p=argparse.ArgumentParser();p.add_argument('--root',type=Path,default=ROOT);p.add_argument('--out',type=Path,required=True);p.add_argument('--mode',choices=('write','direct','render','review'),required=True);p.add_argument('--limit',type=int,default=3);p.add_argument('--render-limit',type=int,default=1);x=p.parse_args()
     need(1<=x.limit<=20 and 1<=x.render_limit<=x.limit,'Taille de lot invalide')
