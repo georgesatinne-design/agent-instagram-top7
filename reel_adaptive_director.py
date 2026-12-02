@@ -13,7 +13,7 @@ from reel_voice_language import tokens
 
 ENGINE='adaptive-documentary-v18'
 FULL=[0,0,1000,1000]
-MODES=('hold','inspect','pull','compare','reveal','rotate')
+MODES=('hold','inspect','pull','compare','reveal','focus','panel_compare','rotate')
 W,H=540,960
 ART=(40,231,445,543)
 SINGLE=(32,220,453,546)
@@ -73,11 +73,17 @@ def validate_scene(x,b,regions):
     else:need(crop==target,'Cadrage non justifié par cette action')
     if x['mode'] in ('compare','reveal'):
         need(x['secondary'] in a and x['secondary']!=x['primary'],'Deux preuves distinctes requises')
+    elif x['mode']=='panel_compare':
+        need(x['secondary']==x['primary'] and secondary!=crop,'Deux régions distinctes de la même archive')
+        r=regions.get(x['region']);need(r and r['asset']==x['primary'] and r['crop']==secondary,'Deuxième région non documentée')
+        need(any(z['asset']==x['primary'] and z['crop']==crop for z in regions.values()),'Première région non documentée')
     else:need(x['secondary']=='none','Archive secondaire sans fonction')
-    if x['mode']=='rotate':
+    if x['mode']=='focus':
+        r=regions.get(x['region']);need(r and r['asset']==x['primary'] and contains(crop,r['crop']) and crop!=r['crop'],'Surlignage sans détail documenté dans le cadre')
+    elif x['mode']=='rotate':
         r=regions.get(x['region'])
         need(r and r['rotatable'] and r['asset']==x['primary'] and r['crop']==crop,'Rotation sans annotation documentaire')
-    else:need(x['region']=='none','Région réservée à la rotation')
+    elif x['mode']!='panel_compare':need(x['region']=='none','Région réservée à une démonstration documentée')
 def validate_plan(v,h,regions):
     validate_opening(v['opening'],h)
     beats=h['script']['beats'];scenes=v['scenes']
@@ -102,6 +108,7 @@ def planner(h,images,root,out,judge=None,previous=None,feedback=None):
     owner=read(root/'reel_reference/creative_feedback.json')
     common='Microdocumentaire français du 9e art. Tu diriges des objets et archives, pas des diapositives. '+compact(style)+'\nRègles : '+compact(policy['project'])+'\nRetours : '+compact(owner.get('constraints',[]))+'\n'+phase([24,26,27,38,39,40,41,43,44,45,47,48,49,50,52,53,54,55,124,126,127,138,139,140,141,142,143,144,145])
     evidence=[{k:a[k] for k in ('id','description','relevance','author','url')} for a in h['archives']]
+    guidance=common
     common+='\nDossier : '+compact({'script':h['script'],'archives':evidence,'sources':h['source_records']})
     def pictures(ids):
         result=[]
@@ -123,10 +130,11 @@ def planner(h,images,root,out,judge=None,previous=None,feedback=None):
         ids=allowed(b);need(ids,'Une unité sans archive citée nécessite une recherche')
         if previous and i not in affected and not (i==0 and 0 in affected):
             x=previous['scenes'][i];validate_scene(x,b,regions);scenes.append(x);continue
-        r={k:v for k,v in regions.items() if v['asset'] in ids and v['rotatable']}
-        schema=obj({'mode':enum(MODES if r else MODES[:-1]),'primary':enum(ids),'crop':box,'target':box,'secondary':enum(['none']+ids),'secondary_crop':box,'region':enum(['none']+list(r)),'anchor':STR,'label':STR,'why':STR,'visual_claim':STR})
-        prompt=common+'\nUnité '+str(i)+' : '+compact(b)+'\nÉtat précédent : '+compact(scenes[-1] if scenes else chosen)+'\nRégions documentaires autorisant une rotation : '+compact(r)
-        prompt+='\nChoisis UNE transformation utile : hold pour observer, inspect (crop contient target), pull (target contient crop), compare (deux archives visibles ensemble), reveal (une seconde archive remplace la première au moment de la découverte), rotate (uniquement région documentée, 180 degrés). Tout autre mode garde crop=target. Secondary=none hors compare/reveal; region=none hors rotate. Les crops proposés sont des cadrages, pas des preuves vérifiées. Aucun zoom arbitraire. Anchor = mot unique prononcé déclenchant la transformation. Label facultatif, vide si redondant, 1–5 mots contigus terminés avant ou sur anchor. Explique en 3–10 mots la découverte visuelle et sa justification. Ne force pas le même mode pour chaque phrase. JSON complet.'
+        r={k:v for k,v in regions.items() if v['asset'] in ids}
+        modes=list(MODES[:5])+(['focus','panel_compare'] if r else [])+(['rotate'] if any(z['rotatable'] for z in r.values()) else [])
+        schema=obj({'mode':enum(modes),'primary':enum(ids),'crop':box,'target':box,'secondary':enum(['none']+ids),'secondary_crop':box,'region':enum(['none']+list(r)),'anchor':STR,'label':STR,'why':STR,'visual_claim':STR})
+        prompt=guidance+'\nUnité '+str(i)+' : '+compact(b)+'\nAccroche et chute : '+compact([beats[0]['text'],beats[-1]['text']])+'\nArchives utiles : '+compact([z for z in evidence if z['id'] in ids])+'\nSources : '+compact(h['source_records'])+'\nÉtat précédent : '+compact(scenes[-1] if scenes else chosen)+'\nRégions documentées : '+compact(r)
+        prompt+='\nChoisis UNE transformation utile : hold pour observer, inspect (crop contient target), pull (target contient crop), compare (deux archives visibles ensemble), reveal (une seconde archive remplace la première au moment de la découverte), focus (surlignage d’une région documentée à l’intérieur de crop), panel_compare (deux régions documentées du même document, secondary=primary et region identifie secondary_crop), rotate (uniquement région documentée rotatable, 180 degrés). Tout autre mode garde crop=target. Secondary=none hors compare/reveal/panel_compare; region=none hors rotate/focus/panel_compare. Les crops proposés sont des cadrages, pas des preuves vérifiées. Aucun zoom arbitraire. Anchor = mot unique prononcé déclenchant la transformation. Label facultatif, vide si redondant, 1–5 mots contigus terminés avant ou sur anchor. Explique en 3–10 mots la découverte visuelle et sa justification. Ne force pas le même mode pour chaque phrase. JSON complet.'
         if i==0:prompt+='\nPremier état obligatoire : '+compact(chosen)
         if feedback:prompt+='\nDéfauts précis à corriger : '+compact([z for z in issues if z['beat']==i])
         def check(x):
@@ -191,7 +199,7 @@ class AdaptiveDirector:
                 c=blend(prev['target'],c,smooth((t-b['start'])/.35))
         if mode in ('inspect','pull'):c=blend(c,x['target'],u)
         if mode=='rotate':return [(a,c,box,180*u,1.)]
-        if mode=='compare':
+        if mode in ('compare','panel_compare'):
             other=x['secondary'];sc=x['secondary_crop']
             boxes=choose_spatial_layout([aspect(self.images[a],c),aspect(self.images[other],sc)],[1.,1.],safe=ART)
             return [(a,c,blend(box,boxes[0],u),0.,1.),(other,sc,boxes[1],0.,u)]
@@ -220,6 +228,13 @@ class AdaptiveDirector:
             if alpha<.999:
                 tile=tile.copy();tile.putalpha(tile.getchannel('A').point(lambda q:round(q*alpha)))
             im.alpha_composite(tile,xy)
+        if x['mode']=='focus' and t>=e['at']:
+            aid,crop,box,angle,alpha=self.objects(t)[0];source=self.images[aid]
+            transform=ProofTransform(source.size,source_rect(source,crop),box,angle)
+            region=source_rect(source,self.plan['regions'][x['region']]['crop']);transform.assert_inside(region)
+            layer=Image.new('RGBA',(W,H));transform.draw_outline(layer,region,GOLD,width=3)
+            u=smooth((t-e['at'])/e['duration']);layer.putalpha(layer.getchannel('A').point(lambda q:round(q*u)))
+            im.alpha_composite(layer)
         if captions:
             current=next((c for c in reversed(b['captions']) if c['start']<=t),None)
             if current:text_at(im,current['text'],(40,552,405,73),29,26,WHITE,2)

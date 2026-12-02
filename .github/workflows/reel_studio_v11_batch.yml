@@ -42,6 +42,16 @@ jobs:
           test -n "$binary"
           echo "LLAMA_SERVER=$binary" >> "$GITHUB_ENV"
           echo "LD_LIBRARY_PATH=$(dirname "$binary")" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: reel_lab_cache
+          key: reel-lab-archives-v1-${{ github.run_id }}
+          restore-keys: |
+            reel-lab-archives-v1-
+      - name: Compléter la photothèque du laboratoire selon les déficits
+        run: |
+          timeout 300 python -m reel_lab_supply --out "$OUT" --limit 5 || echo "Recherche bornée interrompue ; conserver les archives vérifiables"
+          python -m reel_editorial_batch_v11 --inventory-only --out "$OUT"
       - name: Écrire et diriger plusieurs anecdotes avec un seul chargement du modèle
         run: |
           "$LLAMA_SERVER" -hf Qwen/Qwen3-VL-4B-Instruct-GGUF:Q4_K_M --host 127.0.0.1 --port 8087 -c 16384 -t 4 --parallel 1 > "$OUT/model.log" 2>&1 &
@@ -88,7 +98,7 @@ jobs:
           python -m reel_studio_batch_v11 --mode review --out "$OUT" --limit 3 --render-limit 3
       - name: Vérifier une livraison réelle, même en cas d'échec partiel
         if: always()
-        run: python -m reel_batch_delivery_gate --out "$OUT"
+        run: python -m reel_batch_delivery_gate --out "$OUT" --strict
       - name: Préparer le registre des livraisons vérifiées
         id: ledger
         if: success()

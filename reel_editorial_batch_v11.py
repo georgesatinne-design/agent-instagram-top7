@@ -28,8 +28,9 @@ def source_url(s):
     return u.scheme=='https' and bool(u.netloc) and not u.username
 def archive_index(root):
     out={}
-    for p in (root/'anecdotes_state/photos_authentiques').rglob('*'):
-        if p.suffix.lower() in ('.jpg','.jpeg','.png','.webp') and p.is_file():out.setdefault(sha(p),str(p.relative_to(root)))
+    for directory in (root/'anecdotes_state/photos_authentiques',root/'reel_lab_cache/assets'):
+        for p in directory.rglob('*'):
+            if p.suffix.lower() in ('.jpg','.jpeg','.png','.webp') and p.is_file():out.setdefault(sha(p),str(p.relative_to(root)))
     return out
 def inventory(root=ROOT):
     data=read(root/'anecdotes_auto/banque_initiale.json')['faits'];index=archive_index(root);rows=[]
@@ -43,13 +44,24 @@ def inventory(root=ROOT):
             if p.get('id')==fid and source_url(p.get('url_source','')) and p.get('preuve_courte') and p.get('controle_editorial'):
                 notes.append({'id':'P1','url':p['url_source'],'text':p['preuve_courte'],'status':'existing_editorial_record_not_full_source'})
             else:reasons.append('preuve documentaire invalide')
-        else:reasons.append('preuve documentaire absente')
-        if photos.is_file():
-            for a in read(photos).get('photos',[]):
+        else:
+            # Reuse an existing editorial record, not a new factual verification.
+            from anecdotes_auto.catalogue import valid_fact,curated_proofs
+            if valid_fact(f) and f.get('controle_editorial') and f.get('controle_date_utc'):
+                notes.append({'id':'P1','url':f['url_source'],'text':f['preuve_courte'],'status':'existing_editorial_record_not_full_source'})
+                if curated_proofs(f):
+                    for p in f['preuves_documentaires']:
+                        if p['url']!=f['url_source']:notes.append({'id':'P'+str(len(notes)+1),'url':p['url'],'text':p['assertions'],'status':'existing_editorial_record_not_full_source'})
+            else:reasons.append('preuve documentaire absente')
+        seen=set()
+        for proof_file in (photos,root/'reel_lab_cache/proofs'/(fid+'.json')):
+            if not proof_file.is_file():continue
+            for a in read(proof_file).get('photos',[]):
                 h=a.get('sha256');u=a.get('url_commons','')
                 if a.get('fact_id')!=fid or a.get('illustration_IA') is not False or not source_url(u) or h not in index or not a.get('pertinence'):continue
-                if not a.get('licence','').lower().startswith(('domaine public','public domain','cc0')):continue
-                verified.append({'id':'A'+str(len(verified)+1),'sha256':h,'path':index[h],'url':u,'description':a.get('description',''),'relevance':a['pertinence'],'author':a.get('auteur',''),'licence':a['licence']})
+                if not a.get('licence','').lower().startswith(('domaine public','public domain','cc0')) or h in seen:continue
+                seen.add(h)
+                verified.append({'id':'A'+str(len(verified)+1),'sha256':h,'path':index[h],'url':u,'description':a.get('description',''),'relevance':a['pertinence'],'author':a.get('auteur',''),'licence':a['licence'],'role':a.get('role','')}})
         if not verified:reasons.append('archive authentifiée et libre absente')
         rows.append({'id':fid,'theme':f['theme'],'topic':f.get('topic',fid.split('-')[0]),'seed':{k:f.get(k,'') for k in ('fait','contexte','detail','preuve_courte','url_source')},'records':notes,'archives':verified,'status':'QUALIFY' if not reasons else 'RESEARCH','reasons':reasons})
     return rows
@@ -133,7 +145,7 @@ def process(row,out,judge=ask):
     out.mkdir(parents=True,exist_ok=True)
     evidence=context(row);ids={x['id'] for x in row['records']+row['archives']};archive_ids={x['id'] for x in row['archives']}
     code=sha(Path(__file__));base='Version '+VERSION+' code '+code+'; preuves '+compact(evidence)
-    base+='\nExigences du propriétaire : pas de diaporama, pas de narration scolaire; une découverte visuelle explicite, une preuve citée par unité et des archives associées aux assertions, pas de simple date.\nPublic novice : '+audience_context(row)+'\nLes résumés existants ne sont pas un texte à lire. Faits extradiégétiques, histoire de création ou technique démontrable uniquement. N’invente jamais une citation, une intention, un chiffre, un lien causal ni une preuve. Les notices résumées ne prouvent pas les détails absents.'
+    base+='\nExigences du propriétaire : pas de diaporama, pas de narration scolaire; une découverte visuelle explicite, une preuve citée par unité et des archives associées aux assertions, pas de simple date.\nPublic novice : '+audience_context(row)+'\nLes résumés existants ne sont pas un texte à lire. Une photographie de contexte ou un portrait ne prouve pas une assertion historique; annoncer son rôle de contexte, et citer la notice factuelle correspondante. Faits extradiégétiques, histoire de création ou technique démontrable uniquement. N’invente jamais une citation, une intention, un chiffre, un lien causal ni une preuve. Les notices résumées ne prouvent pas les détails absents.'
     angles=angle_tournament(out,base,ids,judge)
     angle=angles['angles'][angles['selected']]
     schema=script_schema(sorted(ids),sorted(archive_ids))

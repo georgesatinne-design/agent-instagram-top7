@@ -203,7 +203,7 @@ def execute(root,out,mode,limit,render_limit):
     out.mkdir(parents=True,exist_ok=True)
     if mode=='write':write_batch(root,out,limit);return
     rows=inventory(root);by={r['id']:r for r in rows};report=[]
-    code_identity={name:sha(Path(__file__).with_name(name)) for name in ('reel_studio_batch_v11.py','reel_studio_continuity_v9.py','reel_studio_spatial_v10.py','reel_studio_v7.py','reel_film_v2.py','reel_adaptive_director.py','reel_proof_geometry_v13.py','reel_voice_native.py')}
+    code_identity={name:sha(Path(__file__).with_name(name)) for name in ('reel_studio_batch_v11.py','reel_studio_continuity_v9.py','reel_studio_spatial_v10.py','reel_studio_v7.py','reel_film_v2.py','reel_adaptive_director.py','reel_proof_geometry_v13.py','reel_voice_native.py','reel_lab_supply.py')}
     candidates=[]
     portfolio=read(out/'portfolio_plan.json') if (out/'portfolio_plan.json').is_file() else {'slots':[]}
     order={x['id']:x['slot'] for x in portfolio['slots'] if x.get('id')}
