@@ -46,6 +46,10 @@ class Recovery:
         for name,action in strategies:
             self.event(stage,'ESSAI',strategy=name)
             try:
+                for output in outputs:
+                    dest=(self.root/output).resolve()
+                    if not dest.is_relative_to(self.root.resolve()):raise ValueError('Sortie hors dossier')
+                    if dest.is_file():dest.unlink()
                 action();validate();files=file_record(self.root,outputs)
             except (ValueError,OSError,RuntimeError,subprocess.SubprocessError) as exc:
                 failures.append({'strategy':name,'error':str(exc)[:1500]})

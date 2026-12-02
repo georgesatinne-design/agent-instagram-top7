@@ -167,7 +167,7 @@ def voice_audit(path,m):
     result={'heard':heard,'coverage':coverage,'duration_s':duration,'wpm':len(expected)*60/duration,'first_words_ok':bool(heard and heard[0]['start']<=.35 and observed[:3]==expected[:3]),'perceptual_review':False,'sha256':hashlib.sha256(Path(path).read_bytes()).hexdigest()}
     return result
 
-def audition(m,out):
+def audition(m,out,*,repair=False):
     import torch,soundfile as sf,numpy as np
     from qwen_tts import Qwen3TTSModel
     from reel_voice_language import spoken_dates
@@ -182,16 +182,29 @@ def audition(m,out):
     rows=[];accepted=[]
     # A third, differently directed take is attempted only if neither main take is usable.
     directions.append(('reprise','Voix française naturelle, récit oral, phrases courtes et pauses nettes. Articule les mots du scénario, surtout les actions et les noms propres. Question et réponse distinctes, ton vivant sans surjeu. Dis uniquement le texte.'))
+    if repair:
+        directions=[('reprise_segmentee',directions[-1][1]+' Garde la même personnalité et le même registre; diction française nette, sans anglicisme.'),('reprise_continue',directions[-1][1])]
     for idx,(name,direction) in enumerate(directions):
-        if idx==2 and accepted:break
+        if (idx==2 or repair) and accepted:break
         torch.manual_seed(73+idx*86)
         folder=out/name;folder.mkdir(exist_ok=True)
         try:
             from reel_recovery import Recovery,sha,atomic
             checkpoint=Recovery(folder)
             def synth():
-                waves,sr=model.generate_voice_design(text=spoken_dates(script),language='French',instruct=direction,max_new_tokens=4096)
-                sf.write(folder/'raw.wav',np.asarray(waves[0],dtype=np.float32).reshape(-1),sr)
+                if name=='reprise_segmentee':
+                    parts=[' '.join(b['text'] for b in m['beats'][:2]),' '.join(b['text'] for b in m['beats'][2:])]
+                    segments=[];rate=None
+                    for i,part in enumerate(parts):
+                        torch.manual_seed(319)
+                        waves,sr=model.generate_voice_design(text=spoken_dates(part),language='French',instruct=direction,max_new_tokens=2048)
+                        if rate is not None and sr!=rate:raise ValueError('Cadences vocales incompatibles')
+                        rate=sr;segments.append(np.asarray(waves[0],dtype=np.float32).reshape(-1))
+                        sf.write(folder/f'segment_{i}.wav',segments[-1],sr)
+                    sf.write(folder/'raw.wav',np.concatenate([segments[0],np.zeros(round(rate*.12),np.float32),segments[1]]),rate)
+                else:
+                    waves,sr=model.generate_voice_design(text=spoken_dates(script),language='French',instruct=direction,max_new_tokens=4096)
+                    sf.write(folder/'raw.wav',np.asarray(waves[0],dtype=np.float32).reshape(-1),sr)
             checkpoint.run('synthesis',{'script':script,'direction':direction,'seed':73+idx*86,'model':'Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign','code':sha(Path(__file__))},['raw.wav'],[('voice_design',synth)])
             raw=folder/'raw.wav'
             target=folder/'voix.wav'
@@ -233,11 +246,13 @@ def main():
     if x.reuse:
         from shutil import copy2
         expected='\n'.join(b['text'] for b in m['beats'])
-        need((x.reuse/'script.txt').read_text(encoding='utf8')==expected,'Scénario de la prise différent')
+        if not (x.reuse/'script.txt').is_file() or (x.reuse/'script.txt').read_text(encoding='utf8')!=expected:
+            if not x.voice:raise ValueError('Scénario de la prise différent')
+            x.reuse=x.out/'no_compatible_checkpoint'
         candidates=[]
         from reel_recovery import Recovery
         journal=Recovery(x.out)
-        for name in ('complice','documentaire','reprise'):
+        for name in ('complice','documentaire','reprise','reprise_segmentee','reprise_continue'):
             source=x.reuse/name;folder=x.out/name
             if not source.is_dir():continue
             folder.mkdir(exist_ok=True)
@@ -247,9 +262,12 @@ def main():
                 need(hashlib.sha256(target.read_bytes()).hexdigest()==audit['sha256'],'Voix modifiée')
                 need(audit['first_words_ok'] and audit['coverage']>=.90,'Diction à vérifier')
                 shots,coverage=measured_shots(m,audit['heard'],audit['duration_s'])
+                from reel_cross_run import restore_verified
+                restore_verified(source,folder,allowed={'mix','master'})
                 candidates.append((target,audit,shots))
             except (ValueError,OSError,RuntimeError,KeyError) as exc:
                 journal.event('reuse:'+name,'REFUSE',reason=str(exc))
+        if not candidates and x.voice:candidates=audition(m,x.out,repair=True)
     else:candidates=audition(m,x.out)
     need(candidates,'Aucune prise admissible : essai incomplet')
     from reel_recovery import Recovery,sha,atomic
@@ -273,6 +291,10 @@ def render_candidate(m,archive,target,audit,shots):
     from reel_film_grammar import validate_delivery
     folder=target.parent;checkpoint=Recovery(folder)
     code={p.name:sha(p) for p in ROOT.glob('reel_*.py')}
+    if m.get('film_version')=='multipiste_v2':
+        from reel_creative_repair import revise
+        shots,creative=revise(m,shots,archive)
+        atomic(folder/'creative_experiment.json',creative)
     inputs={'voice':sha(target),'manifest':m,'shots':shots,'code':code}
     if m.get('narrative_version'):
         from reel_curiosity_contract import review
@@ -295,7 +317,7 @@ def render_candidate(m,archive,target,audit,shots):
     def validate_master():
         verify_events(result,shots);export_contract(result);validate_delivery(result,shots)
     checkpoint.run('master',{'inputs':inputs,'mix':sha(mixed)},['reel_a_ecouter.mp4'],
-        [('libx264_veryfast',lambda:render('veryfast')),('libx264_ultrafast',lambda:render('ultrafast'))],validate=validate_master)
+        [('libx264_veryfast',lambda:render('veryfast')),('libx264_fast',lambda:render('fast'))],validate=validate_master)
     write_srt(shots,folder/'captions.srt')
     atomic(folder/'direction_measured.json',shots)
     atomic(folder/'render_audit.json',{'motion':verify_events(result,shots),'export':export_contract(result),'encoding':validate_delivery(result,shots),'artistic_validated':False,'publication_allowed':False,'review_status':'A_VISIONNER_AVEC_SON'})
