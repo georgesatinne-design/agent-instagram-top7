@@ -282,7 +282,12 @@ def render(h,v,images,root,out,encode):
     validate_plan(v,h,regions_for(h,root))
     voice,a,duration=prepare_voice(h,out)
     beats=[{**b,'visual_events':[{'kind':'visual','word':x['anchor']}]} for b,x in zip(h['script']['beats'],v['scenes'])]
-    timed,coverage=align(beats,a['heard'],duration,1)
+    try:timed,coverage=align(beats,a['heard'],duration,1)
+    except ValueError:
+        from reel_evidence_first import repair_anchors
+        v,beats=repair_anchors(h,v,a['heard'],duration)
+        timed,coverage=align(beats,a['heard'],duration,1)
+        atomic(out/'visual_director.json',v)
     need(coverage>=.90,'Sous-titres ou narration insuffisamment alignés')
     director=AdaptiveDirector(images,v,timed);audit=director.audit()
     atomic(out/'timeline.json',{'beats':timed,'events':director.events,'publication_allowed':False})

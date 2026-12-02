@@ -63,7 +63,7 @@ def inventory(root=ROOT):
                 seen.add(h)
                 verified.append({'id':'A'+str(len(verified)+1),'sha256':h,'path':index[h],'url':u,'description':a.get('description',''),'relevance':a['pertinence'],'author':a.get('auteur',''),'licence':a['licence'],'role':a.get('role','')})
         if not verified:reasons.append('archive authentifiée et libre absente')
-        rows.append({'id':fid,'theme':f['theme'],'topic':f.get('topic',fid.split('-')[0]),'seed':{k:f.get(k,'') for k in ('fait','contexte','detail','preuve_courte','url_source')},'records':notes,'archives':verified,'status':'QUALIFY' if not reasons else 'RESEARCH','reasons':reasons})
+        rows.append({'id':fid,'theme':f['theme'],'topic':f.get('topic',fid.split('-')[0]),'seed':{k:f.get(k,'') for k in ('hook','fait','contexte','detail','preuve_courte','url_source')},'records':notes,'archives':verified,'status':'QUALIFY' if not reasons else 'RESEARCH','reasons':reasons})
     return rows
 
 def select(rows,limit,previous=()):
