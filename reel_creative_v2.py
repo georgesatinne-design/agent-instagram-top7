@@ -43,8 +43,9 @@ def ask(prompt,images,*,max_tokens=2600,temperature=.45,schema=None):
     r=requests.post(URL,json={'model':MODEL,'messages':[{'role':'system','content':SYSTEM},{'role':'user','content':content}],
         'temperature':temperature,'repeat_penalty':1.08,'max_tokens':max_tokens,'response_format':{'type':'json_object',**({'schema':schema} if schema else {})}},timeout=(10,900))
     r.raise_for_status()
-    reply=r.json()['choices'][0]['message']['content']
-    return json.loads(reply)
+    choice=r.json()['choices'][0]
+    if choice.get('finish_reason')=='length':raise ValueError('Réponse JSON tronquée : limite de génération atteinte')
+    return json.loads(choice['message']['content'])
 def region(im,box):
     w,h=im.size
     return im.crop((round(box[0]*w),round(box[1]*h),round(box[2]*w),round(box[3]*h)))

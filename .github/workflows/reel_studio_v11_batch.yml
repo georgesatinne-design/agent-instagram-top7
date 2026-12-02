@@ -59,6 +59,10 @@ jobs:
           retention-days: 7
       - name: Produire les films admissibles
         run: |
+          if ! find "$OUT" -name visual_director.json -print -quit | grep -q .; then
+            echo "Aucun plan admissible : installation voix et rendu évités"
+            exit 0
+          fi
           python -m pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
           python -m pip install soundfile faster-whisper qwen-tts
           python -m reel_studio_batch_v11 --mode render --out "$OUT" --limit 3 --render-limit 2
@@ -78,6 +82,9 @@ jobs:
           done
           curl -fsS http://127.0.0.1:8087/health
           python -m reel_studio_batch_v11 --mode review --out "$OUT" --limit 3 --render-limit 3
+      - name: Vérifier une livraison réelle, même en cas d'échec partiel
+        if: always()
+        run: python -m reel_batch_delivery_gate --out "$OUT"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

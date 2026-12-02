@@ -12,7 +12,7 @@ from reel_creative_v2 import ask
 from reel_recovery import atomic
 from reel_voice_language import tokens
 ROOT=Path(__file__).resolve().parent
-VERSION='studio-editorial-v11'
+VERSION='studio-editorial-v14'
 THEMES=('HISTOIRE','PATRIMOINE','CLASSIQUE','COMICS','COULISSES','PERSONNAGES')
 MECHANISMS=('contradiction','secret_documente','transformation','rivalite','innovation','consequence','demonstration')
 ROLES=('hook','context','action','obstacle','reveal','proof','payoff')
@@ -89,6 +89,36 @@ def angle_validate(v,ids):
     for x in a:
         need(4<=len(tokens(x['hook']))<=24 and set(x['evidence_ids'])<=ids and all(x[k].strip() for k in ('question','discovery','cultural_value','share_recipient','share_reason','visual_proof','risks')),'Angle incomplet')
         need(not re.search(r"99\s*%|attendez la fin|personne ne connaît|vous n.allez jamais croire",x['hook'],re.I),'Clickbait artificiel')
+def angle_tournament(out,base,ids,judge=ask):
+    """Two bounded, checkpointed requests, then an independent selection.
+    Five distinct mechanisms remain mandatory; never accept partial JSON.
+    """
+    allowed=list(MECHANISMS);angles=[]
+    for group,count in enumerate((3,2),1):
+        item=angle_schema(sorted(ids))['properties']['angles']['items']
+        item['properties']['mechanism']=enum(allowed)
+        schema=obj({'angles':arr(item,count,count)})
+        def validate_group(value):
+            a=value['angles']
+            need(len(a)==count and len({x['mechanism'] for x in a})==count,'Mécanismes distincts dans le groupe')
+            need(all(x['mechanism'] in allowed for x in a),'Mécanisme déjà utilisé')
+            need(len({tuple(tokens(x['hook'])) for x in angles+a})==len(angles)+count,'Accroche déjà proposée')
+            for x in a:
+                need(4<=len(tokens(x['hook']))<=24 and bool(x['evidence_ids']) and set(x['evidence_ids'])<=ids,'Accroche ou preuve invalide')
+                need(all(x[k].strip() for k in ('question','discovery','cultural_value','share_recipient','share_reason','visual_proof','risks')),'Angle incomplet')
+                need(not re.search(r"99\\s*%|attendez la fin|personne ne connaît|vous n.allez jamais croire",x['hook'],re.I),'Clickbait artificiel')
+        prompt=base+'\\n'+phase([5,124,132,133])+'\\nPropose exactement '+str(count)+' angles, chacun avec un mécanisme distinct parmi '+', '.join(allowed)+'. Champs explicatifs : 3 à 8 mots. Accroches : 4 à 24 mots. Pas de faits nouveaux. JSON complet uniquement. Accroches déjà utilisées : '+compact([x['hook'] for x in angles])
+        result=stage(out,'angles_group_'+str(group),prompt,schema,validate_group,judge=judge,limit=2400 if count==3 else 1800)
+        angles.extend(result['angles'])
+        allowed=[m for m in allowed if m not in {a['mechanism'] for a in angles}]
+    def validate_choice(v):
+        need(type(v['selected']) is int and 0<=v['selected']<5 and v['why'].strip(),'Sélection invalide')
+    choice=stage(out,'angle_choice',base+'\\nCompare les cinq propositions. Choisis la surprise documentée la plus claire, démontrable et originale. Pas de préférence pour un sujet banal. Justifie en une phrase. '+compact(angles),obj({'selected':{'type':'integer','minimum':0,'maximum':4},'why':STR}),validate_choice,judge=judge,limit=500)
+    result={'angles':angles,'selected':choice['selected'],'selection_reason':choice['why']}
+    angle_validate(result,ids)
+    atomic(out/'angles.json',result)
+    return result
+
 def script_schema(ids,archives):
     return obj({'beats':arr(obj({'role':enum(ROLES),'text':STR,'evidence_ids':arr(enum(ids),1,len(ids)),'new_information':STR,'viewer_question':STR,'reward':STR,'visual_function':enum(MOVES),'archives':arr(enum(archives),1,min(3,len(archives))),'continuity_object':STR,'visual_claim':STR,'spoken_anchor':STR}),5,9),'ending':STR})
 def script_validate(v,angle,ids,archives):
@@ -117,16 +147,16 @@ def process(row,out,judge=ask):
     evidence=context(row);ids={x['id'] for x in row['records']+row['archives']};archive_ids={x['id'] for x in row['archives']}
     code=sha(Path(__file__));base='Version '+VERSION+' code '+code+'; preuves '+compact(evidence)
     base+='\nPublic novice : '+audience_context(row)+'\nLes résumés existants ne sont pas un texte à lire. Faits extradiégétiques, histoire de création ou technique démontrable uniquement. N’invente jamais une citation, une intention, un chiffre, un lien causal ni une preuve. Les notices résumées ne prouvent pas les détails absents.'
-    angles=stage(out,'angles',base+'\n'+phase([5,124,132,133])+'\nPropose 5 angles distincts. Chaque champ explicatif contient au maximum 12 mots. Ne répète pas les notices. Retourne uniquement le JSON complet. Choisis la vraie découverte culturelle, pas un résumé d’intrigue, pas une simple date. Si le sujet est banal, indique le dans risks.',angle_schema(sorted(ids)),lambda x:angle_validate(x,ids),judge=judge,limit=3200)
+    angles=angle_tournament(out,base,ids,judge)
     angle=angles['angles'][angles['selected']]
     schema=script_schema(sorted(ids),sorted(archive_ids))
     prompt=base+'\nAngle retenu : '+compact(angle)+'\n'+phase([5,124,126,127,128,132,133,138])+'\nÉcris un microdocumentaire oral français de 65–145 mots. Chaque unité apporte une découverte, une preuve ou une conséquence réelle. Une question ouvre et se résout; évite dates accumulées, ton scolaire, faux suspense, CTA creux. La partition visuelle doit conserver un objet, le transformer ou démontrer une relation; aucun écran par phrase.'
     def validate(v):script_validate(v,angle,ids,archive_ids)
-    script=stage(out,'script',prompt,schema,validate,judge=judge,limit=2000)
+    script=stage(out,'script',prompt+'\\nChamps de réalisation : 3 à 8 mots, sauf le texte parlé. JSON complet uniquement.',schema,validate,judge=judge,limit=3600)
     for attempt in range(2):
         critique=stage(out,'critic_'+str(attempt),base+'\nCritique indépendante du scénario : '+compact(script)+'\nÉvalue la qualité narrative, la précision historique, la pertinence exacte des archives et le risque PowerPoint. Recherche les défauts, pas la validation. Le dossier contient des notices résumées et non les sources complètes. ACCEPT_DRAFT est seulement une admission en vérification documentaire, jamais publication.',critic_schema(),critic_validate,judge=judge,limit=1100)
         if critique['verdict']!='REWRITE' or attempt==1:break
-        script=stage(out,'rewrite',prompt+'\nCorrige ces problèmes concrets : '+compact(critique['problems']),schema,validate,judge=judge,limit=2000)
+        script=stage(out,'rewrite',prompt+'\nCorrige ces problèmes concrets : '+compact(critique['problems']),schema,validate,judge=judge,limit=3600)
     status='DRAFT_REQUIRES_SOURCE_AND_ART_REVIEW' if critique['verdict']=='ACCEPT_DRAFT' else critique['verdict']
     handoff={'version':VERSION,'fact_id':row['id'],'status':status,'evidence_fingerprint':hash_object(evidence),'angle':angle,'angles':angles,'script':script,'critique':critique,'archives':row['archives'],'source_records':row['records'],'visual_contract':{'persistent_objects':True,'exact_spoken_anchors':True,'verify_claim_region_and_entity':True,'no_slide_per_sentence':True,'safe_area_and_non_regression':True},'publication_allowed':False,'artistic_validated':False,'source_entailment_validated':False}
     atomic(out/'handoff.json',handoff);return handoff

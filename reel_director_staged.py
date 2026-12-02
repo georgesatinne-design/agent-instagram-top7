@@ -30,13 +30,13 @@ def stage(out,name,prompt,schema,validate,*,images=(),judge=ask,limit=900):
     file=out/(name+'.json');journal=Recovery(out)
     # Include the bytes of visual inputs and relevant code in the cache identity.
     import hashlib
-    ids=[hashlib.sha256(im.tobytes()).hexdigest() for im in images]
-    key={'model':MODEL,'prompt':prompt,'schema':schema,'images':ids,'code':sha(Path(__file__))}
+    ids=[{'size':im.size,'mode':im.mode,'sha256':hashlib.sha256(im.tobytes()).hexdigest()} for im in images]
+    key={'model':MODEL,'prompt':prompt,'schema':schema,'images':ids,'code':sha(Path(__file__)),'max_tokens':limit,'retry_max_tokens':min(limit+max(256,limit//2),6000)}
     def generate(i):
         prior=out/(name+'.rejected.json')
         detail=prior.read_text()[-1500:] if i and prior.is_file() else ''
         try:
-            candidate=judge(prompt+('\nCorrige uniquement ces défauts : '+detail if detail else ''),list(images),schema=schema,max_tokens=limit,temperature=.35 if not i else .18)
+            candidate=judge(prompt+('\nCorrige uniquement ces défauts : '+detail if detail else ''),list(images),schema=schema,max_tokens=limit if not i else min(limit+max(256,limit//2),6000),temperature=.35 if not i else .18)
             atomic(out/f'{name}.attempt_{i+1}.json',candidate)
             validate(candidate)
             atomic(file,candidate)
