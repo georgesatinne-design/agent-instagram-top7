@@ -14,6 +14,6 @@ class MotionSceneTests(unittest.TestCase):
             im=a.copy();render_scene(im,main,other,g,t);frames.append(im)
         self.assertEqual(frames[0].getpixel((485,500)),(255,0,0))
         self.assertEqual(frames[1].getpixel((485,500)),(255,0,0))
-        self.assertEqual(frames[0].getpixel((485,920)),a.getpixel((485,920)))
+        self.assertNotEqual(frames[0].getpixel((485,920)),(0,0,255))
         self.assertEqual(frames[1].getpixel((485,920)),(0,0,255))
         self.assertNotEqual(frames[1].crop((80,270,890,356)).tobytes(),frames[2].crop((80,270,890,356)).tobytes())

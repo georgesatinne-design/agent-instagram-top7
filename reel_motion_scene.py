@@ -33,19 +33,33 @@ def place(im,art,box,alpha=1.,dy=0):
         im.paste(Image.blend(im.crop((left,top,left+tile.width,top+tile.height)),tile,alpha),(left,top))
     return left,top,left+tile.width,top+tile.height
 
+def scene_layout(main,second,u):
+    # Portrait pairs are read side by side; wide panels are stacked. The first
+    # proof begins large and moves continuously into its final position.
+    side=main.width/main.height<.94 and second.width/second.height<.94
+    initial=(25,365,920,710)
+    first,other=((25,365,445,710),(505,365,445,710)) if side else ((40,365,890,320),(40,755,890,330))
+    first=tuple(round(a+(b-a)*u) for a,b in zip(initial,first))
+    return first,other,side
+
 def render_scene(im,main,second,g,t):
-    # All persistent layers in separate reserved bands; the source pixels are
-    # never modified except for scaling and the explicitly transitional opacity.
-    a=place(im,main,(40,365,890,320))
     u=smooth((t-g['at'])/.32)
+    first,other,side=scene_layout(main,second,u)
+    a=place(im,main,first)
     if t>=g['at']:
-        b=place(im,second,(40,755,890,330),u,round(25*(1-u)) if g['entry']=='slide' else 0)
+        b=place(im,second,other,u,round(25*(1-u)) if g['entry']=='slide' else 0)
         if g['relation']=='link':
-            dr=ImageDraw.Draw(im);x=485;y0=a[3]+8;y1=b[1]-8
-            if y1>y0:
-                z=round(y0+(y1-y0)*u)
-                dr.line((x,y0,x,z),fill=INK,width=5)
-                dr.ellipse((x-5,z-5,x+5,z+5),fill=YELLOW)
+            dr=ImageDraw.Draw(im)
+            if side:
+                y=720;x0=a[2]+8;x1=b[0]-8
+                if x1>x0:
+                    z=round(x0+(x1-x0)*u)
+                    dr.line((x0,y,z,y),fill=INK,width=5);dr.ellipse((z-5,y-5,z+5,y+5),fill=YELLOW)
+            else:
+                x=485;y0=a[3]+8;y1=b[1]-8
+                if y1>y0:
+                    z=round(y0+(y1-y0)*u)
+                    dr.line((x,y0,x,z),fill=INK,width=5);dr.ellipse((x-5,z-5,x+5,z+5),fill=YELLOW)
     if t>=g['text_at']:
         u2=smooth((t-g['text_at'])/.2)
         layer=im.copy();label(layer,g['text'],320,51,max_lines=1,color=INK,width=760)

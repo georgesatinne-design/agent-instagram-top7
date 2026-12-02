@@ -82,7 +82,11 @@ def draw(brief,images,clip,caption,t):
     sequence(im,graphic,t)
     if caption:label(im,caption,1140,58,color='white',caption=True,width=760)
     return im
-def voice(brief,plan,out):
+def voice(brief,plan,out,*,reuse=None):
+    from reel_voice_checkpoint import recover_voice
+    if reuse:
+        recovered=recover_voice(brief,plan,Path(reuse),out)
+        if recovered:return recovered
     import torch,soundfile as sf
     from qwen_tts import Qwen3TTSModel
     torch.set_num_threads(4)
@@ -114,7 +118,7 @@ def voice(brief,plan,out):
             heard=recognize(target);duration=sf.info(str(target)).duration
             observed=tokens(' '.join(w['word'] for w in heard))
             coverage=sum(x.size for x in SequenceMatcher(None,expected,observed,autojunk=False).get_matching_blocks())/len(expected)
-            row={'candidate':i+1,'coverage':coverage,'duration_s':duration,'heard':heard,'direction':direction,'naturalness':'A_ECOUTER'}
+            row={'candidate':i+1,'coverage':coverage,'duration_s':duration,'heard':heard,'direction':direction,'naturalness':'A_ECOUTER','voice_sha256':sha(target),'script':script}
             atomic(folder/'voice_audit.json',row)
             need(coverage>=.90 and heard and observed[:3]==expected[:3] and heard[0]['start']<=.35,'Diction ou ouverture à corriger')
             shots,alignment=align(beats,heard,duration,1)
@@ -125,16 +129,33 @@ def voice(brief,plan,out):
             rows.append({'candidate':i+1,'reason':str(exc)})
             atomic(out/'voice_failures.json',rows)
     raise ValueError('Aucune voix admissible; pistes conservées')
-def frame_at(brief,images,clips,shots,t,clean=False):
+def frame_state(clips,shots,t,clean=False):
     c=next((x for x in reversed(clips) if x['start']<=t),clips[0])
     b=next((x for x in reversed(shots) if x['start']<=t),shots[0])
     text='' if clean else next((x['text'] for x in reversed(b['captions']) if x['start']<=t),'')
+    g=c.get('graphic');motion=None
+    if c['move']!='hold' and c['move']!='compare':motion=round(smooth((t-c['start'])/min(1.2,max(.15,c['end']-c['start']))),7)
+    graphics=[]
+    if g:
+        if g['kind']=='sequence':graphics=[(t>=x['at'],round(smooth((t-x['at'])/.24),7)) for x in g['steps']]
+        elif g['kind']=='scene':graphics=[(t>=g['at'],round(smooth((t-g['at'])/.32),7)),(t>=g['text_at'],round(smooth((t-g['text_at'])/.2),7))]
+        else:graphics=[(t>=g['at'],round(smooth((t-g['at'])/.24),7))]
+    return c,text,(c['start'],text,motion,tuple(graphics))
+
+def frame_at(brief,images,clips,shots,t,clean=False):
+    c,text,_=frame_state(clips,shots,t,clean)
     return draw(brief,images,c,text,t)
 def encode(brief,images,clips,shots,mixed,target,duration,*,clean=False,preset='veryfast'):
     cmd=['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','1080x1920','-r','30','-i','pipe:0','-i',str(mixed),'-vf',COLOR_FILTER,'-c:v','libx264','-preset',preset,'-crf','18','-profile:v','high','-threads','2','-pix_fmt','yuv420p','-color_range','tv','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','aac','-ar','48000','-ac','2','-b:a','256k','-movflags','+faststart+write_colr',str(target)]
     proc=subprocess.Popen(cmd,stdin=subprocess.PIPE)
     try:
-        for i in range(math.ceil(duration*30)):proc.stdin.write(frame_at(brief,images,clips,shots,i/30,clean).tobytes())
+        key=None;pixels=None;rendered=0;total=math.ceil(duration*30)
+        for i in range(total):
+            t=i/30;c,text,state=frame_state(clips,shots,t,clean)
+            if key!=state:
+                pixels=draw(brief,images,c,text,t).tobytes();key=state;rendered+=1
+            proc.stdin.write(pixels)
+        print('FRAME_CACHE',target.name,rendered,total)
         proc.stdin.close()
         if proc.wait(timeout=180):raise RuntimeError('Encodage échoué')
     finally:
@@ -146,14 +167,18 @@ def sheet(brief,images,clips,shots,out):
         im.paste(frame_at(brief,images,clips,shots,t).resize((270,480)),(i%3*270,i//3*480))
     im.save(out/'compositions.jpg',quality=90)
 def main():
-    a=argparse.ArgumentParser();a.add_argument('--plan',type=Path,required=True);a.add_argument('--out',type=Path,required=True);x=a.parse_args()
+    a=argparse.ArgumentParser();a.add_argument('--plan',type=Path,required=True);a.add_argument('--out',type=Path,required=True);a.add_argument('--reuse',type=Path);x=a.parse_args()
     out=x.out;out.mkdir(parents=True,exist_ok=True)
     data=json.loads(x.plan.read_text());brief=data['brief'];plan=validate_plan(brief,data['plan'])
     _,images=assets_for(brief)
-    source,shots,duration,voice_report=voice(brief,plan,out)
+    source,shots,duration,voice_report=voice(brief,plan,out,reuse=x.reuse)
+    render_film(data,images,source,shots,duration,voice_report,out)
+
+def render_film(data,images,source,shots,duration,voice_report,out):
+    brief=data['brief'];out.mkdir(parents=True,exist_ok=True)
     clips,events=timeline(brief,shots)
     need(all(' '.join(c['text'] for c in b['captions'])==b['text'] for b in shots),'Sous-titres incomplets')
-    atomic(out/'timeline.json',{'clips':clips,'shots':shots,'voice':voice_report,'publication_allowed':False})
+    atomic(out/'timeline.json',{'clips':clips,'shots':shots,'voice':voice_report,'voice_path':str(Path(source).resolve().relative_to(out.resolve())) if Path(source).resolve().is_relative_to(out.resolve()) else None,'voice_sha256':sha(source),'publication_allowed':False})
     sheet(brief,images,clips,shots,out)
     # Check every caption state before full encoding.
     for b in shots:
@@ -162,15 +187,20 @@ def main():
         for at in graphic_times(c.get('graphic')):
             for sec in (max(c['start'],at-.05),at,min(c['end']-.001,at+.24)):
                 frame_at(brief,images,clips,shots,sec)
-    mixed,sound=mix(source,events,out)
-    write_srt(shots,out/'captions.srt')
     checkpoint=Recovery(out)
+    code={p.name:sha(p) for p in Path(__file__).parent.glob('reel_*.py')}
+    checkpoint.run('mix',{'voice':sha(source),'events':events,'audio_code':code.get('reel_manual_audio.py')},['mix.wav','sfx.wav','sound_design.json'],[('mix',lambda:mix(source,events,out))])
+    mixed=out/'mix.wav'
+    write_srt(shots,out/'captions.srt')
     def render(preset,clean=False):
         target=out/('master_clean.mp4' if clean else 'reel_a_evaluer.mp4')
         tmp=out/'encoding_attempt.mp4'
         encode(brief,images,clips,shots,mixed,tmp,duration,clean=clean,preset=preset)
-        inspect(tmp,duration);export_contract(tmp);tmp.replace(target)
-    inp={'plan':data,'voice':sha(source),'mix':sha(mixed),'renderer':sha(Path(__file__))}
+        inspect(tmp,duration);export_contract(tmp)
+        level=measure(tmp)
+        need(-16<=level['integrated_lufs']<=-14 and level['true_peak_dbtp']<=-1,'Niveau sonore final hors contrat')
+        tmp.replace(target)
+    inp={'plan':data,'voice':sha(source),'mix':sha(mixed),'renderer':code}
     checkpoint.run('master',inp,['reel_a_evaluer.mp4'],[('veryfast',lambda:render('veryfast')),('fast',lambda:render('fast'))],validate=lambda:export_contract(out/'reel_a_evaluer.mp4'))
     checkpoint.run('clean',inp,['master_clean.mp4'],[('veryfast',lambda:render('veryfast',True)),('fast',lambda:render('fast',True))],validate=lambda:export_contract(out/'master_clean.mp4'))
     level=measure(out/'reel_a_evaluer.mp4')
