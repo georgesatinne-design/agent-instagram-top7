@@ -12,7 +12,7 @@ from reel_creative_v2 import ask
 from reel_recovery import atomic
 from reel_voice_language import tokens
 ROOT=Path(__file__).resolve().parent
-VERSION='studio-editorial-v16'
+VERSION='studio-editorial-v17'
 THEMES=('HISTOIRE','PATRIMOINE','CLASSIQUE','COMICS','COULISSES','PERSONNAGES')
 MECHANISMS=('contradiction','secret_documente','transformation','rivalite','innovation','consequence','demonstration')
 ROLES=('hook','context','action','obstacle','reveal','proof','payoff')
@@ -158,8 +158,10 @@ def run(root,out,limit,judge=ask,inventory_only=False):
             old=read(p)
             if old.get('version')==VERSION and old.get('evidence_fingerprint')==hash_object(context(row)):
                 previous.append(row['id']);results.append({'id':row['id'],'status':old['status'],'reused':True})
-    from reel_editorial_portfolio import plan
-    selected,portfolio=plan(rows,limit,previous)
+    from reel_portfolio_ledger import load,next_plan
+    ledger=out/'portfolio_ledger.json'
+    if not ledger.is_file():atomic(ledger,load(root/'reel_reference/portfolio_ledger.json'))
+    selected,portfolio=next_plan(rows,load(ledger),limit,previous)
     atomic(out/'portfolio_plan.json',portfolio)
     for row in selected:
         try:

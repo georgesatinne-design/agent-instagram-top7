@@ -204,9 +204,12 @@ def execute(root,out,mode,limit,render_limit):
     rows=inventory(root);by={r['id']:r for r in rows};report=[]
     code_identity={name:sha(Path(__file__).with_name(name)) for name in ('reel_studio_batch_v11.py','reel_studio_continuity_v9.py','reel_studio_spatial_v10.py','reel_studio_v7.py','reel_film_v2.py')}
     candidates=[]
-    for p in sorted(out.glob('*/handoff.json')):
+    portfolio=read(out/'portfolio_plan.json') if (out/'portfolio_plan.json').is_file() else {'slots':[]}
+    order={x['id']:x['slot'] for x in portfolio['slots'] if x.get('id')}
+    for p in sorted(out.glob('*/handoff.json'),key=lambda p:(order.get(p.parent.name,999999),p.parent.name)):
         h=read(p);row=by.get(h['fact_id'])
         if h['status']!='DRAFT_REQUIRES_SOURCE_AND_ART_REVIEW' or not row or h['evidence_fingerprint']!=hash_object(context(row)):continue
+        if order and h['fact_id'] not in order:continue
         candidates.append((p.parent,h))
     completed=0
     for folder,h in candidates:
