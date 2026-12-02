@@ -1,0 +1,773 @@
+{
+  "fact_id": "mccay-pseudonyme-silas",
+  "origin": "Pilote éditorial dirigé et partition visuelle annotée manuellement, non génération autonome",
+  "family": "pseudonyme",
+  "extradiegetic": true,
+  "question": "Pourquoi le créateur de Little Nemo signait-il Silas ?",
+  "discovery": "Une contrainte contractuelle explique le pseudonyme, emprunté selon McCay à un éboueur.",
+  "cultural_value": "Comprendre comment les contrats de presse ont façonné la signature des auteurs de BD.",
+  "share_reason": "Une histoire étonnante derrière un nom d'auteur.",
+  "hooks": [
+    "Le créateur de Little Nemo signait aussi Silas. Mais pourquoi ?",
+    "Deux signatures, un seul dessinateur. Comment est-ce possible ?",
+    "Pourquoi Winsor McCay a-t-il changé de nom pour une BD ?",
+    "Silas et Winsor McCay : deux auteurs ou un seul ?",
+    "Une autre signature se cache dans les œuvres de McCay."
+  ],
+  "voice_direction": "Français naturel, conversation curieuse et complice, sans surjeu.",
+  "required": [
+    "identity",
+    "series",
+    "contract",
+    "origin",
+    "proof"
+  ],
+  "reserved": [
+    "origin"
+  ],
+  "sources": {
+    "loc": {
+      "url": "https://www.loc.gov/pictures/item/2005680624/",
+      "kind": "institution"
+    },
+    "loc2": {
+      "url": "https://www.loc.gov/pictures/item/2016684823/",
+      "kind": "institution"
+    },
+    "nga": {
+      "url": "https://www.nga.gov/artworks/142155-dream-rarebit-fiend-bucking-automobile",
+      "kind": "institution"
+    },
+    "gravett": {
+      "url": "https://paulgravett.com/articles/article/winsor_mccay",
+      "kind": "specialist"
+    },
+    "osu": {
+      "url": "https://library.osu.edu/finding-aids/cartoons/sfaca/pdfs/1-100/0020.pdf#page=9",
+      "kind": "institution"
+    }
+  },
+  "facts": {
+    "identity": {
+      "text": "Winsor McCay, créateur de Little Nemo, a également signé Silas.",
+      "sources": [
+        "loc",
+        "gravett",
+        "osu"
+      ]
+    },
+    "series": {
+      "text": "Dream of the Rarebit Fiend débute le 10 septembre 1904.",
+      "sources": [
+        "gravett"
+      ]
+    },
+    "contract": {
+      "text": "McCay explique que son contrat ne lui permettait pas de signer ces planches de son vrai nom.",
+      "sources": [
+        "gravett"
+      ]
+    },
+    "origin": {
+      "text": "McCay raconte avoir emprunté ce nom à un éboueur passant devant les bureaux du New York Herald.",
+      "sources": [
+        "gravett"
+      ]
+    },
+    "proof": {
+      "text": "La National Gallery of Art attribue Bucking Automobile (1907), de la série Dream of the Rarebit Fiend, à Winsor McCay.",
+      "sources": [
+        "nga"
+      ]
+    }
+  },
+  "assets": {
+    "tram": {
+      "sha256": "5ac96b734e6dd58fa47b79cbfae0b18e674f4eed5de6ec798ddd1ec645a0f88f",
+      "source": "loc",
+      "facts": [
+        "identity"
+      ]
+    },
+    "mother": {
+      "sha256": "b033c1fd9d08c47c404503489398286b49ce696c9165faec5a3f0b9be9c0bf2c",
+      "source": "loc2",
+      "facts": [
+        "series"
+      ]
+    },
+    "car": {
+      "sha256": "52466f344761c8b6d1bde188ee91ebe63e177346ce41c814b9cfc7ba1ae70b95",
+      "source": "nga",
+      "facts": [
+        "proof"
+      ]
+    }
+  },
+  "beats": [
+    {
+      "role": "hook",
+      "text": "Le créateur de Little Nemo signait aussi Silas. Mais pourquoi ?",
+      "facts": [
+        "identity"
+      ],
+      "reward": "Deux noms pour un auteur",
+      "focus": "tram",
+      "rhythm": "rapid",
+      "ops": [
+        {
+          "id": "tram",
+          "op": "add",
+          "at": 0,
+          "duration": 0,
+          "why": "Archive immédiatement visible",
+          "layer": {
+            "kind": "archive",
+            "asset": "tram",
+            "box": [
+              36,
+              84,
+              648,
+              440
+            ],
+            "facts": [
+              "identity"
+            ],
+            "why": "Archive immédiatement visible",
+            "z": 1
+          }
+        },
+        {
+          "id": "n1",
+          "op": "add",
+          "at": 0,
+          "duration": 0,
+          "why": "Identifier l'auteur",
+          "layer": {
+            "kind": "label",
+            "text": "WINSOR McCAY",
+            "box": [
+              40,
+              548,
+              640,
+              84
+            ],
+            "facts": [
+              "identity"
+            ],
+            "why": "Identifier l'auteur",
+            "z": 3,
+            "size": 56
+          }
+        },
+        {
+          "id": "n2",
+          "op": "add",
+          "at": 0.42,
+          "duration": 0.4,
+          "why": "Poser la question d'identité",
+          "layer": {
+            "kind": "label",
+            "text": "SILAS ?",
+            "box": [
+              40,
+              645,
+              640,
+              95
+            ],
+            "facts": [
+              "identity"
+            ],
+            "why": "Poser la question d'identité",
+            "z": 3,
+            "size": 76,
+            "color": "gold"
+          }
+        }
+      ],
+      "opens": [
+        "motif",
+        "origine"
+      ]
+    },
+    {
+      "role": "context",
+      "text": "En 1904, il lance une autre série de presse, Dream of the Rarebit Fiend.",
+      "facts": [
+        "series"
+      ],
+      "reward": "Situer cette autre série",
+      "focus": "mother",
+      "rhythm": "medium",
+      "ops": [
+        {
+          "id": "tram",
+          "op": "change",
+          "set": {
+            "box": [
+              36,
+              120,
+              308,
+              470
+            ]
+          },
+          "why": "Faire de la planche une pièce de comparaison",
+          "at": 0,
+          "duration": 0.65
+        },
+        {
+          "id": "n1",
+          "op": "change",
+          "set": {
+            "box": [
+              35,
+              30,
+              650,
+              80
+            ],
+            "size": 41
+          },
+          "why": "Conserver l'auteur en titre",
+          "at": 0,
+          "duration": 0.55
+        },
+        {
+          "id": "n2",
+          "op": "remove",
+          "why": "Passer de la question à la série",
+          "at": 0,
+          "duration": 0.3
+        },
+        {
+          "id": "mother",
+          "op": "add",
+          "at": 0.18,
+          "duration": 0.5,
+          "why": "Deuxième archive de la série",
+          "layer": {
+            "kind": "archive",
+            "asset": "mother",
+            "box": [
+              376,
+              120,
+              308,
+              470
+            ],
+            "facts": [
+              "series"
+            ],
+            "why": "Deuxième archive de la série",
+            "z": 1
+          }
+        },
+        {
+          "id": "year",
+          "op": "add",
+          "at": 0.42,
+          "duration": 0.4,
+          "why": "Repère chronologique",
+          "layer": {
+            "kind": "label",
+            "text": "1904",
+            "box": [
+              40,
+              600,
+              640,
+              63
+            ],
+            "facts": [
+              "series"
+            ],
+            "why": "Repère chronologique",
+            "z": 3,
+            "size": 66,
+            "color": "gold"
+          }
+        },
+        {
+          "id": "series",
+          "op": "add",
+          "at": 0.6,
+          "duration": 0.4,
+          "why": "Nommer l'œuvre",
+          "layer": {
+            "kind": "label",
+            "text": "DREAM OF THE RAREBIT FIEND",
+            "box": [
+              30,
+              668,
+              660,
+              82
+            ],
+            "facts": [
+              "series"
+            ],
+            "why": "Nommer l'œuvre",
+            "z": 3,
+            "size": 34
+          }
+        }
+      ]
+    },
+    {
+      "role": "conflict",
+      "text": "Seulement voilà : son contrat lui interdit de signer ces planches de son vrai nom.",
+      "facts": [
+        "contract"
+      ],
+      "reward": "Comprendre la contrainte éditoriale",
+      "focus": "tram",
+      "rhythm": "medium",
+      "ops": [
+        {
+          "id": "mother",
+          "op": "remove",
+          "why": "Concentrer le regard",
+          "at": 0,
+          "duration": 0.3
+        },
+        {
+          "id": "year",
+          "op": "remove",
+          "why": "Quitter la chronologie",
+          "at": 0,
+          "duration": 0.3
+        },
+        {
+          "id": "series",
+          "op": "remove",
+          "why": "Place à la contrainte",
+          "at": 0,
+          "duration": 0.3
+        },
+        {
+          "id": "tram",
+          "op": "change",
+          "set": {
+            "box": [
+              55,
+              100,
+              610,
+              440
+            ]
+          },
+          "why": "Recentrer la preuve",
+          "at": 0,
+          "duration": 0.55
+        },
+        {
+          "id": "contract",
+          "op": "add",
+          "at": 0.26,
+          "duration": 0.4,
+          "why": "Nommer la cause documentée",
+          "layer": {
+            "kind": "label",
+            "text": "CONTRAT DE PRESSE",
+            "box": [
+              45,
+              556,
+              630,
+              58
+            ],
+            "facts": [
+              "contract"
+            ],
+            "why": "Nommer la cause documentée",
+            "z": 3,
+            "size": 40,
+            "color": "blue"
+          }
+        },
+        {
+          "id": "blocked",
+          "op": "add",
+          "at": 0.42,
+          "duration": 0.45,
+          "why": "Signature interdite par le contrat",
+          "layer": {
+            "kind": "label",
+            "text": "WINSOR McCAY",
+            "box": [
+              45,
+              636,
+              630,
+              90
+            ],
+            "facts": [
+              "contract"
+            ],
+            "why": "Signature interdite par le contrat",
+            "z": 3,
+            "size": 55
+          }
+        },
+        {
+          "op": "add",
+          "id": "strike",
+          "at": 0.72,
+          "duration": 0.32,
+          "why": "Visualiser l'interdiction, sans inventer un document",
+          "layer": {
+            "kind": "strike",
+            "box": [
+              100,
+              659,
+              520,
+              42
+            ],
+            "facts": [
+              "contract"
+            ],
+            "why": "Démenti visuel de la signature",
+            "color": "gold",
+            "z": 4
+          }
+        }
+      ],
+      "closes": [
+        "motif"
+      ]
+    },
+    {
+      "role": "reveal",
+      "text": "Alors il emprunte le nom d'un éboueur qui passe devant les bureaux du journal.",
+      "facts": [
+        "origin"
+      ],
+      "reward": "Origine inattendue du pseudonyme",
+      "focus": "alias",
+      "rhythm": "observation",
+      "ops": [
+        {
+          "id": "contract",
+          "op": "remove",
+          "why": "Passer de la contrainte à l'origine",
+          "at": 0,
+          "duration": 0.3
+        },
+        {
+          "id": "blocked",
+          "op": "remove",
+          "why": "Remplacer le nom interdit",
+          "at": 0,
+          "duration": 0.3
+        },
+        {
+          "id": "strike",
+          "op": "remove",
+          "why": "Résoudre la question",
+          "at": 0,
+          "duration": 0.3
+        },
+        {
+          "id": "tram",
+          "op": "change",
+          "set": {
+            "box": [
+              36,
+              100,
+              648,
+              370
+            ]
+          },
+          "why": "Maintenir l'archive comme fil conducteur",
+          "at": 0,
+          "duration": 0.5
+        },
+        {
+          "id": "origin",
+          "op": "add",
+          "at": 0.36,
+          "duration": 0.5,
+          "why": "Révélation typographique, aucun portrait inventé",
+          "layer": {
+            "kind": "label",
+            "text": "UN ÉBOUEUR",
+            "box": [
+              35,
+              491,
+              650,
+              90
+            ],
+            "facts": [
+              "origin"
+            ],
+            "why": "Révélation typographique, aucun portrait inventé",
+            "z": 3,
+            "size": 62,
+            "color": "gold"
+          }
+        },
+        {
+          "id": "alias",
+          "op": "add",
+          "at": 0.68,
+          "duration": 0.48,
+          "why": "Relier l'origine au pseudonyme",
+          "layer": {
+            "kind": "label",
+            "text": "SILAS",
+            "box": [
+              40,
+              605,
+              640,
+              105
+            ],
+            "facts": [
+              "origin"
+            ],
+            "why": "Relier l'origine au pseudonyme",
+            "z": 3,
+            "size": 82
+          }
+        }
+      ],
+      "closes": [
+        "origine"
+      ]
+    },
+    {
+      "role": "action",
+      "text": "Et cette planche de 1907 est bien attribuée à Winsor McCay par la National Gallery of Art.",
+      "facts": [
+        "proof"
+      ],
+      "reward": "Retour à une preuve institutionnelle",
+      "focus": "car",
+      "rhythm": "observation",
+      "ops": [
+        {
+          "id": "origin",
+          "op": "remove",
+          "why": "Faire place à la preuve",
+          "at": 0,
+          "duration": 0.3
+        },
+        {
+          "id": "alias",
+          "op": "remove",
+          "why": "Faire place à la preuve",
+          "at": 0,
+          "duration": 0.3
+        },
+        {
+          "id": "tram",
+          "op": "change",
+          "set": {
+            "box": [
+              38,
+              114,
+              306,
+              442
+            ]
+          },
+          "why": "Comparer deux archives, pas deux auteurs",
+          "at": 0,
+          "duration": 0.6
+        },
+        {
+          "id": "car",
+          "op": "add",
+          "at": 0.16,
+          "duration": 0.5,
+          "why": "Nouvelle archive attribuée par le musée",
+          "layer": {
+            "kind": "archive",
+            "asset": "car",
+            "box": [
+              374,
+              114,
+              308,
+              442
+            ],
+            "facts": [
+              "proof"
+            ],
+            "why": "Nouvelle archive attribuée par le musée",
+            "z": 1
+          }
+        },
+        {
+          "id": "museum",
+          "op": "add",
+          "at": 0.45,
+          "duration": 0.5,
+          "why": "Provenance explicite",
+          "layer": {
+            "kind": "label",
+            "text": "1907 · NATIONAL GALLERY OF ART",
+            "box": [
+              35,
+              577,
+              650,
+              75
+            ],
+            "facts": [
+              "proof"
+            ],
+            "why": "Provenance explicite",
+            "z": 3,
+            "size": 30,
+            "color": "blue"
+          }
+        },
+        {
+          "id": "same",
+          "op": "add",
+          "at": 0.65,
+          "duration": 0.45,
+          "why": "Rendre la relation visible",
+          "layer": {
+            "kind": "label",
+            "text": "MÊME DESSINATEUR",
+            "box": [
+              35,
+              668,
+              650,
+              85
+            ],
+            "facts": [
+              "identity",
+              "proof"
+            ],
+            "why": "Rendre la relation visible",
+            "z": 3,
+            "size": 43,
+            "color": "gold"
+          }
+        }
+      ]
+    },
+    {
+      "role": "payoff",
+      "text": "Silas et Winsor McCay : deux signatures, mais un seul dessinateur.",
+      "facts": [
+        "identity",
+        "origin",
+        "proof"
+      ],
+      "reward": "Retenir le fait culturel",
+      "focus": "final",
+      "rhythm": "medium",
+      "ops": [
+        {
+          "id": "museum",
+          "op": "remove",
+          "why": "Synthèse visuelle",
+          "at": 0,
+          "duration": 0.3
+        },
+        {
+          "id": "same",
+          "op": "remove",
+          "why": "Synthèse visuelle",
+          "at": 0,
+          "duration": 0.3
+        },
+        {
+          "id": "tram",
+          "op": "change",
+          "set": {
+            "box": [
+              37,
+              120,
+              308,
+              412
+            ]
+          },
+          "why": "Conserver les archives côte à côte",
+          "at": 0,
+          "duration": 0.5
+        },
+        {
+          "id": "car",
+          "op": "change",
+          "set": {
+            "box": [
+              375,
+              120,
+              308,
+              412
+            ]
+          },
+          "why": "Conserver les archives côte à côte",
+          "at": 0,
+          "duration": 0.5
+        },
+        {
+          "id": "left",
+          "op": "add",
+          "at": 0.08,
+          "duration": 0.35,
+          "why": "Nom de plume",
+          "layer": {
+            "kind": "label",
+            "text": "SILAS",
+            "box": [
+              37,
+              552,
+              308,
+              72
+            ],
+            "facts": [
+              "identity"
+            ],
+            "why": "Nom de plume",
+            "z": 3,
+            "size": 51,
+            "color": "gold"
+          }
+        },
+        {
+          "id": "right",
+          "op": "add",
+          "at": 0.15,
+          "duration": 0.35,
+          "why": "Nom réel",
+          "layer": {
+            "kind": "label",
+            "text": "McCAY",
+            "box": [
+              375,
+              552,
+              308,
+              72
+            ],
+            "facts": [
+              "identity"
+            ],
+            "why": "Nom réel",
+            "z": 3,
+            "size": 51
+          }
+        },
+        {
+          "id": "final",
+          "op": "add",
+          "at": 0.48,
+          "duration": 0.5,
+          "why": "Fermer la boucle",
+          "layer": {
+            "kind": "label",
+            "text": "UN SEUL AUTEUR",
+            "box": [
+              35,
+              664,
+              650,
+              87
+            ],
+            "facts": [
+              "identity",
+              "proof"
+            ],
+            "why": "Fermer la boucle",
+            "z": 3,
+            "size": 58,
+            "color": "gold"
+          }
+        }
+      ]
+    }
+  ]
+}
