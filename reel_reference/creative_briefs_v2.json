@@ -1,0 +1,434 @@
+{
+  "origin": "Dossiers documentaires vérifiés précédemment; annotations de Krazy Kat et Verbeek. Aucun fait créé par modèle.",
+  "briefs": [
+    {
+      "fact_id": "krazykat-brique-amour",
+      "subject": "Krazy Kat",
+      "category": "BD",
+      "assets": [
+        {
+          "id": "page1921",
+          "name": "Planche du 20 novembre 1921",
+          "subjects": [
+            "chimney"
+          ],
+          "kind": "archive",
+          "roles": [
+            "hook",
+            "context",
+            "introduction",
+            "conflict",
+            "action",
+            "reveal",
+            "payoff"
+          ],
+          "vertical": 0.9,
+          "motion": 0.4,
+          "path": "anecdotes_state/photos_authentiques/actifs_v5/2ad8638eb7468f51b4daed.jpg",
+          "sha256": "8dcb5f05b50d5ea0fe8b4b58254759a3dd31396d872e751b10e1d8e02604eb26",
+          "function": "proof",
+          "rights_status": "preview_only",
+          "integrity": "Scan original, recadrage non destructif, sans modification de dessin"
+        },
+        {
+          "id": "page1920",
+          "name": "Planche du 5 septembre 1920",
+          "subjects": [
+            "characters"
+          ],
+          "kind": "archive",
+          "roles": [
+            "hook",
+            "context",
+            "introduction",
+            "conflict",
+            "action",
+            "reveal",
+            "payoff"
+          ],
+          "vertical": 0.9,
+          "motion": 0.9,
+          "path": "anecdotes_state/photos_authentiques/actifs_v5/4f9f601ca95930e0777242.jpg",
+          "sha256": "589de12952804d8d5819dc109c5adc5972f5d9b03e4f52e1e76739ac99013b82",
+          "function": "proof",
+          "rights_status": "preview_only",
+          "integrity": "Scan original, recadrage non destructif, sans modification de dessin"
+        }
+      ],
+      "sources": [
+        {
+          "id": "LOC",
+          "url": "https://www.loc.gov/item/2003674037/",
+          "reference": "Summary, Notes (notice de l’œuvre vers 1942)",
+          "kind": "institutional_primary_catalogue",
+          "checked": "2026-12-01",
+          "supports": "Amour de Krazy, haine d'Ignatz, briques interprétées comme amour; rôle d'Offisa Pup; Herriman et la presse américaine. La notice ne sert pas d'autorisation de reproduire l'image de 1942."
+        },
+        {
+          "id": "ART1920",
+          "url": "https://commons.wikimedia.org/wiki/File:Krazy_Kat_1920-09-05_original.jpg",
+          "reference": "Planche datée du 5 septembre 1920, preuve locale SHA-256",
+          "kind": "primary_artwork",
+          "checked": "2026-11-26",
+          "supports": "Personnages et existence de la série à cette époque; pas une scène de lancer prouvée."
+        },
+        {
+          "id": "ART1921",
+          "url": "https://commons.wikimedia.org/wiki/File:Krazy_Kat_1921-11-20_original.jpg",
+          "reference": "Planche datée du 20 novembre 1921, preuve locale SHA-256",
+          "kind": "primary_artwork",
+          "checked": "2026-11-26",
+          "supports": "Planche originale lue directement : annonce de vente, prix 1,98 dollar, intention de faire tomber la cheminée, réponse de la tante, demande de remboursement et dernière case avec Krazy au sommet."
+        }
+      ],
+      "claims": [
+        {
+          "id": "habit",
+          "text": "Ignatz lance des briques à Krazy, qui interprète ce geste hostile comme une marque d'amour.",
+          "sources": [
+            "LOC"
+          ],
+          "regions": [
+            "duo"
+          ],
+          "visual_limit": "La case de 1920 montre le duo, pas un lancer de brique."
+        },
+        {
+          "id": "purchase",
+          "text": "Dans la planche du 20 novembre 1921, Ignatz achète une cheminée en briques pour 1,98 dollar.",
+          "sources": [
+            "ART1921"
+          ],
+          "regions": [
+            "notice",
+            "sale",
+            "price",
+            "payment"
+          ]
+        },
+        {
+          "id": "plan",
+          "text": "Ignatz compte attirer Krazy près de la cheminée puis la faire tomber sur le chat.",
+          "sources": [
+            "ART1921"
+          ],
+          "regions": [
+            "plan"
+          ]
+        },
+        {
+          "id": "absence",
+          "text": "La tante lui dit que Krazy est parti sans un mot et pourrait ne pas revenir avant des semaines.",
+          "sources": [
+            "ART1921"
+          ],
+          "regions": [
+            "absence"
+          ]
+        },
+        {
+          "id": "refund",
+          "text": "Ignatz retourne réclamer son argent; il annule la transaction.",
+          "sources": [
+            "ART1921"
+          ],
+          "regions": [
+            "refund"
+          ]
+        },
+        {
+          "id": "twist",
+          "text": "Dans la dernière case, Krazy est perché au sommet de cette même cheminée.",
+          "sources": [
+            "ART1921"
+          ],
+          "regions": [
+            "last",
+            "cat"
+          ]
+        }
+      ],
+      "regions": {
+        "duo": {
+          "asset": "page1920",
+          "box": [
+            0.147,
+            0.1,
+            0.342,
+            0.185
+          ],
+          "note": "Les personnages, contexte seulement."
+        },
+        "notice": {
+          "asset": "page1921",
+          "box": [
+            0.018,
+            0.018,
+            0.333,
+            0.27
+          ],
+          "note": "Petite annonce de vente de cheminée."
+        },
+        "sale": {
+          "asset": "page1921",
+          "box": [
+            0.035,
+            0.285,
+            0.395,
+            0.545
+          ],
+          "note": "Cheminée, vendeur et souris; bulle du prix."
+        },
+        "price": {
+          "asset": "page1921",
+          "box": [
+            0.14,
+            0.309,
+            0.39,
+            0.45
+          ],
+          "note": "Bulle du vendeur, 1,98 dollar."
+        },
+        "payment": {
+          "asset": "page1921",
+          "box": [
+            0.42,
+            0.285,
+            0.69,
+            0.548
+          ],
+          "note": "Paiement et remise du titre de propriété."
+        },
+        "plan": {
+          "asset": "page1921",
+          "box": [
+            0.697,
+            0.297,
+            0.979,
+            0.535
+          ],
+          "note": "Bulle du plan, Ignatz."
+        },
+        "absence": {
+          "asset": "page1921",
+          "box": [
+            0.042,
+            0.554,
+            0.49,
+            0.676
+          ],
+          "note": "La tante explique l'absence de Krazy."
+        },
+        "refund": {
+          "asset": "page1921",
+          "box": [
+            0.402,
+            0.681,
+            0.685,
+            0.957
+          ],
+          "note": "Ignatz réclame son argent."
+        },
+        "last": {
+          "asset": "page1921",
+          "box": [
+            0.735,
+            0.675,
+            0.985,
+            0.962
+          ],
+          "note": "Dernière case, cheminée et Krazy au sommet."
+        },
+        "cat": {
+          "asset": "page1921",
+          "box": [
+            0.735,
+            0.675,
+            0.875,
+            0.803
+          ],
+          "note": "Gros plan du chat au sommet de la cheminée."
+        }
+      },
+      "required_claims": [
+        "purchase",
+        "plan",
+        "absence",
+        "refund",
+        "twist"
+      ],
+      "rejected_angle": false
+    },
+    {
+      "fact_id": "verbeek-bd-a-retourner",
+      "subject": "Gustave Verbeek",
+      "category": "BD",
+      "assets": [
+        {
+          "id": "christmas1904",
+          "name": "A Christmas Surprise, 18 décembre 1904",
+          "kind": "archive",
+          "path": "anecdotes_state/photos_authentiques/actifs_v5/3821aece5f2dcbb0ebc93f.jpg",
+          "sha256": "3ced2d31777ce020a0c7812cf2ea631d5bfe5f617e99ff78e95621bb709b9052",
+          "function": "proof",
+          "rights_status": "preview_only",
+          "integrity": "Scan du montage montrant la première lecture et les mêmes cases retournées. Isoler la première moitié; rotation géométrique de 180°, aucune retouche de dessin.",
+          "subjects": [
+            "verbeek",
+            "planche réversible"
+          ],
+          "roles": [
+            "hook",
+            "context",
+            "action",
+            "reveal",
+            "payoff"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "id": "INSTITUTION",
+          "url": "https://www.citebd.org/neuvieme-art/gustave-verbeck-la-quintessence-des-debuts-de-la-bande-dessinee",
+          "supports": "Principe des planches réversibles."
+        },
+        {
+          "id": "ARCHIVE",
+          "url": "https://commons.wikimedia.org/wiki/File:Upside-Downs_of_Little_Lady_Lovekins_and_Old_Man_Muffaroo_(1904-12-18).gif",
+          "supports": "Planche de 1904, deux lectures du même dessin."
+        }
+      ],
+      "claims": [
+        {
+          "id": "illusion",
+          "text": "La case du vieux monsieur avec un panier représente un chiot lorsqu'elle est retournée.",
+          "sources": [
+            "ARCHIVE"
+          ],
+          "regions": [
+            "case"
+          ]
+        },
+        {
+          "id": "page",
+          "text": "La planche comporte six cases à lire dans un sens puis dans l'autre, les mêmes dessins racontent la suite.",
+          "sources": [
+            "INSTITUTION",
+            "ARCHIVE"
+          ],
+          "regions": [
+            "page",
+            "row_top",
+            "row_bottom"
+          ]
+        }
+      ],
+      "regions": {
+        "case": {
+          "asset": "christmas1904",
+          "box": [
+            0.675,
+            0.076,
+            0.983,
+            0.244
+          ],
+          "note": "Région de la planche réversible annotée dans le dossier antérieur.",
+          "rotatable": true
+        },
+        "page": {
+          "asset": "christmas1904",
+          "box": [
+            0.027,
+            0.073,
+            0.985,
+            0.467
+          ],
+          "note": "Région de la planche réversible annotée dans le dossier antérieur.",
+          "rotatable": true
+        },
+        "row_top": {
+          "asset": "christmas1904",
+          "box": [
+            0.027,
+            0.073,
+            0.985,
+            0.26
+          ],
+          "note": "Région de la planche réversible annotée dans le dossier antérieur.",
+          "rotatable": true
+        },
+        "row_bottom": {
+          "asset": "christmas1904",
+          "box": [
+            0.027,
+            0.267,
+            0.985,
+            0.467
+          ],
+          "note": "Région de la planche réversible annotée dans le dossier antérieur.",
+          "rotatable": true
+        },
+        "case_left": {
+          "asset": "christmas1904",
+          "box": [
+            0.035,
+            0.076,
+            0.342,
+            0.245
+          ],
+          "note": "Région de la planche réversible annotée dans le dossier antérieur.",
+          "rotatable": true
+        },
+        "case_middle": {
+          "asset": "christmas1904",
+          "box": [
+            0.352,
+            0.076,
+            0.662,
+            0.245
+          ],
+          "note": "Région de la planche réversible annotée dans le dossier antérieur.",
+          "rotatable": true
+        },
+        "case_lower_left": {
+          "asset": "christmas1904",
+          "box": [
+            0.034,
+            0.269,
+            0.342,
+            0.436
+          ],
+          "note": "Région de la planche réversible annotée dans le dossier antérieur.",
+          "rotatable": true
+        },
+        "case_lower_middle": {
+          "asset": "christmas1904",
+          "box": [
+            0.352,
+            0.269,
+            0.662,
+            0.436
+          ],
+          "note": "Région de la planche réversible annotée dans le dossier antérieur.",
+          "rotatable": true
+        },
+        "case_lower_right": {
+          "asset": "christmas1904",
+          "box": [
+            0.674,
+            0.269,
+            0.983,
+            0.436
+          ],
+          "note": "Région de la planche réversible annotée dans le dossier antérieur.",
+          "rotatable": true
+        }
+      },
+      "required_claims": [
+        "illusion",
+        "page"
+      ],
+      "rejected_angle": false
+    }
+  ]
+}
