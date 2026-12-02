@@ -110,6 +110,11 @@
     ],
     "ANECDOTES": [
       {
+        "anecdote": "bruxelles-centre-doc",
+        "visuels_distincts": 4,
+        "etat": "COMPLET"
+      },
+      {
         "anecdote": "hokusai-manga-carnets",
         "visuels_distincts": 3,
         "etat": "COMPLET"
@@ -140,6 +145,11 @@
         "etat": "COMPLET"
       },
       {
+        "anecdote": "yellowkid-guerre-journaux",
+        "visuels_distincts": 3,
+        "etat": "COMPLET"
+      },
+      {
         "anecdote": "dore-cinq-cents-gravures",
         "visuels_distincts": 3,
         "etat": "COMPLET"
@@ -158,19 +168,9 @@
         "anecdote": "bruxelles-textile",
         "visuels_distincts": 4,
         "etat": "COMPLET"
-      },
-      {
-        "anecdote": "verbeek-bd-a-retourner",
-        "visuels_distincts": 3,
-        "etat": "COMPLET"
-      },
-      {
-        "anecdote": "yellowkid-guerre-journaux",
-        "visuels_distincts": 3,
-        "etat": "COMPLET"
       }
     ]
   },
   "corrections_documentaires": [],
-  "date_utc": "2026-12-02T06:08:26.912559+00:00"
+  "date_utc": "2026-12-02T14:10:45.941394+00:00"
 }
