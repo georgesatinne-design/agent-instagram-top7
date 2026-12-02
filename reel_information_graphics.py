@@ -10,7 +10,7 @@ from reel_pilot import YELLOW,INK,font
 def validate_graphic(shot,words,lo,hi,regions=None,allowed=None):
     g=shot.get('graphic')
     if g is None:return
-    need(isinstance(g,dict) and g.get('kind') in ('emphasis','second_proof','sequence','focus'),'Graphisme inconnu')
+    need(isinstance(g,dict) and g.get('kind') in ('emphasis','second_proof','sequence','focus','scene'),'Graphisme inconnu')
     need(isinstance(g.get('why'),str) and g['why'].strip(),'Graphisme sans intention')
     if g['kind']=='sequence':
         need(shot['move']=='hold','Construction progressive sur cadrage stable')
@@ -30,7 +30,10 @@ def validate_graphic(shot,words,lo,hi,regions=None,allowed=None):
     key=tokens(g.get('anchor',''))
     need(len(key)==1 and words.count(key[0])==1,'Ancre graphique ambiguë')
     need(lo<=words.index(key[0])<hi,'Ancre graphique hors plan')
-    if g['kind']=='second_proof':
+    if g['kind']=='scene':
+        from reel_motion_scene import validate_scene
+        validate_scene(shot,g,words,lo,hi,regions,allowed)
+    elif g['kind']=='second_proof':
         need(shot['move']=='compare','Révélation sans comparaison documentée')
     elif g['kind']=='focus':
         need(shot['move']=='hold' and regions is not None and allowed is not None,'Annotation sans cadrage stable documenté')
@@ -45,6 +48,8 @@ def graphic_events(shot,index):
     g=shot.get('graphic')
     if not g:return []
     if g['kind']=='sequence':return [{'word':s['anchor'],'kind':f'graphic_{index}_{j}'} for j,s in enumerate(g['steps'])]
+    if g['kind']=='scene':
+        return [{'word':g['anchor'],'kind':f'graphic_{index}'},{'word':g['text_anchor'],'kind':f'graphic_text_{index}'}]
     return [{'word':g['anchor'],'kind':f'graphic_{index}'}]
 
 def resolve_graphic(shot,events,index,start,end):
@@ -60,6 +65,10 @@ def resolve_graphic(shot,events,index,start,end):
         return {**g,'steps':steps}
     t=next((x['at'] for x in events if x['kind']==f'graphic_{index}'),None)
     need(t is not None and start<=t<end,'Ancre graphique non mesurée dans le plan')
+    if g['kind']=='scene':
+        label_at=next((x['at'] for x in events if x['kind']==f'graphic_text_{index}'),None)
+        need(label_at is not None and start<=label_at<end,'Texte de scène sans ancre mesurée')
+        return {**g,'at':t,'text_at':label_at}
     return {**g,'at':t}
 def progress(g,t):
     return smooth((t-g['at'])/.24) if g else 1.
@@ -82,7 +91,9 @@ def second_proof(im,art,fit,box,g,t):
 
 def graphic_times(g):
     if not g:return []
-    return [s['at'] for s in g['steps']] if g['kind']=='sequence' else [g['at']]
+    if g['kind']=='sequence':return [s['at'] for s in g['steps']]
+    if g['kind']=='scene':return [g['at'],g['text_at']]
+    return [g['at']]
 
 def sequence(im,g,t):
     if not g or g['kind']!='sequence':return

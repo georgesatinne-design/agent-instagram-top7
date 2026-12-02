@@ -37,11 +37,11 @@ def manual():
 def image_part(im):
     stream=io.BytesIO();im.save(stream,'JPEG',quality=90)
     return {'type':'image_url','image_url':{'url':'data:image/jpeg;base64,'+base64.b64encode(stream.getvalue()).decode()}}
-def ask(prompt,images,*,max_tokens=2600,temperature=.45):
+def ask(prompt,images,*,max_tokens=2600,temperature=.45,schema=None):
     # Local-only endpoint. No secret, no tool use, no remote API.
     content=[{'type':'text','text':prompt}]+[image_part(im) for im in images]
     r=requests.post(URL,json={'model':MODEL,'messages':[{'role':'system','content':SYSTEM},{'role':'user','content':content}],
-        'temperature':temperature,'max_tokens':max_tokens,'response_format':{'type':'json_object'}},timeout=(10,900))
+        'temperature':temperature,'repeat_penalty':1.08,'max_tokens':max_tokens,'response_format':{'type':'json_object',**({'schema':schema} if schema else {})}},timeout=(10,900))
     r.raise_for_status()
     reply=r.json()['choices'][0]['message']['content']
     return json.loads(reply)
@@ -110,6 +110,8 @@ def validate_plan(b,plan):
                 other=shot.get('other_region');need(other in allowed and other!=r and regions[other]['asset']==regions[r]['asset'],'Relation visuelle non documentée')
             if move=='rotate':need(regions[r].get('rotatable') is True,'Rotation non justifiée')
             validate_graphic(shot,words,positions[index],positions[index+1],regions,allowed)
+            if shot.get('sound_anchor','start')!='start':
+                k=tokens(shot['sound_anchor']);need(shot.get('sound','none')!='none' and len(k)==1 and words.count(k[0])==1 and positions[index]<=words.index(k[0])<positions[index+1],'Ancre sonore hors plan')
         proofs.append(sorted({s for cid in ids for s in claims[cid]['sources']}))
         beat['proof']=proofs[-1]
     need(32<=total<=145,'Durée orale inadaptée')

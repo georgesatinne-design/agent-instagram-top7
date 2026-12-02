@@ -23,7 +23,9 @@ def annotated_beats(plan):
     result=[]
     for b in plan['beats']:
         events=[{'word':s['anchor'],'kind':f'clip_{i}'} for i,s in enumerate(b['shots']) if i]
-        for i,s in enumerate(b['shots']):events.extend(graphic_events(s,i))
+        for i,s in enumerate(b['shots']):
+            events.extend(graphic_events(s,i))
+            if s.get('sound_anchor','start')!='start':events.append({'word':s['sound_anchor'],'kind':f'sound_{i}'})
         result.append({**b,'visual_events':events})
     return result
 def timeline(brief,shots):
@@ -35,7 +37,10 @@ def timeline(brief,shots):
             c={**s,'start':times[i],'end':times[i+1],'beat':b['role'],'asset':brief['regions'][s['region']]['asset']}
             c['graphic']=resolve_graphic(s,b['events'],i,times[i],times[i+1])
             clips.append(c)
-            if s.get('sound','none')!='none':audio.append({'sound':s['sound'],'action_at':times[i]})
+            if s.get('sound','none')!='none':
+                at=times[i] if s.get('sound_anchor','start')=='start' else next(e['at'] for e in b['events'] if e['kind']==f'sound_{i}')
+                need(times[i]<=at<times[i+1],'Son hors plan')
+                audio.append({'sound':s['sound'],'action_at':at,'purpose':s['why']})
     for a,b in zip(clips,clips[1:]):need(abs(a['end']-b['start'])<.002,'Montage discontinu')
     return clips,audio
 def fit(im,art,box):
@@ -60,7 +65,11 @@ def draw(brief,images,clip,caption,t):
     if mode=='rotate':
         angle=180*u
         art=art.rotate(angle,Image.Resampling.BICUBIC,expand=True,fillcolor=PAPER)
-    if mode=='compare':
+    if graphic and graphic['kind']=='scene':
+        from reel_motion_scene import render_scene
+        sub=brief['regions'][graphic['target_region']]
+        render_scene(im,art,region(images[sub['asset']],sub['box']),graphic,t)
+    elif mode=='compare':
         other=brief['regions'][clip['other_region']]
         emphasized=graphic and graphic['kind']=='emphasis'
         fit(im,region(images[other['asset']],other['box']),(15,405 if emphasized else 270,1000,245 if emphasized else 380))
