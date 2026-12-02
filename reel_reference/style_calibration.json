@@ -1,7 +1,7 @@
 {
-  "version": 1,
-  "source": "Quatre captures vidéo privées fournies par le propriétaire le 2 décembre 2026. Aucune image ni vidéo originale republiée.",
-  "scope": "Échantillons visuels toutes les 2 s sur l'ensemble, et toutes les 0,5 s sur les 8 premières secondes. Temps de la capture, pas du Reel source. Interface, démarrage et boucle inclus; aucune statistique, aucune écoute exploitable.",
+  "version": 2,
+  "source": "Neuf captures privées du propriétaire; aucune image ou vidéo republiée.",
+  "scope": "Échantillons visuels toutes les 2 s sur l'ensemble, et toutes les 0,5 s sur les 8 premières secondes. Temps de la capture, pas du Reel source. Interface, démarrage et boucle inclus; aucune statistique, aucune écoute exploitable. Lot 2 : échantillonnage à 3 s, timings indicatifs de capture.",
   "references": [
     {
       "id": "R01",
@@ -98,6 +98,111 @@
         }
       ],
       "transfer": "Une question surprenante, des distinctions visuelles progressives et une synthèse qui tient la promesse."
+    },
+    {
+      "id": "R05",
+      "file": "IMG_5691.mov",
+      "duration_s": 69.118345,
+      "mean_audio_dbfs": -77.8,
+      "observations": [
+        {
+          "time": "0–24 s",
+          "seen": "Immeuble en coupe, compteur d'étages, déplacement vertical entre les appartements; indices et hypothèses barrées."
+        },
+        {
+          "time": "30–57 s",
+          "seen": "Personnage dans l'ascenseur, hauteur comparée à celle des boutons, repère vertical, apparition de symboles et d'un parapluie."
+        },
+        {
+          "time": "57–69 s",
+          "seen": "Retour aux étages et au décor général."
+        }
+      ],
+      "transfer": "Un espace persistant rend visibles les actions et leur conséquence; le décor fournit les indices de résolution."
+    },
+    {
+      "id": "R06",
+      "file": "IMG_5692.mov",
+      "duration_s": 76.741667,
+      "mean_audio_dbfs": -76.3,
+      "observations": [
+        {
+          "time": "0–24 s",
+          "seen": "Éléments d'interface et exemples d'optimisation, textes courts, états colorés et indicateur de progression."
+        },
+        {
+          "time": "24–60 s",
+          "seen": "Alternance de fonds sombres et clairs, lignes, connexions, listes, exemples d'états."
+        },
+        {
+          "time": "60–76 s",
+          "seen": "Mesures sous forme de barres, interface de téléphone, retour au motif initial."
+        }
+      ],
+      "transfer": "Expliquer les transformations et les relations par des états visuels; ne pas copier les interfaces."
+    },
+    {
+      "id": "R07",
+      "file": "IMG_5693.mov",
+      "duration_s": 77.045,
+      "mean_audio_dbfs": -78,
+      "observations": [
+        {
+          "time": "0–24 s",
+          "seen": "Photographie de bouteilles puis représentation d'une bouteille et de son niveau; repère de mesure et année."
+        },
+        {
+          "time": "24–45 s",
+          "seen": "Comparaison de couleur, bouteille persistante, apparition successive des repères du goulot et de l'épaule."
+        },
+        {
+          "time": "45–77 s",
+          "seen": "Autre bouteille, changement d'orientation, conseils puis comparaison récapitulative."
+        }
+      ],
+      "transfer": "Ancrer les annotations dans un objet stable, les révéler au moment où leur sens est expliqué."
+    },
+    {
+      "id": "R08",
+      "file": "IMG_5695.mov",
+      "duration_s": 54.748333,
+      "mean_audio_dbfs": -76.3,
+      "observations": [
+        {
+          "time": "0–12 s",
+          "seen": "Question sur un raisin, carte et paysage, étiquettes puis transition vers une autre région."
+        },
+        {
+          "time": "12–54 s",
+          "seen": "Carte et contours de régions, noms et étiquettes apparaissent sur des paysages différents; continuité de la géographie."
+        }
+      ],
+      "transfer": "Conserver un repère spatial à travers plusieurs exemples; superposer des informations distinctes des preuves."
+    },
+    {
+      "id": "R09",
+      "file": "IMG_5696.mov",
+      "duration_s": 67.263333,
+      "mean_audio_dbfs": -69.7,
+      "observations": [
+        {
+          "time": "0–9 s",
+          "seen": "Question paradoxale sur l'origine du malbec, carte et repère Cahors."
+        },
+        {
+          "time": "9–30 s",
+          "seen": "Photo de grappes, texte progressif, verre schématique et caractéristiques successives."
+        },
+        {
+          "time": "30–48 s",
+          "seen": "Exemples photographiques, deux étiquettes comparées."
+        },
+        {
+          "time": "48–67 s",
+          "seen": "Synthèse textuelle progressivement complétée."
+        }
+      ],
+      "transfer": "Alternance entre question concrète, illustration, schéma et synthèse; accumulation d'informations au rythme du récit."
     }
   ],
   "principles": [
@@ -107,12 +212,16 @@
     "Alterner une archive réelle, une explication graphique clairement distinguée de la preuve et une comparaison.",
     "Conserver le texte court et utile; sous-titres séparés des titres, accentuer seulement des mots réellement prononcés.",
     "Ne pas copier palette, typographie, logos, textes, graphiques ni identité des références. Adapter à Illyadera.",
-    "Ne pas imposer plein écran, mouvement permanent, fréquence de coupes, ni déduire la rétention."
+    "Ne pas imposer plein écran, mouvement permanent, fréquence de coupes, ni déduire la rétention.",
+    "Un repère spatial stable peut porter une histoire et guider la caméra; changer de décor uniquement si la compréhension le demande.",
+    "Les annotations doivent désigner une région réellement documentée; l'information graphique se distingue des pixels de l'œuvre.",
+    "Une explication peut se construire en plusieurs événements successifs dans un seul plan; une liste immobile ne suffit pas."
   ],
   "limitations": [
     "Captures d'écran filmées, perspective et interface présentes.",
     "Piste audio quasi inaudible, aucun jugement de voix ou synchronisation son/image.",
     "Échantillonnage non exhaustif des transitions; pas de comptage exact des coupes.",
-    "4 références du propriétaire, distinctes des 6 animations ouvertes; ne pas les additionner comme 10 Reels validés du benchmark de 50."
+    "4 références du propriétaire, distinctes des 6 animations ouvertes; ne pas les additionner comme 10 Reels validés du benchmark de 50.",
+    "Lot 2 : cinq fichiers reçus, et non six. Aucun sixième fichier supposé. Neuf références utilisateur au total; échantillonnage visuel et non étude intégrale des Reels."
   ]
 }

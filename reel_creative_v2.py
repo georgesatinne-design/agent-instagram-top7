@@ -109,13 +109,13 @@ def validate_plan(b,plan):
             if move in ('pan','compare'):
                 other=shot.get('other_region');need(other in allowed and other!=r and regions[other]['asset']==regions[r]['asset'],'Relation visuelle non documentée')
             if move=='rotate':need(regions[r].get('rotatable') is True,'Rotation non justifiée')
-            validate_graphic(shot,words,positions[index],positions[index+1])
+            validate_graphic(shot,words,positions[index],positions[index+1],regions,allowed)
         proofs.append(sorted({s for cid in ids for s in claims[cid]['sources']}))
         beat['proof']=proofs[-1]
     need(32<=total<=145,'Durée orale inadaptée')
     need(set(b['required_claims'])<=seen,'Récit incomplet')
     need(any(x['role']=='reveal' for x in beats[1:-1]),'Révélation absente')
-    need(sum(len(x['shots']) for x in beats)>=len(beats)+1 or any(s['move']!='hold' for x in beats for s in x['shots']),'Découpage sans évolution informative')
+    need(sum(len(x['shots']) for x in beats)>=len(beats)+1 or any(s['move']!='hold' or s.get('graphic') for x in beats for s in x['shots']),'Découpage sans évolution informative')
     return plan
 FORMAT="""Objet: angle,promise,payoff,recipient,emotion,share_reason,voice_direction (textes),
 hooks (au moins 5 textes différents, dont l'ouverture retenue),
@@ -126,7 +126,7 @@ region (id fourni), move hold/push/pull/pan/rotate/compare, why, sound none/page
 pan/compare exigent other_region de la même archive, également justifiée par les faits.
 La rotation n'est permise que si la région est rotatable. Les cadrages ne doivent pas inventer d'action.
 Chaque mot du récit doit être soutenu par les assertions indiquées; une image contextuelle n'est pas une preuve.
-Option graphic dans un plan : kind emphasis (text: 1–5 mots exactement prononcés, 42 caractères maximum) ou second_proof (uniquement compare), anchor: mot unique du même plan, why: intention. Ce graphisme apparaît sur le mot mesuré, dans un espace distinct de l'archive. Préfère une évolution informative au changement gratuit de plan. Pas d'effet obligatoire.
+Option graphic dans un plan : kind emphasis (text: 1–5 mots exactement prononcés, 42 caractères maximum) ou second_proof (uniquement compare), anchor: mot unique du même plan, why: intention. Ce graphisme apparaît sur le mot mesuré, dans un espace distinct de l'archive. Préfère une évolution informative au changement gratuit de plan. Pas d'effet obligatoire. Deux autres options : kind sequence, sur hold, steps (2 ou 3 objets text de 1–4 mots, anchor unique = dernier mot de ce texte réellement prononcé), why. Chaque élément persiste pendant le plan. Kind focus, sur hold, target_region (sous-région documentée incluse dans le cadrage), anchor unique, why. Une annotation doit guider vers une preuve, pas inventer un détail.
 """
 def plan_subject(b,images,out,judge=ask,benchmark=None):
     sheet=contact_sheet(b,images);sheet.save(out/'archives_annotees.jpg',quality=93)

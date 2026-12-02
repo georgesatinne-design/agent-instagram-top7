@@ -6,11 +6,12 @@ from pathlib import Path
 from PIL import Image,ImageDraw
 from reel_creative_v2 import ask
 from reel_recovery import atomic,sha
+from reel_information_graphics import graphic_times
 def main():
     a=argparse.ArgumentParser();a.add_argument('--plan',type=Path,required=True);a.add_argument('--render',type=Path,required=True);x=a.parse_args()
     plan=json.loads(x.plan.read_text());out=x.render;video=out/'reel_a_evaluer.mp4'
     report=json.loads((out/'technical_report.json').read_text());data=json.loads((out/'timeline.json').read_text())
-    times=sorted(set([0.,.5,1.,2.]+[(c['start']+c['end'])/2 for c in data['clips']]+[t for c in data['clips'] if c.get('graphic') for t in (max(c['start'],c['graphic']['at']-.1),min(c['end']-.001,c['graphic']['at']+.3))]))
+    times=sorted(set([0.,.5,1.,2.]+[(c['start']+c['end'])/2 for c in data['clips']]+[t for c in data['clips'] for at in graphic_times(c.get('graphic')) for t in (max(c['start'],at-.1),min(c['end']-.001,at+.3))]))
     images=[]
     with tempfile.TemporaryDirectory() as td:
         for i,t in enumerate(times):

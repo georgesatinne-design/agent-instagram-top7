@@ -17,13 +17,13 @@ from reel_preview_export import COLOR_FILTER,export_contract
 from reel_quality import inspect
 from reel_film_grammar import label,smooth
 from reel_manual_audio import mix,measure
-from reel_information_graphics import resolve_graphic,emphasis,second_proof
+from reel_information_graphics import resolve_graphic,emphasis,second_proof,graphic_events,graphic_times,sequence,focus
 PAPER='#eee6d4';DARK='#211c19'
 def annotated_beats(plan):
     result=[]
     for b in plan['beats']:
         events=[{'word':s['anchor'],'kind':f'clip_{i}'} for i,s in enumerate(b['shots']) if i]
-        events.extend({'word':s['graphic']['anchor'],'kind':f'graphic_{i}'} for i,s in enumerate(b['shots']) if s.get('graphic'))
+        for i,s in enumerate(b['shots']):events.extend(graphic_events(s,i))
         result.append({**b,'visual_events':events})
     return result
 def timeline(brief,shots):
@@ -39,7 +39,8 @@ def timeline(brief,shots):
     for a,b in zip(clips,clips[1:]):need(abs(a['end']-b['start'])<.002,'Montage discontinu')
     return clips,audio
 def fit(im,art,box):
-    x,y,w,h=box;tile=ImageOps.contain(art,(w,h),Image.Resampling.LANCZOS);im.paste(tile,(x+(w-tile.width)//2,y+(h-tile.height)//2))
+    x,y,w,h=box;tile=ImageOps.contain(art,(w,h),Image.Resampling.LANCZOS);left=x+(w-tile.width)//2;top=y+(h-tile.height)//2
+    im.paste(tile,(left,top));return (left,top,left+tile.width,top+tile.height)
 def draw(brief,images,clip,caption,t):
     # Stage follows the paper; no permanent border or repeated headline.
     im=Image.new('RGB',(1080,1920),PAPER)
@@ -65,8 +66,11 @@ def draw(brief,images,clip,caption,t):
         fit(im,region(images[other['asset']],other['box']),(15,405 if emphasized else 270,1000,245 if emphasized else 380))
         second_proof(im,art,fit,(15,670,1000,420),graphic if graphic and graphic['kind']=='second_proof' else None,t)
     else:
-        fit(im,art,(12,405 if graphic and graphic['kind']=='emphasis' else 260,1030,705 if graphic and graphic['kind']=='emphasis' else 850))
+        construction=graphic and graphic['kind']=='sequence'
+        rect=fit(im,art,(80,270,810,555) if construction else (12,405 if graphic and graphic['kind']=='emphasis' else 260,1030,705 if graphic and graphic['kind']=='emphasis' else 850))
+        if graphic and graphic['kind']=='focus':focus(im,graphic,t,r['box'],brief['regions'][graphic['target_region']]['box'],rect)
     emphasis(im,graphic,t)
+    sequence(im,graphic,t)
     if caption:label(im,caption,1140,58,color='white',caption=True,width=760)
     return im
 def voice(brief,plan,out):
@@ -145,6 +149,10 @@ def main():
     # Check every caption state before full encoding.
     for b in shots:
         for c in b['captions']:frame_at(brief,images,clips,shots,c['start'])
+    for c in clips:
+        for at in graphic_times(c.get('graphic')):
+            for sec in (max(c['start'],at-.05),at,min(c['end']-.001,at+.24)):
+                frame_at(brief,images,clips,shots,sec)
     mixed,sound=mix(source,events,out)
     write_srt(shots,out/'captions.srt')
     checkpoint=Recovery(out)
