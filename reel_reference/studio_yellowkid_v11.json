@@ -1,0 +1,299 @@
+{
+  "version": 11,
+  "fact_id": "yellowkid-guerre-journaux",
+  "family": "edition",
+  "extradiegetic": true,
+  "origin": "Dossier factuel et scénario comparatif dirigés; autonome à générer séparément",
+  "question": "Comment un héros de BD a-t-il pu être publié dans deux journaux concurrents à la fois ?",
+  "discovery": "Le recrutement du dessinateur par Hearst ne prive pas Pulitzer du personnage; les deux versions rivalisent pendant plus d'un an.",
+  "cultural_value": "Comprendre le rôle commercial de la BD dans la presse et la question du contrôle des personnages.",
+  "share_reason": "Partager une anecdote étonnante sur deux versions simultanées d'un même héros.",
+  "sources": {
+    "loc_expo": {
+      "url": "https://www.loc.gov/exhibitions/comic-art/about-this-exhibition/early-years-1890s-to-1920s/the-yellow-kid-makes-his-move/",
+      "kind": "institution",
+      "supports": [
+        "initial",
+        "transfer",
+        "copyright",
+        "rival",
+        "impact"
+      ]
+    },
+    "loc_notice": {
+      "url": "https://www.loc.gov/pictures/item/2016683809/",
+      "kind": "institution",
+      "supports": [
+        "copyright"
+      ]
+    },
+    "loc_funnies": {
+      "url": "https://www.loc.gov/loc/lcib/9513/funnies.html",
+      "kind": "institution",
+      "supports": [
+        "initial",
+        "transfer",
+        "rival",
+        "impact"
+      ]
+    },
+    "osu": {
+      "url": "https://cartoons.osu.edu/digital_albums/yellowkid/",
+      "kind": "institution",
+      "supports": [
+        "initial",
+        "transfer",
+        "rival",
+        "duration"
+      ]
+    },
+    "outcault_march": {
+      "url": "https://commons.wikimedia.org/wiki/File:Yellow_Kid_1896-3-15.jpg",
+      "kind": "archive",
+      "supports": [
+        "initial"
+      ]
+    },
+    "outcault_nov": {
+      "url": "https://commons.wikimedia.org/wiki/File:1896-11-08_Yellow_Kid.jpg",
+      "kind": "archive",
+      "supports": [
+        "transfer"
+      ]
+    },
+    "luks_oct": {
+      "url": "https://commons.wikimedia.org/wiki/File:Training_for_the_Football_Championship_Game_in_Hogan%27s_Alley.gif",
+      "kind": "archive",
+      "supports": [
+        "rival"
+      ]
+    }
+  },
+  "facts": {
+    "initial": {
+      "text": "Richard Outcault dessine le Yellow Kid pour le New York World de Joseph Pulitzer avant octobre 1896.",
+      "sources": [
+        "loc_expo",
+        "osu",
+        "loc_funnies"
+      ],
+      "entities": [
+        "outcault",
+        "world",
+        "yellowkid"
+      ],
+      "proof": "direct_archive"
+    },
+    "transfer": {
+      "text": "En octobre 1896, Richard Outcault passe au New York Journal de William Randolph Hearst et y dessine le Yellow Kid.",
+      "sources": [
+        "loc_expo",
+        "osu",
+        "loc_funnies"
+      ],
+      "entities": [
+        "outcault",
+        "journal",
+        "yellowkid"
+      ],
+      "proof": "direct_archive"
+    },
+    "copyright": {
+      "text": "Avant ce transfert, Outcault dépose un dessin du Yellow Kid au Copyright Office; la notice de la LOC indique un enregistrement le 9 septembre 1896.",
+      "sources": [
+        "loc_notice",
+        "loc_expo"
+      ],
+      "entities": [
+        "outcault",
+        "yellowkid",
+        "copyright"
+      ],
+      "proof": "direct_archive"
+    },
+    "rival": {
+      "text": "Pulitzer engage George Luks pour continuer le Yellow Kid dans le World pendant qu'Outcault le dessine dans le Journal.",
+      "sources": [
+        "loc_expo",
+        "loc_funnies",
+        "osu"
+      ],
+      "entities": [
+        "luks",
+        "world",
+        "outcault",
+        "journal",
+        "yellowkid"
+      ],
+      "proof": "comparison"
+    },
+    "duration": {
+      "text": "Les deux versions concurrentes coexistent plus d'un an; Luks dessine la sienne du 11 octobre 1896 au 5 décembre 1897.",
+      "sources": [
+        "osu"
+      ],
+      "entities": [
+        "world",
+        "journal",
+        "yellowkid"
+      ],
+      "proof": "timeline"
+    },
+    "impact": {
+      "text": "Le succès commercial du Yellow Kid montre aux éditeurs que les bandes dessinées peuvent servir à vendre leurs journaux.",
+      "sources": [
+        "loc_expo",
+        "loc_funnies"
+      ],
+      "entities": [
+        "yellowkid",
+        "world",
+        "journal"
+      ],
+      "proof": "diagram"
+    }
+  },
+  "assets": {
+    "march": {
+      "sha256": "0e4dbdf6dd51e5cfa190ed3f81169e182a68809e9cbec622676de84901c1e1de",
+      "source": "outcault_march",
+      "author": "Richard F. Outcault",
+      "entities": [
+        "yellowkid",
+        "world",
+        "outcault"
+      ],
+      "facts": [
+        "initial"
+      ],
+      "rights": "public_domain",
+      "state": "existing_verified_library",
+      "description": "Planche du 15 mars 1896, avant transfert; ne représente jamais George Luks."
+    },
+    "november": {
+      "sha256": "8ba60bcf3706ca90fc100417de30fc92aac70e6467e0c1fc66a5317f632afffe",
+      "source": "outcault_nov",
+      "author": "Richard F. Outcault",
+      "entities": [
+        "yellowkid",
+        "journal",
+        "outcault"
+      ],
+      "facts": [
+        "transfer"
+      ],
+      "rights": "public_domain",
+      "state": "existing_verified_library",
+      "description": "Planche publiée le 8 novembre 1896 dans le Journal; ne représente jamais George Luks."
+    },
+    "deposit": {
+      "source": "loc_notice",
+      "author": "Richard F. Outcault",
+      "entities": [
+        "yellowkid",
+        "outcault",
+        "copyright"
+      ],
+      "facts": [
+        "copyright"
+      ],
+      "rights": "no_known_restrictions",
+      "state": "candidate_download_and_hash_required",
+      "download": "https://cdn.loc.gov/service/pnp/ppmsc/00100/00180v.jpg",
+      "description": "Dessin original du dépôt de copyright de septembre 1896."
+    },
+    "luks": {
+      "source": "luks_oct",
+      "author": "George Luks",
+      "entities": [
+        "yellowkid",
+        "world",
+        "luks"
+      ],
+      "facts": [
+        "rival"
+      ],
+      "rights": "public_domain",
+      "state": "candidate_download_and_hash_required",
+      "description": "Training for the Football Championship Game in Hogan's Alley, 11 octobre 1896; ne pas confondre avec une planche d'Outcault."
+    }
+  },
+  "required": [
+    "initial",
+    "transfer",
+    "copyright",
+    "rival",
+    "duration",
+    "impact"
+  ],
+  "reserved": [
+    "rival"
+  ],
+  "reference_hooks": [
+    "En 1896, deux journaux se disputent un héros de BD. Mais le héros va se retrouver dans les deux.",
+    "Deux journaux rivaux, un seul héros de BD. Comment est-ce possible ?",
+    "Ce héros de BD a eu deux dessinateurs concurrents en même temps.",
+    "Le Yellow Kid change de journal. Son ancien journal refuse de le laisser partir.",
+    "En 1896, un personnage de BD devient l'enjeu d'une rivalité entre deux patrons de presse."
+  ],
+  "reference_script": [
+    {
+      "role": "hook",
+      "text": "En 1896, deux journaux se disputent un héros de BD. Mais le héros va se retrouver dans les deux.",
+      "facts": [
+        "initial",
+        "rival"
+      ],
+      "reward": "Pourquoi le même héros dans deux journaux ?"
+    },
+    {
+      "role": "context",
+      "text": "Au départ, le Yellow Kid est dessiné par Richard Outcault pour le journal de Pulitzer.",
+      "facts": [
+        "initial"
+      ],
+      "reward": "Un personnage et son journal d'origine"
+    },
+    {
+      "role": "action",
+      "text": "Son concurrent Hearst recrute Outcault. Le personnage débarque alors dans le New York Journal.",
+      "facts": [
+        "transfer"
+      ],
+      "reward": "Le dessinateur change de journal"
+    },
+    {
+      "role": "evidence",
+      "text": "Avant de partir, Outcault avait même déposé un dessin du personnage au bureau du copyright.",
+      "facts": [
+        "copyright"
+      ],
+      "reward": "Une trace matérielle de la tentative de protection"
+    },
+    {
+      "role": "reveal",
+      "text": "Mais Pulitzer ne renonce pas. Il engage George Luks pour dessiner sa propre version du Yellow Kid.",
+      "facts": [
+        "rival"
+      ],
+      "reward": "Un second dessinateur pour le même héros"
+    },
+    {
+      "role": "payoff",
+      "text": "Pendant plus d'un an, les deux versions coexistent. La bande dessinée est devenue un argument de vente pour les journaux.",
+      "facts": [
+        "duration",
+        "impact"
+      ],
+      "reward": "Conséquence historique, pas résumé de fiction"
+    }
+  ],
+  "visual_truth_rules": [
+    "Ne jamais utiliser les deux planches d'Outcault comme preuve de deux auteurs différents.",
+    "Le dépôt de copyright n'est pas la preuve que le personnage a obtenu une protection juridique exclusive.",
+    "Le schéma des deux journaux doit être identifié comme schéma, pas comme reproduction historique.",
+    "Ne pas ajouter de chiffres de ventes, de causalité juridique ou d'origine du terme yellow journalism sans sources spécifiques.",
+    "La planche Luks et le dépôt LOC restent des candidats tant que leurs octets et leurs droits n'ont pas été contrôlés."
+  ],
+  "publication_allowed": false
+}
