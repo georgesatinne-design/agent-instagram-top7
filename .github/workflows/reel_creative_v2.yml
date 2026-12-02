@@ -1,8 +1,8 @@
-name: Reels - V5 narration séquentielle et mémoire documentaire
+name: Reels - V6 réalisateur par compositions vérifiées
 on:
   push:
     branches: ['illyadera/reels-manuel-integral-20261201']
-    paths: ['.github/workflows/reel_creative_v2.yml']
+    paths: ['.github/workflows/reel_creative_v2.yml', 'reel_narrative_sequence.py', 'reel_visual_decisions.py', 'reel_film_v2.py', 'reel_voice_segments.py']
   workflow_dispatch:
 permissions:
   contents: read
@@ -33,9 +33,9 @@ jobs:
         continue-on-error: true
         with:
           name: illyadera-creative-v2
-          run-id: 46809592683
+          run-id: 46887504041
           github-token: ${{ github.token }}
-          path: /tmp/previous-v3
+          path: /tmp/previous-v5
       - name: Install local tools
         run: |
           sudo apt-get update -qq
@@ -57,7 +57,7 @@ jobs:
           python -m unittest discover -s tests -p test_reel_narrative_sequence.py -v
       - name: Real image perception and narrative direction
         run: |
-          if [ -d /tmp/previous-v3/plan/unit_01 ]; then cp -a /tmp/previous-v3/plan /tmp/creative-v2/plan; fi
+          if [ -d /tmp/previous-v5/plan/unit_01 ]; then cp -a /tmp/previous-v5/plan /tmp/creative-v2/plan; fi
           "$LLAMA_SERVER" -hf Qwen/Qwen3-VL-4B-Instruct-GGUF:Q4_K_M --host 127.0.0.1 --port 8087 -c 16384 -t 4 --parallel 1 > /tmp/creative-v2/model.log 2>&1 &
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true' EXIT
@@ -71,7 +71,7 @@ jobs:
         run: |
           python -m pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
           python -m pip install soundfile faster-whisper qwen-tts
-          python -m reel_film_v2 --plan /tmp/creative-v2/plan/director_plan.json --out /tmp/creative-v2/render --reuse /tmp/previous-v3/render
+          python -m reel_film_v2 --plan /tmp/creative-v2/plan/director_plan.json --out /tmp/creative-v2/render --reuse /tmp/previous-v5/render
       - name: Critique actual encoded images
         run: |
           "$LLAMA_SERVER" -hf Qwen/Qwen3-VL-4B-Instruct-GGUF:Q4_K_M --host 127.0.0.1 --port 8087 -c 16384 -t 4 --parallel 1 >> /tmp/creative-v2/model.log 2>&1 &
