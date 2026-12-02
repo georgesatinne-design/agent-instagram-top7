@@ -16,7 +16,7 @@ from reel_studio_spatial_v10 import SpatialDirector
 from reel_studio_v7 import make_voice
 from reel_voice_language import tokens
 
-ENGINE='studio-batch-v11'
+ENGINE='studio-batch-v12-opening'
 SAFE=(28,112,488,606)
 STOP={'le','la','les','un','une','des','de','du','et','en','il','elle','a','au','aux','ce','se','que','qui','dans','sur','par','pour','est','son','sa','ses','mais','ou','ne','pas'}
 def load_verified(h,root):
@@ -37,9 +37,24 @@ def sheet(h,images):
         d.text((x+10,y+8),a['id']+' — '+a['author'][:34],fill='black')
     return im
 
+OPENING_TERMS={'bd','manga','comics','bande','dessinee','dessinée','neuvieme','neuvième','art'}
+def validate_opening(v,h):
+    op=v['opening'];first=h['script']['beats'][0];words=set(tokens(first['text']))
+    need(len(op['variants'])==3 and 0<=op['selected']<3,'Trois ouvertures à comparer')
+    need(len({tuple(tokens(x['title'])) for x in op['variants']})==3,'Ouvertures identiques')
+    for x in op['variants']:
+        t=tokens(x['title']);nt={norm(w) for w in t}
+        need(3<=len(t)<=8,'Ouverture : 3 à 8 mots lisibles')
+        need(bool(nt & {'bd','manga','comics'}) or {'bande','dessinee'}<=nt or {'neuvieme','art'}<=nt,'Le contenu 9e art doit être reconnaissable immédiatement')
+        need(set(t)<=words|OPENING_TERMS,'Texte initial non justifié par le hook')
+        need(x['proof'] in first['archives'] and x['proof'] in first['evidence_ids'],'Ouverture sans preuve citée')
+        need(x['why'].strip(),'Intention initiale absente')
+    need(op['variants'][op['selected']]['proof']==v['root'],'Ouverture sans continuité de preuve')
 def visual_schema(ids):
-    return obj({'root':enum(ids),'beats':arr(obj({'proof':enum(ids),'mode':enum(('observe','compare','transfer','annotate','reveal','recap')),'label':STR,'anchor':STR,'visual_claim':STR,'relation':enum(('none','comparison','same_identity','documented_transfer')),'why':STR}),5,9)})
+    opening=obj({'variants':arr(obj({'title':STR,'proof':enum(ids),'why':STR}),3,3),'selected':{'type':'integer','minimum':0,'maximum':2}})
+    return obj({'opening':opening,'root':enum(ids),'beats':arr(obj({'proof':enum(ids),'mode':enum(('observe','compare','transfer','annotate','reveal','recap')),'label':STR,'anchor':STR,'visual_claim':STR,'relation':enum(('none','comparison','same_identity','documented_transfer')),'why':STR}),5,9)})
 def validate_visual(v,h):
+    validate_opening(v,h)
     beats=h['script']['beats'];ids={a['id'] for a in h['archives']}
     need(len(v['beats'])==len(beats) and v['root'] in beats[0]['archives'],'Ouverture sans preuve')
     need(v['root']==v['beats'][0]['proof'],'La preuve initiale doit être le point focal')
@@ -61,7 +76,7 @@ def validate_visual(v,h):
 
 def visual_plan(h,images,out,judge=ask):
     ids=sorted(images)
-    p='Conçois une partition pour un microdocumentaire sur le 9e art. Les archives portent les identifiants visibles sur la planche contact. Aucun fait nouveau, aucune déformation, aucune image de substitution. Distingue une preuve exacte d’une illustration de contexte. Le document racine reste visible comme fil conducteur, sans être présenté comme la preuve d’une autre affirmation. Chaque transformation doit expliquer une découverte. Les labels sont des mots réellement prononcés; pas de titre par phrase. Les relations ne sont permises que si les deux preuves sont pertinentes. Ne pas inventer de lien causal.\n'+phase([124,126,127,138,139,140,141,143])+'\nDossier : '+compact({'script':h['script'],'archives':[{k:a[k] for k in ('id','description','relevance','author','url')} for a in h['archives']],'sources':h['source_records']})
+    p='Conçois une partition pour un microdocumentaire sur le 9e art. OUVERTURE PRIORITAIRE : propose trois titres initiaux distincts de 3 à 8 mots, contenant BD, manga, comics ou bande dessinée et des mots du hook, chacun associé à une archive citée dans le hook. Dès la première image le spectateur doit identifier le genre documentaire 9e art, avant même la curiosité. Choisis celui dont le sujet et l'enjeu se comprennent sans le son; aucun générique, noir, logo, fondu d'attente, titre isolé. Le visuel, le texte et la voix sont complémentaires. La preuve reste dans la scène et se raccorde au récit. Les archives portent les identifiants visibles sur la planche contact. Aucun fait nouveau, aucune déformation, aucune image de substitution. Distingue une preuve exacte d’une illustration de contexte. Le document racine reste visible comme fil conducteur, sans être présenté comme la preuve d’une autre affirmation. Chaque transformation doit expliquer une découverte. Les labels sont des mots réellement prononcés; pas de titre par phrase. Les relations ne sont permises que si les deux preuves sont pertinentes. Ne pas inventer de lien causal.\n'+phase([124,126,127,138,139,140,141,143])+'\nDossier : '+compact({'script':h['script'],'archives':[{k:a[k] for k in ('id','description','relevance','author','url')} for a in h['archives']],'sources':h['source_records']})
     return stage(out,'visual_director',p,visual_schema(ids),lambda v:validate_visual(v,h),images=[sheet(h,images)],judge=judge,limit=1800)
 
 def dossier(h,v):
@@ -93,7 +108,10 @@ def compile_events(h,v,timed,heard):
         events.append(e)
     first=h['script']['beats'][0]['evidence_ids']
     need(root in first,'Preuve initiale non citée')
+    opening=v['opening']['variants'][v['opening']['selected']]
     event(0,'proof_root',{'kind':'archive','asset':root,'box':root_full,'alpha':1.,'z':2},'Fil documentaire visible dès la première image',[root],initial=True)
+    label=('opening_label',opening['title'])
+    event(0,label[0],{'kind':'label','text':label[1],'box':[34,508,450,86],'size':36,'color':'gold','alpha':1.,'z':5},opening['why'],first,initial=True)
     for i,(b,x,t) in enumerate(zip(h['script']['beats'],v['beats'],timed)):
         anchor=align_anchor(x['anchor'],t,heard);claims=b['evidence_ids']
         # The root remains a contextual document, not a second attribution.
@@ -110,6 +128,7 @@ def compile_events(h,v,timed,heard):
             event(i,relations,{'kind':'link','from':'proof_root','to':'proof_'+x['proof'],'color':'gold','alpha':1.,'z':4},x['visual_claim'],[root,x['proof']],anchor=anchor,duration=.5)
         active=x['proof'] if pair else None
         # Identical labels persist; the image does not restart when a sentence ends.
+        if i==0:continue # L’identification initiale reste lisible jusqu’au raccord narratif suivant.
         if label and label[1]!=x['label']:
             event(i,label[0],{'alpha':0.},'Retirer une annotation terminée',[],anchor=anchor,duration=.18);label=None
         if label is None:
@@ -135,10 +154,19 @@ def render(h,v,root,out):
     images=load_verified(h,root);d=dossier(h,v)
     voice,timed,duration,audit=make_voice(d,out)
     a=read(voice.parent/'voice_audit.json');need(a['voice_sha256']==sha(voice),'Piste non authentifiée')
+    need(a['heard'] and a['heard'][0]['start']<=.35,'Ouverture vocale tardive')
     score=compile_events(h,v,timed,a['heard']);atomic(out/'continuity_score.json',score)
     director=SpatialDirector(images,score,{'beats':timed},a['heard'],d)
     continuity=director.audit();spatial=director.spatial_audit()
     need(continuity['persistent_proof_fraction']==1 and continuity['full_scene_resets']==0 and spatial['out_of_safe_area']==0,'Non-régression spatiale échouée')
+    # Inspect the exact first 30 frames, then sample the rest of the hook.
+    chosen=v['opening']['variants'][v['opening']['selected']]
+    for frame in range(30):
+        t=frame/30;state=director.state(t)
+        need(state['proof_root']['alpha']>=.99 and state['opening_label']['alpha']>=.99,'Identification initiale interrompue')
+        need(state['opening_label']['text']==chosen['title'],'Titre initial altéré')
+        if frame in (0,7,15,29):director.frame(t).save(out/f'opening_frame_{frame:02d}.jpg',quality=95)
+    atomic(out/'opening_audit.json',{'title':chosen['title'],'proof':chosen['proof'],'first_30_frames_present':True,'voice_start':a['heard'][0]['start'],'recognition_by_viewers':'UNTESTED','artistic_validated':False,'publication_allowed':False})
     atomic(out/'preflight.json',{'continuity':continuity,'spatial':spatial,'voice':audit})
     for i,b in enumerate(timed):
         for j,q in enumerate((0,.25,.5,.75,.98)):director.frame(b['start']+q*(b['end']-b['start'])).save(out/f'scene_{i+1}_{j}.jpg',quality=90)
