@@ -1,0 +1,2 @@
+# Contrôle avant calcul — 2 décembre 2026
+Le run 46973867060 s'est arrêté sur une accolade excédentaire dans l'inventaire. Corrigée. La production de laboratoire compile tous les modules et exécute les tests Reels avant téléchargement/chargement du modèle. La concurrence du seul workflow studio annule une exécution obsolète lorsqu'une version plus récente arrive, afin de ne pas bloquer la file; un calcul interrompu peut perdre ses sorties non encore archivées. Aucun autre workflow de production n'est modifié. Les tests ne certifient pas la qualité artistique.

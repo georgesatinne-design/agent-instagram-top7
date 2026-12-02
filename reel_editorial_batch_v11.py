@@ -61,7 +61,7 @@ def inventory(root=ROOT):
                 if a.get('fact_id')!=fid or a.get('illustration_IA') is not False or not source_url(u) or h not in index or not a.get('pertinence'):continue
                 if not a.get('licence','').lower().startswith(('domaine public','public domain','cc0')) or h in seen:continue
                 seen.add(h)
-                verified.append({'id':'A'+str(len(verified)+1),'sha256':h,'path':index[h],'url':u,'description':a.get('description',''),'relevance':a['pertinence'],'author':a.get('auteur',''),'licence':a['licence'],'role':a.get('role','')}})
+                verified.append({'id':'A'+str(len(verified)+1),'sha256':h,'path':index[h],'url':u,'description':a.get('description',''),'relevance':a['pertinence'],'author':a.get('auteur',''),'licence':a['licence'],'role':a.get('role','')})
         if not verified:reasons.append('archive authentifiée et libre absente')
         rows.append({'id':fid,'theme':f['theme'],'topic':f.get('topic',fid.split('-')[0]),'seed':{k:f.get(k,'') for k in ('fait','contexte','detail','preuve_courte','url_source')},'records':notes,'archives':verified,'status':'QUALIFY' if not reasons else 'RESEARCH','reasons':reasons})
     return rows
@@ -79,7 +79,7 @@ def audience_context(row):
 def context(row):
     # The existing summary is not a full historical source. Restrict generation
     # to the approved wording and explicitly flag external verification gaps.
-    return {'id':row['id'],'seed':row['seed'],'records':row['records'],'archives':[{k:a[k] for k in ('id','url','description','relevance','author','licence')} for a in row['archives']]}
+    return {'id':row['id'],'seed':row['seed'],'records':row['records'],'archives':[{k:a.get(k,'') for k in ('id','url','description','relevance','author','licence','role')} for a in row['archives']]}
 def angle_schema(ids):
     return obj({'angles':arr(obj({'mechanism':enum(MECHANISMS),'hook':STR,'question':STR,'discovery':STR,'cultural_value':STR,'share_recipient':STR,'share_reason':STR,'evidence_ids':arr(enum(ids),1,len(ids)),'visual_proof':STR,'risks':STR}),5,5),'selected':{'type':'integer','minimum':0,'maximum':4}})
 def angle_validate(v,ids):

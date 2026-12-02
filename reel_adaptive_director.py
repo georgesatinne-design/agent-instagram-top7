@@ -107,7 +107,7 @@ def planner(h,images,root,out,judge=None,previous=None,feedback=None):
     policy=read(root/'reel_reference/manual_v1.json')
     owner=read(root/'reel_reference/creative_feedback.json')
     common='Microdocumentaire français du 9e art. Tu diriges des objets et archives, pas des diapositives. '+compact(style)+'\nRègles : '+compact(policy['project'])+'\nRetours : '+compact(owner.get('constraints',[]))+'\n'+phase([24,26,27,38,39,40,41,43,44,45,47,48,49,50,52,53,54,55,124,126,127,138,139,140,141,142,143,144,145])
-    evidence=[{k:a[k] for k in ('id','description','relevance','author','url')} for a in h['archives']]
+    evidence=[{k:a.get(k,'') for k in ('id','description','relevance','author','url','role')} for a in h['archives']]
     guidance=common
     common+='\nDossier : '+compact({'script':h['script'],'archives':evidence,'sources':h['source_records']})
     def pictures(ids):
