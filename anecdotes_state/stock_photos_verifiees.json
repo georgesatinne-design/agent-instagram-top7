@@ -1,15 +1,15 @@
 {
   "asterix-idefix-lecteurs": {
     "statut": "INDISPONIBLE",
-    "date_controle": "2026-11-28T05:39:21.606370+00:00",
-    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour asterix-idefix-lecteurs (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour asterix-idefix-lecteurs: 1/3 photographies distinctes ; commons p3: PhotosIndisponibles Licence sans attribution publique non prouvée : public domain | commons p3: PhotosIndisponibles Licence sans attribution publiqu",
-    "echecs": 1
+    "date_controle": "2026-12-02T21:59:19.436307+00:00",
+    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour asterix-idefix-lecteurs (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour asterix-idefix-lecteurs: 1/3 photographies distinctes ; commons p3: PhotosIndisponibles Statut de réutilisation non établi : public domain | commons p3: PhotosIndisponibles Statut de réutilisation non établi : public",
+    "echecs": 2
   },
   "peanuts-spike-snoopy": {
-    "statut": "INDISPONIBLE",
-    "date_controle": "2026-11-28T05:39:21.606370+00:00",
-    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour peanuts-spike-snoopy (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour peanuts-spike-snoopy: 1/3 photographies distinctes ; openverse p1: PhotosIndisponibles Origine image hors liste autorisée | loc p1: HTTPError | p1: image pertinente introuvable | p3: image pertinente introuvable | commo",
-    "echecs": 1
+    "statut": "A_REPORTER",
+    "date_controle": "2026-12-02T21:59:19.436307+00:00",
+    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour peanuts-spike-snoopy (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour peanuts-spike-snoopy: 1/3 photographies distinctes ; openverse p1: PhotosIndisponibles Origine image hors liste autorisée | p1: image pertinente introuvable | loc p3: ReadTimeout | p3: image pertinente introuvable | com",
+    "echecs": 0
   },
   "astro-figurant-vedette": {
     "statut": "INDISPONIBLE",
@@ -186,159 +186,10 @@
       }
     ]
   },
-  "fenouillard-feuilleton": {
-    "statut": "PRET",
-    "date_controle": "2026-11-29T14:04:42.712605+00:00",
-    "photos": 3,
-    "pages_illustrees": [
-      1,
-      3,
-      4
-    ],
-    "empreinte_fait": "d6cfdf85a18df97d7e",
-    "medias": [
-      {
-        "fichier": "photos_authentiques/actifs_v5/f37c33e96f430ff4690cd1.jpg",
-        "preuve": {
-          "titre_commons": "Famille Cornouillet, future famille Fenouillard.JPEG",
-          "url_commons": "https://commons.wikimedia.org/wiki/File:Famille_Cornouillet,_future_famille_Fenouillard.JPEG",
-          "image_url": "https://upload.wikimedia.org/wikipedia/commons/d/d3/Famille_Cornouillet%2C_future_famille_Fenouillard.JPEG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-          "licence": "Domaine public : Georges Colomb dit Christophe (1856–1945), œuvres publiées en 1889–1895",
-          "auteur": "Georges Colomb",
-          "description": "Première apparition de la famille Cornouillet (qui va devenir 7 mois plus tard la famille Fenouillard) dans Le Journal de la jeunesse n° 841, du 12 janvier 1889. Auteur et dessinateur : Christophe.",
-          "sha256": "c9cc12a3197e3071be888eb6f6da99ba775786ea19f0401f42ba4556798b3519",
-          "date_collecte": "2026-11-28T02:14:33.435293+00:00",
-          "illustration_IA": false,
-          "page": 1,
-          "role": "JANVIER 1889",
-          "pertinence": "Première apparition dans le Journal de la jeunesse sous le nom Cornouillet.",
-          "epoque": "historique",
-          "famille_source": "Famille Cornouillet, future famille Fenouillard.JPEG",
-          "fact_id": "fenouillard-feuilleton",
-          "intention_editoriale": "Archives authentiques directement liées au récit : fenouillard-feuilleton"
-        }
-      },
-      {
-        "fichier": "photos_authentiques/actifs_v5/6f9f7b44a740eabcf94490.jpg",
-        "preuve": {
-          "titre_commons": "Christophe - La Famille Fenouillard, 1895 (page 1 crop).jpg",
-          "url_commons": "https://commons.wikimedia.org/wiki/File:Christophe_-_La_Famille_Fenouillard,_1895_(page_1_crop).jpg",
-          "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Christophe_-_La_Famille_Fenouillard%2C_1895_%28page_1_crop%29.jpg/1920px-Christophe_-_La_Famille_Fenouillard%2C_1895_%28page_1_crop%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-          "licence": "Domaine public : Georges Colomb dit Christophe (1856–1945), œuvres publiées en 1889–1895",
-          "auteur": "",
-          "description": "La Famille Fenouillard, (5e éd.)",
-          "sha256": "647c7eec05b17aecdd4510bcf2d1ebc36d49d028c7dbb93909e894314deb7925",
-          "date_collecte": "2026-11-26T17:21:42.310973+00:00",
-          "illustration_IA": false,
-          "page": 3,
-          "role": "L’ALBUM, 1895",
-          "pertinence": "Page numérisée de l'album de Christophe.",
-          "epoque": "historique",
-          "famille_source": "Christophe - La Famille Fenouillard, 1895 (page 1 crop).jpg",
-          "fact_id": "fenouillard-feuilleton",
-          "intention_editoriale": "Archives authentiques directement liées au récit : fenouillard-feuilleton"
-        }
-      },
-      {
-        "fichier": "photos_authentiques/actifs_v5/8b1af3bc150fd6bf543881.jpg",
-        "preuve": {
-          "titre_commons": "Colomb - La Famille Fenouillard, 1895.jpg",
-          "url_commons": "https://commons.wikimedia.org/wiki/File:Colomb_-_La_Famille_Fenouillard,_1895.jpg",
-          "image_url": "https://upload.wikimedia.org/wikipedia/commons/e/e1/Colomb_-_La_Famille_Fenouillard%2C_1895.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-          "licence": "Domaine public : Georges Colomb dit Christophe (1856–1945), œuvres publiées en 1889–1895",
-          "auteur": "Georges Colomb",
-          "description": "Illustration pour La Famille Fenouillard, de Georges Colomb (Christophe)",
-          "sha256": "0dade2ea51523aeee5e39d0673a7331f3c8a8063e6c219fcaf0bb4e4a6d8b474",
-          "date_collecte": "2026-11-28T02:14:33.833708+00:00",
-          "illustration_IA": false,
-          "page": 4,
-          "role": "L’ALBUM DE CHRISTOPHE",
-          "pertinence": "Autre illustration de l'album.",
-          "epoque": "historique",
-          "famille_source": "Colomb - La Famille Fenouillard, 1895.jpg",
-          "fact_id": "fenouillard-feuilleton",
-          "intention_editoriale": "Archives authentiques directement liées au récit : fenouillard-feuilleton"
-        }
-      }
-    ]
-  },
   "peanuts-sept-journaux": {
     "statut": "INDISPONIBLE",
     "date_controle": "2026-11-29T13:15:03.899797+00:00",
     "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour peanuts-sept-journaux (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour peanuts-sept-journaux: 1/3 photographies distinctes ; openverse p1: PhotosIndisponibles Origine image hors liste autorisée | p1: image pertinente introuvable | p3: image pertinente introuvable",
     "echecs": 1
-  },
-  "hogarth-heritage-huit-images": {
-    "statut": "PRET",
-    "date_controle": "2026-11-29T14:04:42.712605+00:00",
-    "photos": 3,
-    "pages_illustrees": [
-      1,
-      3,
-      4
-    ],
-    "empreinte_fait": "4ab64be968779bd2e9",
-    "medias": [
-      {
-        "fichier": "photos_authentiques/archives_institutionnelles/89bc13a508cce7cc0a53ca45.jpg",
-        "preuve": {
-          "titre_commons": "A Rake's Progress, Plate 1",
-          "url_commons": "https://www.metmuseum.org/art/collection/search/401576",
-          "image_url": "https://images.metmuseum.org/CRDImages/dp/web-large/DP827003.jpg",
-          "licence": "Domaine public — Met Open Access (CC0)",
-          "auteur": "William Hogarth (1697–1764)",
-          "description": "A Rake's Progress, Plate 1",
-          "sha256": "33a325014e7022d7f04acb20f2ac5ef69f84826727af62c4b7977b77d6e51766",
-          "illustration_IA": false,
-          "page": 1,
-          "role": "A Rake's Progress, Plate 1",
-          "pertinence": "Archive de l’œuvre précisément citée dans le récit : A Rake's Progress, Plate 1",
-          "epoque": "historique",
-          "famille_source": "https://www.metmuseum.org/art/collection/search/401576",
-          "fact_id": "hogarth-heritage-huit-images",
-          "intention_editoriale": "Un héritage, huit images… et une fortune qui disparaît ?"
-        }
-      },
-      {
-        "fichier": "photos_authentiques/archives_institutionnelles/436c25f51e64350014e2b72a.jpg",
-        "preuve": {
-          "titre_commons": "A Rake's Progress, Plate 2",
-          "url_commons": "https://www.metmuseum.org/art/collection/search/401573",
-          "image_url": "https://images.metmuseum.org/CRDImages/dp/web-large/DP826999.jpg",
-          "licence": "Domaine public — Met Open Access (CC0)",
-          "auteur": "William Hogarth (1697–1764)",
-          "description": "A Rake's Progress, Plate 2",
-          "sha256": "e4e90b321864ff9ae7439c400d4ca4b5a43b051cd1a8384c5fb3cbda9a9b7087",
-          "illustration_IA": false,
-          "page": 3,
-          "role": "A Rake's Progress, Plate 2",
-          "pertinence": "Archive de l’œuvre précisément citée dans le récit : A Rake's Progress, Plate 2",
-          "epoque": "historique",
-          "famille_source": "https://www.metmuseum.org/art/collection/search/401573",
-          "fact_id": "hogarth-heritage-huit-images",
-          "intention_editoriale": "Un héritage, huit images… et une fortune qui disparaît ?"
-        }
-      },
-      {
-        "fichier": "photos_authentiques/archives_institutionnelles/d57bcff907ae84a6c3db589a.jpg",
-        "preuve": {
-          "titre_commons": "A Rake's Progress, Plate 8",
-          "url_commons": "https://www.metmuseum.org/art/collection/search/399561",
-          "image_url": "https://images.metmuseum.org/CRDImages/dp/web-large/DP825211.jpg",
-          "licence": "Domaine public — Met Open Access (CC0)",
-          "auteur": "William Hogarth (1697–1764)",
-          "description": "A Rake's Progress, Plate 8",
-          "sha256": "c9fe69434b771bd8985563dd0238376d55059e2b068136929336de6175f0c996",
-          "illustration_IA": false,
-          "page": 4,
-          "role": "A Rake's Progress, Plate 8",
-          "pertinence": "Archive de l’œuvre précisément citée dans le récit : A Rake's Progress, Plate 8",
-          "epoque": "historique",
-          "famille_source": "https://www.metmuseum.org/art/collection/search/399561",
-          "fact_id": "hogarth-heritage-huit-images",
-          "intention_editoriale": "Un héritage, huit images… et une fortune qui disparaît ?"
-        }
-      }
-    ]
   }
 }
