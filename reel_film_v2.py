@@ -17,11 +17,13 @@ from reel_preview_export import COLOR_FILTER,export_contract
 from reel_quality import inspect
 from reel_film_grammar import label,smooth
 from reel_manual_audio import mix,measure
+from reel_information_graphics import resolve_graphic,emphasis,second_proof
 PAPER='#eee6d4';DARK='#211c19'
 def annotated_beats(plan):
     result=[]
     for b in plan['beats']:
         events=[{'word':s['anchor'],'kind':f'clip_{i}'} for i,s in enumerate(b['shots']) if i]
+        events.extend({'word':s['graphic']['anchor'],'kind':f'graphic_{i}'} for i,s in enumerate(b['shots']) if s.get('graphic'))
         result.append({**b,'visual_events':events})
     return result
 def timeline(brief,shots):
@@ -31,6 +33,7 @@ def timeline(brief,shots):
         need(all(z-a>=.15 for a,z in zip(times,times[1:])),'Clip trop court ou ancres désordonnées')
         for i,s in enumerate(b['shots']):
             c={**s,'start':times[i],'end':times[i+1],'beat':b['role'],'asset':brief['regions'][s['region']]['asset']}
+            c['graphic']=resolve_graphic(s,b['events'],i,times[i],times[i+1])
             clips.append(c)
             if s.get('sound','none')!='none':audio.append({'sound':s['sound'],'action_at':times[i]})
     for a,b in zip(clips,clips[1:]):need(abs(a['end']-b['start'])<.002,'Montage discontinu')
@@ -52,15 +55,18 @@ def draw(brief,images,clip,caption,t):
         w=box[2]-box[0];h=box[3]-box[1]
         box=[max(0,box[0]-w*q),max(0,box[1]-h*q),min(1,box[2]+w*q),min(1,box[3]+h*q)]
     art=region(original,box)
+    graphic=clip.get('graphic')
     if mode=='rotate':
         angle=180*u
         art=art.rotate(angle,Image.Resampling.BICUBIC,expand=True,fillcolor=PAPER)
     if mode=='compare':
         other=brief['regions'][clip['other_region']]
-        fit(im,region(images[other['asset']],other['box']),(15,270,1000,380))
-        fit(im,art,(15,670,1000,420))
+        emphasized=graphic and graphic['kind']=='emphasis'
+        fit(im,region(images[other['asset']],other['box']),(15,405 if emphasized else 270,1000,245 if emphasized else 380))
+        second_proof(im,art,fit,(15,670,1000,420),graphic if graphic and graphic['kind']=='second_proof' else None,t)
     else:
-        fit(im,art,(12,260,1030,850))
+        fit(im,art,(12,405 if graphic and graphic['kind']=='emphasis' else 260,1030,705 if graphic and graphic['kind']=='emphasis' else 850))
+    emphasis(im,graphic,t)
     if caption:label(im,caption,1140,58,color='white',caption=True,width=760)
     return im
 def voice(brief,plan,out):

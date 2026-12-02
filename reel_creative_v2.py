@@ -10,6 +10,7 @@ from reel_manual import need
 from reel_semantic_render import assets_for
 from reel_voice_language import tokens
 from reel_recovery import atomic
+from reel_information_graphics import validate_graphic
 ROOT=Path(__file__).resolve().parent
 MODEL='Qwen/Qwen3-VL-4B-Instruct-GGUF:Q4_K_M'
 URL='http://127.0.0.1:8087/v1/chat/completions'
@@ -93,7 +94,13 @@ def validate_plan(b,plan):
         shots=beat.get('shots',[])
         need(1<=len(shots)<=3 and shots[0]['anchor']=='start','Découpage invalide')
         anchors=set()
-        for shot in shots:
+        positions=[0]
+        for shot in shots[1:]:
+            key=tokens(shot['anchor']);need(len(key)==1 and words.count(key[0])==1,'Ancre de voix ambiguë')
+            positions.append(words.index(key[0]))
+        need(all(a<z for a,z in zip(positions,positions[1:])),'Ordre des plans incohérent')
+        positions.append(len(words))
+        for index,shot in enumerate(shots):
             r=shot['region'];move=shot['move'];anchor=shot['anchor']
             need(r in allowed and move in MOVES and shot.get('why') and shot.get('sound','none') in SOUNDS,'Image ou intention non documentée')
             if anchor!='start':
@@ -102,6 +109,7 @@ def validate_plan(b,plan):
             if move in ('pan','compare'):
                 other=shot.get('other_region');need(other in allowed and other!=r and regions[other]['asset']==regions[r]['asset'],'Relation visuelle non documentée')
             if move=='rotate':need(regions[r].get('rotatable') is True,'Rotation non justifiée')
+            validate_graphic(shot,words,positions[index],positions[index+1])
         proofs.append(sorted({s for cid in ids for s in claims[cid]['sources']}))
         beat['proof']=proofs[-1]
     need(32<=total<=145,'Durée orale inadaptée')
@@ -118,11 +126,13 @@ region (id fourni), move hold/push/pull/pan/rotate/compare, why, sound none/page
 pan/compare exigent other_region de la même archive, également justifiée par les faits.
 La rotation n'est permise que si la région est rotatable. Les cadrages ne doivent pas inventer d'action.
 Chaque mot du récit doit être soutenu par les assertions indiquées; une image contextuelle n'est pas une preuve.
+Option graphic dans un plan : kind emphasis (text: 1–5 mots exactement prononcés, 42 caractères maximum) ou second_proof (uniquement compare), anchor: mot unique du même plan, why: intention. Ce graphisme apparaît sur le mot mesuré, dans un espace distinct de l'archive. Préfère une évolution informative au changement gratuit de plan. Pas d'effet obligatoire.
 """
 def plan_subject(b,images,out,judge=ask,benchmark=None):
     sheet=contact_sheet(b,images);sheet.save(out/'archives_annotees.jpg',quality=93)
     context=json.dumps(factual_context(b),ensure_ascii=False)
-    prompt="Manuel (160 exigences synthétisées, pas des preuves d'application):\n"+manual()+"\nDossier:"+context
+    calibration=json.loads((ROOT/'reel_reference/style_calibration.json').read_text(encoding='utf8'))
+    prompt="Manuel (160 exigences synthétisées, pas des preuves d'application):\n"+manual()+"\nDossier:"+context+"\nRéférences du propriétaire, observations limitées, méthodes à adapter et non copier:\n"+json.dumps(calibration,ensure_ascii=False)
     if benchmark:prompt+="\nObservations de références (hypothèses seulement): "+json.dumps(benchmark,ensure_ascii=False)
     observations=judge("Décris les régions réellement visibles de cette planche-contact, repère les détails et les risques de confusion. Distingue vu, interprété et incertain. Aucun récit inventé. JSON observations, incertitudes.\n"+context,[sheet],max_tokens=1300)
     atomic(out/'vision.json',observations)
@@ -133,7 +143,7 @@ def plan_subject(b,images,out,judge=ask,benchmark=None):
                 "\nPropose un récit complet. "+("Répare ces défauts sans sacrifier la vérité: "+json.dumps(history[-1],ensure_ascii=False) if history else "Fais vivre une découverte, pas une fiche d'histoire."),[sheet])
             atomic(out/f'draft_{i+1}.json',draft)
             draft=validate_plan(b,draft)
-            review=judge("Tu es un critique exigeant, pas l'auteur. Vérifie chaque affirmation contre le dossier et les images, le sujet, les accroches, la promesse, les micro-récompenses, la révélation, la friction cognitive et les décisions de plans. Identifie les raisons concrètes de rejeter. JSON decision (PROCEED ou REVISE), defects (liste), strengths (liste), revision (texte). Ne valide jamais artistiquement.\n"+context+"\n"+json.dumps(draft,ensure_ascii=False),[sheet],max_tokens=1200,temperature=.15)
+            review=judge("Tu es un critique exigeant, pas l'auteur. Vérifie chaque affirmation contre le dossier et les images, le sujet, les accroches, la promesse, les micro-récompenses, la révélation, la friction cognitive et les décisions de plans. Vérifie que le graphisme fait progresser une information et non seulement décorer. Une scène stable évolutive est acceptable; aucun quota de coupes. Identifie les raisons concrètes de rejeter. JSON decision (PROCEED ou REVISE), defects (liste), strengths (liste), revision (texte). Ne valide jamais artistiquement.\n"+context+"\n"+json.dumps(draft,ensure_ascii=False),[sheet],max_tokens=1200,temperature=.15)
             atomic(out/f'critique_{i+1}.json',review)
             need(review.get('decision') in ('PROCEED','REVISE') and isinstance(review.get('defects'),list),'Critique invalide')
             if review['decision']=='PROCEED' and not review['defects']:

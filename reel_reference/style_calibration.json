@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "source": "Quatre captures vidéo privées fournies par le propriétaire le 2 décembre 2026. Aucune image ni vidéo originale republiée.",
+  "scope": "Échantillons visuels toutes les 2 s sur l'ensemble, et toutes les 0,5 s sur les 8 premières secondes. Temps de la capture, pas du Reel source. Interface, démarrage et boucle inclus; aucune statistique, aucune écoute exploitable.",
+  "references": [
+    {
+      "id": "R01",
+      "file": "IMG_5697.mov",
+      "duration_s": 48.878345,
+      "observations": [
+        {
+          "time": "0–4 s",
+          "seen": "Question concrète, bouteille et thermomètre dont la valeur descend; verre apparaît."
+        },
+        {
+          "time": "4–8 s",
+          "seen": "La bouteille reste en place; une hypothèse est barrée, puis apparaît un symbole du froid."
+        },
+        {
+          "time": "8–28 s",
+          "seen": "Verre, valeurs et petits éléments évoluent sur un fond stable; comparaison blanc/rouge."
+        },
+        {
+          "time": "30–46 s",
+          "seen": "Démonstration d'interface puis fiche récapitulative; retour à l'ouverture."
+        }
+      ],
+      "transfer": "Un état initial se transforme sur une information; une hypothèse visuelle est corrigée au lieu de changer toute la carte."
+    },
+    {
+      "id": "R02",
+      "file": "IMG_5698.mov",
+      "duration_s": 43.008345,
+      "observations": [
+        {
+          "time": "1–4 s",
+          "seen": "Deux bouteilles, relation d'identité puis représentation d'ADN."
+        },
+        {
+          "time": "4–8 s",
+          "seen": "Année, tracé progressif entre deux lieux, composition persistante."
+        },
+        {
+          "time": "12–24 s",
+          "seen": "Comparaison climatique par images et mots courts; exemples supplémentaires apparaissent successivement."
+        },
+        {
+          "time": "28–42 s",
+          "seen": "Démonstration puis synthèse, retour vers la première question."
+        }
+      ],
+      "transfer": "Faire comprendre une relation par des éléments qui apparaissent dans le même espace, plutôt qu'une succession de fiches."
+    },
+    {
+      "id": "R03",
+      "file": "IMG_5699.mov",
+      "duration_s": 74.178333,
+      "observations": [
+        {
+          "time": "1–4 s",
+          "seen": "Paradoxe explicite, deux grappes puis apparition de leur relation et d'une troisième grappe."
+        },
+        {
+          "time": "4–12 s",
+          "seen": "Le schéma demeure, des noms et une date complètent progressivement la réponse."
+        },
+        {
+          "time": "14–32 s",
+          "seen": "Carte stylisée, démonstration cartographique, photographie de raisin."
+        },
+        {
+          "time": "34–70 s",
+          "seen": "Verre et caractéristiques apparaissant par étapes, photographie et exemples, synthèse."
+        }
+      ],
+      "transfer": "Commencer par une contradiction accessible, dévoiler les liens et les noms au rythme du récit; alterner schéma et preuve authentique."
+    },
+    {
+      "id": "R04",
+      "file": "IMG_5700.mov",
+      "duration_s": 55.05,
+      "observations": [
+        {
+          "time": "0–8 s",
+          "seen": "Prix sur des bouteilles, question de légalité, correction de l'hypothèse."
+        },
+        {
+          "time": "8–26 s",
+          "seen": "Photographie, définition, nombre qui évolue, distinction typographique."
+        },
+        {
+          "time": "28–44 s",
+          "seen": "Autre photographie, parcelle matérialisée par des éléments graphiques et carte."
+        },
+        {
+          "time": "46–54 s",
+          "seen": "Récapitulatif puis retour à l'ouverture."
+        }
+      ],
+      "transfer": "Une question surprenante, des distinctions visuelles progressives et une synthèse qui tient la promesse."
+    }
+  ],
+  "principles": [
+    "L'animation doit transformer l'information visible, pas obligatoirement déplacer la caméra.",
+    "Une scène stable peut rester vivante grâce aux apparitions, relations, surlignages et changements d'état motivés.",
+    "Les éléments nouveaux arrivent progressivement, avec un point focal et une hiérarchie constante.",
+    "Alterner une archive réelle, une explication graphique clairement distinguée de la preuve et une comparaison.",
+    "Conserver le texte court et utile; sous-titres séparés des titres, accentuer seulement des mots réellement prononcés.",
+    "Ne pas copier palette, typographie, logos, textes, graphiques ni identité des références. Adapter à Illyadera.",
+    "Ne pas imposer plein écran, mouvement permanent, fréquence de coupes, ni déduire la rétention."
+  ],
+  "limitations": [
+    "Captures d'écran filmées, perspective et interface présentes.",
+    "Piste audio quasi inaudible, aucun jugement de voix ou synchronisation son/image.",
+    "Échantillonnage non exhaustif des transitions; pas de comptage exact des coupes.",
+    "4 références du propriétaire, distinctes des 6 animations ouvertes; ne pas les additionner comme 10 Reels validés du benchmark de 50."
+  ]
+}
