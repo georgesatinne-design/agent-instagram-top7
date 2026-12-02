@@ -71,6 +71,12 @@ def select(rows,limit,previous=()):
         if not progress:topics.clear()
     return out
 
+def audience_context(row):
+    # Editorial hypothesis, not measured public awareness.
+    familiar={'asterix','tintin','spirou','lucky','superman','spiderman','wonderwoman','peanuts','astro','blackjack'}
+    key=row['id'].split('-')[0]
+    return 'repère populaire probable : exploiter une surprise sur un univers familier sans supposer la connaissance du fait' if key in familiar else 'notoriété incertaine : introduire la découverte concrète et son enjeu universel avant le nom ou la date'
+
 def context(row):
     # The existing summary is not a full historical source. Restrict generation
     # to the approved wording and explicitly flag external verification gaps.
@@ -110,8 +116,8 @@ def process(row,out,judge=ask):
     out.mkdir(parents=True,exist_ok=True)
     evidence=context(row);ids={x['id'] for x in row['records']+row['archives']};archive_ids={x['id'] for x in row['archives']}
     code=sha(Path(__file__));base='Version '+VERSION+' code '+code+'; preuves '+compact(evidence)
-    base+='\nLes résumés existants ne sont pas un texte à lire. Faits extradiégétiques, histoire de création ou technique démontrable uniquement. N’invente jamais une citation, une intention, un chiffre, un lien causal ni une preuve. Les notices résumées ne prouvent pas les détails absents.'
-    angles=stage(out,'angles',base+'\n'+phase([5,124,132,133])+'\nPropose 5 angles distincts. Choisis la vraie découverte culturelle, pas un résumé d’intrigue, pas une simple date. Si le sujet est banal, indique le dans risks.',angle_schema(sorted(ids)),lambda x:angle_validate(x,ids),judge=judge,limit=1700)
+    base+='\nPublic novice : '+audience_context(row)+'\nLes résumés existants ne sont pas un texte à lire. Faits extradiégétiques, histoire de création ou technique démontrable uniquement. N’invente jamais une citation, une intention, un chiffre, un lien causal ni une preuve. Les notices résumées ne prouvent pas les détails absents.'
+    angles=stage(out,'angles',base+'\n'+phase([5,124,132,133])+'\nPropose 5 angles distincts. Chaque champ explicatif contient au maximum 12 mots. Ne répète pas les notices. Retourne uniquement le JSON complet. Choisis la vraie découverte culturelle, pas un résumé d’intrigue, pas une simple date. Si le sujet est banal, indique le dans risks.',angle_schema(sorted(ids)),lambda x:angle_validate(x,ids),judge=judge,limit=3200)
     angle=angles['angles'][angles['selected']]
     schema=script_schema(sorted(ids),sorted(archive_ids))
     prompt=base+'\nAngle retenu : '+compact(angle)+'\n'+phase([5,124,126,127,128,132,133,138])+'\nÉcris un microdocumentaire oral français de 65–145 mots. Chaque unité apporte une découverte, une preuve ou une conséquence réelle. Une question ouvre et se résout; évite dates accumulées, ton scolaire, faux suspense, CTA creux. La partition visuelle doit conserver un objet, le transformer ou démontrer une relation; aucun écran par phrase.'
