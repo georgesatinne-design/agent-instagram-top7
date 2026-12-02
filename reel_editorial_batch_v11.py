@@ -1,0 +1,148 @@
+"""Batch editorial factory. No subject-specific writing templates, no publication.
+Inventory -> evidence qualification -> angle tournament -> screenplay -> independent
+criticism -> visual handoff. Existing carousel text is evidence input, not a script.
+Every rejected candidate remains inspectable; cache keys include code and evidence.
+"""
+import argparse,hashlib,json,re
+from pathlib import Path
+from collections import Counter
+from urllib.parse import urlparse
+from reel_director_staged import stage,obj,arr,enum,STR,compact,phase
+from reel_creative_v2 import ask
+from reel_recovery import atomic
+from reel_voice_language import tokens
+ROOT=Path(__file__).resolve().parent
+VERSION='studio-editorial-v11'
+THEMES=('HISTOIRE','PATRIMOINE','CLASSIQUE','COMICS','COULISSES','PERSONNAGES')
+MECHANISMS=('contradiction','secret_documente','transformation','rivalite','innovation','consequence','demonstration')
+ROLES=('hook','context','action','obstacle','reveal','proof','payoff')
+MOVES=('inspect','compare','connect','timeline','transform','annotate','reveal','recap')
+SCORES=('surprise','clarity','cultural_value','evidence','visual_potential','share_value','progression')
+def need(ok,msg):
+    if not ok:raise ValueError(msg)
+def read(p):return json.loads(Path(p).read_text(encoding='utf8'))
+def hash_object(x):return hashlib.sha256(compact(x).encode()).hexdigest()
+def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+def source_url(s):
+    u=urlparse(s)
+    return u.scheme=='https' and bool(u.netloc) and not u.username
+def archive_index(root):
+    out={}
+    for p in (root/'anecdotes_state/photos_authentiques').rglob('*'):
+        if p.suffix.lower() in ('.jpg','.jpeg','.png','.webp') and p.is_file():out.setdefault(sha(p),str(p.relative_to(root)))
+    return out
+def inventory(root=ROOT):
+    data=read(root/'anecdotes_auto/banque_initiale.json')['faits'];index=archive_index(root);rows=[]
+    for f in data:
+        fid=f['id'];need(re.fullmatch('[a-z0-9-]+',fid),'Invalid fact id')
+        proof=root/'anecdotes_state/preuves'/ (fid+'.json')
+        photos=root/'anecdotes_state/preuves_photos'/ (fid+'.json')
+        reasons=[];verified=[];notes=[]
+        if proof.is_file():
+            p=read(proof)
+            if p.get('id')==fid and source_url(p.get('url_source','')) and p.get('preuve_courte') and p.get('controle_editorial'):
+                notes.append({'id':'P1','url':p['url_source'],'text':p['preuve_courte'],'status':'existing_editorial_record_not_full_source'})
+            else:reasons.append('preuve documentaire invalide')
+        else:reasons.append('preuve documentaire absente')
+        if photos.is_file():
+            for a in read(photos).get('photos',[]):
+                h=a.get('sha256');u=a.get('url_commons','')
+                if a.get('fact_id')!=fid or a.get('illustration_IA') is not False or not source_url(u) or h not in index or not a.get('pertinence'):continue
+                if not a.get('licence','').lower().startswith(('domaine public','public domain','cc0')):continue
+                verified.append({'id':'A'+str(len(verified)+1),'sha256':h,'path':index[h],'url':u,'description':a.get('description',''),'relevance':a['pertinence'],'author':a.get('auteur',''),'licence':a['licence']})
+        if not verified:reasons.append('archive authentifiée et libre absente')
+        rows.append({'id':fid,'theme':f['theme'],'topic':f.get('topic',fid.split('-')[0]),'seed':{k:f.get(k,'') for k in ('fait','contexte','detail','preuve_courte','url_source')},'records':notes,'archives':verified,'status':'QUALIFY' if not reasons else 'RESEARCH','reasons':reasons})
+    return rows
+
+def select(rows,limit,previous=()):
+    """Round-robin editorial diversity and stable order; no fabricated score."""
+    groups={};used=set(previous)
+    for r in rows:
+        if r['status']=='QUALIFY' and r['id'] not in used:groups.setdefault(r['theme'],[]).append(r)
+    for g in groups.values():g.sort(key=lambda r:(-len(r['archives']),r['id']))
+    out=[];topics=set()
+    while len(out)<limit and any(groups.values()):
+        progress=False
+        for theme in sorted(groups):
+            group=groups[theme]
+            idx=next((i for i,r in enumerate(group) if r['topic'] not in topics),None)
+            if idx is not None and len(out)<limit:
+                r=group.pop(idx);out.append(r);topics.add(r['topic']);progress=True
+        if not progress:topics.clear()
+    return out
+
+def context(row):
+    # The existing summary is not a full historical source. Restrict generation
+    # to the approved wording and explicitly flag external verification gaps.
+    return {'id':row['id'],'seed':row['seed'],'records':row['records'],'archives':[{k:a[k] for k in ('id','url','description','relevance','author','licence')} for a in row['archives']]}
+def angle_schema(ids):
+    return obj({'angles':arr(obj({'mechanism':enum(MECHANISMS),'hook':STR,'question':STR,'discovery':STR,'cultural_value':STR,'share_recipient':STR,'share_reason':STR,'evidence_ids':arr(enum(ids),1,len(ids)),'visual_proof':STR,'risks':STR}),5,5),'selected':{'type':'integer','minimum':0,'maximum':4}})
+def angle_validate(v,ids):
+    a=v['angles'];need(len(a)==5 and len({x['mechanism'] for x in a})==5,'Cinq mécanismes réellement distincts')
+    need(0<=v['selected']<5 and len({tuple(tokens(x['hook'])) for x in a})==5,'Accroches non comparables')
+    for x in a:
+        need(4<=len(tokens(x['hook']))<=24 and set(x['evidence_ids'])<=ids and all(x[k].strip() for k in ('question','discovery','cultural_value','share_recipient','share_reason','visual_proof','risks')),'Angle incomplet')
+        need(not re.search(r"99\s*%|attendez la fin|personne ne connaît|vous n.allez jamais croire",x['hook'],re.I),'Clickbait artificiel')
+def script_schema(ids,archives):
+    return obj({'beats':arr(obj({'role':enum(ROLES),'text':STR,'evidence_ids':arr(enum(ids),1,len(ids)),'new_information':STR,'viewer_question':STR,'reward':STR,'visual_function':enum(MOVES),'archives':arr(enum(archives),1,min(3,len(archives))),'continuity_object':STR,'visual_claim':STR,'spoken_anchor':STR}),5,9),'ending':STR})
+def script_validate(v,angle,ids,archives):
+    beats=v['beats'];need(5<=len(beats)<=9 and beats[0]['role']=='hook' and beats[-1]['role']=='payoff','Structure narrative')
+    need(beats[0]['text']==angle['hook'],'Accroche modifiée')
+    need(any(b['role']=='reveal' for b in beats[1:-1]),'Révélation absente')
+    seen=set();rewards=set();total=0
+    for b in beats:
+        words=tokens(b['text']);key=tuple(words);total+=len(words)
+        need(4<=len(words)<=30 and key not in seen,'Phrase répétée ou trop dense');seen.add(key)
+        need(set(b['evidence_ids'])<=ids and set(b['archives'])<=archives,'Preuve inconnue')
+        need(all(b[k].strip() for k in ('new_information','viewer_question','reward','continuity_object','visual_claim','spoken_anchor')),'Unité sans fonction')
+        new=tuple(tokens(b['new_information']))
+        need(new not in rewards or b['role']=='payoff','Information répétée');rewards.add(new)
+        a=tokens(b['spoken_anchor']);need(len(a)==1 and words.count(a[0])==1,'Ancre parlée ambiguë')
+    need(65<=total<=145 and v['ending'].strip(),'Durée ou conclusion')
+def critic_schema():
+    return obj({'verdict':enum(('ACCEPT_DRAFT','REWRITE','RESEARCH','REJECT')),'scores':obj({k:{'type':'integer','minimum':0,'maximum':5} for k in SCORES}),'problems':arr(obj({'beat':{'type':'integer','minimum':0,'maximum':9},'issue':STR,'repair':STR}),0,9),'evidence_limits':STR,'reason':STR})
+def critic_validate(v):
+    need(v['verdict'] in ('ACCEPT_DRAFT','REWRITE','RESEARCH','REJECT') and all(isinstance(v['scores'][k],int) and 0<=v['scores'][k]<=5 for k in SCORES),'Critique invalide')
+    need(v['reason'].strip() and v['evidence_limits'].strip(),'Limites de la critique absentes')
+    if v['verdict']=='ACCEPT_DRAFT':
+        need(not v['problems'] and min(v['scores'].values())>=3 and sum(v['scores'].values())>=27,'Acceptation incompatible avec critique')
+def process(row,out,judge=ask):
+    out.mkdir(parents=True,exist_ok=True)
+    evidence=context(row);ids={x['id'] for x in row['records']+row['archives']};archive_ids={x['id'] for x in row['archives']}
+    code=sha(Path(__file__));base='Version '+VERSION+' code '+code+'; preuves '+compact(evidence)
+    base+='\nLes résumés existants ne sont pas un texte à lire. Faits extradiégétiques, histoire de création ou technique démontrable uniquement. N’invente jamais une citation, une intention, un chiffre, un lien causal ni une preuve. Les notices résumées ne prouvent pas les détails absents.'
+    angles=stage(out,'angles',base+'\n'+phase([5,124,132,133])+'\nPropose 5 angles distincts. Choisis la vraie découverte culturelle, pas un résumé d’intrigue, pas une simple date. Si le sujet est banal, indique le dans risks.',angle_schema(sorted(ids)),lambda x:angle_validate(x,ids),judge=judge,limit=1700)
+    angle=angles['angles'][angles['selected']]
+    schema=script_schema(sorted(ids),sorted(archive_ids))
+    prompt=base+'\nAngle retenu : '+compact(angle)+'\n'+phase([5,124,126,127,128,132,133,138])+'\nÉcris un microdocumentaire oral français de 65–145 mots. Chaque unité apporte une découverte, une preuve ou une conséquence réelle. Une question ouvre et se résout; évite dates accumulées, ton scolaire, faux suspense, CTA creux. La partition visuelle doit conserver un objet, le transformer ou démontrer une relation; aucun écran par phrase.'
+    def validate(v):script_validate(v,angle,ids,archive_ids)
+    script=stage(out,'script',prompt,schema,validate,judge=judge,limit=2000)
+    for attempt in range(2):
+        critique=stage(out,'critic_'+str(attempt),base+'\nCritique indépendante du scénario : '+compact(script)+'\nÉvalue la qualité narrative, la précision historique, la pertinence exacte des archives et le risque PowerPoint. Recherche les défauts, pas la validation. Le dossier contient des notices résumées et non les sources complètes. ACCEPT_DRAFT est seulement une admission en vérification documentaire, jamais publication.',critic_schema(),critic_validate,judge=judge,limit=1100)
+        if critique['verdict']!='REWRITE' or attempt==1:break
+        script=stage(out,'rewrite',prompt+'\nCorrige ces problèmes concrets : '+compact(critique['problems']),schema,validate,judge=judge,limit=2000)
+    status='DRAFT_REQUIRES_SOURCE_AND_ART_REVIEW' if critique['verdict']=='ACCEPT_DRAFT' else critique['verdict']
+    handoff={'version':VERSION,'fact_id':row['id'],'status':status,'evidence_fingerprint':hash_object(evidence),'angle':angle,'angles':angles,'script':script,'critique':critique,'archives':row['archives'],'source_records':row['records'],'visual_contract':{'persistent_objects':True,'exact_spoken_anchors':True,'verify_claim_region_and_entity':True,'no_slide_per_sentence':True,'safe_area_and_non_regression':True},'publication_allowed':False,'artistic_validated':False,'source_entailment_validated':False}
+    atomic(out/'handoff.json',handoff);return handoff
+def run(root,out,limit,judge=ask,inventory_only=False):
+    out.mkdir(parents=True,exist_ok=True)
+    rows=inventory(root);atomic(out/'inventory.json',{'version':VERSION,'counts':dict(Counter(r['status'] for r in rows)),'rows':rows})
+    if inventory_only:return
+    results=[];previous=[]
+    for row in rows:
+        p=out/row['id']/'handoff.json'
+        if p.is_file():
+            old=read(p)
+            if old.get('version')==VERSION and old.get('evidence_fingerprint')==hash_object(context(row)):
+                previous.append(row['id']);results.append({'id':row['id'],'status':old['status'],'reused':True})
+    for row in select(rows,limit,previous):
+        try:
+            h=process(row,out/row['id'],judge);results.append({'id':row['id'],'status':h['status'],'reused':False})
+        except (ValueError,RuntimeError,OSError,KeyError,TypeError) as e:
+            results.append({'id':row['id'],'status':'RETRY_OR_RESEARCH','reason':str(e)[:800]})
+        finally:atomic(out/'batch_report.json',{'version':VERSION,'results':results,'publication_allowed':False})
+    atomic(out/'batch_report.json',{'version':VERSION,'results':results,'publication_allowed':False})
+def main():
+    p=argparse.ArgumentParser();p.add_argument('--root',type=Path,default=ROOT);p.add_argument('--out',type=Path,required=True);p.add_argument('--limit',type=int,default=6);p.add_argument('--inventory-only',action='store_true');x=p.parse_args()
+    need(1<=x.limit<=20,'Bounded batch size');run(x.root,x.out,x.limit,inventory_only=x.inventory_only)
+if __name__=='__main__':main()
