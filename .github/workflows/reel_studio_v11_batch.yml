@@ -1,4 +1,4 @@
-name: Illyadera Cinema - scènes et preuves en action
+name: Illyadera Cinema - preuves démontrables et écriture orale
 on:
   push:
     branches: ['illyadera/reels-manuel-integral-20261201']
@@ -86,7 +86,7 @@ jobs:
         env:
           RUNNER_TRACKING_ID: ''
       - name: Écrire, réaliser et examiner le premier film
-        run: timeout 2100 python -m reel_cinema_agent --out "$OUT" --index 0 || echo "Premier créneau à reprendre; conserver toute coupe"
+        run: timeout 2100 python -m reel_cinema_agent --out "$OUT" --index 1 || echo "Premier créneau à reprendre; conserver toute coupe"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -94,7 +94,7 @@ jobs:
           path: /tmp/studio-v11/
           retention-days: 7
       - name: Écrire, réaliser et examiner le deuxième film
-        run: timeout 2100 python -m reel_cinema_agent --out "$OUT" --index 1 || echo "Deuxième créneau à reprendre"
+        run: timeout 2100 python -m reel_cinema_agent --out "$OUT" --index 3 || echo "Deuxième créneau à reprendre"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -102,7 +102,7 @@ jobs:
           path: /tmp/studio-v11/
           retention-days: 7
       - name: Écrire, réaliser et examiner le troisième film
-        run: timeout 2100 python -m reel_cinema_agent --out "$OUT" --index 2 || echo "Troisième créneau à reprendre"
+        run: timeout 2100 python -m reel_cinema_agent --out "$OUT" --index 0 || echo "Troisième créneau à reprendre"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

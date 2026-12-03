@@ -156,7 +156,13 @@ def run_slot(root,out,index,judge=ask):
     if any(x['slot']==slot for x in report['cuts']):return
     rows=inventory(root)
     used_topics={r.get('topic') for r in rows if r['id'] in {x['id'] for x in report['cuts']}}
-    candidates=choose_by_editor(choose([r for r in rows if r.get('topic') not in used_topics],category,excluded),out/('selection_'+str(slot)),judge)
+    from reel_scene_dramaturgy import contracts
+    candidates=choose([r for r in rows if r.get('topic') not in used_topics],category,excluded)
+    qualified=[r for r in candidates if contracts(r,regions(r,root))]
+    if not qualified:
+        entry={'id':None,'slot':slot,'category':category,'status':'RESEARCH_REQUIRED','reason':'Aucune archive ne démontre le fait dans cette catégorie; pas de substitution de photos.'}
+        report['attempts'].append(entry);atomic(p,report);print(json.dumps(entry,ensure_ascii=False),flush=True);return
+    candidates=choose_by_editor(qualified,out/('selection_'+str(slot)),judge)
     for r in candidates[:3]:
         folder=out/r['id'];entry={'id':r['id'],'slot':slot,'category':category}
         try:

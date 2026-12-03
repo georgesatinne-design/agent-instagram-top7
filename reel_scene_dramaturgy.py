@@ -31,43 +31,65 @@ def physical_contracts(row,regions):
     # An explicitly documented identity, collaboration or chronology can be
     # explained with a diagram plus dated, clearly contextual archival material.
     return results
+def dated_events(row):
+    """Only explicit dated events from notices, not digit strings in a title.
+    Dates must be expressed as a temporal phrase; numeric title substrings
+    such as Arizona 1880 and Almanach Spirou 1947 are not events.
+    """
+    s=' '.join(row['seed'][k] for k in ('fait','contexte','detail'))
+    date=r'(?:1[5-9]\d{2}|20\d{2})'
+    pattern=r'\b(?:en|depuis|jusqu.en|dès|avant|après|de|à|janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)\s+('+date+r')\b'
+    return sorted(set(re.findall(pattern,s,re.I)),key=int)
 def distinct_images(row):
-    # Distinct archival subjects, not alternate shots of the same photo session.
+    # Reject same archive series or same depicted subject. Distinct filenames
+    # or editorial roles are not evidence of distinct depicted facts.
     a=row['archives'];out=[]
     for x,y in itertools.combinations(a,2):
-        d1=keywords(x['description']+' '+x['relevance']);d2=keywords(y['description']+' '+y['relevance'])
-        if len(d1&d2)/max(1,len(d1|d2))>.43:continue
+        d1=keywords(x['description']);d2=keywords(y['description'])
+        if not d1 or not d2:continue
+        if len(d1&d2)/max(1,min(len(d1),len(d2)))>.38:continue
         if x.get('role')==y.get('role'):continue
+        # Both items must have a documentary claim tied to the central fact.
+        # A description of a portrait or performance alone is not such a claim.
+        if not (x.get('visual_claim') and y.get('visual_claim')):continue
+        if x['visual_claim']==y['visual_claim']:continue
         out.append((x['id'],y['id']))
     return out[:8]
 def contracts(row,regions):
     c=physical_contracts(row,regions)
     if any(v['kind']=='rotation' for v in c.values()):
-        # Do not let a generic diagram replace the central physical discovery.
         return {k:v for k,v in c.items() if v['kind']=='rotation'}
     if c:return c
-    s=' '.join(row['seed'][k] for k in ('fait','contexte','detail'))
-    # A real pair of subjects is required for comparison or influence.
+    # No generic timeline, nor two contextual photographs sold as a proof.
+    # A comparison is allowed only with two explicitly annotated visual claims.
     for a,b in distinct_images(row):
-        c['compare_'+a+'_'+b]={'kind':'comparison','asset':a,'second_asset':b,'region':'none','claims':[row['seed']['fait']],'required':['observe','compare','reveal_relation']}
-    dates=sorted(set(re.findall(r'\b(?:1[5-9]\d{2}|20\d{2})\b',s)),key=int)
-    if len(dates)>=2 and int(dates[-1])>int(dates[0]):
-        for a in row['archives'][:2]:
-            c['time_'+a['id']]={'kind':'chronology','asset':a['id'],'region':'none','dates':dates,'claims':[row['seed']['fait'],row['seed']['contexte'],row['seed']['detail']],'required':['observe','time_build','time_result']}
+        byid={x['id']:x for x in row['archives']}
+        c['compare_'+a+'_'+b]={'kind':'comparison','asset':a,'second_asset':b,'region':'none','claims':[byid[a]['visual_claim'],byid[b]['visual_claim']],'required':['observe','compare','reveal_relation']}
     return c
 def qualify(row,regions,out,judge=ask_text):
-    c=contracts(row,regions);need(c,'Pas de démonstration disponible : chercher une archive ou une autre histoire')
-    choices=list(c)
-    schema=obj({'decision':enum(['MAKE','RESEARCH']),'contract':enum(choices),'hook_idea':STR,'surprise':STR,'visual_explanation':STR,'missing_evidence':STR})
+    c=contracts(row,regions)
+    need(c,'RESEARCH : aucune preuve visuelle du fait central; photographies de contexte insuffisantes')
+    if all(v['kind']=='rotation' for v in c.values()):
+        # The region with a specific, documented two-reading illusion is the
+        # smallest useful verified crop, not a model's invented description.
+        def area(v):
+            l,t,r,b=regions[v['region']]['crop'];return (r-l)*(b-t)
+        selected=min(c,key=lambda k:area(c[k]));v=c[selected]
+        idea={'decision':'MAKE','contract':selected,'hook_idea':'Faire observer le détail avant sa transformation réelle','surprise':' '.join(v['claims']),'visual_explanation':'Même dessin avant et après rotation, comparaison des lectures','missing_evidence':''}
+        atomic(out/'qualified_contract.json',{'decision':idea,'contract':v})
+        return v,idea
+    # Inspection and comparison require an explicit editorial choice. Reject
+    # without needing filler in unused fields, and never demand fake surprise.
+    schema=obj({'contract':enum(['RESEARCH']+list(c)),'reason':STR})
     def check(v):
-        need(v['contract'] in c and v['decision'] in ('MAKE','RESEARCH'),'Sélection invalide')
-        need(all(v[k].strip() for k in ('hook_idea','surprise','visual_explanation')),'Intention vide')
-    prompt='Tu es rédacteur en chef. Ne retiens pas une simple date, un pseudonyme, une biographie élogieuse ou une durée banale. Cherche un fait précis que quelqu’un aurait envie de transmettre et que l’image peut expliquer. Dossier '+compact(dossier(row,regions))+'\nArchives '+compact([{k:a.get(k,'') for k in ('id','description','role','relevance')} for a in row['archives']])+'\nActions réellement réalisables '+compact(c)+"""
-Choisis le contrat dont l'action démontre le fait central et une idée d'ouverture très concrète. Si les preuves ou l'intérêt manquent, décision RESEARCH, pas MAKE par défaut. Les photos de personnes ne prouvent pas leur rôle historique. N'invente pas de surprise."""
-    v=stage(out,'editorial_selection',prompt,schema,check,judge=judge,limit=350)
-    atomic(out/'qualified_contract.json',{'decision':v,'contract':c[v['contract']]})
-    need(v['decision']=='MAKE','Sujet à rechercher : '+v['missing_evidence'])
-    return c[v['contract']],v
+        need(v['contract'] in ['RESEARCH']+list(c) and v['reason'].strip(),'Choix éditorial incomplet')
+    prompt='Choisis une action qui démontre un fait intéressant, pas une illustration décorative. Si aucune ne démontre la promesse, choisis RESEARCH. Les seules affirmations visuelles autorisées sont dans ces contrats. '+compact({'facts':dossier(row,regions),'actions':c})
+    v=stage(out,'proof_choice',prompt,schema,check,judge=judge,limit=220)
+    need(v['contract']!='RESEARCH','RESEARCH : '+v['reason'])
+    result=c[v['contract']]
+    idea={'decision':'MAKE','contract':v['contract'],'hook_idea':v['reason'],'surprise':' '.join(result['claims']),'visual_explanation':v['reason'],'missing_evidence':''}
+    atomic(out/'qualified_contract.json',{'decision':idea,'contract':result})
+    return result,idea
 def screenplay_schema(contract):
     # Each structural turn is written together with the actual operation.
     return obj({'opening':STR,'observation':STR,'turn':STR,'consequence':STR,'ending':STR,'headline':STR,'anchor':STR})
@@ -95,12 +117,59 @@ def check_script(raw,row,contract,regions):
     if contract['kind']=='chronology':
         need(all(d in script for d in contract['dates']),'Les repères chronologiques doivent être prononcés')
     return {'genre':genre(row),'narration':script,'beats':beats,'promise':texts[0],'payoff':texts[-1],'headline':raw['headline'],'anchor':raw['anchor'],'sources':[p['id'] for p in row['records']]}
+def action_word(text,kind):
+    w=words(text)
+    patterns={'rotation':r'^(?:retourn|tourn|pivot|invers)','inspection':r'^(?:regard|observ|suiv|remarqu|voici|inspect)','comparison':r'^(?:compar|oppos|contrairement|tandis|mais|différ)'}
+    pattern=patterns[kind]
+    candidates=[x for x in w if re.search(pattern,x,re.I) and w.count(x)==1]
+    need(candidates,'Action concrète non prononcée')
+    return candidates[0]
+def headline_from_voice(opening):
+    # A headline is optional; the real spoken hook and the archive already
+    # constitute the opening. No separate creative decision for a duplicate.
+    return ''
+def compile_screenplay(raw,row,contract,regions):
+    """The author writes ONLY spoken French. Timing and titles are compiled.
+    A short imperative (e.g. « Retournez-la. ») is a valid dramatic beat.
+    """
+    from reel_cinema_writer import split_narration
+    before=raw['before'].strip();action=raw['action'].strip();after=raw['after'].strip()
+    for x in (before,action,after):need(x and not re.search(r'\b(?:A[1-9]|P[1-9]|RESEARCH|MAKE|rotation\.)\b',x),'Note technique dans la voix')
+    n=len(words(before+' '+action+' '+after))
+    need(35<=n<=135,'Écrire un récit oral complet, 35–135 mots')
+    pre=split_narration(before);post=split_narration(after)
+    need(pre and post and 4<=len(words(pre[0]['text']))<=28,'Accroche orale absente ou trop longue')
+    need(1<=len(words(action))<=30 and 8<=len(words(after)),'Conséquence de l’action insuffisante')
+    anchor=action_word(action,contract['kind'])
+    beats=pre+[{'text':action}]+post;action_index=len(pre)
+    need(3<=len(beats)<=10 and all(1<=len(words(b['text']))<=42 for b in beats),'Découpage oral non exploitable')
+    script=' '.join(b['text'] for b in beats)
+    need(not re.search(r'\b(légendaire|incontournable|captivantes|visionnaire|inimitable|emblématique|les plus célèbres)\b',script,re.I),'Éloge générique au lieu d’un fait')
+    need(not re.search(r'^(?:imaginez|saviez-vous|vous n.allez|attendez|plongez|découvrez)',before,re.I),'Accroche creuse')
+    for i,b in enumerate(beats):
+        need(all(novelty(b['text'],p['text'])<.82 for p in beats[:i]),'Information redondante')
+    source=compact(dossier(row,regions))
+    need(set(re.findall(r'\b(?:1[5-9]\d{2}|20\d{2})\b',script))<=set(re.findall(r'\b(?:1[5-9]\d{2}|20\d{2})\b',source)),'Date hors dossier')
+    if contract['kind']=='rotation':
+        # The two concrete readings must be narrated, not merely the technique.
+        for claim in contract['claims']:
+            common=keywords(claim)&keywords(script)
+            need(len(common)>=min(3,len(keywords(claim))),'Détail concret de la preuve absent du récit')
+        # A real physical effect should not be narrated as a vague story about a technique.
+        need(len(keywords(before)&keywords(' '.join(contract['claims'])))>=1,'Observation de la première lecture absente')
+        need(len(keywords(after)&keywords(' '.join(contract['claims'])))>=1,'Observation de la deuxième lecture absente')
+    return {'genre':genre(row),'narration':script,'beats':beats,'promise':beats[0]['text'],'payoff':beats[-1]['text'],'headline':headline_from_voice(before),'anchor':anchor,'action_index':action_index,'sources':[p['id'] for p in row['records']]}
 def write(row,regions,contract,idea,out,judge=ask_text,feedback=''):
-    prompt='Écris un film court oral, PAS un texte de présentation. Le spectateur regarde une action précise. Faits '+compact(dossier(row,regions))+'\nContrat visuel '+compact(contract)+'\nIntention '+compact(idea)+"""
-Cinq mouvements parlés originaux et brefs: opening = intrigue concrète immédiate (pas « imaginez », « saviez-vous », ni éloge); observation = ce que le spectateur doit observer avant le changement; turn = la phrase qui accompagne l'action réelle (rotation, inspection, comparaison ou déroulement du temps); consequence = ce que l'action vient de faire comprendre, avec un détail exact de la preuve; ending = conséquence culturelle ou réponse concise, pas une répétition ni un CTA. 40 à 95 mots, pas de remplissage. Pour une rotation, décris concrètement ce que le détail représente AVANT et APRÈS, puis dis le mot qui commande la rotation au milieu. Pour une chronologie, les dates sont prononcées et la progression est le sujet, pas une liste de dates. Pour une comparaison, ne prétends pas que les deux images se ressemblent si ce n'est pas documenté. N'invente ni histoire, ni émotion d'une personne, ni date, ni cause. headline = quelques mots réellement prononcés dans opening. anchor = le mot ou court groupe exact qui déclenche l'action dans turn."""
-    if feedback:prompt+='\nRéécriture de fond à partir des défauts constatés : '+feedback
-    v=stage(out,'screenplay_rewrite' if feedback else 'screenplay',prompt,screenplay_schema(contract),lambda x:check_script(x,row,contract,regions),judge=judge,limit=550)
-    return check_script(v,row,contract,regions)
+    prompt='Tu écris ce que la voix française dira, pas un plan, pas des titres. Dossier factuel : '+compact(dossier(row,regions))+'\nAction visuelle réellement possible : '+compact(contract)+"""
+Raconte une découverte concrète avec des phrases naturelles, 40 à 90 mots au total. Trois champs contenant uniquement les mots prononcés:
+before : une accroche concrète et ce que le spectateur doit observer sur l'image AVANT l'action.
+action : une phrase orale, même très courte, qui contient le verbe explicite de l'action (tourner/retourner pour rotation; regarder/observer pour inspection; comparer pour comparaison).
+after : ce que le spectateur voit APRES l'action, puis la conséquence culturelle exacte, sans répétition.
+Pour une rotation, décris ce que le dessin représente avant et ce qu'il représente après, en te limitant aux détails explicitement documentés. Aucune invention à partir d'une photographie. Ne dis pas de titre, d'identifiants d'archives, de notes de réalisation, de promesse artificielle ni de CTA. Ne paraphrase pas trois fois le même fait. Écris à l'oral, pas une suite de groupes nominaux ou de dates."""
+    if feedback:prompt+='\nRéécriture de fond demandée : '+feedback
+    schema=obj({'before':STR,'action':STR,'after':STR})
+    v=stage(out,'spoken_scene_rewrite' if feedback else 'spoken_scene',prompt,schema,lambda x:compile_screenplay(x,row,contract,regions),judge=judge,limit=480)
+    return compile_screenplay(v,row,contract,regions)
 def editorial_check(row,regions,contract,story,out,judge=ask_text):
     schema=obj({'issues':arr(STR,0,4),'reason':STR})
     v=stage(out,'screenplay_review','Vérifie le film parlé contre les seuls faits autorisés. Refuse invention, éloge gratuit, répétition, absence de surprise, détail visuel non décrit, ou action qui ne démontre pas la promesse. Ne demande pas de rajouter des faits absents du dossier. '+compact({'facts':dossier(row,regions),'contract':contract,'story':story}),schema,lambda x:need(bool(x['reason'].strip()),'Critique vide'),judge=judge,limit=300)

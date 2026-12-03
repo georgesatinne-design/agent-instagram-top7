@@ -18,22 +18,29 @@ def schedule(story,contract,heard,duration):
     beats=[{'text':b['text'],'role':'hook' if i==0 else 'story'} for i,b in enumerate(story['beats'])]
     timed,coverage=align(beats,heard,duration,1)
     need(coverage>=.90,'Diction non alignée')
-    offsets,found=speech_map(story,heard);spoken=tokens(story['beats'][2]['text']);target=tokens(story['anchor'])
+    index=story.get('action_index',2)
+    offsets,found=speech_map(story,heard);spoken=tokens(story['beats'][index]['text']);target=tokens(story['anchor'])
     hits=[j for j in range(len(spoken)-len(target)+1) if spoken[j:j+len(target)]==target]
     need(len(hits)==1,'Ancre de réalisation ambiguë')
-    start=offsets[2]+hits[0];stop=start+len(target)
+    start=offsets[index]+hits[0];stop=start+len(target)
     matched=[found[j] for j in range(start,stop) if j in found]
+    # Accept only explicitly established French homophones, and only the
+    # measured word position, not an estimated timestamp.
+    if not matched and contract['kind']=='rotation' and target in (['retournez'],['retourner'],['tournez'],['tourner']):
+        alternative={'retournez':'retourner','retourner':'retournez','tournez':'tourner','tourner':'tournez'}[target[0]]
+        candidates=[(float(w['start']),float(w['end'])) for w in heard if tokens(w['word'])==[alternative] and timed[index]['start']-.05<=float(w['start'])<timed[index]['end']]
+        if len(candidates)==1:matched=[(alternative,*candidates[0])]
     need(matched,'Action non reconnue dans l’audio')
     at=matched[0][1]
-    need(timed[2]['start']-.05<=at<timed[2]['end'] and duration-at>=1.2,'Temps de démonstration insuffisant')
-    return timed,[0.,timed[1]['start'],at,timed[3]['start'],timed[4]['start']],coverage
+    need(timed[index]['start']-.05<=at<timed[index]['end'] and duration-at>=1.2,'Temps de démonstration insuffisant')
+    return timed,[0.,timed[1]['start'] if index>1 else min(at,timed[index]['start']),at,timed[index+1]['start'],timed[-1]['start']],coverage
 def progress(t,at,d=.65):return smooth((t-at)/d)
 class Film:
     def __init__(self,story,contract,images,regions,timed,times):
         self.story=story;self.contract=contract;self.images=images;self.regions=regions;self.timed=timed;self.times=times
         self.duration=timed[-1]['end'];self.kind=contract['kind']
         need(self.kind in ('rotation','inspection','comparison','chronology'),'Action inconnue')
-        need(fit_ok(story['headline'],(0,0,405,75),35,24),'Ouverture illisible')
+        need(not story['headline'] or fit_ok(story['headline'],(0,0,405,75),35,24),'Ouverture illisible')
         if self.kind=='rotation':
             r=regions[contract['region']]
             need(r['asset']==contract['asset'] and r['rotatable'],'Rotation non autorisée')
@@ -76,11 +83,13 @@ class Film:
                 d=ImageDraw.Draw(im);d.arc((166,165,326,325),190,190+round(angle),fill=GOLD,width=4)
                 self.graphic_text(im,str(round(angle))+'°',(150,173,190,40),25,20,GOLD)
         else:
-            top=mix(STAGE,(54,210,380,195),u)
-            bottom=mix((54,430,380,195),(54,430,380,195),u)
-            self.evidence(im,aid,crop,top,0)
-            layer=Image.new('RGBA',(W,H));self.evidence(layer,aid,crop,bottom,180,False)
-            layer.putalpha(layer.getchannel('A').point(lambda a:round(a*u)));im.alpha_composite(layer)
+            top=(54,210,380,195)
+            bottom=mix(STAGE,(54,430,380,195),u)
+            # Keep the rotated result visually continuous; introduce the original
+            # orientation as a comparison only after the actual transformation.
+            self.evidence(im,aid,crop,bottom,180)
+            first=Image.new('RGBA',(W,H));self.evidence(first,aid,crop,top,0,False)
+            first.putalpha(first.getchannel('A').point(lambda a:round(a*u)));im.alpha_composite(first)
             if u>.95:
                 self.graphic_text(im,'1re lecture',(65,184,360,24),17,16,GOLD)
                 self.graphic_text(im,'2e lecture',(65,405,360,24),17,16,GOLD)
@@ -114,7 +123,7 @@ class Film:
                 xx=max(40,min(380,x-32));self.graphic_text(im,year,(xx,576,65,35),23,18,GOLD);last=x
     def frame(self,t,captions=True):
         im=Image.new('RGBA',(W,H),INK);self.graphic_text(im,'ANECDOTE '+self.story['genre'],(40,112,405,27),17,16,GOLD)
-        if t<min(self.times[1],3.1):self.graphic_text(im,self.story['headline'],(40,143,405,64),35,24,WHITE,2)
+        if self.story['headline'] and t<min(self.times[1],3.1):self.graphic_text(im,self.story['headline'],(40,143,405,64),35,24,WHITE,2)
         g=self.geometry(t);getattr(self,self.kind)(im,t,g)
         if captions:
             current=next((x for x in reversed(self.timed) if x['start']<=t),self.timed[0])

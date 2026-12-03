@@ -41,10 +41,14 @@ def subject(row,root,folder,judge=ask):
     contract,idea=qualify(row,reg,folder/'editor',textjudge)
     atomic(folder/'contract.json',contract)
     story=write(row,reg,contract,idea,folder/'writing',textjudge)
-    q=editorial_check(row,reg,contract,story,folder/'editorial_review',textjudge)
-    if q['issues']:
-        story=write(row,reg,contract,idea,folder/'rewrite',textjudge,feedback='; '.join(q['issues']))
-        q=editorial_check(row,reg,contract,story,folder/'editorial_review_2',textjudge)
+    try:
+        q=editorial_check(row,reg,contract,story,folder/'editorial_review',textjudge)
+        if q['issues']:
+            fixed=write(row,reg,contract,idea,folder/'rewrite',textjudge,feedback='; '.join(q['issues']))
+            fixed_review=editorial_check(row,reg,contract,fixed,folder/'editorial_review_2',textjudge)
+            story,q=fixed,fixed_review
+    except ERRORS as exc:
+        q={'issues':['Revue ou réécriture non aboutie : '+str(exc)[:500]],'reason':'Aperçu de travail, jamais validé'}
     atomic(folder/'editorial_critique.json',q)
     # A second unresolved factual/editorial critique must not be hidden.
     # Render a working cut only, never mark it validated.
