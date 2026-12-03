@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "target": {
+    "popular": 10,
+    "discoveries": 6,
+    "heritage": 4
+  },
+  "entries": [],
+  "attempts": [],
+  "publication_allowed": false
+}
