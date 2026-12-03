@@ -25,13 +25,13 @@
     "Les prototypes McCay comparatif et Verbeek V17 ne sont pas validés. Le propriétaire constate une régression, refuse les montages manuels et demande un système qui adapte les opérations à chaque anecdote.",
     "Un film refusé par la critique ne compte pas comme livré; correction ciblée bornée et nouvelle critique sur le fichier encodé.",
     "Le propriétaire autorise le 3 décembre une autre voix française naturelle et intelligible. Tester les voix intégrées localement, jamais SIWIS; écoute et droits requis avant diffusion.",
-    "Un premier montage documentaire issu du compilateur est un aperçu non validé, pas une livraison artistique. Le montrer au propriétaire même si le perfectionnement échoue; le conserver séparément. Ne pas confondre texte de la banque et scénario artistique abouti."
+    "Retour sur Princesse Saphir : voix Estelle parfaite, conserver. Réalisation refusée, deux photographies alternées sans récit visuel. Le compilateur de texte documentaire et le réalisateur photo-par-phrase sont retirés de la chaîne. Aucun repli vers ces moteurs."
   ],
   "publication_allowed": false,
   "latest_review": {
-    "date": "2026-12-02",
-    "render": "Verbeek V17",
-    "owner_feedback": "Régression; aucun des aspects demandés suffisamment corrigé. Ne plus produire de vidéos spécifiques manuellement; créer un système adaptable de production en chaîne.",
-    "action": "Remplacer la grammaire de réalisation et faire contrôler les films générés par l'agent."
+    "date": "2026-12-03",
+    "render": "Princesse Saphir automatique",
+    "owner_feedback": "Voix parfaite; réalisation visuelle catastrophique, alternance de deux photos, effet PowerPoint. Reconstruction demandée : agent créatif, écriture, rythme, narration visuelle adaptée et production en série.",
+    "action": "Nouvelle chaîne indépendante, construction visuelle persistante, aucune reprise de l'ancien réalisateur."
   }
 }

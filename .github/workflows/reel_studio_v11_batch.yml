@@ -1,4 +1,4 @@
-name: Illyadera Studio - voix française résiliente et contrôle de lisibilité
+name: Illyadera Cinema - nouveau moteur narratif
 on:
   push:
     branches: ['illyadera/reels-manuel-integral-20261201']
@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 150
     outputs:
-      ledger_ready: ${{ steps.ledger.outputs.ready }}
+      result: ${{ steps.result.outputs.status }}
     env:
       OUT: /tmp/studio-v11
     steps:
@@ -67,106 +67,63 @@ jobs:
           key: reel-local-models-v2-${{ github.run_id }}
           restore-keys: |
             reel-local-models-v2-
-      - name: Premier film issu du dossier
-        run: timeout 1200 python -m reel_evidence_first --mode preview --out "$OUT" --index 0 || echo "Premier sujet à reprendre"
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: film-agent-01
-          path: |
-            /tmp/studio-v11/*/first_cut/
-            /tmp/studio-v11/first_cut_report.json
-          retention-days: 7
-          if-no-files-found: warn
-      - name: Deuxième film issu du dossier
-        run: timeout 1200 python -m reel_evidence_first --mode preview --out "$OUT" --index 1 || echo "Deuxième sujet à reprendre"
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: film-agent-02
-          path: |
-            /tmp/studio-v11/*/first_cut/
-            /tmp/studio-v11/first_cut_report.json
-          retention-days: 7
-          if-no-files-found: warn
-      - name: Troisième film issu du dossier
-        run: timeout 1200 python -m reel_evidence_first --mode preview --out "$OUT" --index 2 || echo "Troisième sujet à reprendre"
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: film-agent-03
-          path: |
-            /tmp/studio-v11/*/first_cut/
-            /tmp/studio-v11/first_cut_report.json
-          retention-days: 7
-          if-no-files-found: warn
-      - name: Critiquer et perfectionner les films encodés
+      - name: Démarrer le modèle local une seule fois
         run: |
-          if ! find "$OUT" -name film_studio_v11.mp4 -print -quit | grep -q .; then
-            echo "Aucun premier film encodé; lire les diagnostics"
-            exit 0
-          fi
           "$LLAMA_SERVER" -hf Qwen/Qwen3-VL-4B-Instruct-GGUF:Q4_K_M --host 127.0.0.1 --port 8087 -c 16384 -t 4 --parallel 1 > "$OUT/model.log" 2>&1 &
-          pid=$!
-          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          echo $! > "$OUT/model.pid"
           for i in $(seq 1 180); do
             if curl -fsS http://127.0.0.1:8087/health >/dev/null; then break; fi
-            kill -0 "$pid"; sleep 3
+            kill -0 "$(cat "$OUT/model.pid")"; sleep 3
           done
           curl -fsS http://127.0.0.1:8087/health
-          timeout 3600 python -m reel_evidence_first --mode refine --out "$OUT" || echo "Perfectionnement à reprendre; premiers films conservés"
-      - name: Sauvegarder les étapes, les films refusés et les masters
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: studio-autonomous-checkpoints
-          path: /tmp/studio-v11/
-          retention-days: 7
-      - name: Vérifier une livraison réelle, même en cas d'échec partiel
-        if: always()
-        run: python -m reel_batch_delivery_gate --out "$OUT" --strict
-      - name: Préparer le registre des livraisons vérifiées
-        id: ledger
-        if: success()
-        run: |
-          python -m reel_portfolio_ledger --out "$OUT" --run-id "$GITHUB_RUN_ID"
-          echo "ready=true" >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-artifact@v4
-        if: steps.ledger.outputs.ready == 'true'
-        with:
-          name: portfolio-ledger
-          path: |
-            /tmp/studio-v11/portfolio_ledger.json
-            /tmp/studio-v11/portfolio_ledger_next.json
-          retention-days: 7
+        env:
+          RUNNER_TRACKING_ID: ''
+      - name: Écrire, réaliser et examiner le premier film
+        run: timeout 2100 python -m reel_cinema_agent --out "$OUT" --index 0 || echo "Premier créneau à reprendre; conserver toute coupe"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: illyadera-v11-films
+          name: cinema-film-01
           path: /tmp/studio-v11/
           retention-days: 7
-  persist_portfolio:
-    needs: studio
-    if: needs.studio.outputs.ledger_ready == 'true' && github.ref == 'refs/heads/illyadera/reels-manuel-integral-20261201'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      actions: read
-    steps:
-      - uses: actions/checkout@v4
+      - name: Écrire, réaliser et examiner le deuxième film
+        run: timeout 2100 python -m reel_cinema_agent --out "$OUT" --index 1 || echo "Deuxième créneau à reprendre"
+      - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          ref: illyadera/reels-manuel-integral-20261201
-      - uses: actions/download-artifact@v4
+          name: cinema-film-02
+          path: /tmp/studio-v11/
+          retention-days: 7
+      - name: Écrire, réaliser et examiner le troisième film
+        run: timeout 2100 python -m reel_cinema_agent --out "$OUT" --index 2 || echo "Troisième créneau à reprendre"
+      - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: portfolio-ledger
-          path: /tmp/ledger
-      - name: Enregistrer seulement le registre de prévisualisations
+          name: cinema-film-03
+          path: /tmp/studio-v11/
+          retention-days: 7
+      - name: Arrêter le modèle et vérifier les résultats
+        id: result
+        if: always()
         run: |
-          cmp reel_reference/portfolio_ledger.json /tmp/ledger/portfolio_ledger.json
-          cp /tmp/ledger/portfolio_ledger_next.json reel_reference/portfolio_ledger.json
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- reel_reference/portfolio_ledger.json
-          if git diff --cached --quiet; then exit 0; fi
-          git commit -m 'Studio laboratoire : registre des aperçus vérifiés'
-          git push origin HEAD:refs/heads/illyadera/reels-manuel-integral-20261201
+          if test -f "$OUT/model.pid"; then kill "$(cat "$OUT/model.pid")" 2>/dev/null || true; fi
+          python - <<'PY'
+          import json,os,hashlib
+          from pathlib import Path
+          p=Path(os.environ['OUT']);f=p/'cinema_report.json'
+          data=json.loads(f.read_text()) if f.is_file() else {'cuts':[],'attempts':[]}
+          valid=[]
+          for cut in data['cuts']:
+              movie=p/cut['id']/cut['path']
+              if movie.is_file() and hashlib.sha256(movie.read_bytes()).hexdigest()==cut['sha256']:valid.append(cut)
+          summary={'status':'ENCODED_PREVIEWS' if valid else 'NO_MOVIE','cuts':valid,'attempts':data['attempts'],'artistic_validated':False,'publication_allowed':False}
+          (p/'cinema_delivery.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2))
+          print(json.dumps(summary,ensure_ascii=False))
+          if not valid:raise SystemExit(1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cinema-complete
+          path: /tmp/studio-v11/
+          retention-days: 7
