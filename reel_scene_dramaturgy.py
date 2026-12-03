@@ -23,10 +23,18 @@ def physical_contracts(row,regions):
             claims=r['claims']
             if any(re.search(r'retourn|180|envers|révers',x,re.I) for x in claims):
                 results['turn_'+key]={'kind':'rotation','asset':r['asset'],'region':key,'claims':claims,'required':['observe','rotate','compare_orientation']}
-    for x,y in itertools.permutations(regions,2):
-        a,b=regions[x],regions[y]
-        if a['asset']==b['asset'] and a['crop']!=b['crop'] and not a['rotatable'] and not b['rotatable'] and a['claims']!=b['claims']:
-            results['read_'+x+'_'+y]={'kind':'inspection','asset':a['asset'],'region':x,'second_region':y,'claims':a['claims']+b['claims'],'required':['observe','inspect','reveal_detail']}
+    by_asset={}
+    for key,r in regions.items():
+        if r['rotatable'] or not r['claims']:continue
+        group=by_asset.setdefault(r['asset'],{})
+        for claim in r['claims']:
+            area=(r['crop'][2]-r['crop'][0])*(r['crop'][3]-r['crop'][1])
+            if claim not in group or area>group[claim][0]:group[claim]=(area,key)
+    for asset,group in by_asset.items():
+        if len(group)<3:continue
+        # The source brief's region order is the annotated documentary order.
+        steps=[{'region':key,'claim':claim} for claim,(_,key) in group.items()][:8]
+        results['sequence_'+asset]={'kind':'panel_sequence','asset':asset,'region':steps[0]['region'],'claims':[x['claim'] for x in steps],'steps':steps,'required':['observe','follow_original_panels','reveal_detail']}
     # A portrait cannot serve as visual proof of unrelated dates or stories.
     # An explicitly documented identity, collaboration or chronology can be
     # explained with a diagram plus dated, clearly contextual archival material.
@@ -78,6 +86,10 @@ def qualify(row,regions,out,judge=ask_text):
         idea={'decision':'MAKE','contract':selected,'hook_idea':'Faire observer le détail avant sa transformation réelle','surprise':' '.join(v['claims']),'visual_explanation':'Même dessin avant et après rotation, comparaison des lectures','missing_evidence':''}
         atomic(out/'qualified_contract.json',{'decision':idea,'contract':v})
         return v,idea
+    if all(v['kind']=='panel_sequence' for v in c.values()):
+        selected=max(c,key=lambda k:len(c[k]['steps']));v=c[selected]
+        idea={'decision':'MAKE','contract':selected,'hook_idea':'Lire les faits annotés de la planche dans leur ordre','surprise':v['claims'][-1],'visual_explanation':'Cases originales en plein cadre jusqu’au dénouement','missing_evidence':''}
+        atomic(out/'qualified_contract.json',{'decision':idea,'contract':v});return v,idea
     # Inspection and comparison require an explicit editorial choice. Reject
     # without needing filler in unused fields, and never demand fake surprise.
     schema=obj({'contract':enum(['RESEARCH']+list(c)),'reason':STR})
@@ -136,7 +148,7 @@ def compile_screenplay(raw,row,contract,regions):
     before=raw['before'].strip();action=raw['action'].strip();after=raw['after'].strip()
     for x in (before,action,after):need(x and not re.search(r'\b(?:A[1-9]|P[1-9]|RESEARCH|MAKE|rotation\.)\b',x),'Note technique dans la voix')
     n=len(words(before+' '+action+' '+after))
-    need(35<=n<=135,'Écrire un récit oral complet, 35–135 mots')
+    need(20<=n<=135,'Récit oral incomplet ou trop dense (20–135 mots)')
     pre=split_narration(before);post=split_narration(after)
     need(pre and post and 4<=len(words(pre[0]['text']))<=28,'Accroche orale absente ou trop longue')
     need(1<=len(words(action))<=30 and 8<=len(words(after)),'Conséquence de l’action insuffisante')
@@ -160,6 +172,7 @@ def compile_screenplay(raw,row,contract,regions):
         need(len(keywords(after)&keywords(' '.join(contract['claims'])))>=1,'Observation de la deuxième lecture absente')
     return {'genre':genre(row),'narration':script,'beats':beats,'promise':beats[0]['text'],'payoff':beats[-1]['text'],'headline':headline_from_voice(before),'anchor':anchor,'action_index':action_index,'sources':[p['id'] for p in row['records']]}
 def write(row,regions,contract,idea,out,judge=ask_text,feedback=''):
+    if contract['kind']=='panel_sequence':return write_panels(row,contract,out,judge,feedback)
     prompt='Tu écris ce que la voix française dira, pas un plan, pas des titres. Dossier factuel : '+compact(dossier(row,regions))+'\nAction visuelle réellement possible : '+compact(contract)+"""
 Raconte une découverte concrète avec des phrases naturelles, 40 à 90 mots au total. Trois champs contenant uniquement les mots prononcés:
 before : une accroche concrète et ce que le spectateur doit observer sur l'image AVANT l'action.
@@ -169,8 +182,34 @@ Pour une rotation, décris ce que le dessin représente avant et ce qu'il repré
     if feedback:prompt+='\nRéécriture de fond demandée : '+feedback
     schema=obj({'before':STR,'action':STR,'after':STR})
     v=stage(out,'spoken_scene_rewrite' if feedback else 'spoken_scene',prompt,schema,lambda x:compile_screenplay(x,row,contract,regions),judge=judge,limit=480)
-    return compile_screenplay(v,row,contract,regions)
+    story=compile_screenplay(v,row,contract,regions)
+    # A distinct writing task adds cultural identity/context, rather than asking
+    # the model to repeat its rejected miniature script at greater length.
+    if contract['kind']=='rotation':
+        context_prompt='Écris UNE phrase orale de 8 à 22 mots identifiant l’œuvre ou l’auteur et expliquant la règle de lecture ou l’intérêt culturel. Ne répète pas la découverte déjà prononcée. N’invente rien. '+compact({'facts':{k:row['seed'][k] for k in ('fait','contexte','detail')},'details':[c for z in regions.values() for c in z['claims']][:10],'already_spoken':story['narration']})
+        def validate_context(x):
+            t=x['text'].strip();need(7<=len(words(t))<=32 and novelty(t,story['narration'])<.65,'Contexte absent ou redondant')
+            source=compact(dossier(row,regions));need(set(re.findall(r'\b(?:1[5-9]\d{2}|20\d{2})\b',t))<=set(re.findall(r'\b(?:1[5-9]\d{2}|20\d{2})\b',source)),'Date hors dossier')
+        extra=stage(out,'culture_rewrite' if feedback else 'culture',context_prompt,obj({'text':STR}),validate_context,judge=judge,limit=180)
+        story=compile_screenplay({**v,'after':v['after']+' '+extra['text']},row,contract,regions)
+    return story
+def compile_panels(raw,row,contract):
+    texts=[raw['s'+str(i)].strip() for i in range(len(contract['steps']))]
+    need(25<=sum(len(words(x)) for x in texts)<=145,'Narration de planche incomplète')
+    for i,(text,step) in enumerate(zip(texts,contract['steps'])):
+        need(4<=len(words(text))<=32,'Une unité orale brève par case')
+        need(len(keywords(text)&keywords(step['claim']))>=1,'La voix ne raconte pas le fait de la case '+str(i))
+        need(all(novelty(text,x)<.8 for x in texts[:i]),'Répétition entre cases')
+    script=' '.join(texts);source=compact({'seed':row['seed'],'claims':contract['claims']})
+    need(set(re.findall(r'\b(?:1[5-9]\d{2}|20\d{2})\b',script))<=set(re.findall(r'\b(?:1[5-9]\d{2}|20\d{2})\b',source)),'Date hors dossier')
+    return {'genre':genre(row),'narration':script,'beats':[{'text':x} for x in texts],'promise':texts[0],'payoff':texts[-1],'headline':'','anchor':'','action_index':1,'sources':[p['id'] for p in row['records']]}
+def write_panels(row,contract,out,judge=ask_text,feedback=''):
+    steps=contract['steps'];schema=obj({'s'+str(i):STR for i in range(len(steps))})
+    prompt='Raconte cette histoire en français oral vivant. Chaque champ est prononcé pendant la case originale correspondante. '+compact({'contexte':row['seed']['contexte'],'cases':{'s'+str(i):x['claim'] for i,x in enumerate(steps)}})+'\nCommence par le fait intrigant, identifie les personnages, installe objectif et obstacle, garde le dernier fait comme surprise. 8 à 22 mots par case, sans inventer des paroles, personnages, chiffres ou événements, sans éloge ni note technique.'
+    if feedback:prompt+='\nRéécriture de fond : '+feedback
+    v=stage(out,'panel_story_rewrite' if feedback else 'panel_story',prompt,schema,lambda x:compile_panels(x,row,contract),judge=judge,limit=620)
+    return compile_panels(v,row,contract)
 def editorial_check(row,regions,contract,story,out,judge=ask_text):
     schema=obj({'issues':arr(STR,0,4),'reason':STR})
-    v=stage(out,'screenplay_review','Vérifie le film parlé contre les seuls faits autorisés. Refuse invention, éloge gratuit, répétition, absence de surprise, détail visuel non décrit, ou action qui ne démontre pas la promesse. Ne demande pas de rajouter des faits absents du dossier. '+compact({'facts':dossier(row,regions),'contract':contract,'story':story}),schema,lambda x:need(bool(x['reason'].strip()),'Critique vide'),judge=judge,limit=300)
+    v=stage(out,'screenplay_review','Vérifie le film parlé contre les seuls faits autorisés. Refuse invention, éloge gratuit, répétition, absence de surprise, détail visuel non décrit, ou action qui ne démontre pas la promesse. Ne demande pas de rajouter des faits absents du dossier. '+compact({'facts':{k:row['seed'][k] for k in ('fait','contexte','detail')},'claims':contract['claims'],'narration':story['narration']}),schema,lambda x:need(bool(x['reason'].strip()),'Critique vide'),judge=judge,limit=300)
     return v

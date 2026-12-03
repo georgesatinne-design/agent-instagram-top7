@@ -20,6 +20,8 @@ def review(movie,story,contract,times,folder,judge=ask):
     # Deliberately sample the actual action, not uniform times which can miss it.
     a=times[2];duration=read(folder/'delivery.json')['duration']
     samples=[0.,times[1]+.2,max(0,a-.15),a+.38,a+.85,max(a+.95,times[3]+.3),duration-.15]
+    if contract['kind']=='panel_sequence':
+        timeline=read(folder/'timeline.json')['beats'];samples=[(b['start']+b['end'])/2 for b in timeline][:8]
     grid=Image.new('RGB',(270*4,504*2),'#21172e');d=ImageDraw.Draw(grid)
     for i,t in enumerate(samples):
         t=max(0,min(duration-.06,t));p=folder/f'decoded_{i:02d}.jpg'

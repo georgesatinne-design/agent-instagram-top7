@@ -1,4 +1,4 @@
-name: Illyadera Cinema - preuves démontrables et écriture orale
+name: Illyadera Cinema - intégration de scènes sourcées
 on:
   push:
     branches: ['illyadera/reels-manuel-integral-20261201']
@@ -76,7 +76,7 @@ jobs:
             kill -0 "$(cat "$OUT/model.pid")"; sleep 3
           done
           curl -fsS http://127.0.0.1:8087/health
-          "$LLAMA_SERVER" -hf Qwen/Qwen2.5-7B-Instruct-GGUF:Q4_K_M --host 127.0.0.1 --port 8088 -c 4096 -t 4 --parallel 1 > "$OUT/writer.log" 2>&1 &
+          "$LLAMA_SERVER" -hf Qwen/Qwen2.5-7B-Instruct-GGUF:Q4_K_M --host 127.0.0.1 --port 8088 -c 8192 -t 4 --parallel 1 > "$OUT/writer.log" 2>&1 &
           echo $! > "$OUT/writer.pid"
           for i in $(seq 1 180); do
             if curl -fsS http://127.0.0.1:8088/health >/dev/null; then break; fi

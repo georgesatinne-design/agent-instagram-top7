@@ -56,9 +56,26 @@ def run(root,out,limit,resolver=None):
     import requests
     root=Path(root);out=Path(out)
     if not 1<=limit<=8:raise ValueError('Budget documentaire borné')
-    resolver=resolver or resolve_avance
+    if resolver is None:
+        from anecdotes_auto.recherche_images import discover
+        def resolver(fact,cache):
+            try:return resolve_avance(fact,cache=cache)
+            except PhotosIndisponibles:return discover(fact,cache=cache,min_required=1,budget=5)
     ledger=load(out/'portfolio_ledger.json' if (out/'portfolio_ledger.json').is_file() else root/'reel_reference/portfolio_ledger.json')
     rows=inventory(root);candidates,missing=select_research(rows,ledger,limit)
+    from reel_cinema_agent import regions
+    from reel_scene_dramaturgy import contracts
+    from reel_editorial_portfolio import CYCLE
+    actual=Counter(classify(r) for r in rows if r['status']=='QUALIFY' and contracts(r,regions(r,root)))
+    missing={k:max(0,n-actual[k]) for k,n in Counter(CYCLE).items()}
+    pool=[r for r in rows if r.get('records') and classify(r) and missing[classify(r)] and r['id'] not in REJECTED and not contracts(r,regions(r,root))]
+    pool.sort(key=lambda r:(-missing[classify(r)],len(r['archives']),r['id']))
+    candidates=[];topics=set()
+    for row in pool:
+        topic=row.get('topic') or row['id']
+        if topic in topics:continue
+        candidates.append(row);topics.add(topic)
+        if len(candidates)>=limit:break
     facts={f['id']:f for f in read(root/'anecdotes_auto/banque_initiale.json')['faits']}
     reinitialiser_quota(28)
     report={'before':dict(Counter(r['status'] for r in rows)),'deficits':missing,'attempts':[],'publication_allowed':False}
@@ -68,11 +85,13 @@ def run(root,out,limit,resolver=None):
         try:
             files,proofs=resolver(facts[fid],cache=root/'reel_lab_cache/downloads')
             count=save_verified(root,fid,files,proofs)
-            result.update(status='ARCHIVES_AVAILABLE_FOR_REVIEW' if count else 'NO_ADMISSIBLE_RIGHTS',archives=count)
+            result.update(status='ARCHIVES_TO_ANNOTATE' if count else 'NO_ADMISSIBLE_RIGHTS',archives=count)
         except (PhotosIndisponibles,requests.RequestException,ValueError,OSError,KeyError,RuntimeError) as exc:
             result.update(status='RESEARCH_REQUIRED',reason=str(exc)[:500])
         report['attempts'].append(result);atomic(out/'research_report.json',report)
-    report['after']=dict(Counter(r['status'] for r in inventory(root)))
+    final_rows=inventory(root)
+    report['after']=dict(Counter(r['status'] for r in final_rows))
+    report['proof_ready_after']=dict(Counter(classify(r) for r in final_rows if r['status']=='QUALIFY' and contracts(r,regions(r,root))))
     atomic(out/'research_report.json',report)
     return report
 def main():

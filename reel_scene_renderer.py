@@ -18,6 +18,9 @@ def schedule(story,contract,heard,duration):
     beats=[{'text':b['text'],'role':'hook' if i==0 else 'story'} for i,b in enumerate(story['beats'])]
     timed,coverage=align(beats,heard,duration,1)
     need(coverage>=.90,'Diction non alignée')
+    if contract['kind']=='panel_sequence':
+        need(len(timed)==len(contract['steps']),'Correspondance cases/voix absente')
+        return timed,[0.,timed[1]['start'],timed[1]['start'],timed[-2]['start'],timed[-1]['start']],coverage
     index=story.get('action_index',2)
     offsets,found=speech_map(story,heard);spoken=tokens(story['beats'][index]['text']);target=tokens(story['anchor'])
     hits=[j for j in range(len(spoken)-len(target)+1) if spoken[j:j+len(target)]==target]
@@ -39,12 +42,14 @@ class Film:
     def __init__(self,story,contract,images,regions,timed,times):
         self.story=story;self.contract=contract;self.images=images;self.regions=regions;self.timed=timed;self.times=times
         self.duration=timed[-1]['end'];self.kind=contract['kind']
-        need(self.kind in ('rotation','inspection','comparison','chronology'),'Action inconnue')
+        need(self.kind in ('rotation','inspection','comparison','chronology','panel_sequence'),'Action inconnue')
         need(not story['headline'] or fit_ok(story['headline'],(0,0,405,75),35,24),'Ouverture illisible')
         if self.kind=='rotation':
             r=regions[contract['region']]
             need(r['asset']==contract['asset'] and r['rotatable'],'Rotation non autorisée')
         self.source=self.images[contract['asset']]
+        if self.kind=='panel_sequence':
+            need(len(timed)==len(contract['steps']) and all(regions[x['region']]['asset']==contract['asset'] for x in contract['steps']),'Planche mal appariée')
     def region(self,key):
         if key=='none':return (0,0,1000,1000)
         return tuple(self.regions[key]['crop'])
@@ -62,11 +67,14 @@ class Film:
         textfit(ImageDraw.Draw(im),text,box,maximum,minimum,colour,lines=lines)
     def geometry(self,t):
         a=self.times[2];b=self.times[3];end=self.times[4]
+        if self.kind=='panel_sequence':
+            i=max(i for i,beat in enumerate(self.timed) if beat['start']<=t)
+            return {'index':i,'crop':self.region(self.contract['steps'][i]['region']),'angle':0}
         if self.kind=='rotation':
             # Hold the SAME drawing in a generous viewport during the flip.
             # Only AFTER its new reading is visible, show the two orientations.
             angle=180*progress(t,a,.75)
-            compare=progress(t,max(a+.95,b),.55)
+            compare=progress(t,max(a+1.25,b+.8),.55)
             return {'angle':angle,'compare':compare,'crop':self.region(self.contract['region'])}
         if self.kind=='inspection':
             u=progress(t,a,.7)
@@ -93,6 +101,11 @@ class Film:
             if u>.95:
                 self.graphic_text(im,'1re lecture',(65,184,360,24),17,16,GOLD)
                 self.graphic_text(im,'2e lecture',(65,405,360,24),17,16,GOLD)
+    def panel_sequence(self,im,t,g):
+        i=g['index'];self.evidence(im,self.contract['asset'],g['crop'],(27,172,433,467))
+        d=ImageDraw.Draw(im);n=len(self.contract['steps']);gap=5;w=(405-gap*(n-1))/n
+        for k in range(n):
+            x=40+k*(w+gap);d.rounded_rectangle((x,635,x+w,641),radius=2,fill=GOLD if k<=i else MUTED)
     def inspection(self,im,t,g):
         self.evidence(im,self.contract['asset'],g['crop'],STAGE)
         if t>=self.times[2]:
@@ -137,6 +150,11 @@ class Film:
         if self.kind=='rotation':
             need(self.geometry(a-.02)['angle']==0 and self.geometry(a+.8)['angle']==180,'Rotation réelle absente')
             need(self.geometry(a+.8)['crop']==self.geometry(a-.02)['crop'],'Le dessin a changé pendant le retournement')
+        if self.kind=='panel_sequence':
+            need(len({self.region(x['region']) for x in self.contract['steps']})==len(self.contract['steps']),'Cases répétées')
+            for i,beat in enumerate(self.timed):
+                t=min(beat['end']-.02,beat['start']+.15);self.frame(t)
+                need(self.geometry(t)['index']==i,'Décalage entre case et parole')
         if self.kind=='inspection':need(self.geometry(a-.02)['crop']!=self.geometry(a+.8)['crop'],'Détail non révélé')
         if self.kind=='comparison':need(self.contract['asset']!=self.contract['second_asset'] and self.geometry(a+.7)['compare']==1,'Comparaison absente')
-        return {'engine':'proof-led-scenes-v1','kind':self.kind,'action_at':a,'required':self.contract['required'],'word_nodes':0,'actual_pixel_operation':True,'artistic_validated':False,'publication_allowed':False}
+        return {'engine':'proof-led-scenes-v1','kind':self.kind,'action_at':a,'required':self.contract['required'],'word_nodes':0,'actual_pixel_operation':True,'panel_count':len(self.contract.get('steps',[])),'artistic_validated':False,'publication_allowed':False}
