@@ -1,9 +1,8 @@
 {
   "lecture": "BUFFER_DIRECT",
-  "total": 5,
+  "total": 4,
   "limite_gratuite": 10,
   "par_categorie": {
-    "COMICS_HEBDO": 1,
     "ANECDOTE": 4
   },
   "jours_avec_plusieurs_posts": 0,
@@ -30,8 +29,7 @@
         "echeance_passee_non_verifiee": 2
       },
       "COMICS_HEBDO": {
-        "coherent": 1,
-        "echeance_passee_non_verifiee": 1
+        "echeance_passee_non_verifiee": 2
       },
       "MANGA": {
         "echeance_passee_non_verifiee": 2
@@ -40,7 +38,7 @@
         "echeance_passee_non_verifiee": 1
       },
       "STORY": {
-        "echeance_passee_non_verifiee": 6
+        "echeance_passee_non_verifiee": 7
       }
     },
     "posts_sans_recu_futur_identifie": {},
@@ -110,18 +108,28 @@
     ],
     "ANECDOTES": [
       {
+        "anecdote": "hogarth-heritage-huit-images",
+        "visuels_distincts": 3,
+        "etat": "COMPLET"
+      },
+      {
         "anecdote": "bruxelles-centre-doc",
         "visuels_distincts": 4,
         "etat": "COMPLET"
       },
       {
-        "anecdote": "hokusai-manga-carnets",
+        "anecdote": "fenouillard-feuilleton",
         "visuels_distincts": 3,
         "etat": "COMPLET"
       },
       {
-        "anecdote": "saphir-theatre-takarazuka",
-        "visuels_distincts": 3,
+        "anecdote": "bruxelles-textile",
+        "visuels_distincts": 4,
+        "etat": "COMPLET"
+      },
+      {
+        "anecdote": "topffer-professeur",
+        "visuels_distincts": 4,
         "etat": "COMPLET"
       },
       {
@@ -130,17 +138,7 @@
         "etat": "COMPLET"
       },
       {
-        "anecdote": "lucky-luke-80",
-        "visuels_distincts": 5,
-        "etat": "COMPLET"
-      },
-      {
-        "anecdote": "bruxelles-1989",
-        "visuels_distincts": 4,
-        "etat": "COMPLET"
-      },
-      {
-        "anecdote": "hogarth-heritage-huit-images",
+        "anecdote": "dore-cinq-cents-gravures",
         "visuels_distincts": 3,
         "etat": "COMPLET"
       },
@@ -150,27 +148,34 @@
         "etat": "COMPLET"
       },
       {
-        "anecdote": "dore-cinq-cents-gravures",
+        "anecdote": "hokusai-manga-carnets",
         "visuels_distincts": 3,
         "etat": "COMPLET"
       },
       {
-        "anecdote": "lucky-luke-morris",
-        "visuels_distincts": 5,
-        "etat": "COMPLET"
+        "anecdote": "lucky-luke-1946",
+        "visuels_distincts": 0,
+        "etat": "A_CORRIGER"
       },
       {
-        "anecdote": "topffer-geneve",
+        "anecdote": "bruxelles-horta",
         "visuels_distincts": 4,
         "etat": "COMPLET"
       },
       {
-        "anecdote": "bruxelles-textile",
-        "visuels_distincts": 4,
-        "etat": "COMPLET"
+        "anecdote": "festival-scolaire-1975",
+        "visuels_distincts": 0,
+        "etat": "A_CORRIGER"
       }
     ]
   },
-  "corrections_documentaires": [],
-  "date_utc": "2026-12-03T14:11:58.020230+00:00"
+  "corrections_documentaires": [
+    {
+      "agent": "ANECDOTES",
+      "action": "RECHERCHE_DOCUMENTAIRE_ET_MEDIA",
+      "reference": "festival-scolaire-1975",
+      "mutation_buffer": false
+    }
+  ],
+  "date_utc": "2026-12-03T21:55:36.499572+00:00"
 }

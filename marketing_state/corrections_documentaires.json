@@ -1,1 +1,10 @@
-[]
+[
+  {
+    "agent": "ANECDOTES",
+    "action": "RECHERCHE_DOCUMENTAIRE_ET_MEDIA",
+    "reference": "festival-scolaire-1975",
+    "mutation_buffer": false,
+    "resultat": "STOCK_RECONTROLE",
+    "prets": 1
+  }
+]
