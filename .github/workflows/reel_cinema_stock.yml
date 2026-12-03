@@ -75,7 +75,7 @@ jobs:
             kill -0 "$(cat "$OUT/model.pid")"; sleep 3
           done
           curl -fsS http://127.0.0.1:8087/health
-          "$LLAMA_SERVER" -hf Qwen/Qwen2.5-7B-Instruct-GGUF:Q4_K_M --host 127.0.0.1 --port 8088 -c 4096 -t 4 --parallel 1 > "$OUT/writer.log" 2>&1 &
+          "$LLAMA_SERVER" -hf Qwen/Qwen2.5-7B-Instruct-GGUF:Q4_K_M --host 127.0.0.1 --port 8088 -c 8192 -t 4 --parallel 1 > "$OUT/writer.log" 2>&1 &
           echo $! > "$OUT/writer.pid"
           for i in $(seq 1 180); do
             if curl -fsS http://127.0.0.1:8088/health >/dev/null; then break; fi
@@ -86,7 +86,7 @@ jobs:
           RUNNER_TRACKING_ID: ''
       - name: Reconstituer uniquement une catégorie déficitaire
         run: |
-          revision=$(git hash-object reel_cinema_agent.py)
+          revision=$(git rev-parse HEAD)
           timeout 2100 python -m reel_cinema_stock produce --out "$OUT" --manifest reel_reference/cinema_stock.json --revision "$revision" || echo "Calcul interrompu; conserver les diagnostics"
       - name: Archiver le film pour revue et stockage
         id: film

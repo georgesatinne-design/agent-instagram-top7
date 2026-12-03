@@ -82,7 +82,7 @@ def produce(root,out,stock,repo,revision,run_id):
         need(movie.is_file() and sha(movie)==entry['sha256'],'Movie missing or altered')
         target=package/row['id'];target.mkdir(exist_ok=True)
         copy2(movie,target/'film_cinema.mp4')
-        for name in ('delivery.json','review_receipt.json','story.json','graph.json','captions.srt','sound_design.json','encoded_review.jpg'):
+        for name in ('delivery.json','review_receipt.json','story.json','timeline.json','captions.srt','sound_design.json','encoded_review.jpg'):
             p=movie.parent/name
             if p.is_file():copy2(p,target/name)
         report.update(status='AWAITING_REVIEW',id=row['id'],sha256=entry['sha256'],path=row['id']+'/film_cinema.mp4',review_status=entry['status']);save();return

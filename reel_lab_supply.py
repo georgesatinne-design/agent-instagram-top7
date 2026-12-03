@@ -63,19 +63,9 @@ def run(root,out,limit,resolver=None):
             except PhotosIndisponibles:return discover(fact,cache=cache,min_required=1,budget=5)
     ledger=load(out/'portfolio_ledger.json' if (out/'portfolio_ledger.json').is_file() else root/'reel_reference/portfolio_ledger.json')
     rows=inventory(root);candidates,missing=select_research(rows,ledger,limit)
-    from reel_cinema_agent import regions
-    from reel_scene_dramaturgy import contracts
     from reel_editorial_portfolio import CYCLE
-    actual=Counter(classify(r) for r in rows if r['status']=='QUALIFY' and contracts(r,regions(r,root)))
+    actual=Counter(classify(r) for r in rows if r['status']=='QUALIFY')
     missing={k:max(0,n-actual[k]) for k,n in Counter(CYCLE).items()}
-    pool=[r for r in rows if r.get('records') and classify(r) and missing[classify(r)] and r['id'] not in REJECTED and not contracts(r,regions(r,root))]
-    pool.sort(key=lambda r:(-missing[classify(r)],len(r['archives']),r['id']))
-    candidates=[];topics=set()
-    for row in pool:
-        topic=row.get('topic') or row['id']
-        if topic in topics:continue
-        candidates.append(row);topics.add(topic)
-        if len(candidates)>=limit:break
     facts={f['id']:f for f in read(root/'anecdotes_auto/banque_initiale.json')['faits']}
     reinitialiser_quota(28)
     report={'before':dict(Counter(r['status'] for r in rows)),'deficits':missing,'attempts':[],'publication_allowed':False}
@@ -91,7 +81,7 @@ def run(root,out,limit,resolver=None):
         report['attempts'].append(result);atomic(out/'research_report.json',report)
     final_rows=inventory(root)
     report['after']=dict(Counter(r['status'] for r in final_rows))
-    report['proof_ready_after']=dict(Counter(classify(r) for r in final_rows if r['status']=='QUALIFY' and contracts(r,regions(r,root))))
+    report['archive_ready_after']=dict(Counter(classify(r) for r in final_rows if r['status']=='QUALIFY'))
     atomic(out/'research_report.json',report)
     return report
 def main():
