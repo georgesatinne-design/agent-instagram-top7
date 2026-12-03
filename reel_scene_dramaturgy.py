@@ -190,8 +190,13 @@ Pour une rotation, décris ce que le dessin représente avant et ce qu'il repré
         def validate_context(x):
             t=x['text'].strip();need(7<=len(words(t))<=32 and novelty(t,story['narration'])<.65,'Contexte absent ou redondant')
             source=compact(dossier(row,regions));need(set(re.findall(r'\b(?:1[5-9]\d{2}|20\d{2})\b',t))<=set(re.findall(r'\b(?:1[5-9]\d{2}|20\d{2})\b',source)),'Date hors dossier')
-        extra=stage(out,'culture_rewrite' if feedback else 'culture',context_prompt,obj({'text':STR}),validate_context,judge=judge,limit=180)
-        story=compile_screenplay({**v,'after':v['after']+' '+extra['text']},row,contract,regions)
+        try:
+            extra=stage(out,'culture_rewrite' if feedback else 'culture',context_prompt,obj({'text':STR}),validate_context,judge=judge,limit=180)
+            story=compile_screenplay({**v,'after':v['after']+' '+extra['text']},row,contract,regions)
+        except (ValueError,RuntimeError,OSError) as exc:
+            # Preserve the valid main discovery for a working cut; never
+            # let missing cultural context count as a validated film.
+            story['writing_issues']=['Contexte culturel à compléter : '+str(exc)[:400]]
     return story
 def compile_panels(raw,row,contract):
     texts=[raw['s'+str(i)].strip() for i in range(len(contract['steps']))]

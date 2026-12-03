@@ -42,7 +42,7 @@ def regions(row,root):
             claims=[c['text'] for c in b['claims'] if key in c['regions']]
             if claims:result[key]={'asset':matches[0],'crop':box,'rotatable':r.get('rotatable') is True,'claims':claims}
     return result
-def voice(story,out):
+def voice(story,out,*,check_timing=None):
     """Preserve Saphir's approved Estelle configuration. Never SIWIS."""
     from reel_voice_native import _take
     from reel_semantic_planner import align
@@ -57,6 +57,7 @@ def voice(story,out):
                 a=read(folder/'voice_audit.json');need(a['coverage']>=.90 and a['voice']==engine and a['sha256']==sha(folder/'voix.wav'),'Prise insuffisante')
                 with wave.open(str(folder/'voix.wav'),'rb') as w:duration=w.getnframes()/w.getframerate()
                 _,coverage=align(script,a['heard'],duration,1);need(coverage>=.90,'Diction non alignée')
+                if check_timing is not None:check_timing(a['heard'],duration)
             Recovery(folder).run('voice',{'script':script,'engine':engine,'segments':seg,'code':sha(ROOT/'reel_voice_native.py')},['voix.wav','voice_audit.json'],[('synthèse',generate)],validate=check)
             a=read(folder/'voice_audit.json')
             with wave.open(str(folder/'voix.wav'),'rb') as w:d=w.getnframes()/w.getframerate()

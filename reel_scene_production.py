@@ -43,23 +43,14 @@ def subject(row,root,folder,judge=ask):
     contract,idea=qualify(row,reg,folder/'editor',textjudge)
     atomic(folder/'contract.json',contract)
     story=write(row,reg,contract,idea,folder/'writing',textjudge)
-    try:
-        q=editorial_check(row,reg,contract,story,folder/'editorial_review',textjudge)
-        if q['issues']:
-            fixed=write(row,reg,contract,idea,folder/'rewrite',textjudge,feedback='; '.join(q['issues']))
-            fixed_review=editorial_check(row,reg,contract,fixed,folder/'editorial_review_2',textjudge)
-            story,q=fixed,fixed_review
-    except ERRORS as exc:
-        q={'issues':['Revue ou réécriture non aboutie : '+str(exc)[:500]],'reason':'Aperçu de travail, jamais validé'}
-    atomic(folder/'editorial_critique.json',q)
-    # A second unresolved factual/editorial critique must not be hidden.
-    # Render a working cut only, never mark it validated.
+    # Render the first structurally valid working cut BEFORE optional critique.
+    # The receipt is explicitly unvalidated until both independent reviews finish.
     last=None
     for attempt in range(2):
         cut=folder/('cut_'+str(attempt));cut.mkdir(exist_ok=True)
         atomic(cut/'story.json',story);atomic(cut/'contract.json',contract)
         try:
-            audio,a,d=voice(story,cut/'voice_cache')
+            audio,a,d=voice(story,cut/'voice_cache',check_timing=lambda heard,duration:schedule(story,contract,heard,duration))
             timed,times,coverage=schedule(story,contract,a['heard'],d)
             film=Film(story,contract,images,reg,timed,times);audit=film.audit()
             atomic(cut/'timeline.json',{'beats':timed,'reveals':times,'contract':contract})
@@ -77,6 +68,12 @@ def subject(row,root,folder,judge=ask):
             continue
         last={'path':str(movie.relative_to(folder)),'sha256':sha(movie),'status':'UNREVIEWED_PREVIEW','publication_allowed':False}
         atomic(folder/'latest_cut.json',last)
+        try:
+            q=editorial_check(row,reg,contract,story,cut/'editorial_review',textjudge)
+        except ERRORS as exc:
+            q={'issues':['Revue éditoriale non aboutie : '+str(exc)[:500]],'reason':'Aperçu non validé'}
+        q['issues']+=story.get('writing_issues',[])
+        atomic(cut/'editorial_critique.json',q)
         try:r=review(movie,story,contract,times,cut,judge)
         except ERRORS as e:
             atomic(cut/'review_error.json',{'reason':str(e)});return last
@@ -86,7 +83,6 @@ def subject(row,root,folder,judge=ask):
         # New narrative and shot timing, not a reworded title or moved node.
         try:
             story=write(row,reg,contract,idea,folder/'film_rewrite',textjudge,feedback='; '.join(r['problems']+q['issues']))
-            q=editorial_check(row,reg,contract,story,folder/'film_rewrite_review',textjudge)
         except ERRORS as e:
             atomic(cut/'repair_error.json',{'reason':str(e)});return last
     return last
