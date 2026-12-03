@@ -1,4 +1,4 @@
-name: Illyadera Cinema - auteur 7B et direction chronologique
+name: Illyadera Cinema - scènes et preuves en action
 on:
   push:
     branches: ['illyadera/reels-manuel-integral-20261201']

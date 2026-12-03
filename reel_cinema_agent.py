@@ -15,7 +15,7 @@ from reel_voice_language import tokens
 from reel_director_staged import stage,obj,arr,enum,STR,compact
 from reel_creative_v2 import ask
 from reel_cinema_text_model import ask_text
-ENGINE='cinema-semantic-v1'
+ENGINE='proof-led-scenes-v1'
 ERRORS=(ValueError,RuntimeError,OSError,TypeError,KeyError,StopIteration,subprocess.SubprocessError)
 def need(ok,msg):
     if not ok:raise ValueError(msg)
@@ -125,39 +125,8 @@ def review(row,story,plan,folder,judge=ask):
     atomic(folder/'review_receipt.json',{'sha256':sha(movie),**q,'artistic_validated':False,'publication_allowed':False})
     return q
 def subject(row,root,folder,judge=ask):
-    images=archives(row,root);reg=regions(row,root);folder.mkdir(parents=True,exist_ok=True)
-    story=draft(row,folder/'writing',judge);atomic(folder/'story.json',story)
-    plan=direct(row,story,images,reg,folder/'direction',judge);atomic(folder/'graph.json',plan)
-    # Avoid a costly second rewrite of an otherwise valid working cut. Keep
-    # independent factual review explicitly pending until it is actually done.
-    try:
-        q=critique(row,story,plan,folder/'writing',judge);atomic(folder/'editorial_critique.json',q)
-        if q['problems']:
-            fixed=draft(row,folder/'writing',judge,feedback='; '.join(q['problems']))
-            fixed_plan=direct(row,fixed,images,reg,folder/'direction',judge,feedback='; '.join(q['problems']))
-            story,plan=fixed,fixed_plan
-            atomic(folder/'story.json',story);atomic(folder/'graph.json',plan)
-    except ERRORS as e:atomic(folder/'editorial_repair_pending.json',{'reason':str(e),'publication_allowed':False})
-    shared_voice=folder/'voice_cache';shared_voice.mkdir(exist_ok=True)
-    for attempt in range(2):
-        cut=folder/('cut_'+str(attempt));cut.mkdir(exist_ok=True)
-        atomic(cut/'story.json',story);atomic(cut/'graph.json',plan)
-        try:movie=render(row,story,plan,images,reg,cut,shared_voice)
-        except ERRORS as e:
-            atomic(cut/'render_error.json',{'reason':str(e)})
-            if attempt:raise
-            plan=direct(row,story,images,reg,folder/'render_repair',judge,feedback=str(e))
-            continue
-        result={'path':str(movie.relative_to(folder)),'sha256':sha(movie),'status':'UNREVIEWED_PREVIEW','publication_allowed':False}
-        atomic(folder/'latest_cut.json',result)
-        try:q=review(row,story,plan,cut,judge)
-        except ERRORS as e:
-            atomic(cut/'review_error.json',{'reason':str(e)});return result
-        result['status']=q['verdict'];atomic(folder/'latest_cut.json',result)
-        if q['verdict']=='READY_FOR_HUMAN_REVIEW' or attempt:return result
-        try:plan=direct(row,story,images,reg,folder/'encoded_repair',judge,feedback='; '.join(q['problems']))
-        except ERRORS as e:atomic(cut/'repair_error.json',{'reason':str(e)});return result
-    raise ValueError('Aucun film encodé')
+    from reel_scene_production import subject as produce
+    return produce(row,root,folder,judge)
 def choose(rows,category,excluded):
     eligible=[r for r in rows if r['status']=='QUALIFY' and classify(r)==category and r['id'] not in excluded and r['id'] not in REJECTED]
     def score(r):
@@ -185,7 +154,9 @@ def run_slot(root,out,index,judge=ask):
     p=out/'cinema_report.json';report=read(p) if p.is_file() else {'attempts':[],'cuts':[],'publication_allowed':False}
     excluded={x['id'] for x in ledger['entries']}|{x['id'] for x in report['attempts']}
     if any(x['slot']==slot for x in report['cuts']):return
-    candidates=choose_by_editor(choose(inventory(root),category,excluded),out/('selection_'+str(slot)),judge)
+    rows=inventory(root)
+    used_topics={r.get('topic') for r in rows if r['id'] in {x['id'] for x in report['cuts']}}
+    candidates=choose_by_editor(choose([r for r in rows if r.get('topic') not in used_topics],category,excluded),out/('selection_'+str(slot)),judge)
     for r in candidates[:3]:
         folder=out/r['id'];entry={'id':r['id'],'slot':slot,'category':category}
         try:
