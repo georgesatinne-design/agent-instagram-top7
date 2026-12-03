@@ -68,13 +68,20 @@ jobs:
             reel-local-models-v2-
       - name: Démarrer le modèle local une seule fois
         run: |
-          "$LLAMA_SERVER" -hf Qwen/Qwen3-VL-4B-Instruct-GGUF:Q4_K_M --host 127.0.0.1 --port 8087 -c 16384 -t 4 --parallel 1 > "$OUT/model.log" 2>&1 &
+          "$LLAMA_SERVER" -hf Qwen/Qwen3-VL-4B-Instruct-GGUF:Q4_K_M --host 127.0.0.1 --port 8087 -c 4096 -t 4 --parallel 1 > "$OUT/model.log" 2>&1 &
           echo $! > "$OUT/model.pid"
           for i in $(seq 1 180); do
             if curl -fsS http://127.0.0.1:8087/health >/dev/null; then break; fi
             kill -0 "$(cat "$OUT/model.pid")"; sleep 3
           done
           curl -fsS http://127.0.0.1:8087/health
+          "$LLAMA_SERVER" -hf Qwen/Qwen2.5-7B-Instruct-GGUF:Q4_K_M --host 127.0.0.1 --port 8088 -c 4096 -t 4 --parallel 1 > "$OUT/writer.log" 2>&1 &
+          echo $! > "$OUT/writer.pid"
+          for i in $(seq 1 180); do
+            if curl -fsS http://127.0.0.1:8088/health >/dev/null; then break; fi
+            kill -0 "$(cat "$OUT/writer.pid")"; sleep 3
+          done
+          curl -fsS http://127.0.0.1:8088/health
         env:
           RUNNER_TRACKING_ID: ''
       - name: Reconstituer uniquement une catégorie déficitaire
@@ -106,6 +113,7 @@ jobs:
       - name: Arrêter le modèle
         if: always()
         run: |
+          if test -f "$OUT/writer.pid"; then kill "$(cat "$OUT/writer.pid")" 2>/dev/null || true; fi
           if test -f "$OUT/model.pid"; then kill "$(cat "$OUT/model.pid")" 2>/dev/null || true; fi
       - uses: actions/upload-artifact@v4
         if: always()

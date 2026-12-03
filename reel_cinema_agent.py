@@ -14,6 +14,7 @@ from reel_cinema_canvas import Cinema,timed_graph
 from reel_voice_language import tokens
 from reel_director_staged import stage,obj,arr,enum,STR,compact
 from reel_creative_v2 import ask
+from reel_cinema_text_model import ask_text
 ENGINE='cinema-semantic-v1'
 ERRORS=(ValueError,RuntimeError,OSError,TypeError,KeyError,StopIteration,subprocess.SubprocessError)
 def need(ok,msg):
@@ -127,6 +128,8 @@ def subject(row,root,folder,judge=ask):
     images=archives(row,root);reg=regions(row,root);folder.mkdir(parents=True,exist_ok=True)
     story=draft(row,folder/'writing',judge);atomic(folder/'story.json',story)
     plan=direct(row,story,images,reg,folder/'direction',judge);atomic(folder/'graph.json',plan)
+    # Avoid a costly second rewrite of an otherwise valid working cut. Keep
+    # independent factual review explicitly pending until it is actually done.
     try:
         q=critique(row,story,plan,folder/'writing',judge);atomic(folder/'editorial_critique.json',q)
         if q['problems']:
@@ -170,7 +173,7 @@ def choose_by_editor(rows,out,judge):
     try:
         schema=obj({'selected':enum(ids),'reason':STR})
         def check(x):need(x['selected'] in ids and x['reason'].strip(),'Choix incomplet')
-        s=stage(out,'selection','Choisis l’anecdote qui a la surprise la plus concrète, le meilleur potentiel de transmission et une démonstration visuelle authentique, pas une date ou une biographie scolaire. '+compact(items),schema,check,judge=judge,limit=220)
+        s=stage(out,'selection','Choisis l’anecdote qui a la surprise la plus concrète, le meilleur potentiel de transmission et une démonstration visuelle authentique, pas une date ou une biographie scolaire. '+compact(items),schema,check,judge=ask_text if judge is ask else judge,limit=180)
         return sorted(rows,key=lambda r:r['id']!=s['selected'])
     except ERRORS:return rows
 def run_slot(root,out,index,judge=ask):

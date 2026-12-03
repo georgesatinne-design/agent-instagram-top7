@@ -7,6 +7,7 @@ from reel_recovery import atomic
 from reel_voice_language import tokens
 from reel_director_staged import stage,obj,arr,enum,STR,compact
 from reel_creative_v2 import ask
+from reel_cinema_text_model import ask_text
 from reel_editorial_batch_v11 import context,audience_context
 LANGUAGES=('relationship','transformation','timeline','investigation','demonstration')
 ACTIONS=('establish','connect','contrast','advance','reveal','focus','rotate')
@@ -51,13 +52,36 @@ def normalize_story(raw,row):
     need(verbatim<max(2,len(beats)-1),'Texte de banque recopié au lieu d’un scénario')
     need(not re.search(r'99\s*%|attendez la fin|vous n.allez jamais croire|abonne.toi',beats[0]['text'],re.I),'Faux suspense')
     return s
+def documented_dossier(row):
+    # The archived failure invented a story about a photo of two men. Never
+    # give contextual photo metadata to the script writer as narrative facts.
+    return {'fact':row['seed']['fait'],'context':row['seed']['contexte'],'detail':row['seed']['detail'],'records':row['records']}
+def genre(row):
+    key=(row.get('topic') or row['id']).split('-')[0]
+    if key in {'astro','blackjack','saphir','tezuka','phoenix','hokusai','naruto','manga','dragon','one'}:return 'MANGA'
+    if key in {'superman','spiderman','wonderwoman','peanuts','franklin','mad','batman','urban','krazykat','yellowkid','mccay','verbeek','little'}:return 'COMICS'
+    return 'BD'
+def complete_story(raw,row):
+    narration=raw['narration'].strip();beats=split_narration(narration)
+    need(bool(beats),'Texte oral vide')
+    # Only the actual spoken narration contains the story; no hidden payoff field.
+    story={'genre':genre(row),'promise':beats[0]['text'],'payoff':beats[-1]['text'],'narration':narration,'sources':[p['id'] for p in row['records']]}
+    story=normalize_story(story,row)
+    source=compact(documented_dossier(row))
+    allowed=set(re.findall(r'\b(?:1[5-9]\d{2}|20\d{2})\b',source))
+    need(set(re.findall(r'\b(?:1[5-9]\d{2}|20\d{2})\b',narration))<=allowed,'Date non documentée dans la voix')
+    fact={w for w in words(row['seed']['fait']) if len(w)>=4 and w not in STOP}
+    voiced=set(words(narration))
+    need(len(fact&voiced)>=min(2,len(fact)),'Le fait central n’est pas réellement prononcé')
+    return story
 def draft(row,out,judge=ask,feedback=''):
-    ids=[p['id'] for p in row['records']]
-    prompt='Tu écris un vrai microdocumentaire oral en français, pour quelqu’un qui ignore l’anecdote. '+audience_context(row)+'\nDossier documentaire : '+compact(context(row))+"""
-Écris UN récit original de 55 à 110 mots, en phrases orales courtes, pas une liste, pas des titres. Commence par un paradoxe concret ou une action surprenante, identifie le sujet, délivre une première réponse très vite puis une conséquence ou une découverte différente. Varie longueur et rythme. La dernière phrase apporte la réponse et donne envie de raconter ce fait. Ne récite pas la banque, ne crée pas de fausse intrigue. Ne complète aucun détail, nom, chiffre, dialogue ou causalité hors dossier. Donne genre, promesse, révélation, narration continue et identifiants P des notices réellement utilisées. N'écris pas la mise en scène dans la narration. """
-    if feedback:prompt+='\nÀ corriger : '+feedback
-    raw=stage(out,'story_rewrite' if feedback else 'story',prompt,story_schema(ids),lambda v:normalize_story(v,row),judge=judge,limit=800)
-    return normalize_story(raw,row)
+    model=ask_text if judge is ask else judge
+    dossier=compact(documented_dossier(row))
+    prompt='Écris uniquement le texte que la voix dira, en français oral vivant. Entre 55 et 110 mots. Le sujet et la découverte doivent être dits explicitement, pas seulement suggérés. Dossier : '+dossier+"""
+Le premier mouvement doit intriguer immédiatement; la première réponse survient tôt, puis un second élément concret enrichit la découverte. La fin tient la promesse, sans CTA ni commentaire vague. Ne donne pas de plan ou de description de photo. Ne crée ni chiffre, ni date, ni nom, ni causalité, ni interprétation hors dossier. Utilise des phrases naturelles de longueurs variées. Le champ narration contient TOUT le texte du film, y compris la révélation et le nom de l'œuvre. Un seul champ JSON: narration."""
+    if feedback:prompt+='\nRéécriture de fond, corriger : '+feedback
+    raw=stage(out,'narration_rewrite' if feedback else 'narration',prompt,obj({'narration':STR}),lambda v:complete_story(v,row),judge=model,limit=440)
+    return complete_story(raw,row)
 def phrases(story):
     """Enumerate exact speech spans. Model selects IDs, never invents text or timing."""
     result={}
@@ -124,19 +148,77 @@ def validate_visual(v,story,images,regions):
             need(e['asset'] not in seen,'Réutilisation d’une photo comme nouvelle carte');seen.add(e['asset'])
         if e['action']=='establish':need(i==0,'Redémarrage de scène')
     if v['language']=='demonstration':need(any(e['action'] in ('focus','rotate') for e in events),'Démonstration sans manipulation documentée')
+def selected_beats(story):
+    """First scene, early reward, later revelation; variable count by story length."""
+    n=len(story['beats'])
+    return sorted({0,max(1,(n-1)//3),max(2,2*(n-1)//3),n-1})
+def options_by_slot(story):
+    from reel_cinema_canvas import title_fits
+    spans=phrases(story);result=[]
+    for b in selected_beats(story):
+        opts={k:p for k,p in spans.items() if p['beat']==b and title_fits(p['label']) and len(p['label'])<=26}
+        if not opts:
+            opts={k:p for k,p in spans.items() if p['beat']==b and title_fits(p['label'])}
+        need(opts,'Aucun extrait lisible pour une unité')
+        result.append(opts)
+    return result
+def visual_options(story,images,regions):
+    """The model selects legal choices, not arbitrary event times or image IDs.
+    Every slot uses a separate enum containing only its own spoken phrases.
+    """
+    slots=options_by_slot(story)
+    available=list(images);need(available,'Archive absente')
+    props={'language':enum([k for k in LANGUAGES if k!='demonstration' or regions]),'opening_asset':enum(available)}
+    for i,spans in enumerate(slots):
+        props['phrase_'+str(i)]=enum(list(spans))
+        if i:
+            # At least one real graphic concept, never an alternating gallery.
+            props['action_'+str(i)]=enum(['connect','contrast','advance','reveal'])
+    if regions:
+        props['manipulation']=enum(['none']+list(regions))
+    else:props['manipulation']=enum(['none'])
+    return slots,obj(props)
+def compile_decision(raw,story,images,regions,slots):
+    events=[]
+    language=raw['language']
+    # The opening is a source-authenticated object. Later visual concepts remain
+    # on stage as explicit relationships; no unrelated second photo may replace it.
+    aid=raw['opening_asset'];need(aid in images,'Archive absente')
+    region=raw['manipulation'];r=regions.get(region)
+    if r is not None:need(r['asset']==aid,'La manipulation ne porte pas sur l’archive choisie')
+    if language=='demonstration':need(r is not None,'Démonstration sans région réelle')
+    for i,options in enumerate(slots):
+        key=raw['phrase_'+str(i)];need(key in options,'Extrait hors moment narratif')
+        p=options[key];action='establish' if i==0 else raw['action_'+str(i)]
+        target=-1 if i==0 else (i-1)
+        asset=aid if i==0 else 'none';reg='none'
+        # A verified transformation is activated only where its words are
+        # pronounced. If no such unit exists, the plan must be rethought.
+        if r and i>0 and i==len(slots)-2:
+            text=story['beats'][p['beat']]['text']
+            if r.get('rotatable') and re.search(r'retourn|tourn|envers|180|cent quatre.vingt',text,re.I):
+                action='rotate';asset=aid;reg=region;target=0
+            elif not r.get('rotatable'):
+                # Lexical support for focusing a real annotated detail.
+                q=set(words(text));hits=max((len(q&set(words(c))) for c in r.get('claims',[])),default=0)
+                if hits>=3:action='focus';asset=aid;reg=region;target=0
+        events.append({'phrase':key,**p,'asset':asset,'region':reg,'action':action,'target':target,'reason':'Archive authentifiée et contexte' if i==0 else 'Développement de la notion prononcée'})
+    if language=='demonstration':
+        need(any(e['action'] in ('focus','rotate') for e in events),'Manipulation sans ancre dans la narration')
+    v={'language':language,'concept':'Construction progressive des relations et transformations choisies pour le récit','title':events[0]['label'],'events':events,'origin':'slot-bound semantic direction'}
+    validate_visual(v,story,images,regions)
+    return v
 def direct(row,story,images,regions,out,judge=ask,feedback=''):
-    from PIL import Image,ImageOps,ImageDraw
-    options=phrases(story);assets=[{k:x.get(k,'') for k in ('id','description','role','relevance','author')} for x in row['archives']]
-    pictures=[]
-    for aid,im in list(images.items())[:5]:
-        p=ImageOps.contain(im,(500,500));sheet=Image.new('RGB',(p.width,p.height+24),'white');sheet.paste(p,(0,24));ImageDraw.Draw(sheet).text((4,4),aid,fill='black');pictures.append(sheet)
-    prompt='Récit : '+compact(story)+'\nExtraits prononcés (ID -> moment et texte) : '+compact({k:[v['beat'],v['label']] for k,v in options.items()})+'\nArchives authentiques : '+compact(assets)+'\nRégions documentées : '+compact(regions)+"""
-Dirige une vidéo, jamais un diaporama. Choisis une grammaire adaptée au récit : relationship pour des entités reliées, transformation pour avant/après, timeline pour une progression, investigation pour des indices, demonstration pour manipuler une région documentée. Écris un concept visuel et 3 à 5 événements qui MODIFIENT la compréhension dans un espace continu. Les événements sélectionnent les identifiants d'extraits EXACTS fournis; le titre sélectionne un ID B0. Au moins trois unités différentes, ordre chronologique de parole. Premier événement establish, target=-1, idéalement une archive pertinente. Les suivants connect (relation), contrast (comparaison), advance (progression temporelle), reveal (nouvel indice), focus ou rotate (uniquement une région documentée sur la même archive que target). target est l'index d'un événement antérieur, 0-based. Au moins une archive réelle et une notion graphique sans photo. Une photo ne peut pas être réintroduite comme nouvel objet. Une archive de contexte ne prouve pas le fait. N'utilise pas d'image juste pour illustrer un mot. Le sens vient de la relation, de la transformation ou de la démonstration, pas du nombre de photos."""
-    if feedback:prompt+='\nRéparation : '+feedback
-    raw=stage(out,'visual_rewrite' if feedback else 'visual',prompt,visual_schema(list(images),list(options),list(regions)),lambda v:normalize_visual(v,story,images,regions,options),images=pictures,judge=judge,limit=850)
-    return normalize_visual(raw,story,images,regions,options)
+    model=ask_text if judge is ask else judge
+    slots,schema=visual_options(story,images,regions)
+    descriptions=[{'id':a['id'],'role':a.get('role',''),'description':a.get('description','')[:240],'relevance':a.get('relevance','')[:120]} for a in row['archives']]
+    prompt='Choisis une mise en scène documentaire qui explique le fait et sa découverte. Récit : '+story['narration']+'\nFaits : '+compact(documented_dossier(row))+'\nArchives : '+compact(descriptions)+'\nDétails réellement annotés : '+compact(regions)+'\nMoments de parole et extraits possibles : '+compact([{k:p['label'] for k,p in opts.items()} for opts in slots])+"""
+Choisis une grammaire: relationship pour relier des personnes ou des influences, transformation pour avant/après, timeline pour une succession datée, investigation pour une découverte par indices, demonstration seulement pour manipuler une région annotée. Pour chaque moment i, choisis phrase_i qui apporte l'information la plus concrète et intelligible (pas une formule vide), puis action_i: connect pour une relation, contrast pour une opposition, advance uniquement pour une succession temporelle, reveal pour une découverte. L'ouverture sélectionne UNE archive pertinente; les autres moments sont des concepts graphiques qui évoluent autour de cette archive. Ne déduis aucun fait du simple portrait. manipulation=none sauf si le récit explique explicitement un détail documenté de cette archive. Réponds seulement avec les identifiants autorisés."""
+    if feedback:prompt+='\nRéparer : '+feedback
+    raw=stage(out,'semantic_slots_repair' if feedback else 'semantic_slots',prompt,schema,lambda v:compile_decision(v,story,images,regions,slots),judge=model,limit=320)
+    return compile_decision(raw,story,images,regions,slots)
 def critique(row,story,v,out,judge=ask):
     schema=obj({'problems':arr(STR,0,4),'reason':STR})
     def check(x):need(x['reason'].strip() and all(z.strip() for z in x['problems']),'Critique vide')
     prompt='Critique indépendante et sévère. Identifie les faits non étayés, le manque de surprise, la récitation, le rythme plat, une association visuelle gratuite ou une causalité inventée. Donne des corrections réalisables; ne donne pas une approbation artistique. Dossier '+compact(context(row))+'\nRécit '+compact(story)+'\nConstruction '+compact(v)
-    return stage(out,'editorial_critique',prompt,schema,check,judge=judge,limit=400)
+    return stage(out,'editorial_critique',prompt,schema,check,judge=ask_text if judge is ask else judge,limit=250)

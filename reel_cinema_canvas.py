@@ -138,7 +138,8 @@ class Cinema:
             avail=max(25,h-lh-4)
             tile,xy=self.archive(e['asset'],tuple(crop),tuple(round(q,1) for q in (x+2,y+1,w-4,avail)),round(angle,1))
             layer.alpha_composite(tile,xy)
-            textfit(d,e['label'],(x+2,y+h-lh,w-4,lh),24 if active else 18,13,colour,lines=2)
+            if h>=150:textfit(d,e['label'],(x+2,y+h-lh,w-4,lh),24 if active else 18,13,colour,lines=2)
+            elif fit_ok(e['label'],(0,0,w-4,lh),18,13):textfit(d,e['label'],(x+2,y+h-lh,w-4,lh),18,13,colour,lines=2)
             if active and transform and self.events[transform['event']]['action']=='focus':
                 # The exact documented crop itself is the demonstrated detail;
                 # no invented arrows inside the artwork.
@@ -155,7 +156,12 @@ class Cinema:
                 d.line((x+6,y+h-9,x+w-6,y+h-9),fill=GOLD,width=3)
             else:
                 d.line((x+7,y+12,x+7,y+h-12),fill=GOLD if active else MUTED,width=3)
-            textfit(d,e['label'],(x+12,y+15,w-24,h-30),42 if active else 21,14,colour)
+            label=e['label'];box=(x+12,y+15,w-24,h-30)
+            if not active and not fit_ok(label,(0,0,w-24,h-30),21,14):
+                # Preserve the concept's principal spoken term instead of shrinking below legibility.
+                label=max(label.split(),key=len)
+                if not fit_ok(label,(0,0,w-24,h-30),21,14):label=''
+            if label:textfit(d,label,box,42 if active else 21,14,colour)
         if alpha<1:layer.putalpha(layer.getchannel('A').point(lambda q:round(q*alpha)))
         im.alpha_composite(layer)
     def frame(self,t,captions=True):

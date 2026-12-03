@@ -31,14 +31,14 @@ def stage(out,name,prompt,schema,validate,*,images=(),judge=ask,limit=900):
     # Include the bytes of visual inputs and relevant code in the cache identity.
     import hashlib
     ids=[{'size':im.size,'mode':im.mode,'sha256':hashlib.sha256(im.tobytes()).hexdigest()} for im in images]
-    key={'model':MODEL,'prompt':prompt,'schema':schema,'images':ids,'code':sha(Path(__file__)),'max_tokens':limit,'retry_max_tokens':min(limit+max(256,limit//2),6000)}
+    key={'model':getattr(judge,'model_id',MODEL),'prompt':prompt,'schema':schema,'images':ids,'code':sha(Path(__file__)),'max_tokens':limit,'retry_max_tokens':min(limit+max(256,limit//2),6000)}
     def generate(i):
         prior=out/(name+'.rejected.json')
         detail=prior.read_text()[-1500:] if i and prior.is_file() else ''
         previous=out/f'{name}.attempt_{i}.json'
         if i and previous.is_file():detail+='\nRéponse précédente (corriger, ne pas répéter) : '+previous.read_text()[-3500:]
         try:
-            candidate=judge(prompt+('\nCorrige uniquement ces défauts : '+detail if detail else ''),list(images),schema=schema,max_tokens=limit if not i else min(limit+max(256,limit//2),6000),temperature=.35 if not i else .18)
+            candidate=judge(prompt+('\nCorrige uniquement ces défauts : '+detail if detail else ''),list(images),schema=schema,max_tokens=limit if not i else min(limit+max(256,limit//2),6000),temperature=.4 if not i else .68)
             atomic(out/f'{name}.attempt_{i+1}.json',candidate)
             validate(candidate)
             atomic(file,candidate)
