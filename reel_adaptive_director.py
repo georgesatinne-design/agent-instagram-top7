@@ -166,6 +166,11 @@ def text_at(im,text,box,maximum=34,minimum=26,colour=WHITE,lines=2):
                 d.text((x+(w-d.textlength(line,font=f))/2,top),line,font=f,fill=colour);top+=step
             return
     raise ValueError('Texte hors zone lisible : '+text)
+def title_fits(text):
+    try:
+        text_at(Image.new('RGBA',(W,H)),text,(40,141,405,69),29,23,WHITE,2)
+        return True
+    except ValueError:return False
 def blend(a,b,u):return tuple(x+(y-x)*u for x,y in zip(a,b))
 def smooth(u):u=max(0.,min(1.,u));return u*u*(3-2*u)
 def viewport(bounds):
@@ -216,12 +221,12 @@ class AdaptiveDirector:
         i,x,b,e=self.shot(t)
         im=Image.new('RGBA',(W,H),INK)
         d=ImageDraw.Draw(im);d.line((40,211,445,211),fill=GOLD,width=2)
-        text_at(im,'ANECDOTE '+self.plan['opening']['genre'],(40,135,405,28),16,16,GOLD,1)
+        text_at(im,'ANECDOTE '+self.plan['opening']['genre'],(40,116,405,22),16,16,GOLD,1)
         if i==0:
             op=self.plan['opening']['variants'][self.plan['opening']['selected']]
-            text_at(im,op['title'],(40,163,405,46),29,23,WHITE,2)
+            text_at(im,op['title'],(40,141,405,69),29,23,WHITE,2)
         elif x['label'] and t>=e['at']:
-            text_at(im,x['label'],(40,163,405,46),29,23,GOLD,2)
+            text_at(im,x['label'],(40,141,405,69),29,23,GOLD,2)
         for aid,crop,box,angle,alpha in self.objects(t):
             if alpha<=.003:continue
             tile,xy=self.tile(aid,tuple(round(q,2) for q in crop),tuple(round(q,2) for q in box),round(angle,2))
@@ -253,34 +258,50 @@ class AdaptiveDirector:
         need(not bad and not empty,'Preuve hors cadre ou scène vide')
         return {'samples':samples,'out_of_bounds':bad,'empty_scenes':empty,'mean_visible_source_area_px':sum(areas)/max(1,samples),'operations':[e['mode'] for e in self.events],'events':self.events,'artistic_validated':False,'publication_allowed':False}
 
-def prepare_voice(h,out):
-    """Reuse the actual accepted Estelle take across visual revisions.
-    Never fall back to SIWIS or a silent film.
+def prepare_voice(h,out,plan=None):
+    """Automatic local voice recovery. Never SIWIS, silent or invented timings.
+    Keep the accepted take for future visual revisions and log every rejection.
     """
     import wave
     from reel_voice_native import _take
-    from reel_recovery import identity
+    from reel_semantic_planner import align
+    from reel_evidence_first import repair_anchors
     script=[{'text':b['text'],'role':b['role']} for b in h['script']['beats']]
     prefix=' '.join(script[0]['text'].split()[:3])
     manifest={'beats':script,'hook':{'spoken_prefix':prefix}}
-    for segmented in (False,True):
-        folder=out/('estelle_segmented' if segmented else 'estelle_continuous')
+    preview=h.get('status')=='DOCUMENTED_FIRST_CUT_ONLY'
+    attempts=[('estelle',False),('supertonic_F3',False),('estelle','beats'),('supertonic_M1',False),('estelle_fr6',False)]
+    report=[]
+    for engine,segmented in attempts:
+        folder=out/(engine+'_'+('units' if segmented else 'continuous'))
         folder.mkdir(parents=True,exist_ok=True)
+        record={'engine':engine,'segmented':segmented}
         try:
-            def generate():_take(manifest,{},folder,segmented=segmented,engine='estelle')
+            def generate():_take(manifest,{'preview_min_seconds':10 if preview else 15},folder,segmented=segmented,engine=engine)
             def validate():
-                a=read(folder/'voice_audit.json');need(a['voice']=='estelle' and a['sha256']==sha(folder/'voix.wav') and a['coverage']>=.90,'Prise Estelle insuffisante')
-            Recovery(folder).run('estelle',{'script':script,'segmented':segmented,'code':sha(Path(__file__).with_name('reel_voice_native.py'))},['voix.wav','voice_audit.json'],[('synthèse française',generate)],validate=validate)
+                a=read(folder/'voice_audit.json');need(a['voice']==engine and a['sha256']==sha(folder/'voix.wav') and a['coverage']>=.90,'Diction insuffisante')
+                with wave.open(str(folder/'voix.wav'),'rb') as w:duration=w.getnframes()/w.getframerate()
+                timed,coverage=align(script,a['heard'],duration,1)
+                need(coverage>=.90,'Alignement acoustique insuffisant')
+                if plan is not None:
+                    _,beats=repair_anchors(h,plan,a['heard'],duration)
+                    align(beats,a['heard'],duration,1)
+            key={'script':script,'engine':engine,'segmented':segmented,'preview':preview,'code':sha(Path(__file__).with_name('reel_voice_native.py')),'alternate':sha(Path(__file__).with_name('reel_voice_alternate.py'))}
+            Recovery(folder).run('voice',key,['voix.wav','voice_audit.json'],[('synthèse française locale',generate)],validate=validate)
             voice=folder/'voix.wav';a=read(folder/'voice_audit.json')
             with wave.open(str(voice),'rb') as w:duration=w.getnframes()/w.getframerate()
+            record.update(status='TECHNICALLY_ADMISSIBLE',coverage=a['coverage'],wpm=a['wpm'],duration=duration,sha256=a['sha256'])
+            report.append(record);atomic(out/'voice_recovery.json',{'attempts':report,'selected':engine,'human_listening_required':True,'publication_allowed':False})
             return voice,a,duration
-        except (ValueError,RuntimeError,OSError,subprocess.SubprocessError):continue
-    raise ValueError('Aucune prise Estelle admissible; pas de voix de secours')
+        except (ValueError,RuntimeError,OSError,ImportError,TypeError,KeyError,subprocess.SubprocessError) as exc:
+            record.update(status='REPAIR_REQUIRED',reason=str(exc)[:900]);report.append(record)
+            atomic(out/'voice_recovery.json',{'attempts':report,'selected':None,'publication_allowed':False})
+    raise ValueError('Aucune prise locale alignée; '+json.dumps(report,ensure_ascii=False)[:1600])
 def render(h,v,images,root,out,encode):
     from reel_semantic_planner import align
     from reel_manual import write_srt
     validate_plan(v,h,regions_for(h,root))
-    voice,a,duration=prepare_voice(h,out)
+    voice,a,duration=prepare_voice(h,out,plan=v)
     beats=[{**b,'visual_events':[{'kind':'visual','word':x['anchor']}]} for b,x in zip(h['script']['beats'],v['scenes'])]
     try:timed,coverage=align(beats,a['heard'],duration,1)
     except ValueError:
@@ -298,7 +319,7 @@ def render(h,v,images,root,out,encode):
     for i in (0,7,15,29):director.frame(i/30).save(out/f'opening_frame_{i:02d}.jpg',quality=95)
     write_srt(timed,out/'captions.srt')
     dst,meta=encode(director,voice,duration,out)
-    atomic(out/'delivery.json',{'engine':ENGINE,'fact_id':h['fact_id'],'duration':duration,'sha256':sha(dst),'export':meta,'voice':{'voice':'estelle','sha256':sha(voice),'coverage':coverage,'naturalness':'A_ECOUTER'},'spatial':audit,'source_entailment_validated':False,'artistic_validated':False,'publication_allowed':False})
+    atomic(out/'delivery.json',{'engine':ENGINE,'fact_id':h['fact_id'],'duration':duration,'sha256':sha(dst),'export':meta,'voice':{'voice':a['voice'],'engine':a['engine'],'sha256':sha(voice),'coverage':coverage,'naturalness':'A_ECOUTER','duration_target_met':20<=duration<=60},'spatial':audit,'source_entailment_validated':False,'artistic_validated':False,'publication_allowed':False})
     return dst
 def review(h,out,judge=None,revision=0):
     from reel_director_staged import stage,obj,arr,enum,STR,compact

@@ -22,6 +22,7 @@ def inspect(out,strict=False,only=None):
                 q=read(movie.parent/'review_receipt.json')
                 if q.get('sha256')!=digest or q.get('verdict')!='READY_FOR_HUMAN_REVIEW' or q.get('defects') or q.get('publication_allowed') is not False:raise ValueError('Film refusé ou critique absente')
             if strict:
+                if d.get('voice',{}).get('duration_target_met') is False:raise ValueError('Durée hors cible : aperçu court conservé, pas de validation finale')
                 if not (movie.parent/'captions.srt').is_file() or not (movie.parent/'captions.srt').stat().st_size:raise ValueError('Sous-titres absents')
                 meta=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-show_format','-of','json',str(movie)],timeout=30))
                 v=next(s for s in meta['streams'] if s['codec_type']=='video');a=next(s for s in meta['streams'] if s['codec_type']=='audio')

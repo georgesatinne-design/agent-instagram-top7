@@ -27,8 +27,11 @@ def _take(manifest,casting,out,*,segmented=False,engine='estelle'):
     def synth(phrase,path):
         # Spell out years for the voice; canonical written script remains unchanged.
         phrase=re.sub(r'(?<![\w.,])(?:18\d{2}|19\d{2}|20\d{2})(?!\w|[.,]\d)',lambda m:year(int(m.group())),phrase)
-        if engine=='estelle':
-            subprocess.run(['pocket-tts','generate','--language','french_24l','--voice','estelle','--text',spoken(phrase),'--output-path',str(path)],check=True,timeout=900)
+        if engine in ('estelle','estelle_fr6'):
+            subprocess.run(['pocket-tts','generate','--language','french_24l' if engine=='estelle' else 'french','--voice','estelle','--text',spoken(phrase),'--output-path',str(path)],check=True,timeout=180)
+        elif engine in ('supertonic_F3','supertonic_M1'):
+            from reel_voice_alternate import synthesize
+            synthesize(spoken(phrase),path,engine.split('_')[1])
         elif engine=='siwis':
             from piper import PiperVoice,SynthesisConfig
             model=Path(os.environ.get('ILLYADERA_VOICE_MODEL','/tmp/illyadera-voice/fr_FR-siwis-medium.onnx'))
@@ -38,21 +41,25 @@ def _take(manifest,casting,out,*,segmented=False,engine='estelle'):
         else:raise ValueError('Moteur non autorisé')
     if segmented:
         # Keep the opening separate and group remaining narrative units.
-        beats=manifest['beats'];parts=[beats[0]['text'],' '.join(b['text'] for b in beats[1:])]
+        beats=manifest['beats'];parts=[b['text'] for b in beats] if segmented=='beats' else [beats[0]['text'],' '.join(b['text'] for b in beats[1:])]
         segments=[];rate=None
         for i,phrase in enumerate(parts):
             target=out/f'part_{i}.wav';synth(phrase,target)
             signal,sr=sf.read(target)
             if signal.ndim!=1 or not np.isfinite(signal).all() or (rate is not None and sr!=rate):raise ValueError('Segment audio invalide')
             rate=sr;segments.append(signal)
-        sf.write(raw,np.concatenate([segments[0],np.zeros(int(rate*.12)),segments[1]]),rate,subtype='PCM_16')
+        joined=[]
+        for i,sig in enumerate(segments):
+            if i:joined.append(np.zeros(int(rate*.10)))
+            joined.append(sig)
+        sf.write(raw,np.concatenate(joined),rate,subtype='PCM_16')
     else:synth(text,raw)
     samples,sr=sf.read(raw);duration=len(samples)/sr
-    if not np.isfinite(samples).all() or duration<15 or np.max(np.abs(samples))<.005:raise ValueError('Prise invalide')
+    if not np.isfinite(samples).all() or duration<float(casting.get('preview_min_seconds',15)) or np.max(np.abs(samples))<.005:raise ValueError('Prise invalide : durée, amplitude ou données audio')
     words=len(tokens(text))
     natural_wpm=words*60/duration
     # Do not accelerate a natural reading merely to hit a nominal duration.
-    ratio=max(.94,min(1.06,170/natural_wpm)) if natural_wpm>170 else 1.
+    ratio=max(.90,min(1.,170/natural_wpm)) if natural_wpm>170 else 1.
     subprocess.run(['ffmpeg','-v','error','-y','-i',str(raw),'-af',f'highpass=f=65,loudnorm=I=-16:TP=-2:LRA=9,atempo={ratio:.8f}','-ar','48000','-ac','1','-c:a','pcm_s16le',str(audio)],check=True)
     # Trim only leading measured silence, leave consonants and internal pauses.
     data,sr=sf.read(audio);active=np.flatnonzero(np.abs(data)>.004)
@@ -65,7 +72,7 @@ def _take(manifest,casting,out,*,segmented=False,engine='estelle'):
     (out/'voice_recognition_debug.json').write_text(json.dumps({'heard':heard,'expected_prefix':prefix,'observed_prefix':observed[:len(prefix)],'expected':expected,'observed':observed,'coverage':coverage,'opcodes':match.get_opcodes(),'segmented':segmented},ensure_ascii=False,indent=2))
     if not heard or heard[0]['start']>.35 or observed[:len(prefix)]!=prefix:raise ValueError('Sujet non entendu dès l’ouverture')
     if coverage<.86 or any(op in ('insert','replace') and d-c>=6 for op,a,b,c,d in match.get_opcodes()):raise ValueError('Lecture à vérifier')
-    audit={'engine':'kyutai' if engine=='estelle' else 'piper','voice':engine,'language':'french_24l' if engine=='estelle' else 'fr_FR-siwis-medium','heard':heard,'coverage':coverage,'tempo':ratio,'natural_wpm':natural_wpm,'segmented':segmented,'wpm':words*60/sf.info(audio).duration,'sha256':hashlib.sha256(audio.read_bytes()).hexdigest(),'publication':False}
+    audit={'engine':'kyutai' if engine.startswith('estelle') else 'supertonic' if engine.startswith('supertonic_') else 'piper','voice':engine,'language':'french_24l' if engine=='estelle' else 'french' if engine=='estelle_fr6' else 'fr' if engine.startswith('supertonic_') else 'fr_FR-siwis-medium','heard':heard,'coverage':coverage,'tempo':ratio,'natural_wpm':natural_wpm,'segmented':segmented,'wpm':words*60/sf.info(audio).duration,'sha256':hashlib.sha256(audio.read_bytes()).hexdigest(),'publication':False}
     (out/'voice_audit.json').write_text(json.dumps(audit,ensure_ascii=False,indent=2))
     return audio,audit
 

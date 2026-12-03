@@ -64,11 +64,12 @@ def genre(row):
     if key in {'superman','spiderman','wonderwoman','peanuts','franklin','mad','batman','urban'}:return 'COMICS'
     return 'BD'
 def title_options(text):
+    from reel_adaptive_director import title_fits
     words=text.split();out=[]
     for width in range(min(7,len(words)),1,-1):
         for i in range(len(words)-width+1):
             t=' '.join(words[i:i+width]).strip(' ,.!?…')
-            if 2<=len(tokens(t))<=8 and len(t)<=48 and tuple(tokens(t)) not in [tuple(tokens(x)) for x in out]:out.append(t)
+            if 2<=len(tokens(t))<=8 and len(t)<=48 and title_fits(t) and tuple(tokens(t)) not in [tuple(tokens(x)) for x in out]:out.append(t)
     need(len(out)>=3,'Accroches visuelles insuffisantes')
     return out[:3]
 def region_score(region,text):
@@ -166,7 +167,12 @@ def produce(root,out,category,slot,max_attempts=3):
             atomic(folder/'render_receipt.json',{'identity':identity({'plan':actual,'handoff':h}),'sha256':sha(dst),'publication_allowed':False})
             # Keep the first real encoded cut independent of later AI review.
             frozen=folder/'first_cut';frozen.mkdir(exist_ok=True)
-            for name in ('film_studio_v11.mp4','delivery.json','render_receipt.json','visual_director.json','timeline.json','captions.srt','handoff.json'):copy2(folder/name,frozen/name)
+            for name in ('film_studio_v11.mp4','delivery.json','render_receipt.json','visual_director.json','timeline.json','captions.srt','handoff.json','voice_recovery.json'):copy2(folder/name,frozen/name)
+            selected=read(folder/'voice_recovery.json')['selected']
+            receipt=next(x for x in read(folder/'voice_recovery.json')['attempts'] if x['engine']==selected and x['status']=='TECHNICALLY_ADMISSIBLE')
+            voice_folder=folder/(selected+'_'+('units' if receipt['segmented'] else 'continuous'))
+            copy2(voice_folder/'voix.wav',frozen/'voix.wav')
+            copy2(voice_folder/'voice_audit.json',frozen/'voice_audit.json')
             entry.update(status='ENCODED_UNREVIEWED',sha256=sha(dst))
             report['cuts'].append({'id':row['id'],'slot':slot,'category':category,'sha256':sha(dst),'status':'UNREVIEWED_PREVIEW'})
             report['attempts'].append(entry);atomic(out/'first_cut_report.json',report)
