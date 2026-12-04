@@ -108,28 +108,18 @@
     ],
     "ANECDOTES": [
       {
-        "anecdote": "hogarth-heritage-huit-images",
-        "visuels_distincts": 3,
-        "etat": "COMPLET"
-      },
-      {
         "anecdote": "bruxelles-centre-doc",
         "visuels_distincts": 4,
         "etat": "COMPLET"
       },
       {
-        "anecdote": "fenouillard-feuilleton",
+        "anecdote": "hokusai-manga-carnets",
         "visuels_distincts": 3,
         "etat": "COMPLET"
       },
       {
-        "anecdote": "bruxelles-textile",
-        "visuels_distincts": 4,
-        "etat": "COMPLET"
-      },
-      {
-        "anecdote": "topffer-professeur",
-        "visuels_distincts": 4,
+        "anecdote": "saphir-theatre-takarazuka",
+        "visuels_distincts": 3,
         "etat": "COMPLET"
       },
       {
@@ -138,7 +128,17 @@
         "etat": "COMPLET"
       },
       {
-        "anecdote": "dore-cinq-cents-gravures",
+        "anecdote": "lucky-luke-80",
+        "visuels_distincts": 5,
+        "etat": "COMPLET"
+      },
+      {
+        "anecdote": "bruxelles-1989",
+        "visuels_distincts": 4,
+        "etat": "COMPLET"
+      },
+      {
+        "anecdote": "hogarth-heritage-huit-images",
         "visuels_distincts": 3,
         "etat": "COMPLET"
       },
@@ -148,34 +148,27 @@
         "etat": "COMPLET"
       },
       {
-        "anecdote": "hokusai-manga-carnets",
+        "anecdote": "dore-cinq-cents-gravures",
         "visuels_distincts": 3,
         "etat": "COMPLET"
       },
       {
-        "anecdote": "lucky-luke-1946",
-        "visuels_distincts": 0,
-        "etat": "A_CORRIGER"
+        "anecdote": "lucky-luke-morris",
+        "visuels_distincts": 5,
+        "etat": "COMPLET"
       },
       {
-        "anecdote": "bruxelles-horta",
+        "anecdote": "topffer-geneve",
         "visuels_distincts": 4,
         "etat": "COMPLET"
       },
       {
-        "anecdote": "festival-scolaire-1975",
-        "visuels_distincts": 0,
-        "etat": "A_CORRIGER"
+        "anecdote": "bruxelles-textile",
+        "visuels_distincts": 4,
+        "etat": "COMPLET"
       }
     ]
   },
-  "corrections_documentaires": [
-    {
-      "agent": "ANECDOTES",
-      "action": "RECHERCHE_DOCUMENTAIRE_ET_MEDIA",
-      "reference": "festival-scolaire-1975",
-      "mutation_buffer": false
-    }
-  ],
-  "date_utc": "2026-12-03T21:55:36.499572+00:00"
+  "corrections_documentaires": [],
+  "date_utc": "2026-12-04T05:14:24.762682+00:00"
 }
