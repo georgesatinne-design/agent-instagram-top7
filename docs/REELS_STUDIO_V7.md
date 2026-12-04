@@ -1,4 +1,0 @@
-# Reels V7
-Parallaxe 2.5D sans synthèse d'images : arrière-plan flouté, archive nette et cadre mobile, ombre et ornements indépendants. Aucun détourage fictif.
-Faster-Whisper base local CPU int8 fournit des horodatages acoustiques; le texte affiché reste celui du scénario. Les mots non reconnus ne sont pas surlignés et les groupes à moins de 70 % de correspondance restent statiques. Le journal mesure les mots alignés; ce n'est pas une garantie de précision phonétique.
-Couverture originale issue de l'archive et de l'accroche. Zone centrale compatible avec recadrage carré/3:4, intégrée aux 12 premières images de la vidéo. Buffer sélectionne 200 ms via metadata.thumbnailOffset (https://developers.buffer.com/examples/create-video-post.html). Le PNG est conservé pour audit; aucune promesse d'import d'une couverture séparée. Test A/B V7 séparé des versions antérieures.
