@@ -68,5 +68,6 @@
         "frequence": "hebdomadaire"
       }
     }
-  }
+  },
+  "statut_bloc_historique": "Compatibilité calendrier.py; ne décrit pas l'activation des producteurs actuels. Source des créneaux de production : calendrier_editorial."
 }
