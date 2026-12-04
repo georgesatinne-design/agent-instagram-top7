@@ -1,4 +1,4 @@
-name: Illyadera - nouvelle fabrique audiovisuelle
+name: Illyadera - compilateur documentaire autonome
 on:
   push:
     branches: ['illyadera/reels-manuel-integral-20261201']
@@ -58,7 +58,6 @@ jobs:
         run: |
           python -m pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
           python -m pip install soundfile faster-whisper pocket-tts
-          python -m pip install supertonic || echo "Moteur alternatif indisponible; conserver Pocket TTS"
       - uses: actions/cache@v4
         with:
           path: |
@@ -86,7 +85,7 @@ jobs:
         env:
           RUNNER_TRACKING_ID: ''
       - name: Écrire, réaliser et examiner le premier film
-        run: timeout 2100 python -m reel_cinema_agent --out "$OUT" --index 0 || echo "Premier créneau à reprendre; conserver toute coupe"
+        run: timeout 2100 python -m reel_cinema_agent --out "$OUT" --index 1 || echo "Premier créneau à reprendre; conserver toute coupe"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -102,7 +101,7 @@ jobs:
           path: /tmp/studio-v11/
           retention-days: 7
       - name: Écrire, réaliser et examiner le troisième film
-        run: timeout 2100 python -m reel_cinema_agent --out "$OUT" --index 1 || echo "Troisième créneau à reprendre"
+        run: timeout 2100 python -m reel_cinema_agent --out "$OUT" --index 0 || echo "Troisième créneau à reprendre"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

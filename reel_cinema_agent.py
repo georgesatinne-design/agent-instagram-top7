@@ -5,7 +5,7 @@ import argparse,json,subprocess
 from pathlib import Path
 from PIL import Image,ImageDraw
 from reel_factory_media import ROOT,archives,regions,encode,need,read
-from reel_factory_story import write,catalog
+from reel_documentary_compiler import write,build
 from reel_recovery import atomic,sha
 from reel_editorial_batch_v11 import inventory
 from reel_editorial_portfolio import CYCLE,classify,REJECTED
@@ -14,7 +14,7 @@ from reel_creative_v2 import ask
 from reel_cinema_text_model import ask_text
 from reel_director_staged import obj,arr,STR,enum,compact,stage
 ERRORS=(ValueError,RuntimeError,OSError,TypeError,KeyError,StopIteration,subprocess.SubprocessError)
-ENGINE='audiovisual-factory-v1'
+ENGINE='documentary-compiler-v1'
 def choose(rows,category,excluded):
     result=[r for r in rows if r['status']=='QUALIFY' and r.get('records') and r.get('archives') and classify(r)==category and r['id'] not in excluded and r['id'] not in REJECTED]
     def rank(r):
@@ -33,7 +33,7 @@ def choose_by_editor(rows,out,judge=ask):
         return sorted(rows,key=lambda r:r['id']!=v['selected'])
     except ERRORS:return rows
 def review(row,story,cut,timeline,movie,judge=ask):
-    from reel_factory_stage import W,H
+    from reel_documentary_stage import W,H
     n=min(9,len(timeline));grid=Image.new('RGB',(270*3,504*3),'#21172e');d=ImageDraw.Draw(grid)
     samples=[(s['start']+s['end'])/2 for s in timeline]
     for s in timeline:
@@ -49,12 +49,12 @@ def review(row,story,cut,timeline,movie,judge=ask):
     q=stage(cut/'visual_review','actual_movie','Examine sévèrement les images réellement encodées. La découverte est-elle montrée? Y a-t-il une progression, une hiérarchie, un cadrage lisible, une vraie révélation? Refuse photo répétée, PowerPoint, texte décoratif, source mal présentée, transformation manquante. Tu n’as pas entendu le son et ne peux certifier la qualité artistique. '+compact({'narration':story['narration'],'scenes':[{'voice':s['voice'],'action':story['shots'][s['shot']]['kind'],'intent':s['intent']} for s in story['scenes']]}),obj({'verdict':enum(['REVISE','REJECT','READY_FOR_HUMAN_REVIEW']),'problems':arr(STR,0,5),'reason':STR}),lambda x:need(bool(x['reason'].strip()) and (x['verdict']!='READY_FOR_HUMAN_REVIEW' or not x['problems']),'Verdict contradictoire'),images=[grid],judge=judge,limit=400)
     atomic(cut/'review_receipt.json',{'sha256':sha(movie),**q,'artistic_validated':False,'publication_allowed':False});return q
 def subject(row,root,folder,judge=ask):
-    from reel_factory_voice import produce_voice
-    from reel_factory_stage import Stage
+    from reel_documentary_voice import produce_voice
+    from reel_documentary_stage import Stage
     from reel_manual import write_srt
     images=archives(row,root);reg=regions(row,root);folder.mkdir(parents=True,exist_ok=True)
     textjudge=ask_text if judge is ask else judge;last=None;feedback=''
-    for i in range(2):
+    for i in range(1):
         cut=folder/('cut_'+str(i));cut.mkdir(exist_ok=True)
         try:
             story=write(row,reg,cut/'writing',textjudge,feedback);atomic(cut/'story.json',story)
@@ -65,16 +65,13 @@ def subject(row,root,folder,judge=ask):
             atomic(cut/'delivery.json',{'engine':ENGINE,'id':row['id'],'sha256':sha(movie),'duration':duration,'voice':{'voice':'estelle','coverage':coverage,'sha256':sha(audio)},'visual_audit':audit,'source_entailment_validated':False,'artistic_validated':False,'publication_allowed':False,'export':meta})
         except ERRORS as exc:
             feedback=str(exc);atomic(cut/'failure.json',{'reason':feedback})
-            if i:
-                if last:return last
-                raise
-            continue
+            raise
         last={'path':str(movie.relative_to(folder)),'sha256':sha(movie),'status':'UNREVIEWED_PREVIEW','publication_allowed':False}
         atomic(folder/'latest_cut.json',last)
         try:
             facts=stage(cut/'fact_review','check','Vérifie chaque phrase prononcée contre les seuls faits cités. Signale invention, promesse non tenue, contexte manquant, banalité ou implication trompeuse. '+compact({'facts':story['facts'],'narration':story['narration']}),obj({'problems':arr(STR,0,5),'reason':STR}),lambda x:need(x['reason'].strip(),'Revue vide'),judge=textjudge,limit=300)
             q=review(row,story,cut,timeline,movie,judge)
-            issues=facts['problems']+q['problems'];last['status']='REVISE' if issues else q['verdict'];atomic(folder/'latest_cut.json',last)
+            issues=facts['problems']+q['problems']+story['writing_issues']+read(cut/'audio'/'voice_audit.json')['issues'];last['status']='REVISE' if issues else q['verdict'];atomic(folder/'latest_cut.json',last)
             if last['status']=='READY_FOR_HUMAN_REVIEW':return last
             feedback='; '.join(issues) or q['reason']
         except ERRORS as exc:
@@ -88,7 +85,9 @@ def run_slot(root,out,index,judge=ask):
     slot=slots[index];category=CYCLE[slot%10];p=out/'cinema_report.json';report=read(p) if p.is_file() else {'attempts':[],'cuts':[],'publication_allowed':False}
     excluded={x['id'] for x in ledger['entries']}|{x['id'] for x in report['attempts']}
     rows=inventory(root);topics={r.get('topic') for r in rows if r['id'] in {x['id'] for x in report['cuts']}}
-    candidates=choose_by_editor(choose([r for r in rows if r.get('topic') not in topics],category,excluded),out/('selection_'+str(slot)),judge)
+    candidates=choose([r for r in rows if r.get('topic') not in topics],category,excluded)
+    # Prioritize the strongest annotated primary artwork over a generic
+    # historical notice when both occupy the same portfolio category.
     if not candidates:
         report['attempts'].append({'id':None,'slot':slot,'category':category,'status':'RESEARCH_REQUIRED','reason':'Pas d’archive authentifiée pertinente'});atomic(p,report);return
     for row in candidates[:3]:

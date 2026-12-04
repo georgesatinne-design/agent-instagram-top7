@@ -31,17 +31,16 @@ def captions(text,found,start,end):
         j=min(len(parts),i+4)
         match=next((found[k][1] for k in range(offsets[i],offsets[j]) if k in found),None)
         if match is None:
-            # Merge a wholly unrecognized group into the previous cue; no
-            # fabricated timestamp. Exact script is preserved.
-            if result:result[-1]['text']+=' '+' '.join(parts[i:j])
-            else:raise ValueError('Début de sous-titre non reconnu')
-        else:
-            t=max(start,min(end-.02,start+match))
-            if result and t<=result[-1]['start']+.02:result[-1]['text']+=' '+' '.join(parts[i:j])
-            else:result.append({'start':t,'text':' '.join(parts[i:j])})
+            # A cue without a recognized anchor is not assigned an invented time.
+            return None
+        t=max(start,min(end-.02,start+match))
+        if result and t<=result[-1]['start']+.02:
+            if len(result[-1]['text'].split())+j-i>7:return None
+            result[-1]['text']+=' '+' '.join(parts[i:j])
+        else:result.append({'start':t,'text':' '.join(parts[i:j])})
         i=j
-    need(result,'Sous-titres absents');result[0]['start']=start
-    return result
+    if not result:return None
+    result[0]['start']=start;return result
 def synth(text,path,language='french_24l'):
     raw=path.with_name(path.stem+'_raw.wav')
     subprocess.run(['pocket-tts','generate','--language',language,'--voice','estelle','--text',spoken(spoken_dates(text)),'--output-path',str(raw)],check=True,timeout=180)
@@ -54,36 +53,43 @@ def synth(text,path,language='french_24l'):
     sf.write(path,data,sr,subtype='PCM_16')
     return data
 def take_scene(scene,out,index):
-    errors=[]
+    errors=[];best=None
     for language in ('french_24l','french'):
         p=out/f'scene_{index:02d}_{language}.wav'
         try:
-            data=synth(scene['voice'],p,language);heard=recognize(p);expected,found=matched_words(scene['voice'],heard)
-            coverage=len(found)/max(1,len(expected))
-            need(coverage>=.85,'Reconnaissance insuffisante '+str(round(coverage,3)))
-            need(any(i in found for i in range(min(2,len(expected)))),'Début oral non reconnu')
-            if scene['anchor']:
-                q=normalized(scene['anchor']);hits=[i for i in range(len(expected)-len(q)+1) if expected[i:i+len(q)]==q]
-                need(len(hits)==1 and hits[0] in found,'Action non reconnue')
-                anchor=found[hits[0]][1]
-            else:anchor=0.
-            caps=captions(scene['voice'],found,0.,len(data)/48000)
-            atomic(out/f'scene_{index:02d}_voice.json',{'voice':'estelle','language':language,'sha256':sha(p),'coverage':coverage,'heard':heard,'anchor':anchor,'failures':errors})
-            return data,caps,anchor,coverage
+            data=synth(scene['voice'],p,language)
         except (ValueError,RuntimeError,OSError,subprocess.SubprocessError) as e:
-            errors.append({'language':language,'error':str(e)})
-    atomic(out/f'scene_{index:02d}_voice_error.json',errors)
-    raise ValueError('Estelle : scène '+str(index)+' non reconnue; réécrire seulement cette scène : '+str(errors))
+            errors.append({'language':language,'error':str(e)});continue
+        heard=[]
+        try:heard=recognize(p)
+        except (ValueError,RuntimeError,OSError,ImportError) as e:errors.append({'language':language,'asr_error':str(e)})
+        expected,found=matched_words(scene['voice'],heard);coverage=len(found)/max(1,len(expected))
+        duration=len(data)/48000
+        caps=captions(scene['voice'],found,0.,duration)
+        verified=coverage>=.85 and caps is not None
+        # Rotation is a dedicated spoken command. Its PCM scene boundary
+        # is known even if the recognizer fails to identify the first word.
+        anchor=found[0][1] if scene.get('fixed') and 0 in found else 0.
+        candidate=(data,caps or [],anchor,coverage,language,heard,p,verified)
+        if best is None or (verified,coverage)>(best[7],best[3]):best=candidate
+        if verified:break
+    if best is None:raise ValueError('Aucune prise Estelle exploitable : '+str(errors))
+    data,caps,anchor,coverage,language,heard,p,verified=best
+    # An unaligned scene is an explicitly incomplete preview, never a
+    # verified caption sequence. Do not invent timing or substitute SIWIS.
+    atomic(out/f'scene_{index:02d}_voice.json',{'voice':'estelle','language':language,'sha256':sha(p),'coverage':coverage,'heard':heard,'anchor':anchor,'failures':errors,'captions_verified':verified})
+    return data,caps,anchor,coverage,verified
 def produce_voice(story,out):
-    out.mkdir(parents=True,exist_ok=True);signals=[];timeline=[];offset=0.;coverage=[]
+    out.mkdir(parents=True,exist_ok=True);signals=[];timeline=[];offset=0.;coverage=[];issues=[]
     for i,s in enumerate(story['scenes']):
-        data,caps,anchor,q=take_scene(s,out,i)
-        # Exact boundaries come from measured individual PCM segments.
+        data,caps,anchor,q,verified=take_scene(s,out,i)
         pause=.16 if i<len(story['scenes'])-1 else .25
+        if s.get('fixed'):pause=max(pause,.82-(len(data)/48000-anchor))
         duration=len(data)/48000+pause
+        if not verified:issues.append('Scène '+str(i+1)+' : reconnaissance ou sous-titres incomplets')
         timeline.append({**s,'start':offset,'end':offset+duration,'action_at':offset+anchor,'captions':[{**c,'start':offset+c['start']} for c in caps]})
         signals.extend((data,np.zeros(round(48000*pause))));offset+=duration;coverage.append(q)
     audio=out/'voice.wav';sf.write(audio,np.concatenate(signals),48000,subtype='PCM_16')
     duration=sf.info(audio).duration;timeline[-1]['end']=duration
-    atomic(out/'voice_audit.json',{'voice':'estelle','coverage':min(coverage),'scene_coverages':coverage,'sha256':sha(audio),'duration':duration,'human_listening_required':True})
+    atomic(out/'voice_audit.json',{'voice':'estelle','coverage':min(coverage),'scene_coverages':coverage,'sha256':sha(audio),'duration':duration,'issues':issues,'human_listening_required':True})
     return audio,timeline,duration,min(coverage)

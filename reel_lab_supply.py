@@ -66,6 +66,13 @@ def run(root,out,limit,resolver=None):
     from reel_editorial_portfolio import CYCLE
     actual=Counter(classify(r) for r in rows if r['status']=='QUALIFY')
     missing={k:max(0,n-actual[k]) for k,n in Counter(CYCLE).items()}
+    candidates=[r for r in candidates if missing.get(classify(r),0)>0]
+    if len(candidates)<limit:
+        already={r['id'] for r in candidates};topics={r.get('topic') for r in candidates}
+        for r in sorted(rows,key=lambda x:x['id']):
+            if len(candidates)>=limit:break
+            if r['id'] not in already and r['id'] not in REJECTED and r.get('records') and not r['archives'] and missing.get(classify(r),0)>0 and r.get('topic') not in topics:
+                candidates.append(r);already.add(r['id']);topics.add(r.get('topic'))
     facts={f['id']:f for f in read(root/'anecdotes_auto/banque_initiale.json')['faits']}
     reinitialiser_quota(28)
     report={'before':dict(Counter(r['status'] for r in rows)),'deficits':missing,'attempts':[],'publication_allowed':False}
