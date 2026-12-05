@@ -211,13 +211,6 @@ def _candidates(book,get,diagnostics=None):
     title=book.get('titre') or book.get('title') or ''
     if ean and (ean in PUBLISHER_PAGES or book.get('publisher_url')):
         yield from publisher_candidates(book,get)
-    if ean and os.environ.get('ILLYADERA_ISBN_DYNAMIC','1')=='1':
-        from isbn_catalogues import candidates,IMAGE_HOSTS
-        SAFE_IMAGE_HOSTS.update(IMAGE_HOSTS)
-        extra=tuple(x for x in (PUBLISHER_PAGES.get(ean),book.get('publisher_url')) if x)+RETAIL_PAGES.get(ean,())
-        yield from candidates(book,get,extra,diagnostics)
-    elif ean in RETAIL_PAGES:
-        yield from retail_candidates(book,get,diagnostics=diagnostics)
     if ean:
         # Vérification bibliographique avant même de demander une image à Open Library.
         try:
@@ -248,6 +241,13 @@ def _candidates(book,get,diagnostics=None):
         # En mode sans crédit public Illiyadera, NE PAS publier ce visuel par défaut.
         if os.environ.get('ILLYADERA_BNF_ATTRIBUTION_AUTORISEE')=='1':
             yield ('BnF — EAN exact',BNF+'?EAN='+ean+'&couverture=1&taille=originale',{'ean':ean,'attribution':'BnF + date publique obligatoire'})
+    if ean and os.environ.get('ILLYADERA_ISBN_DYNAMIC','1')=='1':
+        from isbn_catalogues import candidates,IMAGE_HOSTS
+        SAFE_IMAGE_HOSTS.update(IMAGE_HOSTS)
+        extra=tuple(x for x in (PUBLISHER_PAGES.get(ean),book.get('publisher_url')) if x)+RETAIL_PAGES.get(ean,())
+        yield from candidates(book,get,extra,diagnostics)
+    elif ean in RETAIL_PAGES:
+        yield from retail_candidates(book,get,diagnostics=diagnostics)
     # Fiche éditeur explicitement connue : ISBN présent dans le HTML ET titre conforme.
     page_url=book.get('url_produit') or book.get('url_editeur') or book.get('publisher_url') or ''
     parsed=urlparse(page_url)

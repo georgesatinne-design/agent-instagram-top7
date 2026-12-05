@@ -124,7 +124,17 @@ def run(*,root=Path('.'),buffer=None,now=None):
 def main():
     try:result=run()
     except Exception as exc:
-        print('Réconciliation non effectuée : '+type(exc).__name__)
+        from anecdotes_auto.buffer import BufferError
+        import requests
+        message=str(exc).lower()
+        reason='INCONNU'
+        if isinstance(exc,BufferError):
+            for token,label in [('429','LIMITE_API'),('organisation','ORGANISATION_AMBIGUE'),('pagination','PAGINATION'),('incomplète','POST_INCOMPLET'),('illisible','REPONSE_ILLISIBLE'),('graphql erreur','GRAPHQL_ERREUR'),('sans data','GRAPHQL_SANS_DATA'),('absent','CONFIGURATION_MANQUANTE')]:
+                if token in message:reason=label;break
+        elif isinstance(exc,requests.HTTPError) and exc.response is not None:
+            reason='HTTP_'+str(exc.response.status_code)
+        elif isinstance(exc,requests.RequestException):reason='RESEAU'
+        print('Réconciliation non effectuée : '+type(exc).__name__+' / '+reason)
         raise SystemExit(1) from None
     print(json.dumps(result,ensure_ascii=False,indent=2))
 if __name__=='__main__':main()

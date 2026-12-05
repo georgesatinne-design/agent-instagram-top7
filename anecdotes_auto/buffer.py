@@ -71,7 +71,7 @@ class Buffer:
         Échoue si la pagination n'est pas complètement parcourue.
         """
         query="""query ScheduledQueue($organizationId: OrganizationId!, $channelId: ChannelId!, $cursor: String) {
-          posts(first: 80, after: $cursor, input: {
+          posts(first: 40, after: $cursor, input: {
             organizationId: $organizationId,
             filter: {status: [scheduled], channelIds: [$channelId]}
           }) {
@@ -80,7 +80,7 @@ class Buffer:
           }
         }"""
         items=[];cursor=None;seen={};cursors=set()
-        for _ in range(15):
+        for _ in range(30):
             result=self.call(query,{'organizationId':self.organization(),
                                     'channelId':self.channel_id,'cursor':cursor}).get('posts')
             if not isinstance(result,dict) or not isinstance(result.get('edges'),list):
