@@ -32,6 +32,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
+      - name: Restaurer le budget partagé Buffer
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/illyadera-buffer-budget
+          key: illyadera-buffer-budget-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            illyadera-buffer-budget-v1-
       - uses: actions/checkout@v4
         with:
           ref: main
@@ -155,6 +162,7 @@ jobs:
       - name: Vérifier les accès Buffer AVANT de réserver l'édition
         if: steps.source.outputs.new == 'true' && steps.dossier.outputs.ready == 'true'
         env:
+          ILLYADERA_BUFFER_BUDGET: /tmp/illyadera-buffer-budget/state.json
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           BUFFER_CHANNEL_ID: ${{ secrets.BUFFER_CHANNEL_ID }}
         run: |
@@ -167,6 +175,7 @@ jobs:
         if: steps.source.outputs.new == 'true' && steps.dossier.outputs.ready == 'true'
         env:
           ILLYADERA_DURABLE_JOURNAL: '1'
+          ILLYADERA_BUFFER_BUDGET: /tmp/illyadera-buffer-budget/state.json
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           BUFFER_CHANNEL_ID: ${{ secrets.BUFFER_CHANNEL_ID }}
           BUFFER_ORGANIZATION_ID: ${{ secrets.BUFFER_ORGANIZATION_ID }}
@@ -187,6 +196,7 @@ jobs:
         env:
           ILLYADERA_DURABLE_JOURNAL: '1'
           ILLYADERA_SLOT_PLAN: sorties/queue_illyadera/ARBITRAGE_TOP.json
+          ILLYADERA_BUFFER_BUDGET: /tmp/illyadera-buffer-budget/state.json
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           BUFFER_CHANNEL_ID: ${{ secrets.BUFFER_CHANNEL_ID }}
           GITHUB_REPOSITORY: ${{ github.repository }}
@@ -221,3 +231,9 @@ jobs:
           path: sorties/hebdomadaire/
           if-no-files-found: ignore
           retention-days: 1
+      - name: Conserver le budget partagé même en cas d'échec
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: /tmp/illyadera-buffer-budget
+          key: illyadera-buffer-budget-v1-${{ github.run_id }}-${{ github.run_attempt }}

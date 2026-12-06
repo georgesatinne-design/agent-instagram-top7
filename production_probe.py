@@ -40,6 +40,11 @@ def main(out):
         try:
             d,e=collect_one(cadence);write(out/('comics-'+cadence+'.json'),{'data':d,'evidence':e});results['comics_'+cadence]={'status':'SOURCE_OK','edition':d['edition']}
         except Exception as exc:results['comics_'+cadence]={'error':type(exc).__name__+': '+str(exc)[:1500]}
+    from buffer_budget import INITIAL_UNTIL
+    import time
+    if time.time()<INITIAL_UNTIL:
+        results['buffer']={'status':'COOLDOWN_CONFIRMED','retry_after_utc':dt.datetime.fromtimestamp(INITIAL_UNTIL,dt.timezone.utc).isoformat(),'live_query':False}
+        write(out/'report.json',results);print(json.dumps(results,ensure_ascii=False));return
     try:results['buffer']=report(Buffer().list_scheduled())
     except Exception as exc:
         # Don't expose private API error text. Classify known schema and connection errors.

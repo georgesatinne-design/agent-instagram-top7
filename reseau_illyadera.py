@@ -28,7 +28,9 @@ def read_request(request,*args,attempts=2,pause=time.sleep,stop_on_rate_limit=Fa
 def graphql_request(post,url,*,query,**kwargs):
     # Seules les opérations explicitement déclarées query sont réessayables.
     # Les mutations, opérations anonymes ou documents mixtes restent à un appel.
+    from buffer_budget import guarded_post
+    def counted(url,**kw):return guarded_post(post,url,**kw)
     clean=query.strip()
     if re.match(r'^query\s+[A-Za-z_]',clean) and not re.search(r'\b(?:mutation|subscription)\b',clean):
-        return read_request(post,url,stop_on_rate_limit=True,**kwargs)
-    return post(url,**kwargs)
+        return read_request(counted,url,stop_on_rate_limit=True,**kwargs)
+    return counted(url,**kwargs)

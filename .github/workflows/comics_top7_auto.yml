@@ -33,6 +33,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
+      - name: Restaurer le budget partagé Buffer
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/illyadera-buffer-budget
+          key: illyadera-buffer-budget-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            illyadera-buffer-budget-v1-
       - name: Récupérer le dépôt
         uses: actions/checkout@v4
         with:
@@ -51,7 +58,7 @@ jobs:
       - name: Installer les dépendances du projet
         run: python -m pip install -r requirements.txt
       - name: Tester l'agent comics sans envoyer de post
-        run: python -m unittest discover -s tests -p 'test_comics_periodiques.py' -v
+        run: env -u ILLYADERA_BUFFER_BUDGET python -m unittest discover -s tests -p 'test_comics_periodiques.py' -v
       - name: Tester les accès réels au palmarès de secours sans Buffer
         run: python -c "import json; from comics_sources_periodiques import probe_rolling_chart; print('DIAGNOSTIC_COMICS',json.dumps(probe_rolling_chart(),ensure_ascii=False))"
       - name: Vérifier séparément les deux classements et produire les visuels
@@ -78,6 +85,7 @@ jobs:
       - name: Programmer les éditions dans l'ordre et arbitrer une place à la fois
         env:
           ILLYADERA_DURABLE_JOURNAL: '1'
+          ILLYADERA_BUFFER_BUDGET: /tmp/illyadera-buffer-budget/state.json
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           BUFFER_CHANNEL_ID: ${{ secrets.BUFFER_CHANNEL_ID }}
           BUFFER_ORGANIZATION_ID: ${{ secrets.BUFFER_ORGANIZATION_ID }}
@@ -105,6 +113,12 @@ jobs:
           path: sorties/comics_periodique/
           retention-days: 1
           if-no-files-found: warn
+      - name: Conserver le budget partagé même en cas d'échec
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: /tmp/illyadera-buffer-budget
+          key: illyadera-buffer-budget-v1-${{ github.run_id }}-${{ github.run_attempt }}
 
 # V6 : découverte élargie des palmarès, dates et rangs contrôlés.
 

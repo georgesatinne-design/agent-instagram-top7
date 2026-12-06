@@ -27,6 +27,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
+      - name: Restaurer le budget partagé Buffer
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/illyadera-buffer-budget
+          key: illyadera-buffer-budget-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            illyadera-buffer-budget-v1-
       - uses: actions/checkout@v4
         with:
           ref: main
@@ -39,6 +46,7 @@ jobs:
       - run: python -m pip install -r requirements.txt
       - name: Réconcilier les reçus depuis la file en lecture seule
         env:
+          ILLYADERA_BUFFER_BUDGET: /tmp/illyadera-buffer-budget/state.json
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           BUFFER_CHANNEL_ID: ${{ secrets.BUFFER_CHANNEL_ID }}
           BUFFER_ORGANIZATION_ID: ${{ secrets.BUFFER_ORGANIZATION_ID }}
@@ -64,3 +72,9 @@ jobs:
             git commit -m 'Réconciliation automatique Buffer (lecture seule)'
             python -m journal_publication
           fi
+      - name: Conserver le budget partagé même en cas d'échec
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: /tmp/illyadera-buffer-budget
+          key: illyadera-buffer-budget-v1-${{ github.run_id }}-${{ github.run_attempt }}

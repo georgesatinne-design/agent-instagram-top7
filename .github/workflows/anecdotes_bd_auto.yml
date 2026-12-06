@@ -28,6 +28,13 @@ jobs:
       ILLYADERA_STORIES_ENABLED: '1'
     timeout-minutes: 35
     steps:
+      - name: Restaurer le budget partagé Buffer
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/illyadera-buffer-budget
+          key: illyadera-buffer-budget-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            illyadera-buffer-budget-v1-
       - name: Copier le dépôt principal
         uses: actions/checkout@v4
         with:
@@ -60,6 +67,7 @@ jobs:
 
       - name: Vérifier Buffer, chercher les faits et produire les 5 images par jour
         env:
+          ILLYADERA_BUFFER_BUDGET: /tmp/illyadera-buffer-budget/state.json
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           BUFFER_CHANNEL_ID: ${{ secrets.BUFFER_CHANNEL_ID }}
           BUFFER_ORGANIZATION_ID: ${{ secrets.BUFFER_ORGANIZATION_ID }}
@@ -80,6 +88,7 @@ jobs:
         id: publication
         env:
           ILLYADERA_DURABLE_JOURNAL: '1'
+          ILLYADERA_BUFFER_BUDGET: /tmp/illyadera-buffer-budget/state.json
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           BUFFER_CHANNEL_ID: ${{ secrets.BUFFER_CHANNEL_ID }}
           BUFFER_ORGANIZATION_ID: ${{ secrets.BUFFER_ORGANIZATION_ID }}
@@ -109,3 +118,9 @@ jobs:
       - name: Contrôler les reprises et afficher les vrais incidents
         if: always()
         run: python -m anecdotes_auto.controle_workflow --report-dir sorties/anecdotes_bd
+      - name: Conserver le budget partagé même en cas d'échec
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: /tmp/illyadera-buffer-budget
+          key: illyadera-buffer-budget-v1-${{ github.run_id }}-${{ github.run_attempt }}

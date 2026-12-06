@@ -32,6 +32,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
+      - name: Restaurer le budget partagé Buffer
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/illyadera-buffer-budget
+          key: illyadera-buffer-budget-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            illyadera-buffer-budget-v1-
       - name: Retrouver le dépôt sans modifier le pipeline BD
         uses: actions/checkout@v4
         with:
@@ -174,6 +181,7 @@ jobs:
         if: steps.publication.outputs.ready == 'true'
         env:
           ILLYADERA_DURABLE_JOURNAL: '1'
+          ILLYADERA_BUFFER_BUDGET: /tmp/illyadera-buffer-budget/state.json
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           BUFFER_CHANNEL_ID: ${{ secrets.BUFFER_CHANNEL_ID }}
           BUFFER_ORGANIZATION_ID: ${{ secrets.BUFFER_ORGANIZATION_ID }}
@@ -195,6 +203,7 @@ jobs:
         env:
           ILLYADERA_DURABLE_JOURNAL: '1'
           ILLYADERA_SLOT_PLAN: sorties/queue_illyadera/ARBITRAGE_TOP.json
+          ILLYADERA_BUFFER_BUDGET: /tmp/illyadera-buffer-budget/state.json
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           BUFFER_CHANNEL_ID: ${{ secrets.BUFFER_CHANNEL_ID }}
           BUFFER_ORGANIZATION_ID: ${{ secrets.BUFFER_ORGANIZATION_ID }}
@@ -228,6 +237,12 @@ jobs:
           path: sorties/manga_production/
           if-no-files-found: warn
           retention-days: 1
+      - name: Conserver le budget partagé même en cas d'échec
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: /tmp/illyadera-buffer-budget
+          key: illyadera-buffer-budget-v1-${{ github.run_id }}-${{ github.run_attempt }}
 
 # V6 : reprise ciblée des couvertures officielles par EAN.
 

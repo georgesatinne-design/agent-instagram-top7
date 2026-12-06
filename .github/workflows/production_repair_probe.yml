@@ -47,3 +47,49 @@ jobs:
           name: production-probe
           path: /tmp/illyadera-probe/
           retention-days: 7
+
+  build_previews:
+    if: github.ref == 'refs/heads/illyadera/reparation-production-20261205'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [bd, manga, comics, anecdotes]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - name: Produire des dossiers réels sans Buffer
+        env:
+          KIND: ${{ matrix.kind }}
+          ILLYADERA_MULTI_COVER_ON: '1'
+          ILLYADERA_ISBN_DYNAMIC: '1'
+        run: |
+          mkdir -p /tmp/illyadera-preview
+          case "$KIND" in
+            bd)
+              python -c "from sources.collecte import collect_bd; import json; from pathlib import Path; Path('/tmp/bd.json').write_text(json.dumps(collect_bd(),ensure_ascii=False))"
+              python agent.py --sortie /tmp/illyadera-preview --snapshot-auto /tmp/bd.json
+              ;;
+            manga)
+              python manga_pipeline_auto.py --sortie /tmp/illyadera-preview
+              ;;
+            comics)
+              python comics_pipeline_periodique.py --cadence HEBDO --sortie /tmp/illyadera-preview
+              ;;
+            anecdotes)
+              python -m anecdotes_auto.stock_images --limit 4
+              cp anecdotes_state/stock_photos_rapport.json /tmp/illyadera-preview/
+              ;;
+          esac
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: preview-${{ matrix.kind }}
+          path: /tmp/illyadera-preview/
+          retention-days: 7
