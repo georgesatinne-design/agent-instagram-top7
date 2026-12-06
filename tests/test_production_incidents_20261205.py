@@ -14,6 +14,13 @@ class IncidentTests(unittest.TestCase):
         ean=KNOWN[0][1]
         rows=parse_top200(article().replace(ean,ean[:3]+'-'+ean[3:7]+' '+ean[7:]))
         self.assertEqual(rows[2]['ean'],ean)
+    def test_short_title_keeps_true_general_ranks(self):
+        html=article().replace('<h2>Roman numéro 24</h2>','<h2>Je</h2>')
+        rows=parse_top200(html)
+        self.assertEqual(len(rows),200)
+        self.assertEqual(rows[23]['titre_article'],'Je')
+        self.assertEqual(rows[23]['rang_general'],24)
+        self.assertEqual(rows[33]['ean'],KNOWN[2][1])
     def test_199_not_claimed_complete(self):
         with self.assertRaises(EvidenceError):parse_top200(article(size=199))
     def test_conflicting_card_identifiers_refused(self):

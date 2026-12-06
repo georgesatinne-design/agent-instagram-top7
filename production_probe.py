@@ -7,7 +7,7 @@ from pathlib import Path
 import requests
 from manga_sources_hebdo import (get_html,ACTUALITTE_INDEX,BEDE,latest_article_urls,parse_top200,pub_date,_period_for_article,source_report)
 from comics_sources_periodiques import collect_one,fetch,MDCU_LISTINGS,article_urls,parse_mdcu_article
-from anecdotes_auto.buffer import Buffer,BufferError
+from anecdotes_auto.buffer import Buffer,BufferError,BufferRateLimit
 from audit_buffer import report
 from bs4 import BeautifulSoup
 from manga_sources_hebdo import _card_text_after_heading,_card_identifiers,norm
@@ -45,6 +45,7 @@ def main(out):
         # Don't expose private API error text. Classify known schema and connection errors.
         s=str(exc).lower()
         results['buffer']={'error':type(exc).__name__,'reason':next((label for key,label in [('429','RATE_LIMIT'),('organisation','ORG'),('pagination','PAGINATION'),('incomplète','INCOMPLETE_POST'),('graphql erreur','GRAPHQL'),('absent','CONFIGURATION'),('illisible','RESPONSE')] if key in s),'UNKNOWN')}
+        if isinstance(exc,BufferRateLimit):results['buffer'].update(window=exc.window,retry_after_seconds=exc.retry_after)
         if isinstance(exc,requests.HTTPError) and exc.response is not None:results['buffer']['http_status']=exc.response.status_code
     write(out/'report.json',results);print(json.dumps(results,ensure_ascii=False))
 if __name__=='__main__':main(Path(sys.argv[1]))

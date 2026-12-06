@@ -154,7 +154,7 @@ def parse_top200(html, *, min_required=200):
     items=[];seen=set()
     for h in soup.find_all(['h2','h3']):
         title=h.get_text(' ',strip=True)
-        if not (2<len(title)<=250):continue
+        if not (1<=len(title)<=250):continue  # Un titre réel peut être « Je ».
         block=_card_text_after_heading(h)
         if 'edistat' not in norm(block):continue
         eans=_card_identifiers(h,block)

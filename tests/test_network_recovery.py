@@ -21,6 +21,11 @@ class NetworkRecoveryTests(unittest.TestCase):
         call=Mock(return_value=response)
         self.assertIs(read_request(call,'url',pause=lambda _:None),response)
         self.assertEqual(call.call_count,1)
+    def test_buffer_429_without_retry_header_stops(self):
+        response=Mock(status_code=429,headers={})
+        call=Mock(return_value=response)
+        self.assertIs(graphql_request(call,'url',query='query Queue { posts }'),response)
+        self.assertEqual(call.call_count,1)
     def test_transient_http(self):
         bad=Mock(status_code=503,headers={})
         good=Mock(status_code=200)

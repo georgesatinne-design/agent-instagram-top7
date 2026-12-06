@@ -2,7 +2,7 @@ name: Buffer - audit et réconciliation automatiques (aucune mutation Buffer)
 on:
   workflow_dispatch:
   schedule:
-    - cron: '11 5,13,21 * * *'
+    - cron: '11 5 * * *'
       timezone: 'Europe/Paris'
   push:
     branches: [main]

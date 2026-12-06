@@ -29,6 +29,22 @@ DELETE='''mutation DeletePost($input: DeletePostInput!) {deletePost(input:$input
 
 class BufferError(RuntimeError):pass
 
+class BufferRateLimit(BufferError):
+    """Only numeric retry information and documented windows are safe to log."""
+    def __init__(self,response):
+        raw=str((getattr(response,'headers',{}) or {}).get('Retry-After',''))
+        self.retry_after=int(raw) if raw.isdigit() else None
+        self.window=None
+        try:
+            body=response.json()
+            for item in body.get('errors',[]):
+                ext=item.get('extensions',{})
+                if ext.get('code')=='RATE_LIMIT_EXCEEDED' and ext.get('window') in ('15m','24h','30d'):
+                    self.window=ext['window'];break
+        except (ValueError,TypeError,AttributeError):pass
+        super().__init__('Limite API Buffer atteinte (429), fenêtre '+str(self.window or 'inconnue')+
+                         ', reprise après '+str(self.retry_after if self.retry_after is not None else 'délai inconnu')+' secondes')
+
 def utc(t):return t.astimezone(dt.timezone.utc).isoformat(timespec='milliseconds').replace('+00:00','Z')
 def parse(s):
     value=dt.datetime.fromisoformat(str(s).replace('Z','+00:00'))
@@ -41,8 +57,7 @@ def graphql(query,variables=None,*,post=requests.post,api_key=None):
     response=graphql_request(post,ENDPOINT,query=query,json={'query':query,'variables':variables or {}},
                   headers={'Content-Type':'application/json','Authorization':'Bearer '+api_key},timeout=35)
     if getattr(response,'status_code',200)==429:
-        delay=response.headers.get('Retry-After','inconnu')
-        raise BufferError('Limite API Buffer atteinte (429), réessayer après '+str(delay)+' secondes; vérifier la file avant toute nouvelle mutation')
+        raise BufferRateLimit(response)
     response.raise_for_status();data=response.json()
     if not isinstance(data,dict):raise BufferError('GraphQL réponse illisible')
     if data.get('errors'):

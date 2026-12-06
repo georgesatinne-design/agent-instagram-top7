@@ -5,7 +5,7 @@ import requests
 
 TRANSIENT={408,429,500,502,503,504}
 
-def read_request(request,*args,attempts=2,pause=time.sleep,**kwargs):
+def read_request(request,*args,attempts=2,pause=time.sleep,stop_on_rate_limit=False,**kwargs):
     if not 1<=attempts<=3:raise ValueError('Nombre de tentatives invalide')
     for i in range(attempts):
         try:
@@ -13,6 +13,7 @@ def read_request(request,*args,attempts=2,pause=time.sleep,**kwargs):
         except (requests.Timeout,requests.ConnectionError):
             if i+1==attempts:raise
             pause(1+i);continue
+        if stop_on_rate_limit and getattr(response,'status_code',200)==429:return response
         if getattr(response,'status_code',200) not in TRANSIENT or i+1==attempts:
             return response
         delay=(getattr(response,'headers',{}) or {}).get('Retry-After')
@@ -29,5 +30,5 @@ def graphql_request(post,url,*,query,**kwargs):
     # Les mutations, opérations anonymes ou documents mixtes restent à un appel.
     clean=query.strip()
     if re.match(r'^query\s+[A-Za-z_]',clean) and not re.search(r'\b(?:mutation|subscription)\b',clean):
-        return read_request(post,url,**kwargs)
+        return read_request(post,url,stop_on_rate_limit=True,**kwargs)
     return post(url,**kwargs)
