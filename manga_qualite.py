@@ -189,11 +189,17 @@ def auditer(classement: dict, preuves: dict, *, cache: dict | None=None,
     cache=dict(cache or {})
     bede_rows=preuves.get('bede_lignes') or []
     unknown=preuves.get('titres_anterieurs_sans_preuve_genre') or []
-    if len(unknown)>limite_en_ligne:
-        raise EvidenceError('Nombre d ouvrages non qualifiés anormal')
+    # A seventh manga can legitimately rank 180th among all books. Validate
+    # the population, then bound only the online work, not the valid input.
+    if len(unknown)>193 or not 0<=limite_en_ligne<=200:
+        raise EvidenceError('Population ou budget bibliographique invalide')
+    last_rank=classement['titres'][-1]['rang_general_livres']
+    ranks=[b.get('rang_general_livres') for b in unknown]
+    if any(type(r) is not int or not 1<=r<last_rank for r in ranks) or len(set(ranks))!=len(ranks) or len({b['ean'] for b in unknown})!=len(unknown):
+        raise EvidenceError('Population bibliographique incohérente')
     details=[]
     now=dt.date.today()
-    def resolve_one(book):
+    def resolve_one(book,online):
         ean=str(book['ean'])
         cached=cache.get(ean) if isinstance(cache.get(ean),dict) else None
         fresh=False
@@ -201,15 +207,29 @@ def auditer(classement: dict, preuves: dict, *, cache: dict | None=None,
             try:fresh=0<=(now-dt.date.fromisoformat(cached.get('verifie_le',''))).days<=90
             except ValueError:pass
         bede_evidence=genre_bede(book,bede_rows)
-        result=merger(ean,[bede_evidence, resolver(book)]) if bede_evidence and not fresh else (cached if fresh else resolver(book))
+        if fresh:result=cached
+        elif online:result=merger(ean,[bede_evidence,resolver(book)]) if bede_evidence else resolver(book)
+        elif bede_evidence:result=bede_evidence
+        else:result={'statut':'INCERTAIN','raison':'Budget en ligne atteint ; à vérifier au prochain passage','source':'audit différé'}
         if not isinstance(result,dict) or result.get('statut') not in ('MANGA','NON_MANGA','INCERTAIN'):
             raise EvidenceError('Réponse du classificateur bibliographique invalide')
         return {'rang_general_livres':book['rang_general_livres'],
                 'titre_article':book['titre_article'],'ean':ean, **result}
     # Les requêtes Google/Open Library sont indépendantes; borne stricte.
+    def fresh_cached(book):
+        c=cache.get(str(book['ean']))
+        if not isinstance(c,dict) or c.get('statut') not in ('MANGA','NON_MANGA'):return False
+        try:return 0<=(now-dt.date.fromisoformat(c.get('verifie_le',''))).days<=90
+        except ValueError:return False
+    remaining=limite_en_ligne;tasks=[]
+    for book in sorted(unknown,key=lambda b:b['rang_general_livres']):
+        online=remaining>0 and not fresh_cached(book)
+        if online:remaining-=1
+        tasks.append((book,online))
     with ThreadPoolExecutor(max_workers=5) as workers:
-        details=list(workers.map(resolve_one, unknown))
+        details=list(workers.map(lambda task:resolve_one(*task),tasks))
     for item in details:
+        if item.get('source')=='audit différé' or (item.get('statut') in ('MANGA','NON_MANGA') and fresh_cached(item)):continue
         cache[item['ean']]={key:value for key,value in item.items()
                             if key not in ('rang_general_livres','titre_article','ean')}
         cache[item['ean']]['verifie_le']=now.isoformat()

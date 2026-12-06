@@ -38,3 +38,24 @@ class IncidentTests(unittest.TestCase):
         b=Buffer(api_key='fixture',channel_id='c',organization_id='o')
         with patch.object(b,'call',return_value={'posts':{'edges':[],'pageInfo':{'hasNextPage':True,'endCursor':'same'}}}):
             with self.assertRaises(BufferError):b.list_scheduled()
+
+class RealIncidentTests(unittest.TestCase):
+    def test_long_manga_audit_is_bounded_not_aborted(self):
+        from manga_qualite import auditer
+        from unittest.mock import Mock
+        candidates=[{'rang':i,'rang_general_livres':r,'ean':str(9780000000000+i),'titre':'Manga '+str(i)} for i,r in enumerate((3,16,22,53,78,132,180),1)]
+        known={x['rang_general_livres'] for x in candidates}
+        unknown=[{'rang_general_livres':r,'ean':str(9790000000000+r),'titre_article':'Livre '+str(r)} for r in range(1,180) if r not in known]
+        resolve=Mock(return_value={'statut':'NON_MANGA','raison':'fixture'})
+        data,proofs,cache=auditer({'titres':candidates},{'titres_anterieurs_sans_preuve_genre':unknown},resolver=resolve,limite_en_ligne=10)
+        self.assertEqual(resolve.call_count,10)
+        self.assertEqual(len(proofs['audit_genre']['details']),173)
+        self.assertEqual(proofs['audit_genre']['non_mangas_confirmes'],10)
+        self.assertEqual(len(proofs['audit_genre']['indetermines']),163)
+        self.assertEqual(data['certification'],'A_VERIFIER')
+    def test_exact_publisher_identity_not_other_volume(self):
+        from illyadera_covers import identify_missing_isbn,isbn13
+        title='Le Grimoire d’Elfie T7 : La Rivière aux étoiles'
+        self.assertEqual(isbn13(identify_missing_isbn({'titre':title})),'9782382333709')
+        self.assertEqual(isbn13(identify_missing_isbn({'titre':title.replace('T7','T6')})),'')
+        self.assertEqual(isbn13(identify_missing_isbn({'titre':title+' collector'})),'')

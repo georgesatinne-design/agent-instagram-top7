@@ -6,7 +6,7 @@ from urllib.parse import urlparse,urljoin
 from bs4 import BeautifulSoup
 import requests
 
-PAGE_HOSTS={'www.abebooks.fr','www.decitre.fr','www.bdbase.fr','www.bubblebd.com','www.mangabase.fr',
+PAGE_HOSTS={'www.drakoo.fr','www.abebooks.fr','www.decitre.fr','www.bdbase.fr','www.bubblebd.com','www.mangabase.fr',
             'www.eyrolles.com','www.michel-lafon.fr','ki-oon.com','www.ki-oon.com','www.nobi-nobi.fr',
             'www.hachette.fr','www.bdweb.fr','www.maisondelapresse.com','www.cultura.com','www.mollat.com',
             'www.fnac.com','www.bdfugue.com','www.comics-zone.com','www.manga-news.com'}
@@ -14,6 +14,7 @@ IMAGE_HOSTS=PAGE_HOSTS|{'media.hachette.fr','static.fnac-static.com','cdn.cultur
                       'pictures.abebooks.com','images.abebooks.com','images-na.ssl-images-amazon.com',
                       'images-eu.ssl-images-amazon.com','www.decitre.fr','media.electre-ng.com'}
 SPECIAL={
+ '9782382333709':['https://www.bdbase.fr/bd/le-grimoire-d-elfie-tome-7-la-riviere-aux-etoiles','https://www.maisondelapresse.com/le-grimoire-d-elfie-vol-07-histoire-complete-la-riviere-aux-etoiles-9782382333709-c.html'],
  '9782749958200':['https://www.bdbase.fr/manga/instinct-3','https://www.bubblebd.com/instinct-tome-3/album/ZAfDheT07LaqoM/O2lqPfBjuwjqmV','https://www.mangabase.fr/book/instinct/volume/instinct-fr-michel-lafon-tankobon/3'],
  '9791032723531':['https://www.manga-news.com/index.php/manga/Carnets-de-lapothicaire-les/vol-17','https://www.bdbase.fr/manga/les-carnets-de-l-apothicaire-17','https://www.bubblebd.com/les-carnets-de-l-apothicaire-tome-17/album/xV37pZGkjlaJmi','https://www.bdweb.fr/fr-fr/pazo-1/mangas-10/les-carnets-de-lapothicaire-t17']
 }

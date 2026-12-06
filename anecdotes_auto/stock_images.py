@@ -75,7 +75,13 @@ def preparer_stock(*,limit=5,now=None,resolver=resolve_avance):
     from .archives_institutionnelles import FACTS as archive_ids
     # La qualité reste un filtre d'éligibilité ; essayer d'abord les corpus
     # documentaires identifiés plutôt que des photos hypothétiques.
-    pending.sort(key=lambda f:(f['id'] not in archive_ids,-score(f), f['id'] not in scenarios, f['id']))
+    def priority(f):
+        prior=book.get(f['id'],{})
+        # Try verified institutional / curated media and partially successful
+        # subjects before spending the entire budget on unknown image sources.
+        return (f['id'] not in archive_ids and f['id'] not in scenarios,
+                prior.get('statut')=='A_REPORTER',-score(f),f['id'])
+    pending.sort(key=priority)
     # Un premier tour par univers avant de réessayer un deuxième sujet du même univers.
     first=[]; rest=[]; seen_topics=set()
     for f in pending:
