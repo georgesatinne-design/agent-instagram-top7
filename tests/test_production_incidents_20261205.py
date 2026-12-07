@@ -59,3 +59,12 @@ class RealIncidentTests(unittest.TestCase):
         self.assertEqual(isbn13(identify_missing_isbn({'titre':title})),'9782382333709')
         self.assertEqual(isbn13(identify_missing_isbn({'titre':title.replace('T7','T6')})),'')
         self.assertEqual(isbn13(identify_missing_isbn({'titre':title+' collector'})),'')
+
+    def test_isbn_confirmed_subtitle_recovered_as_series_volume(self):
+        from manga_qualite import auditer
+        candidates=[{'rang':i,'rang_general_livres':r,'ean':str(9780000000000+i),'titre':'Manga '+str(i)} for i,r in enumerate((3,16,22,53,78,132,180),1)]
+        book={'rang_general_livres':100,'ean':'9782723488525','titre_article':'Romance Dawn'}
+        data,proofs,cache=auditer({'titres':candidates},{'titres_anterieurs_sans_preuve_genre':[book]},resolver=lambda b:{'statut':'MANGA','raison':'fixture ISBN exact'})
+        recovered=next(b for b in data['titres'] if b['ean']==book['ean'])
+        self.assertEqual(recovered['titre'],'One Piece Tome 1')
+        self.assertEqual(proofs['audit_genre']['mangas_possiblement_omis'][0]['titre_article'],'Romance Dawn')

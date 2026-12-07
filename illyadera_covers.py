@@ -31,7 +31,7 @@ SAFE_IMAGE_HOSTS = {
     'www.dargaud.com', 'www.dupuis.com', 'www.urban-comics.com', 'www.editions-delcourt.fr',
 }
 USER_AGENT = 'Illyadera-CoverResearch/1.0 (metadata cross-check; modest requests)'
-OFFICIAL_PUBLISHERS = {'www.dargaud.com','www.dupuis.com','www.urban-comics.com','www.editions-delcourt.fr',
+OFFICIAL_PUBLISHERS = {'www.glenat.com','www.dargaud.com','www.dupuis.com','www.urban-comics.com','www.editions-delcourt.fr',
     'www.drakoo.fr','www.michel-lafon.fr','ki-oon.com','www.ki-oon.com','www.nobi-nobi.fr','www.hachette.fr'}
 SAFE_IMAGE_HOSTS.update(OFFICIAL_PUBLISHERS)
 # Fiches libraires utilisées exclusivement pour l'identification et les visuels,
@@ -39,6 +39,7 @@ SAFE_IMAGE_HOSTS.update(OFFICIAL_PUBLISHERS)
 RETAIL_HOSTS={'www.cultura.com','www.maisondelapresse.com','www.eyrolles.com','www.mollat.com','www.hachette.fr','www.fnac.com','www.comics-zone.com','www.bdfugue.com'}
 SAFE_IMAGE_HOSTS.update(RETAIL_HOSTS|{'cdn.cultura.com','media.cultura.com'})
 RETAIL_PAGES={
+ '9782723488525':('https://www.mollat.com/livres/1154336/eiichiro-oda-one-piece-edition-originale-vol-1-romance-dawn-a-l-aube-d-une-grande-aventure','https://www.decitre.fr/livres/one-piece-tome-1-romance-dawn-9782723488525.html'),
  '9782382333709':('https://www.maisondelapresse.com/le-grimoire-d-elfie-vol-07-histoire-complete-la-riviere-aux-etoiles-9782382333709-c.html',),
  '9782749958200':('https://www.fnac.com/a23181608/Instinct-Instinct-Tome-3-Inoxtag',
                   'https://www.eyrolles.com/BD-Jeunesse/Livre/instinct-tome-3-9782749958200/',
@@ -57,6 +58,7 @@ RETAIL_PAGES={
 }
 # Fiches officielles vérifiées par EAN, non des URL d'images supposées.
 PUBLISHER_PAGES={
+ '9782723488525':'https://www.glenat.com/glenat-manga/one-piece-edition-originale-tome-01-9782723488525/',
     '9782382333709': 'https://www.drakoo.fr/bd/drakoo/grimoire_d_elfie_le/le_grimoire_d_elfie_-_vol_07_-_histoire_complete/9782382333709',
     '9782749958200': 'https://www.michel-lafon.fr/books/instinct---tome-3',
     '9791032723531': 'https://ki-oon.com/9791032723531-les-carnets-de-l-apothicaire-edition-simple-volume-17',

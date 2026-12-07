@@ -222,27 +222,38 @@ def auditer(classement: dict, preuves: dict, *, cache: dict | None=None,
         try:return 0<=(now-dt.date.fromisoformat(c.get('verifie_le',''))).days<=90
         except ValueError:return False
     remaining=limite_en_ligne;tasks=[]
-    for book in sorted(unknown,key=lambda b:b['rang_general_livres']):
+    def audit_priority(book):
+        c=cache.get(str(book['ean'])) or {}
+        return (fresh_cached(book),str(c.get('verifie_le') or ''),book['rang_general_livres'])
+    for book in sorted(unknown,key=audit_priority):
         online=remaining>0 and not fresh_cached(book)
         if online:remaining-=1
         tasks.append((book,online))
     with ThreadPoolExecutor(max_workers=5) as workers:
         details=list(workers.map(lambda task:resolve_one(*task),tasks))
+    details.sort(key=lambda x:x['rang_general_livres'])
     for item in details:
         if item.get('source')=='audit différé' or (item.get('statut') in ('MANGA','NON_MANGA') and fresh_cached(item)):continue
         cache[item['ean']]={key:value for key,value in item.items()
                             if key not in ('rang_general_livres','titre_article','ean')}
         cache[item['ean']]['verifie_le']=now.isoformat()
     missed=[x for x in details if x['statut']=='MANGA']
+    # Edition confirmed by the French publisher and ISBN-matched library
+    # catalogue. Edistat sometimes provides only the subtitle of an album.
+    canonical={'9782723488525':{'aliases':{'romance dawn','romance dawn a l aube d une grande aventure'},'title':'One Piece Tome 1','publisher':'Glénat','page':'https://www.glenat.com/glenat-manga/one-piece-edition-originale-tome-01-9782723488525/'}}
+    def recovered(item):
+        title=item['titre_article'];publisher=item.get('editeur','')
+        edition=canonical.get(str(item['ean']))
+        row={'rang_general_livres':item['rang_general_livres'],'titre':title,'ean':item['ean'],'editeur':publisher,'preuve_genre':'isbn_manga_confirme','mouvement':'NON DOCUMENTÉ'}
+        if edition and norm(title) in edition['aliases']:
+            row.update(titre=edition['title'],editeur=edition['publisher'],publisher_url=edition['page'])
+        return row
     unresolved=[x for x in details if x['statut']=='INCERTAIN']
     if missed:
         # Correction automatique des oublis; aucune renumérotation fictive.
         combined=list(classement['titres'])
         for item in missed:
-            combined.append({'rang_general_livres':item['rang_general_livres'],
-                 'titre':item['titre_article'], 'ean':item['ean'],
-                 'editeur':item.get('editeur',''),
-                 'preuve_genre':'isbn_manga_confirme', 'mouvement':'NON DOCUMENTÉ'})
+            combined.append(recovered(item))
         combined=sorted(combined,key=lambda x:x['rang_general_livres'])
         # Conserver une seule fois chaque édition EAN.
         unique={}
