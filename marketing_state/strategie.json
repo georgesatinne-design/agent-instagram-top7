@@ -1,31 +1,24 @@
 {
-  "date": "2026-11-30",
+  "date": "2026-12-07",
   "statut_decision": "OBSERVATION_SANS_CHANGEMENT",
-  "status": "MESURES_DISPONIBLES",
+  "status": "ACCES_METRIQUES_NON_CONFIRME",
   "formats": {
     "BD": {
-      "cohortes_age": {
-        "2_14j": {
-          "effectif": 2,
-          "mediane_portee": null,
-          "effectif_abonnements": 2,
-          "mediane_abonnements_par_portee": null
-        }
-      },
+      "cohortes_age": {},
       "cta": "save",
-      "echantillon": 2,
+      "echantillon": 0,
       "preuve": "REGLE_EDITORIALE",
       "mesures_comparables": {
         "likes": 0,
-        "save": 2,
-        "share": 2,
-        "comment": 2,
+        "save": 0,
+        "share": 0,
+        "comment": 0,
         "sends": 0,
-        "follows": 2,
+        "follows": 0,
         "profile_visits": 0,
         "nonfollowers_reach": 0,
-        "reach": 2,
-        "views": 2,
+        "reach": 0,
+        "views": 0,
         "plays": 0,
         "watch_time": 0,
         "completion": 0
@@ -34,28 +27,21 @@
       "mediane_portee": null
     },
     "MANGA": {
-      "cohortes_age": {
-        "2_14j": {
-          "effectif": 1,
-          "mediane_portee": null,
-          "effectif_abonnements": 1,
-          "mediane_abonnements_par_portee": null
-        }
-      },
+      "cohortes_age": {},
       "cta": "comment",
-      "echantillon": 1,
+      "echantillon": 0,
       "preuve": "REGLE_EDITORIALE",
       "mesures_comparables": {
         "likes": 0,
-        "save": 1,
-        "share": 1,
-        "comment": 1,
+        "save": 0,
+        "share": 0,
+        "comment": 0,
         "sends": 0,
-        "follows": 1,
+        "follows": 0,
         "profile_visits": 0,
         "nonfollowers_reach": 0,
-        "reach": 1,
-        "views": 1,
+        "reach": 0,
+        "views": 0,
         "plays": 0,
         "watch_time": 0,
         "completion": 0
@@ -64,28 +50,21 @@
       "mediane_portee": null
     },
     "COMICS_HEBDO": {
-      "cohortes_age": {
-        "2_14j": {
-          "effectif": 1,
-          "mediane_portee": null,
-          "effectif_abonnements": 1,
-          "mediane_abonnements_par_portee": null
-        }
-      },
+      "cohortes_age": {},
       "cta": "comment",
-      "echantillon": 1,
+      "echantillon": 0,
       "preuve": "REGLE_EDITORIALE",
       "mesures_comparables": {
         "likes": 0,
-        "save": 1,
-        "share": 1,
-        "comment": 1,
+        "save": 0,
+        "share": 0,
+        "comment": 0,
         "sends": 0,
-        "follows": 1,
+        "follows": 0,
         "profile_visits": 0,
         "nonfollowers_reach": 0,
-        "reach": 1,
-        "views": 1,
+        "reach": 0,
+        "views": 0,
         "plays": 0,
         "watch_time": 0,
         "completion": 0
@@ -140,28 +119,21 @@
       "mediane_portee": null
     },
     "ANECDOTE": {
-      "cohortes_age": {
-        "2_14j": {
-          "effectif": 1,
-          "mediane_portee": null,
-          "effectif_abonnements": 1,
-          "mediane_abonnements_par_portee": null
-        }
-      },
+      "cohortes_age": {},
       "cta": "comment",
-      "echantillon": 1,
+      "echantillon": 0,
       "preuve": "REGLE_EDITORIALE",
       "mesures_comparables": {
         "likes": 0,
-        "save": 1,
-        "share": 1,
-        "comment": 1,
+        "save": 0,
+        "share": 0,
+        "comment": 0,
         "sends": 0,
-        "follows": 1,
+        "follows": 0,
         "profile_visits": 0,
         "nonfollowers_reach": 0,
-        "reach": 1,
-        "views": 1,
+        "reach": 0,
+        "views": 0,
         "plays": 0,
         "watch_time": 0,
         "completion": 0
@@ -193,16 +165,9 @@
       "mediane_portee": null
     },
     "STORY": {
-      "cohortes_age": {
-        "2_14j": {
-          "effectif": 1,
-          "mediane_portee": null,
-          "effectif_abonnements": 0,
-          "mediane_abonnements_par_portee": null
-        }
-      },
+      "cohortes_age": {},
       "cta": "comment",
-      "echantillon": 1,
+      "echantillon": 0,
       "preuve": "REGLE_EDITORIALE",
       "mesures_comparables": {
         "likes": 0,
@@ -213,8 +178,8 @@
         "follows": 0,
         "profile_visits": 0,
         "nonfollowers_reach": 0,
-        "reach": 1,
-        "views": 1,
+        "reach": 0,
+        "views": 0,
         "plays": 0,
         "watch_time": 0,
         "completion": 0
@@ -253,26 +218,17 @@
   },
   "calendrier": "INCHANGE",
   "notes": "Réels, stories et carrousels séparés. Mesures absentes non assimilées à zéro. Aucun chiffre individuel publié.",
+  "cause": "BufferError",
   "diffusion_tops": {
-    "etat": "ECARTS_A_EXAMINER",
-    "totaux": {
-      "envoye_confirme_par_buffer": 3,
-      "discordance": 1
-    },
-    "ecarts": [
-      {
-        "edition": "BD_2026-11-08",
-        "motifs": [
-          "date"
-        ]
-      }
-    ],
-    "fenetre_jours": 14,
-    "limite": "Buffer sent, pas preuve directe Instagram; aucun renvoi automatique."
+    "etat": "LECTURE_NON_CONFIRMEE"
+  },
+  "retention_reels": {
+    "etat": "ACCES_NON_CONFIRME",
+    "reels": []
   },
   "experience_reels": {
     "version": "V9_1",
-    "etat": "COLLECTE",
+    "etat": "ACCES_NON_CONFIRME",
     "choix": null,
     "effectifs": {
       "A": 0,
@@ -286,13 +242,8 @@
     "observations": [],
     "limite": "Comparaison observationnelle, pas de causalité démontrée."
   },
-  "retention_reels": {
-    "etat": "AUCUNE_VIDEO_MATURE",
-    "reels": [],
-    "limite": "Moyenne Buffer ≠ courbe de rétention. Points Insights facultatifs, associés au fichier exact; aucun décrochage inventé."
-  },
   "veille": {
-    "date": "2026-11-30",
+    "date": "2026-12-07",
     "etat": "OBSERVATIONS_PUBLIQUES",
     "sources_observees": 4,
     "sources": [
@@ -341,18 +292,17 @@
         "titres_analyses": 31,
         "formats_visibles": {
           "actualite": 3,
-          "selection": 1,
           "entretien": 6,
-          "video": 1,
+          "video": 3,
           "curiosite": 1
         }
       }
     ],
     "formats_visibles": {
       "actualite": 7,
-      "selection": 2,
+      "selection": 1,
       "entretien": 6,
-      "video": 1,
+      "video": 3,
       "curiosite": 1
     },
     "comparaison_par_segment": {
@@ -364,11 +314,11 @@
           "pages": 1,
           "titres": 31,
           "frequence_moyenne_par_page": {
-            "selection": 0.0323,
+            "selection": 0.0,
             "analyse": 0.0,
             "entretien": 0.1935,
             "actualite": 0.0968,
-            "video": 0.0323,
+            "video": 0.0968,
             "curiosite": 0.0323
           }
         },
@@ -415,29 +365,155 @@
         "en_cours": 0,
         "performance": {
           "effectif": 10,
-          "duree_mediane_s": 61.0,
-          "duree_max_s": 271.0,
+          "duree_mediane_s": 34.0,
+          "duree_max_s": 45.0,
           "attente_mediane_s": 0.0,
           "limite": "Durée observée du run, pas minutes facturées"
         },
         "annulations_recentes": 0,
         "effectif_termine": 10,
-        "succes_en_retard": false,
+        "succes_en_retard": true,
         "etat": "A_CONTROLER",
         "resultat": "failure",
-        "age_heures": 6.5,
-        "run_id": 46387780750,
-        "dernier_succes_id": 46278552358,
-        "dernier_succes_age_heures": 24.1,
-        "echecs_recents": 3,
+        "age_heures": 16.3,
+        "run_id": 47667238870,
+        "dernier_succes_id": null,
+        "dernier_succes_age_heures": null,
+        "echecs_recents": 10,
         "cadence": "PLANIFIE"
       },
       "anecdotes_bd_phototheque.yml": {
         "en_cours": 0,
         "performance": {
           "effectif": 10,
-          "duree_mediane_s": 44.0,
-          "duree_max_s": 191.0,
+          "duree_mediane_s": 19.5,
+          "duree_max_s": 24.0,
+          "attente_mediane_s": 0.0,
+          "limite": "Durée observée du run, pas minutes facturées"
+        },
+        "annulations_recentes": 0,
+        "effectif_termine": 10,
+        "succes_en_retard": true,
+        "etat": "A_CONTROLER",
+        "resultat": "failure",
+        "age_heures": 2.0,
+        "run_id": 47759456585,
+        "dernier_succes_id": null,
+        "dernier_succes_age_heures": null,
+        "echecs_recents": 10,
+        "cadence": "PLANIFIE"
+      },
+      "stories_illyadera.yml": {
+        "en_cours": 0,
+        "performance": {
+          "effectif": 10,
+          "duree_mediane_s": 20.5,
+          "duree_max_s": 35.0,
+          "attente_mediane_s": 0.0,
+          "limite": "Durée observée du run, pas minutes facturées"
+        },
+        "annulations_recentes": 0,
+        "effectif_termine": 10,
+        "succes_en_retard": false,
+        "etat": "OK",
+        "resultat": "success",
+        "age_heures": 12.9,
+        "run_id": 47688414764,
+        "dernier_succes_id": 47688414764,
+        "dernier_succes_age_heures": 12.9,
+        "echecs_recents": 4,
+        "cadence": "PLANIFIE"
+      },
+      "reels_illyadera.yml": {
+        "en_cours": 0,
+        "performance": {
+          "effectif": 10,
+          "duree_mediane_s": 60.0,
+          "duree_max_s": 122.0,
+          "attente_mediane_s": 0.0,
+          "limite": "Durée observée du run, pas minutes facturées"
+        },
+        "annulations_recentes": 0,
+        "effectif_termine": 10,
+        "succes_en_retard": false,
+        "etat": "OK",
+        "resultat": "success",
+        "age_heures": 20.9,
+        "run_id": 47640915926,
+        "dernier_succes_id": 47640915926,
+        "dernier_succes_age_heures": 20.9,
+        "echecs_recents": 0,
+        "cadence": "PLANIFIE"
+      },
+      "audit_buffer_lecture_seule.yml": {
+        "en_cours": 0,
+        "performance": {
+          "effectif": 10,
+          "duree_mediane_s": 16.0,
+          "duree_max_s": 30.0,
+          "attente_mediane_s": 0.0,
+          "limite": "Durée observée du run, pas minutes facturées"
+        },
+        "annulations_recentes": 0,
+        "effectif_termine": 10,
+        "succes_en_retard": true,
+        "etat": "A_CONTROLER",
+        "resultat": "failure",
+        "age_heures": 2.5,
+        "run_id": 47755676342,
+        "dernier_succes_id": 47343248386,
+        "dernier_succes_age_heures": 66.4,
+        "echecs_recents": 8,
+        "cadence": "PLANIFIE"
+      },
+      "manga_top7_collecte.yml": {
+        "en_cours": 0,
+        "performance": {
+          "effectif": 10,
+          "duree_mediane_s": 31.5,
+          "duree_max_s": 57.0,
+          "attente_mediane_s": 0.0,
+          "limite": "Durée observée du run, pas minutes facturées"
+        },
+        "annulations_recentes": 0,
+        "effectif_termine": 10,
+        "succes_en_retard": true,
+        "etat": "A_CONTROLER",
+        "resultat": "failure",
+        "age_heures": 21.8,
+        "run_id": 47636237381,
+        "dernier_succes_id": 46871873718,
+        "dernier_succes_age_heures": 116.3,
+        "echecs_recents": 4,
+        "cadence": "PLANIFIE"
+      },
+      "hebdomadaire.yml": {
+        "en_cours": 0,
+        "performance": {
+          "effectif": 9,
+          "duree_mediane_s": 28.0,
+          "duree_max_s": 50.0,
+          "attente_mediane_s": 0.0,
+          "limite": "Durée observée du run, pas minutes facturées"
+        },
+        "annulations_recentes": 1,
+        "effectif_termine": 10,
+        "succes_en_retard": true,
+        "etat": "A_CONTROLER",
+        "resultat": "failure",
+        "age_heures": 45.5,
+        "run_id": 47508800269,
+        "dernier_succes_id": 46216446021,
+        "dernier_succes_age_heures": 197.3,
+        "echecs_recents": 6,
+        "cadence": "PLANIFIE"
+      },
+      "comics_top7_auto.yml": {
+        "en_cours": 0,
+        "performance": {
+          "effectif": 10,
+          "duree_mediane_s": 36.5,
+          "duree_max_s": 49.0,
           "attente_mediane_s": 0.0,
           "limite": "Durée observée du run, pas minutes facturées"
         },
@@ -446,144 +522,18 @@
         "succes_en_retard": false,
         "etat": "A_CONTROLER",
         "resultat": "failure",
-        "age_heures": 0.8,
-        "run_id": 46443317992,
-        "dernier_succes_id": 46272825558,
-        "dernier_succes_age_heures": 25.2,
-        "echecs_recents": 3,
-        "cadence": "PLANIFIE"
-      },
-      "stories_illyadera.yml": {
-        "en_cours": 0,
-        "performance": {
-          "effectif": 9,
-          "duree_mediane_s": 18.0,
-          "duree_max_s": 83.0,
-          "attente_mediane_s": 0.0,
-          "limite": "Durée observée du run, pas minutes facturées"
-        },
-        "annulations_recentes": 1,
-        "effectif_termine": 10,
-        "succes_en_retard": false,
-        "etat": "OK",
-        "resultat": "success",
-        "age_heures": 20.6,
-        "run_id": 46298166637,
-        "dernier_succes_id": 46298166637,
-        "dernier_succes_age_heures": 20.6,
-        "echecs_recents": 0,
-        "cadence": "PLANIFIE"
-      },
-      "reels_illyadera.yml": {
-        "en_cours": 1,
-        "performance": {
-          "effectif": 9,
-          "duree_mediane_s": 68.0,
-          "duree_max_s": 122.0,
-          "attente_mediane_s": 0.0,
-          "limite": "Durée observée du run, pas minutes facturées"
-        },
-        "annulations_recentes": 0,
-        "effectif_termine": 9,
-        "succes_en_retard": false,
-        "etat": "OK",
-        "resultat": "success",
-        "age_heures": 0.1,
-        "run_id": 46451339687,
-        "dernier_succes_id": 46451339687,
-        "dernier_succes_age_heures": 0.1,
-        "echecs_recents": 0,
-        "cadence": "PLANIFIE"
-      },
-      "audit_buffer_lecture_seule.yml": {
-        "en_cours": 0,
-        "performance": {
-          "effectif": 9,
-          "duree_mediane_s": 21.0,
-          "duree_max_s": 70.0,
-          "attente_mediane_s": 0.0,
-          "limite": "Durée observée du run, pas minutes facturées"
-        },
-        "annulations_recentes": 1,
-        "effectif_termine": 10,
-        "succes_en_retard": false,
-        "etat": "OK",
-        "resultat": "success",
-        "age_heures": 2.3,
-        "run_id": 46427338725,
-        "dernier_succes_id": 46427338725,
-        "dernier_succes_age_heures": 2.3,
-        "echecs_recents": 0,
-        "cadence": "PLANIFIE"
-      },
-      "manga_top7_collecte.yml": {
-        "en_cours": 0,
-        "performance": {
-          "effectif": 10,
-          "duree_mediane_s": 84.5,
-          "duree_max_s": 289.0,
-          "attente_mediane_s": 0.0,
-          "limite": "Durée observée du run, pas minutes facturées"
-        },
-        "annulations_recentes": 0,
-        "effectif_termine": 10,
-        "succes_en_retard": false,
-        "etat": "OK",
-        "resultat": "success",
-        "age_heures": 1.9,
-        "run_id": 46430742640,
-        "dernier_succes_id": 46430742640,
-        "dernier_succes_age_heures": 1.9,
-        "echecs_recents": 1,
-        "cadence": "PLANIFIE"
-      },
-      "hebdomadaire.yml": {
-        "en_cours": 0,
-        "performance": {
-          "effectif": 9,
-          "duree_mediane_s": 42.0,
-          "duree_max_s": 81.0,
-          "attente_mediane_s": 0.0,
-          "limite": "Durée observée du run, pas minutes facturées"
-        },
-        "annulations_recentes": 1,
-        "effectif_termine": 10,
-        "succes_en_retard": false,
-        "etat": "OK",
-        "resultat": "success",
-        "age_heures": 37.0,
-        "run_id": 46216446021,
-        "dernier_succes_id": 46216446021,
-        "dernier_succes_age_heures": 37.0,
-        "echecs_recents": 1,
-        "cadence": "PLANIFIE"
-      },
-      "comics_top7_auto.yml": {
-        "en_cours": 0,
-        "performance": {
-          "effectif": 10,
-          "duree_mediane_s": 40.0,
-          "duree_max_s": 219.0,
-          "attente_mediane_s": 0.0,
-          "limite": "Durée observée du run, pas minutes facturées"
-        },
-        "annulations_recentes": 0,
-        "effectif_termine": 10,
-        "succes_en_retard": false,
-        "etat": "OK",
-        "resultat": "success",
-        "age_heures": 4.9,
-        "run_id": 46402605572,
-        "dernier_succes_id": 46402605572,
-        "dernier_succes_age_heures": 4.9,
-        "echecs_recents": 0,
+        "age_heures": 14.6,
+        "run_id": 47677876922,
+        "dernier_succes_id": 47639281959,
+        "dernier_succes_age_heures": 21.2,
+        "echecs_recents": 2,
         "cadence": "PLANIFIE"
       },
       "actus_9e_art.yml": {
         "en_cours": 0,
         "performance": {
           "effectif": 10,
-          "duree_mediane_s": 25.0,
+          "duree_mediane_s": 25.5,
           "duree_max_s": 56.0,
           "attente_mediane_s": 0.0,
           "limite": "Durée observée du run, pas minutes facturées"
@@ -591,20 +541,20 @@
         "annulations_recentes": 0,
         "effectif_termine": 10,
         "succes_en_retard": false,
-        "etat": "OK",
-        "resultat": "success",
-        "age_heures": 0.9,
-        "run_id": 46441709358,
+        "etat": "A_CONTROLER",
+        "resultat": "failure",
+        "age_heures": 159.5,
+        "run_id": 46461107736,
         "dernier_succes_id": 46441709358,
-        "dernier_succes_age_heures": 0.9,
-        "echecs_recents": 2,
+        "dernier_succes_age_heures": 161.1,
+        "echecs_recents": 3,
         "cadence": "PLANIFIE"
       },
       "audit_manga_sources.yml": {
         "en_cours": 0,
         "performance": {
           "effectif": 10,
-          "duree_mediane_s": 77.0,
+          "duree_mediane_s": 74.0,
           "duree_max_s": 100.0,
           "attente_mediane_s": 0.0,
           "limite": "Durée observée du run, pas minutes facturées"
@@ -614,10 +564,10 @@
         "succes_en_retard": false,
         "etat": "OK",
         "resultat": "success",
-        "age_heures": 8.7,
-        "run_id": 46369437898,
-        "dernier_succes_id": 46369437898,
-        "dernier_succes_age_heures": 8.7,
+        "age_heures": 1.0,
+        "run_id": 47767232494,
+        "dernier_succes_id": 47767232494,
+        "dernier_succes_age_heures": 1.0,
         "echecs_recents": 0,
         "cadence": "PLANIFIE"
       },
@@ -625,7 +575,7 @@
         "en_cours": 1,
         "performance": {
           "effectif": 9,
-          "duree_mediane_s": 27.0,
+          "duree_mediane_s": 33.0,
           "duree_max_s": 45.0,
           "attente_mediane_s": 0.0,
           "limite": "Durée observée du run, pas minutes facturées"
@@ -635,10 +585,10 @@
         "succes_en_retard": false,
         "etat": "OK",
         "resultat": "success",
-        "age_heures": 0.1,
-        "run_id": 46451339234,
-        "dernier_succes_id": 46451339234,
-        "dernier_succes_age_heures": 0.1,
+        "age_heures": 160.2,
+        "run_id": 46452248256,
+        "dernier_succes_id": 46452248256,
+        "dernier_succes_age_heures": 160.2,
         "echecs_recents": 0,
         "cadence": "PLANIFIE"
       },
@@ -656,10 +606,10 @@
         "succes_en_retard": false,
         "etat": "A_CONTROLER",
         "resultat": "cancelled",
-        "age_heures": 37.3,
+        "age_heures": 197.5,
         "run_id": 46215286996,
         "dernier_succes_id": 45859009502,
-        "dernier_succes_age_heures": 95.1,
+        "dernier_succes_age_heures": 255.4,
         "echecs_recents": 2,
         "cadence": "MANUEL_OU_EVENEMENT"
       },
@@ -677,10 +627,10 @@
         "succes_en_retard": false,
         "etat": "OK",
         "resultat": "success",
-        "age_heures": 37.0,
+        "age_heures": 197.3,
         "run_id": 46216446077,
         "dernier_succes_id": 46216446077,
-        "dernier_succes_age_heures": 37.0,
+        "dernier_succes_age_heures": 197.3,
         "echecs_recents": 2,
         "cadence": "MANUEL_OU_EVENEMENT"
       },
@@ -688,8 +638,8 @@
         "en_cours": 0,
         "performance": {
           "effectif": 10,
-          "duree_mediane_s": 82.5,
-          "duree_max_s": 98.0,
+          "duree_mediane_s": 81.0,
+          "duree_max_s": 103.0,
           "attente_mediane_s": 0.0,
           "limite": "Durée observée du run, pas minutes facturées"
         },
@@ -698,10 +648,10 @@
         "succes_en_retard": false,
         "etat": "OK",
         "resultat": "success",
-        "age_heures": 13.8,
-        "run_id": 46336888683,
-        "dernier_succes_id": 46336888683,
-        "dernier_succes_age_heures": 13.8,
+        "age_heures": 138.4,
+        "run_id": 46656322498,
+        "dernier_succes_id": 46656322498,
+        "dernier_succes_age_heures": 138.4,
         "echecs_recents": 3,
         "cadence": "MANUEL_OU_EVENEMENT"
       }
@@ -834,16 +784,23 @@
     "politique": "Un succès technique ne prouve pas une publication. Pas de relance après mutation incertaine sans réconciliation des reçus. Aucun secret ni log brut conservé."
   },
   "continuite_tops": {
-    "alertes": [],
+    "alertes": [
+      {
+        "format": "MANGA",
+        "creneau": "2026-12-08T18:00:00+01:00",
+        "etat": "CRENEAU_SANS_RECU"
+      }
+    ],
     "limite": "Reçus uniquement; contrôler aussi la file Buffer. Aucune mutation."
   },
   "priorites": {
     "actions": [
+      "ACTUALISER_AUDIT_BUFFER",
       "EXAMINER_INCIDENTS_SANS_RELANCE_AVEUGLE",
-      "EXAMINER_DIFFUSIONS_TOPS_SANS_RENVOI",
-      "ACCUMULER_MESURES_COMPARABLES"
+      "CONTROLER_CRENEAUX_TOPS_NON_CONFIRMES",
+      "RETABLIR_MESURES_MARKETING"
     ],
-    "audit_buffer_frais": true,
+    "audit_buffer_frais": false,
     "strategie": "MAINTIEN_DES_REGLES_EDITORIALES_ET_DU_CALENDRIER",
     "limite": "Priorités de diagnostic, pas autorisation de publication."
   },
@@ -852,28 +809,28 @@
       "BD": {
         "objectif": "aide au choix : classement lisible et périmètre exact",
         "indicateur": "save",
-        "effectif": 2,
+        "effectif": 0,
         "etat": "MESURER",
         "cohortes_disponibles": [],
-        "abonnements_mesures": 2,
+        "abonnements_mesures": 0,
         "decision": "PAS_DE_CHANGEMENT_AUTOMATIQUE_DE_CADENCE"
       },
       "MANGA": {
         "objectif": "aide au choix : tome et édition française vérifiés",
         "indicateur": "save",
-        "effectif": 1,
+        "effectif": 0,
         "etat": "MESURER",
         "cohortes_disponibles": [],
-        "abonnements_mesures": 1,
+        "abonnements_mesures": 0,
         "decision": "PAS_DE_CHANGEMENT_AUTOMATIQUE_DE_CADENCE"
       },
       "COMICS_HEBDO": {
         "objectif": "sélection hebdomadaire et diversité des titres",
         "indicateur": "save",
-        "effectif": 1,
+        "effectif": 0,
         "etat": "MESURER",
         "cohortes_disponibles": [],
-        "abonnements_mesures": 1,
+        "abonnements_mesures": 0,
         "decision": "PAS_DE_CHANGEMENT_AUTOMATIQUE_DE_CADENCE"
       },
       "COMICS_MENSUEL": {
@@ -897,10 +854,10 @@
       "ANECDOTE": {
         "objectif": "récit court vérifié et diversité des sujets",
         "indicateur": "share",
-        "effectif": 1,
+        "effectif": 0,
         "etat": "MESURER",
         "cohortes_disponibles": [],
-        "abonnements_mesures": 1,
+        "abonnements_mesures": 0,
         "decision": "PAS_DE_CHANGEMENT_AUTOMATIQUE_DE_CADENCE"
       },
       "REEL": {
@@ -915,7 +872,7 @@
       "STORY": {
         "objectif": "image entière et complément du post principal",
         "indicateur": "reach",
-        "effectif": 1,
+        "effectif": 0,
         "etat": "MESURER",
         "cohortes_disponibles": [],
         "abonnements_mesures": 0,
