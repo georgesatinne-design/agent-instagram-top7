@@ -15,7 +15,7 @@ class CoordinationTests(unittest.TestCase):
     def test_queue_extended_on_all_shared_workflows(self):
         paths=list((ROOT/'.github/workflows').glob('*.yml'))
         shared=[p for p in paths if 'group: illyadera-buffer-operations' in p.read_text()]
-        self.assertEqual(len(shared),11)
+        self.assertEqual(len(shared),12)
         for p in shared:
             with self.subTest(workflow=p.name):
                 self.assertIn('queue: max',p.read_text())

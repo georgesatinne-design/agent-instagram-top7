@@ -4,11 +4,12 @@ Ne crée et ne modifie aucune publication. Définir BUFFER_API_KEY dans l'enviro
 from __future__ import annotations
 import json,os
 import requests
+from reseau_illyadera import graphql_request
 
 URL='https://api.buffer.com'
 
 def query(text,api_key,variables=None):
-    r=requests.post(URL,headers={'Content-Type':'application/json','Authorization':f'Bearer {api_key}'},json={'query':text,'variables':variables or {}},timeout=30)
+    r=graphql_request(requests.post,URL,query=text,headers={'Content-Type':'application/json','Authorization':f'Bearer {api_key}'},json={'query':text,'variables':variables or {}},timeout=30)
     r.raise_for_status()
     result=r.json()
     if result.get('errors'):raise RuntimeError(str(result['errors'])[:400])

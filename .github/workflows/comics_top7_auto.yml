@@ -27,6 +27,9 @@ concurrency:
   cancel-in-progress: false
   queue: max
 
+env:
+  ILLYADERA_BUFFER_BUDGET: /tmp/illyadera-buffer-budget/state.json
+
 jobs:
   comics:
     if: github.ref == 'refs/heads/main' && vars.ILLYADERA_PAUSE_PUBLICATION != '1'
@@ -38,6 +41,14 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
+      - name: Restaurer le budget partagé Buffer
+        id: buffer_budget_restore
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/illyadera-buffer-budget/state.json
+          key: illyadera-buffer-budget-v2-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            illyadera-buffer-budget-v2-
       - name: Préparer Git pour les deux historiques comics
         run: |
           git config user.name 'github-actions[bot]'
@@ -105,6 +116,13 @@ jobs:
           path: sorties/comics_periodique/
           retention-days: 1
           if-no-files-found: warn
+
+      - name: Conserver le budget partagé Buffer
+        if: always() && steps.buffer_budget_restore.outcome == 'success'
+        uses: actions/cache/save@v4
+        with:
+          path: /tmp/illyadera-buffer-budget/state.json
+          key: illyadera-buffer-budget-v2-${{ github.run_id }}-${{ github.run_attempt }}
 
 # V6 : découverte élargie des palmarès, dates et rangs contrôlés.
 

@@ -20,6 +20,9 @@ concurrency:
   cancel-in-progress: false
   queue: max
 
+env:
+  ILLYADERA_BUFFER_BUDGET: /tmp/illyadera-buffer-budget/state.json
+
 jobs:
   anecdotes:
     if: github.ref == 'refs/heads/main' && vars.ILLYADERA_PAUSE_PUBLICATION != '1'
@@ -33,6 +36,14 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
+      - name: Restaurer le budget partagé Buffer
+        id: buffer_budget_restore
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/illyadera-buffer-budget/state.json
+          key: illyadera-buffer-budget-v2-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            illyadera-buffer-budget-v2-
 
       - name: Préparer Git pour les reçus et médias
         run: |
@@ -109,3 +120,10 @@ jobs:
       - name: Contrôler les reprises et afficher les vrais incidents
         if: always()
         run: python -m anecdotes_auto.controle_workflow --report-dir sorties/anecdotes_bd
+
+      - name: Conserver le budget partagé Buffer
+        if: always() && steps.buffer_budget_restore.outcome == 'success'
+        uses: actions/cache/save@v4
+        with:
+          path: /tmp/illyadera-buffer-budget/state.json
+          key: illyadera-buffer-budget-v2-${{ github.run_id }}-${{ github.run_attempt }}

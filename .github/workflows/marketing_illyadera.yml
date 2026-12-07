@@ -11,8 +11,12 @@ permissions:
   contents: write
   actions: read
 concurrency:
-  group: illyadera-marketing-readonly
+  group: illyadera-buffer-operations
   cancel-in-progress: false
+  queue: max
+env:
+  ILLYADERA_BUFFER_BUDGET: /tmp/illyadera-buffer-budget/state.json
+
 jobs:
   marketing:
     if: github.ref == 'refs/heads/main'
@@ -28,6 +32,14 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
+      - name: Restaurer le budget partagé Buffer
+        id: buffer_budget_restore
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/illyadera-buffer-budget/state.json
+          key: illyadera-buffer-budget-v2-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            illyadera-buffer-budget-v2-
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -47,3 +59,10 @@ jobs:
             git commit -m 'Marketing - stratégie hebdomadaire fondée sur les mesures disponibles'
             python -m journal_publication
           fi
+
+      - name: Conserver le budget partagé Buffer
+        if: always() && steps.buffer_budget_restore.outcome == 'success'
+        uses: actions/cache/save@v4
+        with:
+          path: /tmp/illyadera-buffer-budget/state.json
+          key: illyadera-buffer-budget-v2-${{ github.run_id }}-${{ github.run_attempt }}
