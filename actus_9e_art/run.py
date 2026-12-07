@@ -39,7 +39,10 @@ def caption(items,day):
 def prepare(repo,*,now=None,buffer=None):
     now=now or dt.datetime.now(dt.timezone.utc)
     due=next_weekly('ACTUS',now);day=parse_due(due).date()
-    if (day-parse_due(now).date()).days>4:raise RuntimeError('Hors fenêtre de collecte du lundi')
+    if (day-parse_due(now).date()).days>4:
+        write(OUT/'plan.json',{'skip':True,'etat':'HORS_FENETRE','date':day.isoformat()})
+        print('ACTUS HORS_FENETRE : aucune collecte ni programmation')
+        return
     receipt=STATE/(day.isoformat()+'.json');old=read(receipt,{})
     # Explicit, one-time editorial correction of the first issue only.
     revision=14 if day.isoformat()=='2026-11-30' else 1
@@ -118,9 +121,12 @@ def prepare(repo,*,now=None,buffer=None):
     if revising:plan['previous']={k:old[k] for k in ('id_buffer','text','due')}
     write(OUT/'plan.json',plan)
 def send(*,buffer=None,now=None):
-    now=now or dt.datetime.now(dt.timezone.utc);buffer=buffer or Buffer()
+    now=now or dt.datetime.now(dt.timezone.utc)
     plan=read(OUT/'plan.json',{})
-    if plan.get('skip'):return
+    if plan.get('skip'):
+        print('ACTUS AUCUN_ENVOI',plan.get('etat','EDITION_DEJA_PROGRAMMEE'))
+        return
+    buffer=buffer or Buffer()
     if len(plan.get('preuves_images',[]))!=5 or any(not p.get('sha256') or not p.get('image_url') or p.get('etat')=='SANS_VISUEL' for p in plan['preuves_images']):
         raise RuntimeError('Publication incomplète interdite : cinq illustrations vérifiées requises')
     if len({p['sha256'] for p in plan['preuves_images']})!=5:raise RuntimeError('Illustrations répétées')
