@@ -57,6 +57,19 @@ def mardi_suivant(now=None,*,weekday=1,hour=18,minute=0) -> str:
     raise RuntimeError('Prochaine date manga introuvable')
 
 
+def public_media_path(edition):
+    """Le dossier public suit la version réelle du format, pas une constante historique."""
+    from historique_editions import edition_key
+    if edition_key(edition)[0]!='MANGA':raise ValueError('Edition Manga invalide')
+    return Path('public_media')/edition/VERSION_PUBLIQUE.replace('manga_','MANGA_',1)
+
+
+def public_media_base(repo,edition):
+    if not isinstance(repo,str) or not re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+',repo) or any(x in ('.','..') for x in repo.split('/')):
+        raise ValueError('Dépôt GitHub invalide')
+    return f'https://raw.githubusercontent.com/{repo}/main/{public_media_path(edition).as_posix()}/'
+
+
 def construire(folder,base_url,channel_id,*,now=None):
     folder=Path(folder)
     m=json.loads((folder/'post_manifest.json').read_text(encoding='utf8'))

@@ -82,6 +82,7 @@ def free_capacity_for_priority(due_at, *, buffer, registry=None, registry_path=R
         raise RuntimeError('Créneau trop proche : arbitrage automatique suspendu')
     posts=buffer.list_scheduled()
     if not isinstance(posts,list):raise RuntimeError('File Buffer illisible')
+    if len(posts)>max_posts:raise RuntimeError('File au-delà du plafond gratuit : aucun arbitrage automatique')
     if any(not isinstance(p,dict) or (not all(p.get(k) for k in ('id','status','dueAt','channelId')) or not isinstance(p.get('text'),str)) for p in posts):
         raise RuntimeError('Post Buffer incomplet, arbitrage suspendu')
     if len({p['id'] for p in posts})!=len(posts):raise RuntimeError('Identifiants Buffer dupliqués : arbitrage interdit')
@@ -103,6 +104,10 @@ def free_capacity_for_priority(due_at, *, buffer, registry=None, registry_path=R
         same_day=[p for p in posts if not is_story(p) and _dt(p['dueAt']).astimezone(PARIS).date().isoformat()==target]
         if len(same_day)!=1 or len(existing_top)!=1 or priority=='REMPLISSAGE' or (priority in prefixes and not existing_top[0]['text'].lstrip('📚 ').upper().startswith(prefixes[priority])):
             raise RuntimeError('Créneau occupé par un autre classement : arbitrage interdit')
+        from anecdotes_auto.buffer import is_automatic
+        p=existing_top[0]
+        if _dt(p['dueAt'])!=due or not is_automatic(p) or ('metadata' in p and (p.get('metadata') or {}).get('type')!='post'):
+            raise RuntimeError('Top existant hors créneau exact ou format non confirmé')
         return {'action':'TOP_DEJA_PREVU','file':len(posts),'date':target}
     if len(posts)>max_posts:
         raise RuntimeError('File au-delà du plafond gratuit : aucune suppression automatique')
@@ -167,9 +172,28 @@ def planned_slots(kind, now=None, *, preflight=False, edition=None, repo=None):
     now=now or dt.datetime.now(dt.timezone.utc)
     if kind=='BD':
         from calendrier_editorial import next_weekly
-        return [next_weekly('BD',now)]
+        if not preflight:return [next_weekly('BD',now)]
+        from historique_editions import edition_key
+        from intentions_tops import lookup
+        from buffer_client import draft_payload,_period_end,BD_HEADER
+        from media_preflight import verify_public_assets
+        import re
+        if not edition or edition_key(edition)[0]!='BD':raise RuntimeError('Edition BD absente ou invalide')
+        if _receipt_exists(ROOT/'buffer_receipts'/(edition+'.json'),edition) or lookup(edition):
+            # Une intention existante relève de la réconciliation, jamais d'un nouvel arbitrage.
+            return []
+        if not isinstance(repo,str) or not re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+',repo) or any(x in ('.','..') for x in repo.split('/')):
+            raise ValueError('Dépôt GitHub invalide')
+        base=f'https://raw.githubusercontent.com/{repo}/main/public_media/{edition}/BD/'
+        payload=draft_payload(ROOT/'sorties'/'hebdomadaire'/'BD',base,os.environ.get('BUFFER_CHANNEL_ID',''),now=now)['variables']['input']
+        if not BD_HEADER.match(payload['text']) or 'BD_'+_period_end(payload['text']).isoformat()!=edition:
+            raise RuntimeError('Légende et édition BD incohérentes')
+        if not re.fullmatch(r'[0-9a-f]{64}',os.environ.get('SIGNATURE','')):
+            raise RuntimeError('Empreinte de classement BD absente')
+        verify_public_assets(payload['assets'],attempts=6,pause=__import__('time').sleep)
+        return [payload['dueAt']]
     if kind=='MANGA':
-        from manga_buffer_auto import mardi_suivant, construire
+        from manga_buffer_auto import mardi_suivant, construire,public_media_base
         if preflight:
             from media_preflight import verify_public_assets
             import re
@@ -178,7 +202,7 @@ def planned_slots(kind, now=None, *, preflight=False, edition=None, repo=None):
             from intentions_tops import lookup
             if lookup(edition):return []  # lecture/reprise uniquement ; aucune nouvelle suppression
             folder=ROOT/'sorties'/'manga_production'/edition/'MANGA'
-            base=f'https://raw.githubusercontent.com/{repo}/main/public_media/{edition}/MANGA_sans_sources_v1/'
+            base=public_media_base(repo,edition)
             payload=construire(folder,base,os.environ.get('BUFFER_CHANNEL_ID',''),now=now)
             verify_public_assets(payload['assets'])
             return [payload['dueAt']]

@@ -64,7 +64,7 @@ BD_HEADER = re.compile(r'^\s*(?:📚\s*)?TOP\s*7\s*BD\b', re.IGNORECASE)
 PERIOD_END = re.compile(r'\bAU\s+(\d{2}/\d{2}/\d{4})\b', re.IGNORECASE)
 
 
-def construct_draft(folder, public_base_url):
+def construct_draft(folder, public_base_url, *, now=None):
     """Historical name kept to avoid breaking workflow and existing tests."""
     folder = Path(folder)
     manifest = json.loads((folder / 'post_manifest.json').read_text(encoding='utf-8'))
@@ -99,14 +99,14 @@ def construct_draft(folder, public_base_url):
     if not suggestion:
         raise ValueError('Aucune règle de programmation active pour cette catégorie : dépôt interdit')
     payload['mode'] = 'customScheduled'
-    payload['dueAt'] = frozen_slot('BD',next_weekly('BD'))
+    payload['dueAt'] = frozen_slot('BD',next_weekly('BD',now),now=now)
     return payload
 
 
-def draft_payload(folder, public_base_url, channel_id):
+def draft_payload(folder, public_base_url, channel_id, *, now=None):
     if not channel_id:
         raise ValueError('BUFFER_CHANNEL_ID manquant')
-    data = construct_draft(folder, public_base_url)
+    data = construct_draft(folder, public_base_url, now=now)
     data['channelId'] = channel_id
     return {'query': MUTATION, 'variables': {'input': data}}
 

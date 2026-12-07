@@ -170,7 +170,8 @@ jobs:
               raise SystemExit('Score éditorial manga sous 70 : aucun média public envoyé')
           names=manifest['pages']
           if len(names)!=8:raise SystemExit('Huit images nécessaires')
-          dest=Path('public_media')/edition/'MANGA_sans_sources_v3';dest.mkdir(parents=True,exist_ok=True)
+          from manga_buffer_auto import public_media_path
+          dest=public_media_path(edition);dest.mkdir(parents=True,exist_ok=True)
           for name in names:
               if name not in [f'{i:02d}_rang_{8-i}.png' for i in range(1,8)]+['08_recapitulatif.png']:
                   raise SystemExit('Nom de fichier inattendu : '+name)
@@ -216,7 +217,7 @@ jobs:
             echo 'Accès Buffer absent : aucun envoi. Les données et les images restent disponibles.'
             exit 1
           fi
-          BASE="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/main/public_media/${EDITION}/MANGA_sans_sources_v3/"
+          BASE=$(python -c 'import os; from manga_buffer_auto import public_media_base; print(public_media_base(os.environ["GITHUB_REPOSITORY"],os.environ["EDITION"]))')
           python manga_buffer_auto.py --send \
             --folder "sorties/manga_production/${EDITION}/MANGA" \
             --public-base-url "$BASE" \
