@@ -56,7 +56,7 @@ SLOT_QUERY = '''query CheckScheduledSlot(
     }
   }) {
     pageInfo { hasNextPage }
-    edges { node { id text dueAt status channelId } }
+    edges { node { id text dueAt status channelId schedulingType metadata { ... on InstagramPostMetadata { type } } } }
   }
 }'''
 
@@ -99,7 +99,7 @@ def construct_draft(folder, public_base_url):
     if not suggestion:
         raise ValueError('Aucune règle de programmation active pour cette catégorie : dépôt interdit')
     payload['mode'] = 'customScheduled'
-    payload['dueAt'] = (frozen_slot('BD',next_weekly('BD')) if os.environ.get('ILLYADERA_SLOT_PLAN') else suggestion['dueAt'])
+    payload['dueAt'] = frozen_slot('BD',next_weekly('BD'))
     return payload
 
 
@@ -161,45 +161,60 @@ def _period_end(text):
     return dt.datetime.strptime(match.group(1), '%d/%m/%Y').date()
 
 
+def scheduled_selection(api_key, channel_id, start, end, *, post, header, graphql=None):
+    """Common bounded read for all Top clients, including the legacy Comics adapter.
+
+    Never interpret an incomplete page or an unidentifiable matching post as a
+    free slot. Keep format-specific period selection in each caller.
+    """
+    graphql = graphql or _graphql
+    account = graphql(post, api_key, ORG_QUERY).get('account') or {}
+    orgs = account.get('organizations') or []
+    ids = [str(o['id']) for o in orgs if isinstance(o,dict) and o.get('id')]
+    preferred = os.environ.get('BUFFER_ORGANIZATION_ID','').strip()
+    if preferred:
+        if preferred not in ids:raise RuntimeError('Organisation Buffer non reconnue')
+        org = preferred
+    elif len(ids)==1:org=ids[0]
+    else:raise RuntimeError('Organisation Buffer ambiguë')
+    def stamp(value):
+        return _parse_due(value).isoformat(timespec='milliseconds').replace('+00:00','Z')
+    if _parse_due(start)>=_parse_due(end):raise RuntimeError('Intervalle Buffer invalide')
+    page=graphql(post,api_key,SLOT_QUERY,{'organizationId':org,'channelId':channel_id,
+        'slotStart':stamp(start),'slotEnd':stamp(end)}).get('posts')
+    if (not isinstance(page,dict) or not isinstance(page.get('edges'),list)
+            or (page.get('pageInfo') or {}).get('hasNextPage') is not False):
+        raise RuntimeError('Lecture de la Queue Buffer incomplète : aucun envoi')
+    strict = (os.environ.get('ILLYADERA_DURABLE_JOURNAL')=='1'
+        or os.environ.get('GITHUB_ACTIONS')=='true' and os.environ.get('GITHUB_REF')=='refs/heads/main'
+           and bool(os.environ.get('BUFFER_API_KEY')) and api_key==os.environ.get('BUFFER_API_KEY'))
+    selected=[];seen=set()
+    for edge in page['edges']:
+        node=(edge or {}).get('node') or {}
+        if not isinstance(node,dict) or not isinstance(node.get('text'),str) or not node.get('dueAt') or not node.get('id'):
+            raise RuntimeError('Publication Buffer non identifiable')
+        if node.get('channelId')!=channel_id or node.get('status')!='scheduled':continue
+        when=_parse_due(node['dueAt'])
+        if node['id'] in seen:raise RuntimeError('Identifiants Buffer dupliqués')
+        seen.add(node['id'])
+        if not header.match(node['text']):continue
+        if strict and not _parse_due(start)<=when<=_parse_due(end):
+            raise RuntimeError('Publication hors intervalle demandé')
+        meta=node.get('metadata')
+        if ((strict or 'metadata' in node) and (not isinstance(meta,dict) or meta.get('type')!='post')
+                or (strict or 'schedulingType' in node) and node.get('schedulingType')!='automatic'):
+            raise RuntimeError('Publication correspondante non automatique ou format non confirmé')
+        selected.append(node)
+    return selected
+
+
 def _find_scheduled_bd_slot(api_key, channel_id, due_at, *, post):
-    """Check Buffer itself, not GitHub receipts, so older V15-V17 posts are found too."""
-    organizations = (_graphql(post, api_key, ORG_QUERY).get('account') or {}).get('organizations') or []
-    selected = os.environ.get('BUFFER_ORGANIZATION_ID', '').strip()
-    org_ids = [str(o.get('id', '')) for o in organizations if isinstance(o, dict) and o.get('id')]
-    if selected:
-        if selected not in org_ids:
-            raise RuntimeError('BUFFER_ORGANIZATION_ID ne correspond pas à l’organisation connectée à Buffer')
-        org_id = selected
-    elif len(org_ids) == 1:
-        org_id = org_ids[0]
-    else:
-        raise RuntimeError('Organisation Buffer ambiguë : impossible de vérifier les créneaux sans risque de doublon')
-    due = _parse_due(due_at)
-    start = (due - dt.timedelta(seconds=90)).isoformat(timespec='milliseconds').replace('+00:00', 'Z')
-    end = (due + dt.timedelta(seconds=90)).isoformat(timespec='milliseconds').replace('+00:00', 'Z')
-    listing = _graphql(post, api_key, SLOT_QUERY, {
-        'organizationId': org_id, 'channelId': channel_id, 'slotStart': start, 'slotEnd': end,
-    }).get('posts')
-    # Fail closed: malformed/partial API responses are NOT proof the slot is free.
-    if not isinstance(listing, dict) or not isinstance(listing.get('edges'), list):
-        raise RuntimeError('Lecture de la Queue Buffer incomplète : dépôt refusé pour éviter un doublon')
-    page_info = listing.get('pageInfo') or {}
-    if page_info.get('hasNextPage') is not False:
-        raise RuntimeError('Pagination Buffer incomplète : impossible de garantir un seul Top 7 BD')
-    matched = []
-    for edge in listing['edges']:
-        item = (edge or {}).get('node') or {}
-        if not isinstance(item, dict) or not item.get('text') or not item.get('dueAt'):
-            raise RuntimeError('Une publication Buffer ne peut pas être identifiée : aucune création autorisée')
-        if item.get('channelId') != channel_id or item.get('status') != 'scheduled':
-            continue
-        if not BD_HEADER.match(item['text']):
-            continue
-        if abs((_parse_due(item['dueAt']) - due).total_seconds()) > 90:
-            continue
-        matched.append(item)
-    if len(matched) > 1:
-        raise RuntimeError('Plusieurs Top 7 BD existent déjà au même horaire : intervention requise, aucun envoi supplémentaire')
+    due=_parse_due(due_at)
+    matches=scheduled_selection(api_key,channel_id,due-dt.timedelta(seconds=90),
+        due+dt.timedelta(seconds=90),post=post,header=BD_HEADER)
+    matched=[p for p in matches if abs((_parse_due(p['dueAt'])-due).total_seconds())<=90]
+    if len(matched)>1:
+        raise RuntimeError('Plusieurs Top 7 BD existent déjà au même horaire : aucun envoi supplémentaire')
     return matched[0] if matched else None
 
 
@@ -257,7 +272,18 @@ def deposit_draft(folder, public_base_url, channel_id, api_key, *, send=False, c
         new_date = _period_end(request_data['text'])
         if old_date > new_date:
             raise RuntimeError('Buffer contient déjà un classement plus récent pour ce vendredi : publication ancienne refusée')
+        if edition and _parse_due(existing['dueAt'])!=_parse_due(request_data['dueAt']):
+            raise RuntimeError('Horaire exact du Top BD non confirmé')
         if old_date == new_date:
+            if edition:
+                # A caption alone cannot establish ownership.
+                from intentions_tops import recoverable
+                prior_path=Path('buffer_receipts')/(edition+'.json')
+                prior=json.loads(prior_path.read_text(encoding='utf8')) if prior_path.is_file() else {}
+                own=(prior.get('statut')=='POST_PROGRAMME' and prior.get('id_buffer')==existing['id']
+                     and _parse_due(prior['date_programmee_utc'])==_parse_due(existing['dueAt']))
+                if not own and not recoverable(edition,existing,request_data):
+                    raise RuntimeError('Top BD sans preuve de propriété')
             if edition and (existing.get('text') or '').strip()!=request_data['text'].strip():
                 raise RuntimeError('Même période BD mais contenu différent : aucune modification')
             # Same edition, possibly a previous execution that timed out.
@@ -277,7 +303,7 @@ def deposit_draft(folder, public_base_url, channel_id, api_key, *, send=False, c
                 'dueAt': request_data['dueAt'],
                 'schedulingType': 'automatic',
             }
-            if os.environ.get('ILLYADERA_SLOT_PLAN'):
+            if edition or os.environ.get('ILLYADERA_SLOT_PLAN'):
                 from controle_file import final_guard
                 final_guard('BD',request_data['dueAt'],api_key=api_key,channel_id=channel_id,post=post,expected_id=existing['id'])
             if edition:
@@ -291,7 +317,7 @@ def deposit_draft(folder, public_base_url, channel_id, api_key, *, send=False, c
             result = _graphql(post, api_key, EDIT_MUTATION, {'input': edited})
             identifier, status = _mutation_result(api_key, result, 'editPost', request_data['dueAt'], expected_id=existing['id'])
     else:
-        if os.environ.get('ILLYADERA_SLOT_PLAN'):
+        if edition or os.environ.get('ILLYADERA_SLOT_PLAN'):
             from controle_file import final_guard
             final_guard('BD',request_data['dueAt'],api_key=api_key,channel_id=channel_id,post=post)
         if edition:reserve(edition,request_data,receipt_fields={'empreinte_classement':signature})
