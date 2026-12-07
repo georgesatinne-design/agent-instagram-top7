@@ -216,7 +216,13 @@ def _commons_results(query,session,*,limit=18):
         if info.get('mime') not in ('image/jpeg','image/png','image/webp'):continue
         desc=_field(meta,'ImageDescription')
         lic=norm(_field(meta,'LicenseShortName')+' '+_field(meta,'UsageTerms'))
-        if not ('cc0' in lic or 'cc-zero' in lic or 'public domain' in lic or 'domaine public' in lic or 'cc by' in lic):continue
+        from image_policy import open_credit_license
+        url=info.get('thumburl') or info.get('url')
+        if not _safe_image_url(url,'commons'):continue
+        short=_field(meta,'LicenseShortName')
+        if not (re.fullmatch(r'cc0(?: 1\.0)?|cc-zero',norm(short).strip()) or
+                ('public domain' in lic or 'domaine public' in lic) and not re.search(r'cc[- ]by|noncommercial|non-commercial',lic) or
+                open_credit_license(short,_field(meta,'LicenseUrl'),_field(meta,'Artist'))):continue
         results.append({'provider':'commons','title':title[5:],'description':desc,
                         'meta_text':title+' '+desc,'license_label':lic.strip(),'creator':_field(meta,'Artist'),
                         'url':info.get('thumburl') or info.get('url'),

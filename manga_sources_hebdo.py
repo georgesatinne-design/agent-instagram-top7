@@ -129,6 +129,21 @@ def _card_text_after_heading(heading, max_chars=3500):
                 if count>=max_chars:break
     return ' '.join(texts)
 
+def _card_identifiers(heading,block):
+    """Barcode evidence within a card, including text and explicit ISBN fields."""
+    pattern=r'(?<!\d)(?:978|979)(?:[\s\u00a0\u202f-]*\d){10}(?!\d)'
+    values=set(re.sub(r'\D','',x) for x in re.findall(pattern,block))
+    for element in heading.next_elements:
+        if isinstance(element,Tag) and element.name in ('h1','h2','h3'):break
+        if not isinstance(element,Tag):continue
+        for key in ('data-isbn','data-isbn13','data-ean','data-ean13'):
+            raw=str(element.get(key,''))
+            values.update(re.sub(r'\D','',x) for x in re.findall(pattern,raw))
+        if str(element.get('itemprop','')).lower() in ('isbn','gtin13'):
+            raw=str(element.get('content') or element.get_text(' ',strip=True))
+            values.update(re.sub(r'\D','',x) for x in re.findall(pattern,raw))
+    return sorted(values)
+
 def parse_top200(html, *, min_required=200):
     """Ordre des fiches Edistat, jamais ordre d'une sélection éditoriale.
 
@@ -139,12 +154,12 @@ def parse_top200(html, *, min_required=200):
     items=[];seen=set()
     for h in soup.find_all(['h2','h3']):
         title=h.get_text(' ',strip=True)
-        if not (2<len(title)<=250):continue
+        if not (1<=len(title)<=250):continue  # Un titre réel peut être « Je ».
         block=_card_text_after_heading(h)
         if 'edistat' not in norm(block):continue
-        eans=re.findall(r'\b(?:978|979)\d{10}\b',block)
-        if not eans:continue
-        ean=eans[-1]
+        eans=_card_identifiers(h,block)
+        if len(eans)!=1:continue
+        ean=eans[0]
         if ean in seen:continue
         # La liste générale de livres est ordonnée par rang de vente.
         # Les sections d'article n'ont pas le bloc ISBN + Edistat et sont exclues.

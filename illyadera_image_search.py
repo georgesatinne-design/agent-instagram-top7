@@ -24,16 +24,17 @@ def cover_web_candidates(book,get):
     import requests
     ean=isbn13(book);title=book.get('titre') or book.get('title') or ''
     if not ean or not title:return
-    with requests.Session() as session:
-        for page,label in search_pages(session,'"'+ean+'" "'+title+'" couverture')[:6]:
-            if urlparse(page).hostname not in PAGE_HOSTS:continue
-            try:
-                response=get(page,timeout=12,allow_redirects=False)
-                if response.status_code!=200 or len(response.content)>2_000_000:continue
-                for image,name,method in extract(response.content,page,ean,title):
-                    if _safe(image) and title_agrees(title,name) and (_tome(title) is None or _tome(name)==_tome(title)):
-                        yield ('Recherche web — ISBN exact',image,{'ean':ean,'reference':name,'page':page,'mode':method})
-            except (requests.RequestException,ValueError,TypeError):continue
+    from types import SimpleNamespace
+    session=SimpleNamespace(get=get)
+    for page,label in search_pages(session,'"'+ean+'" "'+title+'" couverture')[:6]:
+        if urlparse(page).hostname not in PAGE_HOSTS:continue
+        try:
+            response=get(page,timeout=12,allow_redirects=False)
+            if response.status_code!=200 or len(response.content)>2_000_000:continue
+            for image,name,method in extract(response.content,page,ean,title):
+                if _safe(image) and title_agrees(title,name) and (_tome(title) is None or _tome(name)==_tome(title)):
+                    yield ('Recherche web — ISBN exact',image,{'ean':ean,'reference':name,'page':page,'mode':method})
+        except (requests.RequestException,ValueError,TypeError):continue
 
 def anecdote_web_candidates(fact,scene,session):
     """Une page indépendante doit confirmer les deux ancres narratives.

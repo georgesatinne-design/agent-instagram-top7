@@ -61,6 +61,13 @@ class ImageDiscoveryV7(unittest.TestCase):
         self.assertEqual(res[0]['provider'],'commons')
         self.assertEqual(res[0]['license_label'],'cc0 1.0')
 
+    def test_cc_by_exige_credit_licence_et_url(self):
+        class S:
+            def get(self,*a,**kw):
+                meta={'LicenseShortName':{'value':'CC BY 4.0'},'Artist':{'value':'Photographe'},'LicenseUrl':{'value':'https://creativecommons.org/licenses/by/4.0/'}}
+                return DummyReply({'query':{'pages':[{'title':'File:Photo réelle.jpg','imageinfo':[{'mime':'image/jpeg','url':'https://upload.wikimedia.org/wikipedia/commons/a/b/photo.jpg','extmetadata':meta}]}]}})
+        self.assertEqual(len(ri._commons_results('photo',S())),1)
+
     def test_pas_d_image_sans_lien_avec_histoire(self):
         s=(1,'LE LIEU','Angoulême musée',('angouleme','angoulême'),('musée','angouleme'))
         self.assertFalse(ri._match_candidate({'meta_text':'Paris nature street park','title':'jardin'},s))
