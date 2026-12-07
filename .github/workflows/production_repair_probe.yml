@@ -64,6 +64,18 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install -r requirements.txt
+      - name: Restaurer les recherches précédentes du laboratoire
+        if: matrix.kind == 'anecdotes'
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            anecdotes_state/stock_photos_verifiees.json
+            anecdotes_state/stock_photos_rapport.json
+            anecdotes_state/images_recherche_v7
+            anecdotes_state/photos_authentiques
+          key: illyadera-repair-stock-v1-${{ github.run_id }}
+          restore-keys: |
+            illyadera-repair-stock-v1-
       - name: Produire des dossiers réels sans Buffer
         env:
           KIND: ${{ matrix.kind }}
@@ -83,10 +95,20 @@ jobs:
               python comics_pipeline_periodique.py --cadence HEBDO --sortie /tmp/illyadera-preview
               ;;
             anecdotes)
-              python -m anecdotes_auto.stock_images --limit 4
+              python -m anecdotes_auto.stock_images --limit 8
               cp anecdotes_state/stock_photos_rapport.json /tmp/illyadera-preview/
               ;;
           esac
+      - name: Conserver la progression de la réserve hors production
+        if: always() && matrix.kind == 'anecdotes'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            anecdotes_state/stock_photos_verifiees.json
+            anecdotes_state/stock_photos_rapport.json
+            anecdotes_state/images_recherche_v7
+            anecdotes_state/photos_authentiques
+          key: illyadera-repair-stock-v1-${{ github.run_id }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

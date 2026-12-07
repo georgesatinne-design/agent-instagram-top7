@@ -80,7 +80,7 @@ def preparer_stock(*,limit=5,now=None,resolver=resolve_avance):
         # Try verified institutional / curated media and partially successful
         # subjects before spending the entire budget on unknown image sources.
         return (f['id'] not in archive_ids and f['id'] not in scenarios,
-                prior.get('statut')=='A_REPORTER',-score(f),f['id'])
+                bool(prior),str(prior.get('date_controle') or ''),-score(f),f['id'])
     pending.sort(key=priority)
     # Un premier tour par univers avant de réessayer un deuxième sujet du même univers.
     first=[]; rest=[]; seen_topics=set()
@@ -134,6 +134,8 @@ def preparer_stock(*,limit=5,now=None,resolver=resolve_avance):
       'nouveaux_recoupes_photos_pretes':sum(curated_proofs(f) and book.get(f['id'],{}).get('statut')=='PRET' for f in eligible),'nombre_en_banque':len(eligible),
       'prets_en_stock':ready_count,'stock_cible':target,
       'tentatives':attempts}
+    report['etat_stock']='OBJECTIF_ATTEINT' if ready_count>=target else 'STOCK_INSUFFISANT'
+    report['deficit']=max(0,target-ready_count)
     write(STATE/'stock_photos_rapport.json',report)
     return report
 

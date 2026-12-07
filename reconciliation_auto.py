@@ -96,7 +96,8 @@ def reconcile_tops(intents,posts,*,root,now):
 def run(*,root=Path('.'),buffer=None,now=None):
     from anecdotes_auto.buffer import Buffer
     root=Path(root);now=now or dt.datetime.now(dt.timezone.utc)
-    posts=(buffer if buffer is not None else Buffer()).list_scheduled()
+    client=buffer if buffer is not None else Buffer()
+    posts=client.list_scheduled()
     # Validate all dates and queue shape before touching any state.
     result=report(posts)
     path=root/'anecdotes_state'/'intentions_tops.json'
@@ -117,6 +118,13 @@ def run(*,root=Path('.'),buffer=None,now=None):
     from qualite_illyadera import quality_snapshot,repair_advice
     result['qualite_editoriale']=quality_snapshot(root)
     result['corrections_documentaires']=repair_advice(result['qualite_editoriale'])
+    # Separate historical delivery evidence from future queue confirmation.
+    # A failed history read must not undo already reconciled receipts.
+    if isinstance(client,Buffer):
+        from publication_delivery import audit
+        try:result['diffusion_reelle']=audit(root,client,now)
+        except Exception as exc:result['diffusion_reelle']={'etat':'NON_VERIFIABLE','raison':type(exc).__name__}
+    else:result['diffusion_reelle']={'etat':'NON_VERIFIABLE','raison':'client de simulation'}
     result['date_utc']=now.isoformat()
     save_json(root/'marketing_state'/'coherence_buffer.json',result)
     return result
