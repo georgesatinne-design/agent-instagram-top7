@@ -15,6 +15,10 @@ PARIS=ZoneInfo(CONFIG['fuseau'])
 RULES=CONFIG['calendrier_editorial']
 TOP_MARGIN=RULES['marge_top_minutes']
 ANECDOTE_MARGIN=RULES['marge_anecdote_minutes']
+STORY_MARGIN=RULES['story']['marge_minutes']
+STORY_CONFIRMATION_MARGIN=RULES['story']['confirmation_principal_minutes']
+REEL_MARGIN=RULES['reel']['marge_minutes']
+REEL_DAY=RULES['reel']['jour']
 
 def aware(now=None):
     now=now if now is not None else dt.datetime.now(dt.timezone.utc)
@@ -40,12 +44,30 @@ def slot_on(day):
     clock=RULES['regles'][kind]['heure'] if kind else RULES['heure_anecdote']
     return dt.datetime.combine(day,dt.time.fromisoformat(clock),tzinfo=PARIS)
 
+def story_slot(day):
+    return dt.datetime.combine(day,dt.time.fromisoformat(RULES['story']['heure']),tzinfo=PARIS)
+
+def next_reel_day(now=None):
+    local=aware(now)
+    for i in range(8):
+        day=local.date()+dt.timedelta(days=i)
+        if day.weekday()==REEL_DAY and slot_on(day)>local+dt.timedelta(minutes=REEL_MARGIN):
+            return day
+    raise RuntimeError('Créneau Réel introuvable')
+
 def validate_slot(kind,value,*,now=None,check_margin=True):
     due=parse_due(value)
-    if due!=slot_on(due.date()):raise ValueError('Heure de publication hors calendrier')
-    if kind!='ANECDOTE' and reserved_kind(due.date())!=kind:
-        raise ValueError('Catégorie hors de son créneau réservé')
-    margin=ANECDOTE_MARGIN if kind=='ANECDOTE' else TOP_MARGIN
+    if kind=='STORY':
+        expected=story_slot(due.date());margin=STORY_MARGIN
+    elif kind=='REEL':
+        if due.weekday()!=REEL_DAY:raise ValueError('Réel hors jour réservé')
+        expected=slot_on(due.date());margin=REEL_MARGIN
+    else:
+        expected=slot_on(due.date())
+        if kind!='ANECDOTE' and (kind not in RULES['regles'] or reserved_kind(due.date())!=kind):
+            raise ValueError('Catégorie hors de son créneau réservé')
+        margin=ANECDOTE_MARGIN if kind=='ANECDOTE' else TOP_MARGIN
+    if due!=expected:raise ValueError('Heure de publication hors calendrier')
     if check_margin and due<=aware(now)+dt.timedelta(minutes=margin):
         raise ValueError('Créneau trop proche ou passé : aucune nouvelle programmation')
     return utc(due)

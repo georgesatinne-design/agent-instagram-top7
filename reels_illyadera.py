@@ -12,7 +12,7 @@ from anecdotes_auto.catalogue import bank,fingerprint
 from anecdotes_auto.storytelling import story
 from anecdotes_auto.run import editorial_eligible
 from anecdotes_auto.visuels import font,text_fit,NIGHT,CREAM,YELLOW
-from calendrier_editorial import aware,slot_on,PARIS
+from calendrier_editorial import aware,slot_on,PARIS,next_reel_day,validate_slot,REEL_DAY
 from stories_illyadera import read,write,checkpoint
 ROOT=Path(__file__).resolve().parent
 REG=ROOT/'anecdotes_state'/'programmes.json'
@@ -29,11 +29,7 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 def kind(p):return (p.get('metadata') or {}).get('type')
 def next_wednesday(now):
-    n=aware(now)
-    for i in range(8):
-        d=n.date()+dt.timedelta(days=i)
-        if d.weekday()==2 and slot_on(d)>n+dt.timedelta(minutes=90):return d
-    raise RuntimeError('Mercredi introuvable')
+    return next_reel_day(now)
 def exact_post(posts,record,day):
     due=slot_on(day)
     same=[p for p in posts if not is_story(p) and parse(p['dueAt']).astimezone(PARIS).date()==day]
@@ -183,7 +179,8 @@ def send(buffer=None,now=None):
     now=aware(now);plan=read(PLAN,{})
     if plan.get('skip'):print('REEL_SKIP',plan['date'],plan['skip']);return
     day=dt.date.fromisoformat(plan['date']);path=STATE/(plan['date']+'.json')
-    if day.weekday()!=2 or parse(plan['due'])<=now+dt.timedelta(minutes=90):raise RuntimeError('Créneau expiré')
+    if day.weekday()!=REEL_DAY or parse(plan['due']).astimezone(PARIS).date()!=day:raise RuntimeError('Créneau incohérent')
+    validate_slot('REEL',plan['due'],now=now)
     record=(read(REG,{}) or {}).get(plan['date'],{})
     if record.get('revision')!=plan['record_revision'] or record.get('id_buffer')!=plan['id_buffer'] or record.get('etat')!='PROGRAMME':raise RuntimeError('Registre modifié')
     buffer=buffer or Buffer();q=buffer.list_scheduled();post=exact_post(q,record,day)
