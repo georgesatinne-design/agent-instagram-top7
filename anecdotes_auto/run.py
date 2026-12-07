@@ -14,7 +14,7 @@ from .politique_editoriale import accepte
 def editorial_eligible(fact):return _editorial_eligible(fact) and accepte(fact)
 from .photos_reelles import PhotosIndisponibles
 from .recherche_images import resolve_avance as resolve
-from .buffer import Buffer,BufferError,is_top,is_anecdote,is_story,utc,parse
+from .buffer import Buffer,BufferError,is_top,is_anecdote_carousel,is_story,utc,parse
 
 PUBLIC=ROOT_REPO/'public_media'/'anecdotes_bd'
 REPORT=ROOT_REPO/'sorties'/'anecdotes_bd'
@@ -205,7 +205,7 @@ def prepare(repo,*,now=None,buffer=None,collect=True):
             # Un post ancien peut être remplacé par une anecdote mieux illustrable.
             # Sécurité : seul l'identifiant connu + notre légende exacte autorisent editPost.
             same=[p for p in posts if p.get('id')==item.get('id_buffer') and
-                  is_anecdote(p) and p.get('text','').strip()==item.get('texte_public','').strip()]
+                  is_anecdote_carousel(p) and p.get('text','').strip()==item.get('texte_public','').strip()]
             if len(same)==1 and parse(same[0]['dueAt'])>now+dt.timedelta(minutes=35):
                 original=facts_by_id.get(item.get('fact_id'))
                 candidates=[]
@@ -353,7 +353,7 @@ def prepare(repo,*,now=None,buffer=None,collect=True):
     return results
 
 def _is_our_exact(post,rec):
-    return is_anecdote(post) and (post.get('text') or '').strip()==(rec.get('texte_public') or '').strip()
+    return is_anecdote_carousel(post) and (post.get('text') or '').strip()==(rec.get('texte_public') or '').strip()
 
 def reconcile(buffer,registry,now,results,dayposts=None):
     for key,rec in registry.items():
@@ -362,9 +362,10 @@ def reconcile(buffer,registry,now,results,dayposts=None):
         if dt.datetime.combine(day,dt.time(23,59),tzinfo=PARIS)<now.astimezone(PARIS):continue
         posts=(dayposts.get(key,[]) if dayposts is not None else buffer.day(day))
         tops=[p for p in posts if is_top(p)]
-        ours=[p for p in posts if p.get('id')==rec.get('id_buffer') and is_anecdote(p) and
+        ours=[p for p in posts if p.get('id')==rec.get('id_buffer') and is_anecdote_carousel(p) and
               (p.get('text','').strip() in ((rec.get('texte_public') or '').strip(), (rec.get('ancien_texte_public') or '').strip()))]
         if not tops or not ours:continue
+        if len(ours)!=1:raise RuntimeError('Identité de l’anecdote ambiguë')
         if parse(ours[0]['dueAt'])<=now+dt.timedelta(minutes=10):
             results['erreurs'].append(f'Top arrive tardivement {key}: anecdote imminente, suppression automatique refusée')
             continue
@@ -428,7 +429,7 @@ def send(*,now=None,buffer=None):
             posts=(dayposts.get(key,[]) if dayposts is not None else buffer.day(day))
             if rec.get('etat')=='EN_ATTENTE_MAJ':
                 existing=[p for p in posts if p.get('id')==rec.get('id_buffer') and
-                    is_anecdote(p) and p.get('text','').strip()==rec.get('ancien_texte_public','').strip()]
+                    is_anecdote_carousel(p) and p.get('text','').strip()==rec.get('ancien_texte_public','').strip()]
                 if len(existing)!=1 or len(posts)!=1:
                     # Aucun remplacement aveugle, jamais de nouvelle publication.
                     results['erreurs'].append(key+': ancienne publication introuvable ou concurrence')
@@ -462,6 +463,9 @@ def send(*,now=None,buffer=None):
             if posts:
                 exact=[p for p in posts if _is_our_exact(p,rec)]
                 if len(exact)==1:
+                    if os.environ.get('ILLYADERA_DURABLE_JOURNAL')=='1' and (not rec.get('id_buffer') or rec['id_buffer']!=exact[0]['id'] or parse(rec['due_at'])!=parse(exact[0]['dueAt'])):
+                        results['ignores'].append(key+' : POST_SANS_PREUVE_DE_PROPRIETE')
+                        rec['etat']='ANNULE_OCCUPE';continue
                     rec.update({'etat':'PROGRAMME','id_buffer':exact[0]['id'],'date_confirmation':now.isoformat(),
                                 'due_at':exact[0]['dueAt']})
                     results['deja_programmes'].append(key)

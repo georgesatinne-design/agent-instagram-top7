@@ -9,7 +9,7 @@ from pathlib import Path
 from . import run
 from .catalogue import bank,read,write
 from .storytelling import editorial_eligible
-from .buffer import Buffer,is_story,parse,is_anecdote
+from .buffer import Buffer,is_story,parse,is_anecdote_carousel
 from calendrier_editorial import validate_slot
 from controle_file import final_guard
 from .edition_durable import reserve_edit,recover_edit
@@ -26,7 +26,7 @@ def matching(buffer,old):
     same=[p for p in posts if not is_story(p) and parse(p['dueAt']).astimezone(run.PARIS).date().isoformat()==DATE]
     if len(same)!=1:raise RuntimeError('Créneau absent ou en conflit')
     p=same[0]
-    if p['id']!=POST_ID or p['status']!='scheduled' or not is_anecdote(p) or parse(p['dueAt'])!=parse(DUE):
+    if p['id']!=POST_ID or p['status']!='scheduled' or not is_anecdote_carousel(p) or parse(p['dueAt'])!=parse(DUE):
         raise RuntimeError('Identité ou horaire inattendu : aucun changement')
     return p
 

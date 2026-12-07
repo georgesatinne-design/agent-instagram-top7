@@ -14,7 +14,7 @@ ORG_QUERY='query Organizations { account { organizations { id } } }'
 DAY_QUERY='''query Posts($organizationId: OrganizationId!, $channelId: ChannelId!, $slotStart: DateTime!, $slotEnd: DateTime!) {
   posts(first: 40, input: {organizationId: $organizationId, filter: { status: [scheduled], channelIds: [$channelId], dueAt: {start: $slotStart, end: $slotEnd}}}) {
     pageInfo { hasNextPage }
-    edges { node { id text dueAt status channelId metadata { ... on InstagramPostMetadata { type } } } }
+    edges { node { id text dueAt status channelId schedulingType metadata { ... on InstagramPostMetadata { type } } } }
   }
 }'''
 CREATE='''mutation CreatePost($input: CreatePostInput!) {createPost(input:$input) {
@@ -76,7 +76,7 @@ class Buffer:
             filter: {status: [scheduled], channelIds: [$channelId]}
           }) {
             pageInfo {hasNextPage endCursor}
-            edges {node {id text dueAt status channelId metadata { ... on InstagramPostMetadata { type } }}}
+            edges {node {id text dueAt status channelId schedulingType metadata { ... on InstagramPostMetadata { type } }}}
           }
         }"""
         items=[];cursor=None;seen={};cursors=set()
@@ -91,6 +91,7 @@ class Buffer:
                     raise BufferError('Publication Buffer incomplète : aucune création autorisée')
                 if node['status']!='scheduled' or node['channelId']!=self.channel_id:continue
                 parse(node['dueAt'])
+                node={**node,'metadata':node.get('metadata'),'schedulingType':node.get('schedulingType')}
                 if node['id'] in seen:
                     if seen[node['id']]!=node:raise BufferError('Publication changeante pendant la lecture')
                 else:
@@ -118,7 +119,10 @@ class Buffer:
             node=(edge or {}).get('node') or {}
             if not all(node.get(k) for k in ('id','dueAt','channelId','status')) or not isinstance(node.get('text'),str):
                 raise BufferError('Une publication Buffer est illisible')
-            if node['channelId']==self.channel_id and node['status']=='scheduled' and not is_story(node):out.append(node)
+            node={**node,'metadata':node.get('metadata'),'schedulingType':node.get('schedulingType')}
+            if node['channelId']==self.channel_id and node['status']=='scheduled' and not is_story(node):
+                if not start<=parse(node['dueAt'])<end:raise BufferError('Publication hors du jour demandé')
+                out.append(node)
         return out
     def verify_images(self,base_url,names,folder):
         p=urlparse(base_url)
@@ -178,6 +182,22 @@ def is_top(post):
     return bool(re.match(r'^(?:📚\s*)?TOP\s*(?:5|7)\s*(?:BD|MANGA|COMICS)\b',t,re.I))
 
 def is_anecdote(post):return str(post.get('text','')).startswith(('📚 ANECDOTE BD','📚 ANECDOTE DU 9e ART'))
+
+
+def is_automatic(post):
+    """Live reads normalize absent fields to None; legacy offline fixtures omit them."""
+    return 'schedulingType' not in post or post['schedulingType']=='automatic'
+
+
+def is_anecdote_carousel(post):
+    """A narrative caption is not proof of a mutable carousel: never a Reel/story.
+
+    Live Buffer reads explicitly include metadata and schedulingType, including
+    None for unavailable evidence. Legacy offline fixtures omit these keys.
+    """
+    meta=post.get('metadata')
+    return (is_anecdote(post) and is_automatic(post)
+            and ('metadata' not in post or isinstance(meta,dict) and meta.get('type')=='post'))
 
 
 def is_story(post):

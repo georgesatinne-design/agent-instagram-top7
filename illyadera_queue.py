@@ -47,19 +47,19 @@ def _dt(value):
 
 def _eligible_owned(posts,registry,now):
     """Aucune publication étrangère ou déjà publiée n'est jamais modifiée."""
-    from anecdotes_auto.buffer import is_anecdote
+    from anecdotes_auto.buffer import is_anecdote_carousel
     by_id={p['id']:p for p in posts if p.get('id')}
     candidates=[]
     for key,rec in registry.items():
-        if not isinstance(rec,dict) or rec.get('etat')!='PROGRAMME':continue
+        if not isinstance(rec,dict) or rec.get('etat')!='PROGRAMME' or rec.get('intention_envoi'):continue
         post=by_id.get(rec.get('id_buffer'))
         if not post:continue
-        if post.get('status')!='scheduled' or not is_anecdote(post):
+        if post.get('status')!='scheduled' or not is_anecdote_carousel(post):
             continue
         if (post.get('text') or '').strip()!=(rec.get('texte_public') or '').strip():continue
         if not post.get('dueAt') or _dt(post['dueAt'])<=now+dt.timedelta(minutes=40):continue
         if key!=_dt(post['dueAt']).astimezone(PARIS).date().isoformat():continue
-        if not rec.get('due_at') or abs((_dt(rec['due_at'])-_dt(post['dueAt'])).total_seconds())>90:
+        if not rec.get('due_at') or _dt(rec['due_at'])!=_dt(post['dueAt']):
             continue
         candidates.append((key,rec,post))
     return candidates
@@ -84,6 +84,7 @@ def free_capacity_for_priority(due_at, *, buffer, registry=None, registry_path=R
     if not isinstance(posts,list):raise RuntimeError('File Buffer illisible')
     if any(not isinstance(p,dict) or (not all(p.get(k) for k in ('id','status','dueAt','channelId')) or not isinstance(p.get('text'),str)) for p in posts):
         raise RuntimeError('Post Buffer incomplet, arbitrage suspendu')
+    if len({p['id'] for p in posts})!=len(posts):raise RuntimeError('Identifiants Buffer dupliqués : arbitrage interdit')
     registry=registry if registry is not None else read_registry(registry_path)
     from journal_publication import reconcile_intents,checkpoint
     if reconcile_intents(registry,posts,now):

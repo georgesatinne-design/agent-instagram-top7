@@ -9,7 +9,7 @@ import os
 from pathlib import Path
 from PIL import Image,ImageDraw
 from anecdotes_auto.visuels import font,text_fit,NIGHT,CREAM,YELLOW,PURPLE
-from anecdotes_auto.buffer import Buffer,CREATE,EDIT,is_anecdote,is_story,parse
+from anecdotes_auto.buffer import Buffer,CREATE,EDIT,is_anecdote_carousel,is_story,parse
 from calendrier_editorial import next_weekly,parse_due,validate_slot
 from illyadera_queue import free_capacity_for_priority,read_registry,save_registry,REGISTRY
 from journal_publication import checkpoint
@@ -151,7 +151,7 @@ def send(*,buffer=None,now=None):
     verify_public_assets(assets)
     registry=read_registry()
     target=registry.get(date,{})
-    owned=(len(same)==1 and is_anecdote(same[0]) and target.get('etat')=='PROGRAMME' and
+    owned=(len(same)==1 and is_anecdote_carousel(same[0]) and target.get('etat')=='PROGRAMME' and
            target.get('id_buffer')==same[0]['id'] and target.get('texte_public','').strip()==same[0]['text'].strip() and
            parse(target['due_at'])==parse(due))
     # A Monday anecdote can be replaced in place (no delete, no extra capacity).
