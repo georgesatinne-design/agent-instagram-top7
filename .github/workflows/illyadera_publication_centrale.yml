@@ -1,0 +1,169 @@
+name: Illyadera — production et publication centralisées
+on:
+  schedule:
+    - cron: '37 8 * * *'
+      timezone: 'Europe/Paris'
+    - cron: '10 15 * * *'
+      timezone: 'Europe/Paris'
+    - cron: '16 19 * * *'
+      timezone: 'Europe/Paris'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: illyadera-buffer-operations
+  cancel-in-progress: false
+  queue: max
+jobs:
+  gestionnaire:
+    if: github.ref == 'refs/heads/main' && vars.ILLYADERA_PAUSE_PUBLICATION != '1' && vars.ILLYADERA_CENTRAL_PUBLICATION == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    env:
+      ILLYADERA_CENTRAL_SESSION: /tmp/illyadera-central/session.json
+      ILLYADERA_BUFFER_BUDGET: /tmp/illyadera-buffer-budget/state.json
+      ILLYADERA_STORIES_ENABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: python -m pip install -r requirements.txt
+      - name: Restaurer le seul budget Buffer
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/illyadera-buffer-budget
+          key: illyadera-buffer-budget-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            illyadera-buffer-budget-v1-
+      - name: Décider des travaux nécessaires sans appeler Buffer
+        id: schedule
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          phase=full
+          if [ "${{ github.event.schedule }}" = '10 15 * * *' ]; then phase=retry; fi
+          if [ "${{ github.event.schedule }}" = '16 19 * * *' ]; then phase=story; fi
+          python central_schedule.py --phase "$phase"
+      - name: Gestion centralisée bd
+        id: bd
+        if: always() && steps.schedule.outcome == 'success' && steps.schedule.outputs.bd == 'true'
+        continue-on-error: true
+        uses: ./.github/actions/illyadera-bd
+        with:
+          api-key: ${{ secrets.BUFFER_API_KEY }}
+          channel-id: ${{ secrets.BUFFER_CHANNEL_ID }}
+          organization-id: ${{ secrets.BUFFER_ORGANIZATION_ID }}
+          api-ready: ${{ steps.schedule.outputs.api_ready }}
+      - name: Gestion centralisée manga
+        id: manga
+        if: always() && steps.schedule.outcome == 'success' && steps.schedule.outputs.manga == 'true'
+        continue-on-error: true
+        uses: ./.github/actions/illyadera-manga
+        with:
+          api-key: ${{ secrets.BUFFER_API_KEY }}
+          channel-id: ${{ secrets.BUFFER_CHANNEL_ID }}
+          organization-id: ${{ secrets.BUFFER_ORGANIZATION_ID }}
+          api-ready: ${{ steps.schedule.outputs.api_ready }}
+      - name: Gestion centralisée comics
+        id: comics
+        if: always() && steps.schedule.outcome == 'success' && steps.schedule.outputs.comics == 'true'
+        continue-on-error: true
+        uses: ./.github/actions/illyadera-comics
+        with:
+          api-key: ${{ secrets.BUFFER_API_KEY }}
+          channel-id: ${{ secrets.BUFFER_CHANNEL_ID }}
+          organization-id: ${{ secrets.BUFFER_ORGANIZATION_ID }}
+          api-ready: ${{ steps.schedule.outputs.api_ready }}
+      - name: Gestion centralisée actus
+        id: actus
+        if: always() && steps.schedule.outcome == 'success' && steps.schedule.outputs.actus == 'true'
+        continue-on-error: true
+        uses: ./.github/actions/illyadera-actus
+        with:
+          api-key: ${{ secrets.BUFFER_API_KEY }}
+          channel-id: ${{ secrets.BUFFER_CHANNEL_ID }}
+          organization-id: ${{ secrets.BUFFER_ORGANIZATION_ID }}
+          api-ready: ${{ steps.schedule.outputs.api_ready }}
+      - name: Gestion centralisée anecdotes
+        id: anecdotes
+        if: always() && steps.schedule.outcome == 'success' && steps.schedule.outputs.anecdotes == 'true'
+        continue-on-error: true
+        uses: ./.github/actions/illyadera-anecdotes
+        with:
+          api-key: ${{ secrets.BUFFER_API_KEY }}
+          channel-id: ${{ secrets.BUFFER_CHANNEL_ID }}
+          organization-id: ${{ secrets.BUFFER_ORGANIZATION_ID }}
+          api-ready: ${{ steps.schedule.outputs.api_ready }}
+      - name: Gestion centralisée story
+        id: story
+        if: always() && steps.schedule.outcome == 'success' && steps.schedule.outputs.story == 'true'
+        continue-on-error: true
+        uses: ./.github/actions/illyadera-story
+        with:
+          api-key: ${{ secrets.BUFFER_API_KEY }}
+          channel-id: ${{ secrets.BUFFER_CHANNEL_ID }}
+          organization-id: ${{ secrets.BUFFER_ORGANIZATION_ID }}
+          api-ready: ${{ steps.schedule.outputs.api_ready }}
+      - name: Gestion centralisée audit
+        id: audit
+        if: always() && steps.schedule.outcome == 'success' && steps.schedule.outputs.audit == 'true'
+        continue-on-error: true
+        uses: ./.github/actions/illyadera-audit
+        with:
+          api-key: ${{ secrets.BUFFER_API_KEY }}
+          channel-id: ${{ secrets.BUFFER_CHANNEL_ID }}
+          organization-id: ${{ secrets.BUFFER_ORGANIZATION_ID }}
+          api-ready: ${{ steps.schedule.outputs.api_ready }}
+      - name: Gestion centralisée marketing
+        id: marketing
+        if: always() && steps.schedule.outcome == 'success' && steps.schedule.outputs.marketing == 'true'
+        continue-on-error: true
+        uses: ./.github/actions/illyadera-marketing
+        with:
+          api-key: ${{ secrets.BUFFER_API_KEY }}
+          channel-id: ${{ secrets.BUFFER_CHANNEL_ID }}
+          organization-id: ${{ secrets.BUFFER_ORGANIZATION_ID }}
+          api-ready: ${{ steps.schedule.outputs.api_ready }}
+      - name: Rapport honnête des opérations et consommation
+        if: always()
+        env:
+          RESULT_BD: ${{ steps.bd.outcome }}
+          RESULT_MANGA: ${{ steps.manga.outcome }}
+          RESULT_COMICS: ${{ steps.comics.outcome }}
+          RESULT_ACTUS: ${{ steps.actus.outcome }}
+          RESULT_ANECDOTES: ${{ steps.anecdotes.outcome }}
+          RESULT_STORY: ${{ steps.story.outcome }}
+          RESULT_AUDIT: ${{ steps.audit.outcome }}
+          RESULT_MARKETING: ${{ steps.marketing.outcome }}
+        run: |
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          from central_buffer import summary
+          p=Path('sorties/central');p.mkdir(parents=True,exist_ok=True)
+          r={'operations':{k.removeprefix('RESULT_').lower():v for k,v in os.environ.items() if k.startswith('RESULT_')},
+             'buffer':summary(os.environ['ILLYADERA_CENTRAL_SESSION']),
+             'reels':'SUSPENDU_MOTEUR_CREATIF_NON_VALIDE','publication_confirmee_par_ce_rapport':False}
+          (p/'rapport.json').write_text(json.dumps(r,ensure_ascii=False,indent=2))
+          print(json.dumps(r,ensure_ascii=False))
+          if 'failure' in r['operations'].values() or r['buffer']['halt']:raise SystemExit(1)
+          PY
+      - name: Conserver le budget partagé
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: /tmp/illyadera-buffer-budget
+          key: illyadera-buffer-budget-v1-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rapport-central
+          path: sorties/central/rapport.json
+          retention-days: 7

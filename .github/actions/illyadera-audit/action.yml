@@ -1,0 +1,57 @@
+name: Illyadera audit — adaptateur de production
+description: "Adaptateur exécuté uniquement par le gestionnaire central"
+inputs:
+  api-key:
+    description: "Clé Buffer fournie par le gestionnaire central"
+    required: false
+    default: ''
+  channel-id:
+    description: "Canal Buffer"
+    required: false
+    default: ''
+  organization-id:
+    description: "Organisation Buffer"
+    required: false
+    default: ''
+  api-ready:
+    description: "Autorisation du gestionnaire central"
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Réconcilier les reçus depuis la file en lecture seule
+      if: inputs.api-ready == 'true'
+      env:
+        ILLYADERA_BUFFER_BUDGET: /tmp/illyadera-buffer-budget/state.json
+        BUFFER_API_KEY: ${{ inputs.api-key }}
+        BUFFER_CHANNEL_ID: ${{ inputs.channel-id }}
+        BUFFER_ORGANIZATION_ID: ${{ inputs.organization-id }}
+      shell: bash
+      run: python reconciliation_auto.py
+
+    - name: Reprises documentaires sans mutation Buffer
+      if: always()
+      shell: bash
+      run: |
+        python - <<'PY'
+        import json
+        from pathlib import Path
+        from corrections_documentaires import execute
+        path=Path('marketing_state/corrections_documentaires.json')
+        path.parent.mkdir(parents=True,exist_ok=True)
+        path.write_text(json.dumps(execute(Path('.')),ensure_ascii=False,indent=2),encoding='utf8')
+        PY
+
+    - name: Enregistrer uniquement les reçus et intentions réconciliés
+      if: always()
+      shell: bash
+      run: |
+        git config user.name 'github-actions[bot]'
+        git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+        for p in anecdotes_state/programmes.json anecdotes_state/intentions_tops.json buffer_receipts manga_buffer_receipts comics_buffer_receipts marketing_state/coherence_buffer.json marketing_state/corrections_documentaires.json anecdotes_state/stock_photos_verifiees.json anecdotes_state/stock_photos_rapport.json anecdotes_state/images_recherche_v7 anecdotes_state/photos_authentiques; do
+          if [ -e "$p" ]; then git add -- "$p"; fi
+        done
+        if ! git diff --cached --quiet; then
+          git commit -m 'Réconciliation automatique Buffer (lecture seule)'
+          python -m journal_publication
+        fi

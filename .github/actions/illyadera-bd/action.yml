@@ -1,0 +1,211 @@
+name: Illyadera bd — adaptateur de production
+description: "Adaptateur exécuté uniquement par le gestionnaire central"
+inputs:
+  api-key:
+    description: "Clé Buffer fournie par le gestionnaire central"
+    required: false
+    default: ''
+  channel-id:
+    description: "Canal Buffer"
+    required: false
+    default: ''
+  organization-id:
+    description: "Organisation Buffer"
+    required: false
+    default: ''
+  api-ready:
+    description: "Autorisation du gestionnaire central"
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Vérifier si la source possède un nouveau classement BD
+      id: source
+      shell: bash
+      run: python surveillance_bd.py --output sorties/snapshot_bd_verifie.json
+
+    - name: Tester l'agent uniquement si un nouveau classement existe
+      if: steps.source.outputs.new == 'true'
+      shell: bash
+      run: |
+        # Ne tester que les composants BD et la Queue commune.
+        # Les tests Manga, Comics et Anecdotes ont leurs propres workflows.
+        set -e
+        for fichier in test_agent.py test_top7_buffer.py test_surveillance_bd_v17.py test_snapshot_auto_v17.py test_couvertures_v8.py test_illyadera_covers.py test_illyadera_queue.py test_calendrier_v12.py test_top_et_dates_v6.py test_evolutions_v5.py; do
+          python -m unittest discover -s tests -p "$fichier" -v
+        done
+
+    - name: Produire le Top 7 depuis le classement vérifié
+      env:
+        ILLYADERA_MULTI_COVER_ON: '1'
+      if: steps.source.outputs.new == 'true'
+      shell: bash
+      run: python agent.py --sortie sorties/hebdomadaire --snapshot-auto sorties/snapshot_bd_verifie.json
+
+    - name: Vérifier le dossier, la légende et préparer les images publiques
+      id: dossier
+      if: steps.source.outputs.new == 'true'
+      env:
+        EDITION: ${{ steps.source.outputs.edition }}
+        SIGNATURE: ${{ steps.source.outputs.signature }}
+        REPO_PRIVATE: ${{ github.event.repository.private }}
+      shell: bash
+      run: |
+        python - <<'PY'
+        import json,os,re,shutil
+        from pathlib import Path
+        root=Path('sorties/hebdomadaire');folder=root/'BD'
+        ready=False;why=''
+        try:
+            report=json.loads((root/'rapport.json').read_text(encoding='utf8'))
+            complete=any(d.get('categorie')=='BD' and d.get('diapositives')==8 and d.get('couvertures')==7 for d in report.get('dossiers',[]))
+            if not complete:
+                why='Classement BD ou couvertures incomplets; attente des prochaines données'
+            else:
+                manifest=json.loads((folder/'post_manifest.json').read_text(encoding='utf8'))
+                pages=manifest.get('pages',[])
+                if manifest.get('category')!='BD' or not manifest.get('ready_to_stage') or len(pages)!=8:
+                    why='Carrousel BD non prêt ou format incorrect'
+                elif os.environ['REPO_PRIVATE']=='true':
+                    why='Dépôt privé : images inaccessibles par Buffer'
+                else:
+                    caption=(folder/'legende_instagram.txt').read_text(encoding='utf8')
+                    if re.search(r'\b(source|sources|GfK|BDZoom|Edistat|Livres Hebdo)\b|https?://',caption,re.I):
+                        why='Source dans la légende, publication refusée'
+                    else:
+                        target=Path('public_media')/os.environ['EDITION']/'BD'
+                        for name in pages:
+                            if not (folder/name).is_file():
+                                raise FileNotFoundError('Fichier carrousel manquant '+name)
+                        target.mkdir(parents=True,exist_ok=True)
+                        for name in pages:shutil.copy2(folder/name,target/name)
+                        (root/'edition.json').write_text(json.dumps({'edition':os.environ['EDITION'],'signature':os.environ['SIGNATURE']}),encoding='utf8')
+                        ready=True
+        except (ValueError,FileNotFoundError,KeyError,OSError) as exc:
+            why='Dossier BD non publiable: '+str(exc)[:220]
+        with open(os.environ['GITHUB_OUTPUT'],'a',encoding='utf8') as out:
+            out.write('ready='+str(ready).lower()+'\n')
+        if not ready:
+            print('::warning title=Top BD différé::'+why)
+            print('Aucun appel Buffer et aucune réservation. Retentative lors du prochain contrôle.')
+        else:
+            print('Top 7 BD complet. Images publiques prêtes.')
+        PY
+
+    - name: Héberger les huit images du nouveau classement
+      if: steps.source.outputs.new == 'true' && steps.dossier.outputs.ready == 'true'
+      shell: bash
+      run: |
+        if [ -n "$(git status --porcelain public_media)" ]; then
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public_media
+          git commit -m "Top 7 BD - médias du nouveau classement"
+          python -m journal_publication
+        fi
+
+    - name: Vérifier la disponibilité publique des images avant toute réservation
+      if: steps.source.outputs.new == 'true' && steps.dossier.outputs.ready == 'true'
+      env:
+        EDITION: ${{ steps.source.outputs.edition }}
+        GITHUB_REPOSITORY: ${{ github.repository }}
+      shell: bash
+      run: |
+        python - <<'PY'
+        import os,time
+        import requests
+        edition=os.environ['EDITION'];repo=os.environ['GITHUB_REPOSITORY']
+        base=f'https://raw.githubusercontent.com/{repo}/main/public_media/{edition}/BD/'
+        for attempt in range(1,7):
+            not_ready=[]
+            for i in range(1,9):
+                name=f'{i:02d}_rang_{8-i}.png' if i<8 else '08_recapitulatif.png'
+                try:
+                    r=requests.get(base+name,timeout=15,stream=True)
+                    good=r.ok and r.headers.get('Content-Type','').lower().startswith('image/')
+                    r.close()
+                except requests.RequestException:
+                    good=False
+                if not good: not_ready.append(name)
+            if not not_ready:
+                print('Huit images publiques disponibles pour Buffer.');break
+            print(f'Tentative {attempt}: images encore indisponibles :',not_ready)
+            if attempt==6:raise SystemExit('Images publiques non disponibles. Aucun appel Buffer effectué; le prochain contrôle pourra réessayer.')
+            time.sleep(8)
+        PY
+
+    - name: Vérifier les accès Buffer AVANT de réserver l'édition
+      if: (steps.source.outputs.new == 'true' && steps.dossier.outputs.ready == 'true') && inputs.api-ready == 'true'
+      env:
+        ILLYADERA_BUFFER_BUDGET: /tmp/illyadera-buffer-budget/state.json
+        BUFFER_API_KEY: ${{ inputs.api-key }}
+        BUFFER_CHANNEL_ID: ${{ inputs.channel-id }}
+      shell: bash
+      run: |
+        if [ -z "$BUFFER_API_KEY" ] || [ -z "$BUFFER_CHANNEL_ID" ]; then
+          echo "Accès Buffer absents : aucune réservation, nouvelle tentative au prochain contrôle."
+          exit 1
+        fi
+
+    - name: Protéger le Top BD face à la capacité de Buffer
+      if: (steps.source.outputs.new == 'true' && steps.dossier.outputs.ready == 'true') && inputs.api-ready == 'true'
+      env:
+        ILLYADERA_DURABLE_JOURNAL: '1'
+        ILLYADERA_BUFFER_BUDGET: /tmp/illyadera-buffer-budget/state.json
+        BUFFER_API_KEY: ${{ inputs.api-key }}
+        BUFFER_CHANNEL_ID: ${{ inputs.channel-id }}
+        BUFFER_ORGANIZATION_ID: ${{ inputs.organization-id }}
+        ILLYADERA_TOP_VERIFIED: 'true'
+      shell: bash
+      run: |
+        ILLYADERA_DURABLE_JOURNAL=0 python -m unittest discover -s tests -p 'test_illyadera_queue.py' -q
+        python -m illyadera_queue before-top --kind BD
+        if [ -d anecdotes_state ] && [ -n "$(git status --porcelain anecdotes_state)" ]; then
+          git add anecdotes_state
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Queue Illyadera - place au classement BD'
+          python -m journal_publication
+        fi
+
+    - name: Envoyer automatiquement le carrousel dans la Queue Buffer
+      if: (steps.source.outputs.new == 'true' && steps.dossier.outputs.ready == 'true') && inputs.api-ready == 'true'
+      env:
+        ILLYADERA_DURABLE_JOURNAL: '1'
+        ILLYADERA_SLOT_PLAN: sorties/queue_illyadera/ARBITRAGE_TOP.json
+        ILLYADERA_BUFFER_BUDGET: /tmp/illyadera-buffer-budget/state.json
+        BUFFER_API_KEY: ${{ inputs.api-key }}
+        BUFFER_CHANNEL_ID: ${{ inputs.channel-id }}
+        GITHUB_REPOSITORY: ${{ github.repository }}
+        EDITION: ${{ steps.source.outputs.edition }}
+        SIGNATURE: ${{ steps.source.outputs.signature }}
+      shell: bash
+      run: |
+        if [ -z "$BUFFER_API_KEY" ] || [ -z "$BUFFER_CHANNEL_ID" ]; then
+          echo "Clé Buffer ou identifiant du canal manquant. Aucune publication effectuée."
+          exit 1
+        fi
+        BASE_URL="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/main/public_media/${EDITION}/BD/"
+        python buffer_client.py --send --folder sorties/hebdomadaire/BD --public-base-url "$BASE_URL"
+        python - <<'PY'
+        import json,os
+        from pathlib import Path
+        r=json.loads(Path('sorties/hebdomadaire/BD/RECU_BUFFER.json').read_text(encoding='utf-8'))
+        if r.get('statut')!='POST_PROGRAMME':raise RuntimeError('Buffer ne confirme pas une programmation.')
+        r['edition']=os.environ['EDITION']
+        r['empreinte_classement']=os.environ['SIGNATURE']
+        p=Path('buffer_receipts')/(os.environ['EDITION']+'.json')
+        p.write_text(json.dumps(r,ensure_ascii=False,indent=2),encoding='utf-8')
+        PY
+        git add buffer_receipts
+        git commit -m "Top 7 BD - reçu de programmation automatique Buffer"
+        python -m journal_publication
+
+    - name: Livrer le dossier BD et le rapport
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: dossier-bd-automatique
+        path: sorties/hebdomadaire/
+        if-no-files-found: ignore
+        retention-days: 1

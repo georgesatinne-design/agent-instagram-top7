@@ -1,0 +1,44 @@
+name: Illyadera marketing — adaptateur de production
+description: "Adaptateur exécuté uniquement par le gestionnaire central"
+inputs:
+  api-key:
+    description: "Clé Buffer fournie par le gestionnaire central"
+    required: false
+    default: ''
+  channel-id:
+    description: "Canal Buffer"
+    required: false
+    default: ''
+  organization-id:
+    description: "Organisation Buffer"
+    required: false
+    default: ''
+  api-ready:
+    description: "Autorisation du gestionnaire central"
+    required: true
+runs:
+  using: composite
+  steps:
+    - run: python -m unittest discover -s tests -p 'test_marketing_illyadera.py' -v
+
+    - run: python -m unittest discover -s tests -p 'test_reel_learning.py' -v
+
+    - run: python -m unittest discover -s tests -p 'test_reel_v9.py' -v
+
+    - name: Analyser les résultats sans modifier Buffer
+      if: inputs.api-ready == 'true'
+      env:
+        GH_TOKEN: ${{ github.token }}
+        BUFFER_API_KEY: ${{ inputs.api-key }}
+        BUFFER_CHANNEL_ID: ${{ inputs.channel-id }}
+        BUFFER_ORGANIZATION_ID: ${{ inputs.organization-id }}
+      shell: bash
+      run: |
+        python marketing_illyadera.py
+        git config user.name 'github-actions[bot]'
+        git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+        git add marketing_state/strategie.json
+        if ! git diff --cached --quiet; then
+          git commit -m 'Marketing - stratégie hebdomadaire fondée sur les mesures disponibles'
+          python -m journal_publication
+        fi

@@ -13,7 +13,7 @@ ROOT=Path(__file__).resolve().parents[1]
 
 class WorkflowScriptsTests(unittest.TestCase):
     def test_manga_outputs(self):
-        source=(ROOT/'.github/workflows/manga_top7_collecte.yml').read_text(encoding='utf8')
+        source=(ROOT/'.github/actions/illyadera-manga/action.yml').read_text(encoding='utf8')
         block=source.split('id: publication',1)[1]
         script=textwrap.dedent(re.search(r"python - <<'PY'\n(.*?)\n\s*PY\n",block,re.S).group(1))
         for skip in (False,True):

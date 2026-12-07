@@ -1,66 +1,10 @@
-name: Story quotidienne - image entière sans recadrage
+name: Illyadera — ancien accès stories_illyadera (désactivé)
 on:
-  push:
-    branches: [main]
-    paths: ['stories_illyadera.py', '.github/workflows/stories_illyadera.yml']
   workflow_dispatch:
-  schedule:
-    - cron: '46 15 * * *'
-      timezone: 'Europe/Paris'
-    - cron: '16 19 * * *'
-      timezone: 'Europe/Paris'
 permissions:
-  contents: write
-concurrency:
-  group: illyadera-buffer-operations
-  cancel-in-progress: false
-  queue: max
+  contents: read
 jobs:
-  story:
-    if: github.ref == 'refs/heads/main' && vars.ILLYADERA_PAUSE_PUBLICATION != '1'
+  centralise:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
-    env:
-      ILLYADERA_BUFFER_BUDGET: /tmp/illyadera-buffer-budget/state.json
-      BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
-      BUFFER_CHANNEL_ID: ${{ secrets.BUFFER_CHANNEL_ID }}
-      BUFFER_ORGANIZATION_ID: ${{ secrets.BUFFER_ORGANIZATION_ID }}
-      ILLYADERA_DURABLE_JOURNAL: '1'
     steps:
-      - name: Restaurer le budget partagé Buffer
-        uses: actions/cache/restore@v4
-        with:
-          path: /tmp/illyadera-buffer-budget
-          key: illyadera-buffer-budget-v1-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: |
-            illyadera-buffer-budget-v1-
-      - uses: actions/checkout@v4
-        with:
-          ref: main
-          fetch-depth: 0
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-          cache: pip
-          cache-dependency-path: requirements.txt
-      - run: python -m pip install -r requirements.txt
-      - name: Vérifier les invariants story et le calendrier
-        run: env -u ILLYADERA_BUFFER_BUDGET python -m unittest discover -s tests -p 'test_stories_illyadera.py' -v
-      - name: Sélectionner le visuel original sans modification
-        run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          python -m stories_illyadera prepare
-          if [ -d public_media/stories_illyadera ]; then git add public_media/stories_illyadera; fi
-          if ! git diff --cached --quiet; then
-            git commit -m 'Story - image entière centrée 1080x1920'
-            python -m journal_publication
-          fi
-      - name: Programmer la story à 20 h et vérifier Buffer
-        run: python -m stories_illyadera send
-      - name: Conserver le budget partagé même en cas d'échec
-        if: always()
-        uses: actions/cache/save@v4
-        with:
-          path: /tmp/illyadera-buffer-budget
-          key: illyadera-buffer-budget-v1-${{ github.run_id }}-${{ github.run_attempt }}
+      - run: echo "Ce workflow ne publie plus. Utiliser illyadera_publication_centrale.yml."

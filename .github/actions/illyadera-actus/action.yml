@@ -1,0 +1,65 @@
+name: Illyadera actus — adaptateur de production
+description: "Adaptateur exécuté uniquement par le gestionnaire central"
+inputs:
+  api-key:
+    description: "Clé Buffer fournie par le gestionnaire central"
+    required: false
+    default: ''
+  channel-id:
+    description: "Canal Buffer"
+    required: false
+    default: ''
+  organization-id:
+    description: "Organisation Buffer"
+    required: false
+    default: ''
+  api-ready:
+    description: "Autorisation du gestionnaire central"
+    required: true
+runs:
+  using: composite
+  steps:
+    - run: python -m unittest discover -s tests -p 'test_actus*.py' -v
+
+    - run: |
+        git config user.name 'github-actions[bot]'
+        git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+        python -m actus_9e_art.run prepare
+        if [ -d public_media/actus_9e_art ]; then git add public_media/actus_9e_art; fi
+        if ! git diff --cached --quiet; then
+          git commit -m 'Actus du 9e art - médias vérifiés'
+          python -m journal_publication
+        fi
+
+    - name: Programmer le lundi et confirmer dans Buffer
+      if: inputs.api-ready == 'true'
+      env:
+        ILLYADERA_DURABLE_JOURNAL: '1'
+        ILLYADERA_BUFFER_BUDGET: /tmp/illyadera-buffer-budget/state.json
+        BUFFER_API_KEY: ${{ inputs.api-key }}
+        BUFFER_CHANNEL_ID: ${{ inputs.channel-id }}
+        BUFFER_ORGANIZATION_ID: ${{ inputs.organization-id }}
+      shell: bash
+      run: python -m actus_9e_art.run send
+
+    - name: Diagnostic iconographique
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: actus-diagnostic-images
+        path: |
+          sorties/actus_9e_art/diagnostic_images.json
+          actus_state/recherche_memoire.json
+        if-no-files-found: ignore
+        retention-days: 7
+
+    - name: Enregistrer les reçus
+      if: always()
+      shell: bash
+      run: |
+        if [ -d actus_state ]; then git add actus_state; fi
+        git add anecdotes_state/programmes.json
+        if ! git diff --cached --quiet; then
+          git commit -m 'Actus - confirmation et registre'
+          python -m journal_publication
+        fi

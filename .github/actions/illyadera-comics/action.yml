@@ -1,0 +1,93 @@
+name: Illyadera comics — adaptateur de production
+description: "Adaptateur exécuté uniquement par le gestionnaire central"
+inputs:
+  api-key:
+    description: "Clé Buffer fournie par le gestionnaire central"
+    required: false
+    default: ''
+  channel-id:
+    description: "Canal Buffer"
+    required: false
+    default: ''
+  organization-id:
+    description: "Organisation Buffer"
+    required: false
+    default: ''
+  api-ready:
+    description: "Autorisation du gestionnaire central"
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Préparer Git pour les deux historiques comics
+      shell: bash
+      run: |
+        git config user.name 'github-actions[bot]'
+        git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+
+    - name: Tester l'agent comics sans envoyer de post
+      shell: bash
+      run: env -u ILLYADERA_BUFFER_BUDGET python -m unittest discover -s tests -p 'test_comics_periodiques.py' -v
+
+    - name: Vérifier séparément les deux classements et produire les visuels
+      env:
+        ILLYADERA_MULTI_COVER_ON: '1'
+        ILLYADERA_ISBN_DYNAMIC: '1'
+      shell: bash
+      run: |
+        CADENCE=HEBDO
+        if [ "$(TZ=Europe/Paris date +%d | sed 's/^0//')" -le 14 ]; then CADENCE=TOUS; fi
+        python comics_pipeline_periodique.py --cadence "$CADENCE" --skip-finalized \
+          --sortie sorties/comics_periodique --historique comics_history
+
+    - name: Préparer les médias HTTPS avant de contacter Buffer
+      env:
+        GITHUB_REPOSITORY: ${{ github.repository }}
+        GITHUB_REPOSITORY_PRIVATE: ${{ github.event.repository.private }}
+      shell: bash
+      run: |
+        python comics_deployer_periodique.py prepare --repo "$GITHUB_REPOSITORY"
+        if [ -d public_media ]; then git add public_media; fi
+        if ! git diff --cached --quiet; then
+          git commit -m 'Comics - visuels hebdo et mensuels vérifiés'
+          python -m journal_publication
+        fi
+
+    - name: Programmer les éditions dans l'ordre et arbitrer une place à la fois
+      if: inputs.api-ready == 'true'
+      env:
+        ILLYADERA_DURABLE_JOURNAL: '1'
+        ILLYADERA_BUFFER_BUDGET: /tmp/illyadera-buffer-budget/state.json
+        BUFFER_API_KEY: ${{ inputs.api-key }}
+        BUFFER_CHANNEL_ID: ${{ inputs.channel-id }}
+        BUFFER_ORGANIZATION_ID: ${{ inputs.organization-id }}
+      shell: bash
+      run: |
+        ILLYADERA_DURABLE_JOURNAL=0 python -m unittest discover -s tests -p 'test_illyadera_queue.py' -q
+        python comics_deployer_periodique.py send --arbitrate
+
+    - name: Enregistrer les reçus, historiques et arbitrages effectués
+      if: always()
+      shell: bash
+      run: |
+        if [ -d comics_buffer_receipts ]; then git add comics_buffer_receipts; fi
+        if [ -d comics_history ]; then git add comics_history; fi
+        if [ -d anecdotes_state ]; then git add anecdotes_state; fi
+        if ! git diff --cached --quiet; then
+          git commit -m 'Comics - reçus Buffer et classements historisés'
+          python -m journal_publication
+        fi
+
+    - name: Résumer le résultat réel Comics
+      if: always()
+      shell: bash
+      run: python tops_run_summary.py COMICS sorties/comics_periodique
+
+    - name: Conserver les rapports et carrousels
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: dossier-comics-hebdo-mensuel
+        path: sorties/comics_periodique/
+        retention-days: 1
+        if-no-files-found: warn

@@ -6,7 +6,7 @@ ROOT=Path(__file__).resolve().parents[1]
 
 class TestWorkflows(unittest.TestCase):
     def test_tests_bd_limites_aux_modules_bd(self):
-        yml=(ROOT/'.github/workflows/hebdomadaire.yml').read_text(encoding='utf8')
+        yml=(ROOT/'.github/actions/illyadera-bd/action.yml').read_text(encoding='utf8')
         self.assertNotIn('unittest discover -s tests -v',yml)
         for test in ('test_agent.py','test_top7_buffer.py','test_illyadera_queue.py'):
             self.assertIn(test,yml)

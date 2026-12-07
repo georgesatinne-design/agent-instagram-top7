@@ -3,11 +3,8 @@ import os,datetime as dt
 import statistics
 from pathlib import Path
 import requests
-EXPECTED={'anecdotes_bd_auto.yml':36,'anecdotes_bd_phototheque.yml':40,'stories_illyadera.yml':30,
-          'reels_illyadera.yml':48,'audit_buffer_lecture_seule.yml':18,'manga_top7_collecte.yml':96,
-          'hebdomadaire.yml':96,'comics_top7_auto.yml':144,'actus_9e_art.yml':192,
-          'audit_manga_sources.yml':96,'marketing_illyadera.yml':192}
-MANUAL=('exemple_anecdote_9_decembre.yml','renouvellement_anecdotes.yml','validation.yml')
+EXPECTED={'illyadera_publication_centrale.yml':36,'anecdotes_bd_phototheque.yml':40,'audit_manga_sources.yml':96}
+MANUAL=('validation.yml',)
 
 def _age(run,now):
     return (now-dt.datetime.fromisoformat(run['created_at'].replace('Z','+00:00'))).total_seconds()/3600

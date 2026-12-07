@@ -1,0 +1,54 @@
+name: Illyadera story — adaptateur de production
+description: "Adaptateur exécuté uniquement par le gestionnaire central"
+inputs:
+  api-key:
+    description: "Clé Buffer fournie par le gestionnaire central"
+    required: false
+    default: ''
+  channel-id:
+    description: "Canal Buffer"
+    required: false
+    default: ''
+  organization-id:
+    description: "Organisation Buffer"
+    required: false
+    default: ''
+  api-ready:
+    description: "Autorisation du gestionnaire central"
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Vérifier les invariants story et le calendrier
+      shell: bash
+      run: env -u ILLYADERA_BUFFER_BUDGET python -m unittest discover -s tests -p 'test_stories_illyadera.py' -v
+
+    - name: Sélectionner le visuel original sans modification
+      if: inputs.api-ready == 'true'
+      env:
+        ILLYADERA_BUFFER_BUDGET: /tmp/illyadera-buffer-budget/state.json
+        BUFFER_API_KEY: ${{ inputs.api-key }}
+        BUFFER_CHANNEL_ID: ${{ inputs.channel-id }}
+        BUFFER_ORGANIZATION_ID: ${{ inputs.organization-id }}
+        ILLYADERA_DURABLE_JOURNAL: '1'
+      shell: bash
+      run: |
+        git config user.name 'github-actions[bot]'
+        git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+        python -m stories_illyadera prepare
+        if [ -d public_media/stories_illyadera ]; then git add public_media/stories_illyadera; fi
+        if ! git diff --cached --quiet; then
+          git commit -m 'Story - image entière centrée 1080x1920'
+          python -m journal_publication
+        fi
+
+    - name: Programmer la story à 20 h et vérifier Buffer
+      if: inputs.api-ready == 'true'
+      env:
+        ILLYADERA_BUFFER_BUDGET: /tmp/illyadera-buffer-budget/state.json
+        BUFFER_API_KEY: ${{ inputs.api-key }}
+        BUFFER_CHANNEL_ID: ${{ inputs.channel-id }}
+        BUFFER_ORGANIZATION_ID: ${{ inputs.organization-id }}
+        ILLYADERA_DURABLE_JOURNAL: '1'
+      shell: bash
+      run: python -m stories_illyadera send

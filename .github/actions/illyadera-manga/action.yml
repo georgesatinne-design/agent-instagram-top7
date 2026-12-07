@@ -1,0 +1,222 @@
+name: Illyadera manga — adaptateur de production
+description: "Adaptateur exécuté uniquement par le gestionnaire central"
+inputs:
+  api-key:
+    description: "Clé Buffer fournie par le gestionnaire central"
+    required: false
+    default: ''
+  channel-id:
+    description: "Canal Buffer"
+    required: false
+    default: ''
+  organization-id:
+    description: "Organisation Buffer"
+    required: false
+    default: ''
+  api-ready:
+    description: "Autorisation du gestionnaire central"
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Contrôler collecte, édition, 8 images et interface Buffer sans publication
+      shell: bash
+      run: |
+        python -m unittest discover -s tests -p 'test_manga_sources_hebdo.py' -v
+        python -m unittest discover -s tests -p 'test_manga_production_auto.py' -v
+        python -m unittest discover -s tests -p 'test_manga_publication_70.py' -v
+        python -m unittest discover -s tests -p 'test_memoire_couvertures.py' -v
+        python -m unittest discover -s tests -p 'test_continuite_reelle.py' -v
+
+    - name: Collecter et contrôler la dernière période de ventes manga
+      env:
+        ILLYADERA_MULTI_COVER_ON: '1'
+        ILLYADERA_ISBN_DYNAMIC: '1'
+      shell: bash
+      run: |
+        python manga_pipeline_auto.py --sortie sorties/manga_production \
+          --precedent manga_history/dernier_classement.json \
+          --cache manga_history/genres_ebooks.json --skip-finalized
+
+    - name: Lire l'état de l'édition et interdire les données incomplètes
+      id: publication
+      shell: bash
+      run: |
+        python - <<'PY'
+        from pathlib import Path
+        import json,os
+        found=sorted(Path('sorties/manga_production').glob('MANGA_*/ETAT.json'))
+        if len(found)!=1:raise SystemExit('Un dossier manga unique est nécessaire')
+        report=json.loads(found[0].read_text(encoding='utf8'))
+        edition=report['edition']
+        if not edition.startswith('MANGA_') or '..' in edition:
+            raise SystemExit('Nom de période invalide')
+        receipt=Path('manga_buffer_receipts')/(edition+'.json')
+        from datetime import datetime,timedelta,timezone
+        from manga_buffer_auto import VERSION_PUBLIQUE
+        if report.get('skip_history'):
+            correction=False
+        elif receipt.exists():
+            old_receipt=json.loads(receipt.read_text(encoding='utf8'))
+            if old_receipt.get('statut')!='POST_PROGRAMME':
+                raise SystemExit('Reçu Buffer existant inattendu')
+            try:
+                due=datetime.fromisoformat(old_receipt['date_programmee_utc'].replace('Z','+00:00'))
+            except (KeyError,ValueError):
+                raise SystemExit('Date du reçu Buffer non exploitable')
+            encore_modifiable=due>datetime.now(timezone.utc)+timedelta(minutes=10)
+            correction=encore_modifiable and old_receipt.get('version_contenu')!=VERSION_PUBLIQUE
+        else:
+            correction=True
+        from historique_editions import newer_receipt
+        from intentions_tops import lookup
+        newer=newer_receipt(Path('manga_buffer_receipts'),edition)
+        waiting=not receipt.exists() and bool(lookup(edition,path=Path('anecdotes_state/intentions_tops.json')))
+        ready=bool(report['pret_buffer']) and correction and not newer and not waiting
+        if waiting:print('Édition réservée : réconciliation automatique, aucun nouvel envoi')
+        if newer:print('Edition dépassée par',newer,': aucun envoi')
+        with open(os.environ['GITHUB_OUTPUT'],'a',encoding='utf8') as out:
+            out.write('edition='+edition+'\n')
+            out.write('ready='+str(ready).lower()+'\n')
+            out.write('skip_history='+str(bool(report.get('skip_history'))).lower()+'\n')
+        print('Edition:',edition,'Certificat:',report['statut_ventes'],
+              'Couvertures:',report['couvertures'],'/7','Programme:',ready)
+        PY
+
+    - name: Sauvegarder l'historique des genres et les observations pour la prochaine semaine
+      if: steps.publication.outputs.skip_history != 'true'
+      shell: bash
+      run: |
+        python - <<'PY'
+        from pathlib import Path
+        import json, shutil
+        folders=sorted(Path('sorties/manga_production').glob('MANGA_*'))
+        if len(folders)!=1:raise SystemExit('Dossier unique requis')
+        f=folders[0]
+        curr=json.loads((f/'classement_manga.json').read_text(encoding='utf8'))
+        history=Path('manga_history/dernier_classement.json')
+        history.parent.mkdir(exist_ok=True)
+        archive=history.parent/'semaines';archive.mkdir(exist_ok=True)
+        if history.exists():
+            past=json.loads(history.read_text(encoding='utf8'))
+            if past.get('fin_ventes') and not (archive/(past['fin_ventes']+'.json')).exists():
+                shutil.copy2(history,archive/(past['fin_ventes']+'.json'))
+        shutil.copy2(f/'classement_manga.json',archive/(curr['fin_ventes']+'.json'))
+        enriched=f/'historique_precedent_enrichi.json'
+        if enriched.is_file():
+            prior=json.loads(enriched.read_text(encoding='utf8'))
+            from datetime import date,timedelta
+            if prior['fin_ventes']!=(date.fromisoformat(curr['debut_ventes'])-timedelta(days=1)).isoformat():raise SystemExit('Historique enrichi hors période')
+            shutil.copy2(enriched,archive/(prior['fin_ventes']+'.json'))
+        old=json.loads(history.read_text(encoding='utf8')) if history.exists() else {}
+        if old.get('fin_ventes','')<=curr['fin_ventes']:
+            shutil.copy2(f/'classement_manga.json',history)
+        shutil.copy2(f/'cache_genre_a_conserver.json',Path('manga_history/genres_ebooks.json'))
+        PY
+        git config user.name 'github-actions[bot]'
+        git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+        git add manga_history
+        if [ -n "$(git diff --cached --name-only)" ]; then
+          git commit -m 'Manga - observation hebdomadaire et catalogues bibliographiques'
+          python -m journal_publication
+        fi
+
+    - name: Mettre en ligne les huit images du carrousel vérifié
+      if: steps.publication.outputs.ready == 'true'
+      env:
+        EDITION: ${{ steps.publication.outputs.edition }}
+        REPO_PRIVATE: ${{ github.event.repository.private }}
+      shell: bash
+      run: |
+        if [ "$REPO_PRIVATE" = "true" ]; then
+          echo 'Buffer exige des images accessibles par URL publiques. GitHub privé : refus.'
+          exit 1
+        fi
+        python - <<'PY'
+        from pathlib import Path
+        import json, os, shutil
+        edition=os.environ['EDITION']
+        source=Path('sorties/manga_production')/edition/'MANGA'
+        manifest=json.loads((source/'post_manifest.json').read_text(encoding='utf8'))
+        policy=manifest.get('qualite_editoriale') or {}
+        if not manifest.get('ready_to_stage') or not policy.get('autorise_publication') or float(policy.get('valeur',0))<70:
+            raise SystemExit('Score éditorial manga sous 70 : aucun média public envoyé')
+        names=manifest['pages']
+        if len(names)!=8:raise SystemExit('Huit images nécessaires')
+        dest=Path('public_media')/edition/'MANGA_sans_sources_v3';dest.mkdir(parents=True,exist_ok=True)
+        for name in names:
+            if name not in [f'{i:02d}_rang_{8-i}.png' for i in range(1,8)]+['08_recapitulatif.png']:
+                raise SystemExit('Nom de fichier inattendu : '+name)
+            shutil.copy2(source/name,dest/name)
+        PY
+        git add public_media
+        if [ -n "$(git diff --cached --name-only)" ]; then
+          git commit -m "Manga - visuels contrôlés ${EDITION}"
+          python -m journal_publication
+        fi
+
+    - name: Préparer la capacité Buffer pour le Top manga validé
+      if: (steps.publication.outputs.ready == 'true') && inputs.api-ready == 'true'
+      env:
+        ILLYADERA_DURABLE_JOURNAL: '1'
+        ILLYADERA_BUFFER_BUDGET: /tmp/illyadera-buffer-budget/state.json
+        BUFFER_API_KEY: ${{ inputs.api-key }}
+        BUFFER_CHANNEL_ID: ${{ inputs.channel-id }}
+        BUFFER_ORGANIZATION_ID: ${{ inputs.organization-id }}
+        ILLYADERA_TOP_VERIFIED: 'true'
+        EDITION: ${{ steps.publication.outputs.edition }}
+      shell: bash
+      run: |
+        ILLYADERA_DURABLE_JOURNAL=0 python -m unittest discover -s tests -p 'test_illyadera_queue.py' -q
+        python -m illyadera_queue before-top --kind MANGA
+        if [ -d anecdotes_state ] && [ -n "$(git status --porcelain anecdotes_state)" ]; then
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add anecdotes_state
+          git commit -m 'Queue Illyadera - place au Top manga'
+          python -m journal_publication
+        fi
+
+    - name: Déposer le Top 7 manga à la date programmée dans Buffer
+      if: (steps.publication.outputs.ready == 'true') && inputs.api-ready == 'true'
+      env:
+        ILLYADERA_DURABLE_JOURNAL: '1'
+        ILLYADERA_SLOT_PLAN: sorties/queue_illyadera/ARBITRAGE_TOP.json
+        ILLYADERA_BUFFER_BUDGET: /tmp/illyadera-buffer-budget/state.json
+        BUFFER_API_KEY: ${{ inputs.api-key }}
+        BUFFER_CHANNEL_ID: ${{ inputs.channel-id }}
+        BUFFER_ORGANIZATION_ID: ${{ inputs.organization-id }}
+        GITHUB_REPOSITORY: ${{ github.repository }}
+        EDITION: ${{ steps.publication.outputs.edition }}
+      shell: bash
+      run: |
+        if [ -z "$BUFFER_API_KEY" ] || [ -z "$BUFFER_CHANNEL_ID" ]; then
+          echo 'Accès Buffer absent : aucun envoi. Les données et les images restent disponibles.'
+          exit 1
+        fi
+        BASE="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/main/public_media/${EDITION}/MANGA_sans_sources_v3/"
+        python manga_buffer_auto.py --send \
+          --folder "sorties/manga_production/${EDITION}/MANGA" \
+          --public-base-url "$BASE" \
+          --previous-receipt "manga_buffer_receipts/${EDITION}.json"
+        mkdir -p manga_buffer_receipts
+        cp "sorties/manga_production/${EDITION}/MANGA/RECU_BUFFER.json" "manga_buffer_receipts/${EDITION}.json"
+        git add manga_buffer_receipts
+        if [ -n "$(git diff --cached --name-only)" ]; then
+          git commit -m "Manga - reçu Buffer ${EDITION}"
+          python -m journal_publication
+        fi
+
+    - name: Résumer le résultat réel Manga
+      if: always()
+      shell: bash
+      run: python tops_run_summary.py MANGA sorties/manga_production
+
+    - name: Livrer les preuves et les huit pages, même si non publiables
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: dossier-manga-complet
+        path: sorties/manga_production/
+        if-no-files-found: warn
+        retention-days: 1

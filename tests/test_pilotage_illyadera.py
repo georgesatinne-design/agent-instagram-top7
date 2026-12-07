@@ -20,12 +20,12 @@ class PilotageTests(unittest.TestCase):
         self.assertEqual(inspect_runs([],12,now)['etat'],'AUCUNE_EXECUTION_TERMINEE_VISIBLE')
     def test_erreur_isolee_et_requetes_par_workflow(self):
         def response(url,**kwargs):
-            if '/stories_illyadera.yml/' in url:raise requests.Timeout()
+            if '/illyadera_publication_centrale.yml/' in url:raise requests.Timeout()
             r=Mock();r.json.return_value={'workflow_runs':[]};return r
         with patch.dict('os.environ',{'GITHUB_REPOSITORY':'owner/repo','GH_TOKEN':'fake'}):
             with patch('pilotage_illyadera.requests.get',side_effect=response) as get:
                 result=health()
         self.assertEqual(result['etat'],'LECTURE_PARTIELLE')
-        self.assertEqual(result['workflows']['stories_illyadera.yml']['etat'],'ACCES_NON_CONFIRME')
-        self.assertEqual(result['workflows']['comics_top7_auto.yml']['etat'],'AUCUNE_EXECUTION_TERMINEE_VISIBLE')
+        self.assertEqual(result['workflows']['illyadera_publication_centrale.yml']['etat'],'ACCES_NON_CONFIRME')
+        self.assertEqual(result['workflows']['anecdotes_bd_phototheque.yml']['etat'],'AUCUNE_EXECUTION_TERMINEE_VISIBLE')
         self.assertEqual(get.call_count,len(EXPECTED)+len(MANUAL))

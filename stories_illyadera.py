@@ -26,7 +26,7 @@ PREFIX='📲 STORY ILLYADERA'
 # Query the exact day including the published feed; status 'sent' and automatic
 # distinguishes actually published content from reminders.
 QUERY="""query StoryDay($organizationId: OrganizationId!, $channelId: ChannelId!, $start: DateTime!, $end: DateTime!) {
- posts(first: 80,input:{organizationId:$organizationId,filter:{channelIds:[$channelId],status:[scheduled,sent,error,sending],dueAt:{start:$start,end:$end}}}) {
+ posts(first: 40,input:{organizationId:$organizationId,filter:{channelIds:[$channelId],status:[scheduled,sent,error,sending],dueAt:{start:$start,end:$end}}}) {
  pageInfo {hasNextPage} edges {node {id text dueAt status channelId schedulingType metadata {... on InstagramPostMetadata {type}}}}
  }
 }"""

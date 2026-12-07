@@ -1,0 +1,97 @@
+name: Illyadera anecdotes — adaptateur de production
+description: "Adaptateur exécuté uniquement par le gestionnaire central"
+inputs:
+  api-key:
+    description: "Clé Buffer fournie par le gestionnaire central"
+    required: false
+    default: ''
+  channel-id:
+    description: "Canal Buffer"
+    required: false
+    default: ''
+  organization-id:
+    description: "Organisation Buffer"
+    required: false
+    default: ''
+  api-ready:
+    description: "Autorisation du gestionnaire central"
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Préparer Git pour les reçus et médias
+      shell: bash
+      run: |
+        git config user.name 'github-actions[bot]'
+        git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+
+    - name: Tester le moteur anecdotes sans aucune publication
+      shell: bash
+      run: |
+        testdir=$(mktemp -d)
+        trap 'rm -rf "$testdir"' EXIT
+        git archive HEAD | tar -x -C "$testdir"
+        cd "$testdir"
+        env -u ILLYADERA_DURABLE_JOURNAL -u ILLYADERA_STORIES_ENABLED python -m unittest discover -s tests -p 'test_anecdotes*.py' -v
+        env -u ILLYADERA_DURABLE_JOURNAL python -m unittest discover -s tests -p 'test_illyadera_queue.py' -v
+
+    - name: Vérifier Buffer, chercher les faits et produire les 5 images par jour
+      if: inputs.api-ready == 'true'
+      env:
+        ILLYADERA_BUFFER_BUDGET: /tmp/illyadera-buffer-budget/state.json
+        BUFFER_API_KEY: ${{ inputs.api-key }}
+        BUFFER_CHANNEL_ID: ${{ inputs.channel-id }}
+        BUFFER_ORGANIZATION_ID: ${{ inputs.organization-id }}
+        GITHUB_REPOSITORY: ${{ github.repository }}
+        GITHUB_REPOSITORY_PRIVATE: ${{ github.event.repository.private }}
+      shell: bash
+      run: python -m anecdotes_auto.run prepare --repo "$GITHUB_REPOSITORY" --sans-collecte
+
+    - name: Mettre les images HTTPS sur GitHub AVANT de contacter Buffer
+      shell: bash
+      run: |
+        if [ -d anecdotes_state ]; then git add anecdotes_state; fi
+        if [ -d public_media/anecdotes_bd ]; then git add public_media/anecdotes_bd; fi
+        if ! git diff --cached --quiet; then
+          git commit -m 'Anecdotes BD - sources controlees et visuels prets'
+          python -m journal_publication
+        fi
+
+    - name: Remplir Buffer et retirer nos anecdotes si un TOP a pris la place
+      id: publication
+      if: inputs.api-ready == 'true'
+      env:
+        ILLYADERA_DURABLE_JOURNAL: '1'
+        ILLYADERA_BUFFER_BUDGET: /tmp/illyadera-buffer-budget/state.json
+        BUFFER_API_KEY: ${{ inputs.api-key }}
+        BUFFER_CHANNEL_ID: ${{ inputs.channel-id }}
+        BUFFER_ORGANIZATION_ID: ${{ inputs.organization-id }}
+        GITHUB_REPOSITORY_PRIVATE: ${{ github.event.repository.private }}
+      shell: bash
+      run: python -m anecdotes_auto.run send
+
+    - name: Sauvegarder les confirmations Buffer sans modifier les TOP
+      if: always() && steps.publication.outcome != 'skipped' && steps.publication.outcome != ''
+      shell: bash
+      run: |
+        if [ -d anecdotes_state ]; then
+          git add anecdotes_state
+          if ! git diff --cached --quiet; then
+            git commit -m 'Anecdotes BD - reçus Buffer et arbitrage des TOP'
+            python -m journal_publication
+          fi
+        fi
+
+    - name: Archiver le rapport interne
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: rapport-anecdotes-bd
+        path: sorties/anecdotes_bd/
+        retention-days: 1
+        if-no-files-found: warn
+
+    - name: Contrôler les reprises et afficher les vrais incidents
+      if: always()
+      shell: bash
+      run: python -m anecdotes_auto.controle_workflow --report-dir sorties/anecdotes_bd
