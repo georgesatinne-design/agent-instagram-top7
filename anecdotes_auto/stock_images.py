@@ -46,13 +46,24 @@ def preparer_stock(*,limit=5,now=None,resolver=resolve_avance):
     now=now or dt.datetime.now(dt.timezone.utc)
     from .recherche_images import reinitialiser_quota
     from .catalogue import CONFIG,independent_proofs
-    from .stock_reutilisable import pack,restore
+    from .stock_reutilisable import pack,restore_fresh
+    if type(limit) is not int or not 0<=limit<=18:raise ValueError('Limite de préparation du stock invalide')
     reinitialiser_quota(28)
     book=read(STOCK,{}) or {}
     registry=read(STATE/'programmes.json',{}) or {}
-    used={r.get('fact_id') for r in registry.values() if isinstance(r,dict) and r.get('etat') in
-        ('PROGRAMME','EN_ATTENTE','EN_ATTENTE_MAJ','EXPIRE_INCERTAIN')}
-    eligible=[f for f in bank() if editorial_eligible(f) and f['id'] not in used]
+    from .catalogue import fingerprint
+    facts=bank()
+    reserved=[r for r in registry.values() if isinstance(r,dict) and (r.get('intention_envoi') or r.get('etat') in
+        ('PROGRAMME','EN_ATTENTE','EN_ATTENTE_MAJ','EXPIRE_INCERTAIN','SUPPLANTE_PAR_ACTUS','LIBERATION_EN_COURS','LIBERATION_A_VERIFIER'))]
+    used={r.get('fact_id') for r in reserved}
+    used.update(r.get('ancien_fact_id') for r in registry.values() if isinstance(r,dict))
+    seen={r.get('empreinte_fait') for r in reserved}
+    seen.update(fingerprint(f) for f in facts if f['id'] in used)
+    eligible=[]
+    # Prefer an existing qualified set when two aliases describe the same fact.
+    for f in sorted(facts,key=lambda f:(book.get(f['id'],{}).get('statut')!='PRET',f['id'])):
+        if f['id'] in used or not editorial_eligible(f) or fingerprint(f) in seen:continue
+        seen.add(fingerprint(f));eligible.append(f)
     valid_ids={f['id'] for f in eligible}
     book={k:v for k,v in book.items() if k in valid_ids}
     pending=[];ready_count=0
@@ -62,8 +73,11 @@ def preparer_stock(*,limit=5,now=None,resolver=resolve_avance):
             age=now-dt.datetime.fromisoformat(rec['date_controle'])
         except (ValueError,KeyError,TypeError):age=dt.timedelta(days=1000)
         # A successful set lives in the shared image-cache; refresh on new week.
-        if rec.get('statut')=='PRET' and dt.timedelta(0)<=age<dt.timedelta(days=CONFIG.get('stock_validite_jours',21)) and restore(f,STATE,rec):
-            ready_count+=1;continue
+        if rec.get('statut')=='PRET':
+            if restore_fresh(f,STATE,now,rec):
+                ready_count+=1;continue
+            # A bounded run may not revisit every expired set. Never count them.
+            rec['statut']='A_REVALIDER'
         if rec.get('statut')=='INDISPONIBLE' and age<dt.timedelta(days=min(7,2**min(int(rec.get('echecs',0)),3))):continue
         if rec.get('statut')=='A_REPORTER' and age<dt.timedelta(hours=4):continue
         pending.append(f)
@@ -123,7 +137,7 @@ def preparer_stock(*,limit=5,now=None,resolver=resolve_avance):
     # Le nettoyage ne doit pas laisser de faux stock prêt.
     for f in eligible:
         rec=book.get(f['id'],{})
-        if rec.get('statut')=='PRET' and not restore(f,STATE,rec):rec['statut']='A_REVALIDER'
+        if rec.get('statut')=='PRET' and not restore_fresh(f,STATE,now,rec):rec['statut']='A_REVALIDER'
     write(STOCK,book)
     ready_count=sum(book.get(f['id'],{}).get('statut')=='PRET' for f in eligible)
     from .catalogue import curated_proofs

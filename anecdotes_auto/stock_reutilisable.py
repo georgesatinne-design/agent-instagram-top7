@@ -1,7 +1,8 @@
 """Un stock prêt désigne un jeu d'images utilisable, pas un simple statut."""
 from pathlib import Path
 import hashlib
-from .catalogue import read,fingerprint
+import datetime as dt
+from .catalogue import CONFIG,read,fingerprint
 from media_integrite import read_photo_cache
 
 def pack(fact,files,proofs,state):
@@ -30,3 +31,16 @@ def restore(fact,state,record=None):
         if not pack(fact,paths,proofs,state):return None
         return paths,proofs
     except (KeyError,TypeError,ValueError,OSError):return None
+
+def fresh_record(record,now):
+    """La date de qualification fait partie de la preuve de disponibilité."""
+    try:
+        when=dt.datetime.fromisoformat(record['date_controle'])
+        age=now-when
+        return dt.timedelta(0)<=age<dt.timedelta(days=CONFIG.get('stock_validite_jours',21))
+    except (ValueError,TypeError,KeyError,AttributeError):
+        return False
+
+def restore_fresh(fact,state,now,record=None):
+    if record is None:record=(read(Path(state)/'stock_photos_verifiees.json',{}) or {}).get(fact['id'],{})
+    return restore(fact,state,record) if fresh_record(record,now) else None

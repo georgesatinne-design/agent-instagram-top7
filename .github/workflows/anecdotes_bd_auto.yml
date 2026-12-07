@@ -70,6 +70,7 @@ jobs:
           env -u ILLYADERA_DURABLE_JOURNAL python -m unittest discover -s tests -p 'test_illyadera_queue.py' -v
 
       - name: Vérifier Buffer, chercher les faits et produire les 5 images par jour
+        id: preparation
         env:
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           BUFFER_CHANNEL_ID: ${{ secrets.BUFFER_CHANNEL_ID }}
@@ -89,6 +90,7 @@ jobs:
 
       - name: Remplir Buffer et retirer nos anecdotes si un TOP a pris la place
         id: publication
+        if: steps.preparation.outputs.publication_ready == 'true'
         env:
           ILLYADERA_DURABLE_JOURNAL: '1'
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}

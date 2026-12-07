@@ -53,7 +53,10 @@ def inspect_reports(report_dir: Path):
         problems.append("ETAT.json : erreurs doit être une liste")
     else:
         problems.extend("Exécution : "+_short(e) for e in etat.get("erreurs", []))
-    if etat.get("statut") not in ("REPRISES_A_FAIRE", "EXECUTION_TERMINEE"):
+    deferred=etat.get('statut')=='DIFFERE_QUOTA_BUFFER'
+    if deferred and (buffer.get('etat')!='DIFFERE_QUOTA_BUFFER' or updates or pending or etat.get('evaluation_reprises')!='NON_EFFECTUEE'):
+        problems.append('Rapport de report Buffer incohérent')
+    if etat.get("statut") not in ("REPRISES_A_FAIRE", "EXECUTION_TERMINEE", "DIFFERE_QUOTA_BUFFER"):
         problems.append("Statut de fin inattendu : " + _short(etat.get("statut")))
     reported=etat.get("remplacements_non_effectues")
     if reported is not None and (not isinstance(reported,int) or reported!=len(pending)):
@@ -61,7 +64,7 @@ def inspect_reports(report_dir: Path):
     return problems,pending,len(updates)
 
 
-def render_summary(problems, pending, updates):
+def render_summary(problems, pending, updates, *, deferred=False):
     lines=["## Anecdotes BD — contrôle final","", f"**Publications créées ou modifiées dans Buffer : {updates}.**", ""]
     if problems:
         lines.extend(["### ❌ Problème technique", "L'automatisation doit être corrigée ; ne pas supposer que Buffer a accepté tous les changements.",""])
@@ -74,7 +77,10 @@ def render_summary(problems, pending, updates):
         for item in pending:
             lines.append("- **"+_short(item.get('date'),22)+"** — "+_short(item.get('fact_id'),72)+" : "+_short(item.get('raison'),200))
         lines.extend(["","Détail : artifact **rapport-anecdotes-bd**, fichier `REPRISES_A_FAIRE.json`.",""])
-    if not problems and not pending:
+    if deferred:
+        lines.extend(['### ⚠️ Programmation différée — quota Buffer',
+            'Réserve documentaire préparée indépendamment ; file et reprises non évaluées. Aucune publication confirmée.', ''])
+    if not problems and not pending and not deferred:
         lines.extend(["### ✅ Contrôle terminé","Aucune anecdote en attente de reprise et aucune erreur technique détectée.",""])
     return "\n".join(lines)+"\n"
 
@@ -84,7 +90,9 @@ def main(argv=None):
     parser.add_argument("--report-dir", type=Path, default=Path("sorties/anecdotes_bd"))
     args=parser.parse_args(argv)
     problems,pending,updates=inspect_reports(args.report_dir)
-    summary=render_summary(problems,pending,updates)
+    try:deferred=_load_json(args.report_dir/'ETAT.json',dict).get('statut')=='DIFFERE_QUOTA_BUFFER'
+    except ValueError:deferred=False
+    summary=render_summary(problems,pending,updates,deferred=deferred)
     print(summary)
     dest=os.environ.get("GITHUB_STEP_SUMMARY")
     if dest:

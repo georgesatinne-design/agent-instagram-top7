@@ -86,8 +86,8 @@ def stage_fact(fact,day,repo,now):
         raise RuntimeError('GITHUB_REPOSITORY invalide')
     folder=PUBLIC/day.isoformat()/fact['id']
     # Aucun visuel synthétique : recherches de photos préapprouvées et licences vérifiées.
-    from .stock_reutilisable import restore
-    prepared=restore(fact,STATE)
+    from .stock_reutilisable import restore_fresh
+    prepared=restore_fresh(fact,STATE,now)
     photos,media_proofs=prepared if prepared is not None else resolve(fact)
     # Les preuves contiennent la page cible ET pourquoi l'image illustre ce passage.
     # Le mode sans scènes reste uniquement pour les anciens tests d'intégration mockés.
@@ -140,6 +140,24 @@ def _day_snapshot(buffer, now):
         byday.setdefault(day, []).append(p)
     return posts, byday
 
+def prepare_deferred(results,now):
+    """Known quota cooldown: continue the unassigned reserve, never invent a queue."""
+    from .stock_images import preparer_stock
+    stock=preparer_stock(limit=4,now=now)
+    results.update(etat='DIFFERE_QUOTA_BUFFER',stock=stock,
+                   evaluation_reprises='NON_EFFECTUEE',plans=[])
+    # Replace any stale local plan, not the durable publication registry.
+    write(REPORT/'PLAN_BUFFER.json',[])
+    write(REPORT/'REPRISES_A_FAIRE.json',[])
+    write(REPORT/'PREPARATION.json',results)
+    write(REPORT/'RESULTATS_BUFFER.json',{'etat':'DIFFERE_QUOTA_BUFFER','programmes':[],
+          'erreurs':[],'queue_apres':None})
+    write(REPORT/'ETAT.json',{'statut':'DIFFERE_QUOTA_BUFFER','date':now.isoformat(),
+          'evaluation_reprises':'NON_EFFECTUEE','remplacements_non_effectues':0,
+          'stock_prets':stock['prets_en_stock'],'stock_cible':stock['stock_cible'],
+          'erreurs':results['erreurs']})
+    return results
+
 def prepare(repo,*,now=None,buffer=None,collect=True):
     now=now or dt.datetime.now(dt.timezone.utc)
     buffer=buffer or Buffer()
@@ -174,6 +192,10 @@ def prepare(repo,*,now=None,buffer=None,collect=True):
                 dayposts[day.isoformat()]=buffer.day(day)
             scheduled_count=sum(len(posts) for posts in dayposts.values())
     except Exception as exc:
+        from buffer_budget import BufferCooldown
+        if isinstance(exc,BufferCooldown):
+            results['raison_report']=str(exc)
+            return prepare_deferred(results,now)
         results['erreurs'].append('BUFFER_QUEUE: '+str(exc)[:230])
         write(REPORT/'ETAT.json',{'statut':'ERREUR_CONTROLE_BUFFER','erreurs':results['erreurs']})
         write(REPORT/'PLAN_BUFFER.json',[])
@@ -393,6 +415,8 @@ def reconcile(buffer,registry,now,results,dayposts=None):
 def send(*,now=None,buffer=None):
     now=now or dt.datetime.now(dt.timezone.utc)
     from calendrier_editorial import validate_slot
+    if (read(REPORT/'ETAT.json',{}) or {}).get('statut')=='DIFFERE_QUOTA_BUFFER':
+        raise RuntimeError('Planification différée : nouvelle préparation avec file réelle obligatoire')
     buffer=buffer or Buffer()
     registry=get_registry();results={'date_utc':now.isoformat(),'programmes':[],
                                    'deja_programmes':[],'ignores':[],'supprimes_pour_top':[],'erreurs':[],
@@ -580,7 +604,11 @@ def main():
     if args.action=='prepare':
         if not args.repo:raise SystemExit('GITHUB_REPOSITORY requis')
         res=prepare(args.repo,collect=not args.sans_collecte)
-        print('Plans préparés :',res['plans'],'Stock:',res['candidats'])
+        deferred=res.get('etat')=='DIFFERE_QUOTA_BUFFER'
+        if os.environ.get('GITHUB_OUTPUT'):
+            with open(os.environ['GITHUB_OUTPUT'],'a',encoding='utf8') as out:
+                out.write('publication_ready='+str(not deferred).lower()+'\n')
+        print('Préparation',res.get('etat','MEDIA_PREPARES'),'Plans :',res['plans'],'Stock:',res['candidats'])
     else:
         res=send()
         print('Buffer :',res['programmes'],'Erreurs:',res['erreurs'])
