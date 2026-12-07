@@ -41,7 +41,8 @@ def exact_post(posts,record,day):
     p=same[0]
     if (p.get('id')!=record.get('id_buffer') or p.get('text','').strip()!=record.get('texte_public','').strip()
         or parse(p['dueAt'])!=parse(record['due_at']) or parse(p['dueAt']).astimezone(PARIS)!=due
-        or not is_anecdote(p) or p.get('status')!='scheduled' or kind(p) not in ('post','reel','reels')):
+        or not is_anecdote(p) or p.get('status')!='scheduled' or kind(p) not in ('post','reel','reels')
+        or ('schedulingType' in p and p['schedulingType']!='automatic')):
         return None
     return p
 def source_files(record):

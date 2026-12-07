@@ -10,6 +10,7 @@ def parse_diagnostics(stderr):
     return {'longest_black_s':max(black,default=0),'longest_silence_s':max(silent,default=0),
             'mean_db':float(means[-1]) if means else None,'peak_db':float(peaks[-1]) if peaks else None}
 def validate(report):
+    if not all(math.isfinite(report[k]) and report[k]>=0 for k in ('longest_black_s','longest_silence_s')):raise ValueError('Diagnostic temporel invalide')
     if report['longest_black_s']>.5:raise ValueError('Séquence noire')
     if report['longest_silence_s']>1.5:raise ValueError('Silence prolongé')
     mean=report['mean_db'];peak=report['peak_db']
@@ -26,7 +27,7 @@ def inspect(path,expected):
     n,d=map(int,v['avg_frame_rate'].split('/'))
     if d<=0 or abs(n/d-30)>.05:raise ValueError('Cadence vidéo invalide')
     vd=float(v['duration']);ad=float(a['duration'])
-    if abs(vd-ad)>.20 or abs(vd-expected)>.20:raise ValueError('Durées désynchronisées')
+    if not all(math.isfinite(x) and 18<=x<=60.2 for x in (vd,ad,expected)) or abs(vd-ad)>.20 or abs(vd-expected)>.20:raise ValueError('Durées désynchronisées')
     scan=subprocess.run(['ffmpeg','-hide_banner','-nostats','-v','info','-xerror','-i',str(path),'-vf','blackdetect=d=0.5:pix_th=0.10','-af','silencedetect=n=-42dB:d=1.5,volumedetect','-f','null','-'],capture_output=True,timeout=120)
     if scan.returncode:raise ValueError('Décodage intégral échoué')
     report=validate(parse_diagnostics(scan.stderr.decode('utf8','replace')))

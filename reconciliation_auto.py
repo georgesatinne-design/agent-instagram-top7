@@ -61,7 +61,8 @@ def reconcile_tops(intents,posts,*,root,now):
             counts['recu_existant']+=1;continue
         if claims[(kind,due,digest)]!=1:
             counts['ambigus']+=1;continue
-        matches=[p for p in posts if p.get('id') and p.get('status')=='scheduled' and not is_story(p) and category(p.get('text',''))==kind
+        matches=[p for p in posts if p.get('id') and p.get('status')=='scheduled' and not is_story(p) and ('metadata' not in p or (p.get('metadata') or {}).get('type')=='post')
+                 and ('schedulingType' not in p or p['schedulingType']=='automatic') and category(p.get('text',''))==kind
                  and parse_due(p['dueAt'])==due and fingerprint(p['text'])==intent.get('empreinte_texte')
                  and (not intent.get('id_buffer') or p.get('id')==intent['id_buffer'])]
         if len(matches)==1:
