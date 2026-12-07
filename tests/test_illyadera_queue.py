@@ -130,12 +130,13 @@ class BufferBulkTests(unittest.TestCase):
 class IntegrationRulesTests(unittest.TestCase):
     def test_workflows_share_one_concurrency_group(self):
         root=Path(__file__).resolve().parents[1]
-        for name in ('hebdomadaire.yml','manga_top7_collecte.yml','comics_top7_auto.yml','anecdotes_bd_auto.yml'):
-            content=(root/'.github/workflows'/name).read_text()
-            self.assertIn('group: illyadera-buffer-operations',content)
+        content=(root/'.github/workflows/illyadera_publication_centrale.yml').read_text()
+        self.assertIn('group: illyadera-buffer-operations',content)
+        for name in ('bd','manga','comics','anecdotes'):
+            self.assertIn('uses: ./.github/actions/illyadera-'+name,content)
 
     def test_bd_incomplet_is_deferred_without_buffer_call(self):
-        text=(Path(__file__).resolve().parents[1]/'.github/workflows/hebdomadaire.yml').read_text()
+        text=(Path(__file__).resolve().parents[1]/'.github/actions/illyadera-bd/action.yml').read_text()
         self.assertIn('id: dossier',text)
         self.assertIn("out.write('ready='+str(ready).lower()",text)
         self.assertIn("steps.dossier.outputs.ready == 'true'",text)

@@ -63,7 +63,7 @@ class TestControleFinal(unittest.TestCase):
         self.assertEqual(c.main(['--report-dir',str(self.root)]),0)
 
     def test_workflow_apres_archivage_et_test_existing(self):
-        wf=(Path(__file__).resolve().parents[1]/'.github/workflows/anecdotes_bd_auto.yml').read_text(encoding='utf8')
+        wf=(Path(__file__).resolve().parents[1]/'.github/actions/illyadera-anecdotes/action.yml').read_text(encoding='utf8')
         self.assertIn('python -m anecdotes_auto.controle_workflow',wf)
         self.assertLess(wf.index('Archiver le rapport interne'),wf.index('Contrôler les reprises'))
         self.assertNotIn('sys.exit(1)',wf)

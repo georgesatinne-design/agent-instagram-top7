@@ -55,7 +55,8 @@ class ReconciliationAutoTests(unittest.TestCase):
         self.assertEqual(p.read_text(),'broken')
     def test_workflows_automatiques(self):
         root=Path(__file__).resolve().parents[1]/'.github'/'workflows'
-        for file in ('audit_manga_sources.yml','audit_buffer_lecture_seule.yml'):
+        for file in ('audit_manga_sources.yml','illyadera_publication_centrale.yml'):
             self.assertIn('  schedule:',(root/file).read_text())
+        self.assertIn('uses: ./.github/actions/illyadera-audit',(root/'illyadera_publication_centrale.yml').read_text())
 
 if __name__=='__main__':unittest.main()

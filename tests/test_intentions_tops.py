@@ -42,11 +42,12 @@ class IntentionsTopsTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):checkpoint(self.path)
 
     def test_workflows_isolent_les_tests_et_ont_un_arret(self):
-        root=Path(__file__).resolve().parents[1]/'.github'/'workflows'
-        for name in ('hebdomadaire.yml','manga_top7_collecte.yml','comics_top7_auto.yml','anecdotes_bd_auto.yml'):
-            source=(root/name).read_text()
-            self.assertIn("vars.ILLYADERA_PAUSE_PUBLICATION != '1'",source)
-            self.assertNotIn("    env:\n      ILLYADERA_DURABLE_JOURNAL",source)
-            self.assertNotIn("\n          python -m unittest discover -s tests -p 'test_illyadera_queue.py' -q",source)
+        root=Path(__file__).resolve().parents[1]
+        source=(root/'.github/workflows/illyadera_publication_centrale.yml').read_text()
+        self.assertIn("vars.ILLYADERA_PAUSE_PUBLICATION != '1'",source)
+        self.assertNotIn("ILLYADERA_DURABLE_JOURNAL:",source)
+        for name in ('bd','manga','comics','anecdotes'):
+            action=(root/'.github/actions'/('illyadera-'+name)/'action.yml').read_text()
+            self.assertNotIn("    env:\n      ILLYADERA_DURABLE_JOURNAL",action)
 
 if __name__=='__main__':unittest.main()

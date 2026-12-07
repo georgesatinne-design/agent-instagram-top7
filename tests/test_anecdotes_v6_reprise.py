@@ -154,7 +154,7 @@ class TestRepriseV6(unittest.TestCase):
                 self.assertFalse(fake.creates)
 
     def test_git_workflow_signale_les_reprises_apres_archivage(self):
-        workflow=(Path(__file__).resolve().parents[1]/'.github/workflows/anecdotes_bd_auto.yml')
+        workflow=(Path(__file__).resolve().parents[1]/'.github/actions/illyadera-anecdotes/action.yml')
         data=workflow.read_text('utf8')
         self.assertIn('python -m anecdotes_auto.controle_workflow', data)
         self.assertLess(data.index('Archiver le rapport interne'), data.index('Contrôler les reprises'))
