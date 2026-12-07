@@ -50,9 +50,9 @@ class CoverTests(unittest.TestCase):
     return FakeResponse(url,mime='application/json',data={'items':[{'volumeInfo':{
       'title':'Blue Lock Tome 34','industryIdentifiers':[{'type':'ISBN_13','identifier':book['ean']}],
       'imageLinks':{'large':'https://books.google.com/cover.png'}}}]})
-   raise AssertionError(url)
+   raise c.requests.ConnectionError('fixture: fournisseur indisponible')
   mod=types.ModuleType('sources');covers=types.ModuleType('sources.couvertures');covers.cover_path=lambda d,t:Path(d)/(t+'.png')
-  with tempfile.TemporaryDirectory() as td, patch.dict(sys.modules,{'sources':mod,'sources.couvertures':covers}):
+  with tempfile.TemporaryDirectory() as td, patch.dict(sys.modules,{'sources':mod,'sources.couvertures':covers}), patch('actus_9e_art.web_images.search_pages',return_value=[]):
    r=c.resolve_cover(book,td,get=get)
    self.assertFalse(r['ok'])
  def test_no_ean_requires_match(self):
