@@ -77,3 +77,39 @@ jobs:
             sorties/reel_controle/
           if-no-files-found: warn
           retention-days: 7
+  reserve_documentaire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: python -m pip install -r requirements.txt
+      - name: Tentative réelle de qualification hors publication
+        run: |
+          mkdir -p sorties
+          python -m anecdotes_auto.stock_images --audit-only --output sorties/stock_avant.json
+          set +e
+          timeout 8m python -m anecdotes_auto.stock_images --limit 4
+          status=$?
+          set -e
+          python -m anecdotes_auto.stock_images --audit-only --output sorties/stock_apres.json
+          echo "code_collecte=$status" >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: essai-reserve-documentaire
+          path: |
+            sorties/stock_avant.json
+            sorties/stock_apres.json
+            anecdotes_state/stock_photos_rapport.json
+            anecdotes_state/stock_photos_verifiees.json
+          retention-days: 7

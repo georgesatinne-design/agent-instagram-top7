@@ -1,4 +1,6 @@
 import datetime as dt
+import io
+from PIL import Image
 import tempfile
 import unittest
 from pathlib import Path
@@ -8,9 +10,14 @@ from illyadera_queue import free_capacity_for_priority
 from test_illyadera_queue import FakeBuffer, make_post, owned, TODAY, at
 
 class ImageResponse:
-    def __init__(self, mime='image/png', status=200):
-        self.headers={'Content-Type':mime}
+    def __init__(self, mime='image/png', status=200, data=None, size=(1080,1350)):
+        if data is None:
+            out=io.BytesIO();Image.new('RGB',size,'red').save(out,'PNG');data=out.getvalue()
+        self.data=data
+        self.headers={'Content-Type':mime,'Content-Length':str(len(data))}
         self.status_code=status
+    def iter_content(self,chunk_size=65536):
+        yield self.data
     def raise_for_status(self):pass
     def close(self):pass
 
@@ -22,6 +29,25 @@ class SafetyTests(unittest.TestCase):
             verify_public_assets([item],getter=lambda *a,**k:ImageResponse('text/html'),attempts=1)
         with self.assertRaises(ValueError):
             verify_public_assets([{'image':{'url':'https://example.com/x.png'}}])
+
+    def test_invalid_public_png_rejected(self):
+        item={'image':{'url':'https://raw.githubusercontent.com/a/b/main/x.png'}}
+        for response in (ImageResponse(data=b'<html>'),ImageResponse(size=(1080,1920)),ImageResponse(data=b'\x89PNG\r\n\x1a\n')):
+            with self.subTest(response=response),self.assertRaises(RuntimeError):
+                verify_public_assets([item],getter=lambda *a,**k:response,attempts=1)
+
+    def test_duplicate_urls_rejected_before_network(self):
+        item={'image':{'url':'https://raw.githubusercontent.com/a/b/main/x.png'}}
+        from unittest.mock import Mock
+        getter=Mock()
+        with self.assertRaises(ValueError):verify_public_assets([item,item],getter=getter)
+        getter.assert_not_called()
+
+    def test_excessive_declared_size_rejected(self):
+        item={'image':{'url':'https://raw.githubusercontent.com/a/b/main/x.png'}}
+        response=ImageResponse()
+        response.headers['Content-Length']='12000001'
+        with self.assertRaises(RuntimeError):verify_public_assets([item],getter=lambda *a,**k:response,attempts=1)
 
     def test_limit_free(self):
         with self.assertRaises(ValueError):
