@@ -191,6 +191,8 @@ def send(buffer=None,now=None):
     buffer=buffer or Buffer();q=buffer.list_scheduled();post=exact_post(q,record,day)
     if not post or kind(post)!=plan.get('type_avant') or post['id']!=plan['id_buffer'] or post['text']!=plan['text'] or len(q)>10:raise RuntimeError('Post modifié ou file non conforme')
     previous=read(path,{}) or {}
+    if previous.get('etat') in ('EN_COURS','EXPIRE_INCERTAIN'):
+        raise RuntimeError('Intention précédente non réconciliée : aucun renvoi')
     if kind(post) in ('reel','reels') and (previous.get('revision')!=plan.get('ancienne_revision') or previous.get('id_buffer')!=post['id'] or previous.get('etat') not in ('PROGRAMME','REFUSE_REEL_CONSERVE')):raise RuntimeError('Réel précédent non confirmé')
     dest=ROOT/plan['file']
     if sha(dest)!=plan['sha256']:raise RuntimeError('Vidéo modifiée')
@@ -210,7 +212,8 @@ def send(buffer=None,now=None):
     if buffer.list_scheduled()!=q:raise RuntimeError('File modifiée')
     before=video_sources(buffer,post['id'])
     plan['sources_avant']=before
-    plan.update(etat='EN_COURS',mutation_id_attendu=post['id']);write(path,plan);checkpoint(path)
+    from reprise_formats import begin_mutation
+    begin_mutation(plan,post['id']);write(path,plan);checkpoint(path)
     payload={'id':post['id'],'text':post['text'],'assets':[{'video':{'url':plan['url'],'metadata':{'thumbnailOffset':offset}}}],
              'metadata':{'instagram':{'type':'reel','shouldShareToFeed':True}},'schedulingType':'automatic','mode':'customScheduled','dueAt':plan['due']}
     result=buffer.call(EDIT,{'input':payload}).get('editPost') or {}

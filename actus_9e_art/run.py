@@ -51,6 +51,8 @@ def prepare(repo,*,now=None,buffer=None):
     # A persisted intent is reused exactly, never recreated with new content.
     if old.get('etat')=='EN_COURS':
         write(OUT/'plan.json',old);return
+    if old.get('etat')=='EXPIRE_INCERTAIN':
+        write(OUT/'plan.json',{'skip':True,'etat':'EXPIRE_INCERTAIN','date':day.isoformat()});return
     # Une retouche purement graphique ne doit jamais relancer la collecte.
     # Réutiliser les six médias déjà confirmés et préserver les cinq sujets.
     if revising and old.get('revision')==13 and old.get('design_version')=='ACTUS_NEWS_V7' and DESIGN_VERSION=='ACTUS_NEWS_V8':
@@ -183,7 +185,12 @@ def send(*,buffer=None,now=None):
         query=CREATE;key='createPost';payload={'channelId':buffer.channel_id,'needsApproval':False}
     payload.update(text=plan['text'],assets=assets,schedulingType='automatic',mode='customScheduled',dueAt=due,
                    metadata={'instagram':{'type':'post','shouldShareToFeed':True}})
-    plan.update(etat='EN_COURS',mutation_operation=key,mutation_id_attendu=payload.get('id'));write(path,plan)
+    from reprise_formats import begin_mutation
+    begin_mutation(plan,payload.get('id'))
+    plan['mutation_operation']=key
+    if owned:
+        plan['anecdote_remplacee']={k:target.get(k) for k in ('id_buffer','fact_id','revision','texte_public')}
+    write(path,plan)
     # Persist intent in main before contacting Buffer.
     checkpoint(path)
     from buffer_confirmation import confirmed_post
@@ -192,7 +199,7 @@ def send(*,buffer=None,now=None):
     plan['mutation_id_confirme']=post['id'];write(path,plan);checkpoint(path)
     live=[p for p in buffer.list_scheduled() if not is_story(p) and parse_due(p['dueAt']).date().isoformat()==date]
     if (previous and post['id']!=previous['id_buffer']):raise RuntimeError('Identifiant de révision modifié')
-    if len(live)!=1 or parse(live[0]['dueAt'])!=parse(due) or live[0]['id']!=post['id'] or live[0]['text'].strip()!=plan['text'].strip():raise RuntimeError('Relecture Buffer non confirmée')
+    if len(live)!=1 or parse(live[0]['dueAt'])!=parse(due) or live[0]['id']!=post['id'] or live[0]['text'].strip()!=plan['text'].strip() or live[0].get('status')!='scheduled' or live[0].get('schedulingType')!='automatic' or (live[0].get('metadata') or {}).get('type')!='post':raise RuntimeError('Relecture Buffer non confirmée')
     plan.update(etat='PROGRAMME',id_buffer=post['id'],confirmation_utc=dt.datetime.now(dt.timezone.utc).isoformat());write(path,plan);checkpoint(path)
     if owned:
         target['etat']='SUPPLANTE_PAR_ACTUS';save_registry(registry)

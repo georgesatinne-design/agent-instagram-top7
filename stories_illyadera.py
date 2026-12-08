@@ -224,7 +224,8 @@ def send(*,buffer=None,now=None):
         payload={'channelId':buffer.channel_id,'needsApproval':False};query=CREATE;key='createPost'
     payload.update(text=plan['text'],assets=assets,mode='customScheduled',dueAt=due,schedulingType='automatic',metadata={'instagram':{'type':'story','shouldShareToFeed':False}})
     if buffer.list_scheduled()!=queue:raise RuntimeError('File modifiée pendant le contrôle')
-    plan.update(etat='EN_COURS',mutation_id_attendu=payload.get('id'));write(path,plan);checkpoint(path)
+    from reprise_formats import begin_mutation
+    begin_mutation(plan,payload.get('id'));write(path,plan);checkpoint(path)
     from buffer_confirmation import confirmed_post
     saved=confirmed_post(buffer.call(query,{'input':payload}).get(key),due,
                          expected_id=payload.get('id'))
