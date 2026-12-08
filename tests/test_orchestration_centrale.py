@@ -28,11 +28,11 @@ class CentralTests(unittest.TestCase):
         self.assertNotIn('pull_request:',src)
         for name,body in blocks(src):
             child=(ROOT/(name+'.yml')).read_text()
-            self.assertIn("vars.ILLYADERA_CENTRAL_PUBLICATION == '1'",body)
+            self.assertIn("vars.ILLYADERA_CENTRAL_PUBLICATION != '0'",body)
             self.assertIn("github.ref == 'refs/heads/main'",body)
             self.assertIn('workflow_call:',child)
-            self.assertIn("inputs.central_call == true && vars.ILLYADERA_CENTRAL_PUBLICATION == '1' && github.event_name == 'schedule'",child)
-            self.assertIn("inputs.central_call != true && (github.event_name != 'schedule' || vars.ILLYADERA_CENTRAL_PUBLICATION != '1')",child)
+            self.assertIn("inputs.central_call == true && vars.ILLYADERA_CENTRAL_PUBLICATION != '0' && github.event_name == 'schedule'",child)
+            self.assertIn("inputs.central_call != true && (github.event_name != 'schedule' || vars.ILLYADERA_CENTRAL_PUBLICATION == '0')",child)
     def test_named_secrets(self):
         src=CENTRAL.read_text()
         self.assertNotIn('secrets: inherit',src)
@@ -48,3 +48,10 @@ class CentralTests(unittest.TestCase):
     def test_reels_and_manual_migration(self):
         self.assertIn('./.github/workflows/reels_illyadera.yml',CENTRAL.read_text())
         self.assertIn("github.event_name == 'workflow_dispatch'",(ROOT/'actus_9e_art.yml').read_text())
+
+    def test_default_and_rollback_are_exclusive(self):
+        for flag in ('','0','1'):
+            for event in ('schedule','push','workflow_dispatch'):
+                direct=event!='schedule' or flag=='0'
+                central=event=='schedule' and flag!='0'
+                self.assertEqual(int(direct)+int(central),1)
