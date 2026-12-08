@@ -20,6 +20,7 @@ MET='https://collectionapi.metmuseum.org/public/collection/v1'
 AIC='https://api.artic.edu/api/v1'
 LOC='https://www.loc.gov'
 RECIPES={
+ 'grandville-animaux-societe':{'author':'Grandville','title':'Metamorphoses','series':'Metamorphoses of the Day','met':[812779,831064,812761]},
  'rowlandson-syntax-feuilleton':{'author':'Rowlandson','title':'Syntax','series':'Syntax','met':[823944,823945,823967,823964,852110,852109]},
  'little-nemo-reves-journal':{'author':'McCay','creator':'Winsor McCay (mort en 1934)','title':'Little Nemo','loc':[
     ('2004672673','05788',1909),('2009616051','59752',1908),('2003675426','03302',1910),('2009616052','13285',1909)]},

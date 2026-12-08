@@ -1033,6 +1033,21 @@
       "preuve_courte": "Notice du Met 823944 : satire du pittoresque, 29 aquatintes, publication 1809–1811 puis livre en 1812.",
       "type_preuve": "SOURCE_PRIMAIRE_OFFICIELLE",
       "controle_editorial": "ARCHIVE_INSTITUTIONNELLE_VERIFIEE_2026_12_08"
+    },
+    {
+      "id": "grandville-animaux-societe",
+      "topic": "grandville",
+      "theme": "HISTOIRE",
+      "hook": "Quand des animaux jouaient les humains dans les caricatures de 1829",
+      "fait": "En 1829, Grandville transpose les travers humains dans des personnages à tête animale pour ses Métamorphoses du jour.",
+      "contexte": "Ses lithographies en couleurs abordent notamment les conventions du mariage et la vie en société.",
+      "detail": "Plusieurs scènes distinctes de cette série sont conservées au Metropolitan Museum of Art : une demande en mariage, une expédition et une affaire de séparation.",
+      "question": "Quelle BD animalière te vient à l’esprit ?",
+      "url_source": "https://www.metmuseum.org/art/collection/search/812779",
+      "preuve_courte": "Notices du Met 812779, 831064, 812761 : Grandville, série Metamorphoses of the Day, 1829 ; musée de la Royal Pharmaceutical Society, Les Metamorphoses du Jour no 48 : satire des travers humains par l’animalisation.",
+      "type_preuve": "SOURCE_PRIMAIRE_OFFICIELLE",
+      "controle_editorial": "ARCHIVE_INSTITUTIONNELLE_VERIFIEE_2026_12_08",
+      "controle_date_utc": "2026-12-08"
     }
   ]
 }

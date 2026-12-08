@@ -121,3 +121,6 @@ Lot 23 : 629 tests, 628 réussis, voix et rendu réussis (47958918731). Réserve
 
 ## Conservation progressive des archives et index patrimonial
 Dernier stock test confirmé : 5/10 (48113289887). Les corpus institutionnels incomplets sont conservés séparément du stock prêt, avec contrôle du fait, de la recette, des preuves et expiration à sept jours. Le cache CI transporte les ensembles incomplets sans les compter comme publiables. L'index de découverte privilégie les catégories d'estampes, caricatures et livres illustrés des catalogues, après une première recherche `comic strip` vide. La qualification éditoriale automatique de nouveaux corpus reste à construire.
+
+## Grandville et diagnostic de découverte
+Les notices institutionnelles Met 812779, 831064 et 812761 (1829, domaine public) alimentent une nouvelle recette Grandville. Référence de contexte : https://museum.rcpharm.org/objects/les-metamorphoses-du-jour-no-48-1829-1830/ . Aucun résultat de rendu revendiqué avant CI. L'index distingue désormais résultats de recherche, notices lues, notices avec portfolio et corpus retenus ; le filtre de département n'est pas appliqué au manga. Les pistes restent non publiables. Source technique : https://metmuseum.github.io/ (v1.1/search).

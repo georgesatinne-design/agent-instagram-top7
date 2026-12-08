@@ -9,7 +9,7 @@ from .catalogue import STATE,read,write
 from .catalogues_archives import MET,json_get,norm
 import requests
 
-QUERIES=('caricature','illustrated satire','comic strip','picture story','manga','graphic narrative','lithograph','illustrated book')
+QUERIES=('caricature','caricatures','metamorphoses','satire','comic strip','manga','picture story','illustrated book')
 def group_records(objects,*,minimum=3):
     groups=defaultdict(dict)
     for obj in objects:
@@ -50,9 +50,12 @@ def discover(*,state=STATE,session=None,now=None):
     path=Path(state)/'pistes_catalogues.json'
     old=read(path,{}) or {}
     cursor=int(old.get('curseur',0))%len(QUERIES)
-    query=QUERIES[cursor];objects=[];errors=[]
+    query=QUERIES[cursor];objects=[];errors=[];total=0;ids=[]
     try:
-        ids=json_get(session,MET+'.1/search?'+urlencode({'q':query,'hasImages':'true','departmentId':9,'limit':12,'offset':int(old.get('offset',0))})).get('objectIDs') or []
+        params={'q':query,'hasImages':'true','limit':12,'offset':int(old.get('offset',0))}
+        if query!='manga':params['departmentId']=9
+        response=json_get(session,MET+'.1/search?'+urlencode(params))
+        ids=response.get('objectIDs') or [];total=response.get('total',len(ids))
         for oid in ids[:12]:
             if type(oid) is not int:continue
             try:
@@ -71,7 +74,7 @@ def discover(*,state=STATE,session=None,now=None):
     next_cursor=(cursor+1)%len(QUERIES)
     result={'date':now.isoformat(),'statut':'PISTES_NON_PUBLIABLES','requete':query,'curseur':next_cursor,
         'offset':(int(old.get('offset',0))+12)%120 if next_cursor==0 else int(old.get('offset',0)),
-        'corpus':groups,'groupes_partiels':partial,'nouveaux_corpus':len(set(groups)-before),'erreurs':errors}
+        'corpus':groups,'groupes_partiels':partial,'nouveaux_corpus':len(set(groups)-before),'objets_total':total,'identifiants_recus':len(ids),'notices_examinees':len(objects),'notices_avec_serie':sum(bool(x.get('portfolio')) for x in objects),'erreurs':errors}
     write(path,result)
     return result
 

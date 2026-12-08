@@ -29,3 +29,12 @@ class CatalogueIndexTests(unittest.TestCase):
     def test_duplicate_ids_and_untrusted_notice_are_normalized(self):
         rows=[{'id':1,'titre':'One','notice':'https://untrusted.invalid/'},{'id':1,'titre':'Two'}]
         self.assertEqual(merge_groups({'artist|series':rows}),{'artist|series':[{'id':1,'titre':'Two','notice':'https://www.metmuseum.org/art/collection/search/1'}]})
+
+    def test_search_diagnostics_distinguish_empty_index_from_filtering(self):
+        with tempfile.TemporaryDirectory() as td,patch('anecdotes_auto.index_catalogues.json_get',side_effect=[{'total':37,'objectIDs':[1]}, {'objectID':1,'isPublicDomain':True,'title':'Unrelated'}]):
+            result=discover(state=Path(td),session=object())
+            self.assertEqual(result['objets_total'],37)
+            self.assertEqual(result['identifiants_recus'],1)
+            self.assertEqual(result['notices_examinees'],1)
+            self.assertEqual(result['notices_avec_serie'],0)
+            self.assertEqual(result['corpus'],{})
