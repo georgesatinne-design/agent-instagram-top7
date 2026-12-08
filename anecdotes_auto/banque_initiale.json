@@ -993,6 +993,32 @@
       "type_preuve": "SOURCE_PRIMAIRE_OFFICIELLE",
       "controle_editorial": "RECOUPEMENT_DOCUMENTAIRE_MANUEL_2026-11-29",
       "controle_date_utc": "2026-11-29"
+    },
+    {
+      "id": "buster-brown-seconde-carriere",
+      "topic": "buster-brown",
+      "theme": "COULISSES",
+      "hook": "Comment un héros de BD est devenu une marque de chaussures ?",
+      "fait": "Richard F. Outcault lance Buster Brown en 1902 dans le New York Herald.",
+      "contexte": "Après son départ du journal en 1906, il ne peut plus employer le nom complet de son personnage dans ses nouvelles planches.",
+      "detail": "Il exploite pourtant commercialement Buster Brown et Mary Jane, notamment avec des chaussures portant leurs noms.",
+      "url_source": "https://www.loc.gov/exhibitions/comic-art/about-this-exhibition/early-years-1890s-to-1920s/buster-brown-and-trouble/",
+      "preuve_courte": "Exposition LOC : création en 1902, restriction du nom après le départ de 1906 et licence de chaussures.",
+      "type_preuve": "SOURCE_PRIMAIRE_OFFICIELLE",
+      "controle_editorial": "ARCHIVE_INSTITUTIONNELLE_VERIFIEE_2026_12_08"
+    },
+    {
+      "id": "daumier-macaire-metiers",
+      "topic": "daumier",
+      "theme": "HISTOIRE",
+      "hook": "Un personnage de journal qui changeait sans cesse de métier ?",
+      "fait": "Honoré Daumier met en scène Robert Macaire dans sa série de lithographies Caricaturana.",
+      "contexte": "Dans Le Charivari, le personnage apparaît notamment en artiste en mars 1838 et en boursier en février 1837.",
+      "detail": "Une autre planche le représente en magnétiseur en août 1838 : le même personnage traverse ainsi plusieurs professions.",
+      "url_source": "https://www.metmuseum.org/art/collection/search/639308",
+      "preuve_courte": "Notices du Met : artiste (639308), boursier (639458), magnétiseur (639561), série Caricaturana.",
+      "type_preuve": "SOURCE_PRIMAIRE_OFFICIELLE",
+      "controle_editorial": "ARCHIVE_INSTITUTIONNELLE_VERIFIEE_2026_12_08"
     }
   ]
 }

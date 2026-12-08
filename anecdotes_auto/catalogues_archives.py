@@ -20,8 +20,8 @@ RECIPES={
  'little-nemo-reves-journal':{'author':'McCay','creator':'Winsor McCay (mort en 1934)','title':'Little Nemo','loc':[
     ('2004672673','05788',1909),('2009616051','59752',1908),('2003675426','03302',1910),('2009616052','13285',1909)]},
  'buster-brown-seconde-carriere':{'author':'Outcault','creator':'Richard F. Outcault (mort en 1928)','title':'Buster Brown','loc':[
-    ('2004676895','06589',1914),('2011660275','04632',1916),('2015646291','43032',1906)]},
- 'daumier-macaire-metiers':{'author':'Daumier','title':'Robert Macaire','series':'Caricaturana','met':[757882,758011,757743,757717,757756,639372,639308]},
+    ('2004676895','06589',1914),('2011660275','04632',1916),('2009616099','',1923),('2015646291','43032',1906)]},
+ 'daumier-macaire-metiers':{'author':'Daumier','title':'Robert Macaire','series':'Caricaturana','met':[639372,639412,639308,639458,639561,757743,757730]},
  'hokusai-manga-carnets':{'author':'Hokusai','title':'Hokusai','series':'manga','met':[57679,57682,57686,57687,57741,57742]},
  'hogarth-gravures-incendie':{'author':'Hogarth','title':'Harlot','series':'Harlot','met':[399540,399542,399545,399547,399551]},
  'hogarth-heritage-huit-images':{'author':'Hogarth','title':'Rake','series':'Rake','met':[401576,401573,399561]},
@@ -58,13 +58,31 @@ def loc_record(data,recipe,oid,digital,year):
     rights=item.get('rights_advisory') or []
     creators=item.get('contributors') or item.get('creator') or item.get('names') or data.get('contributors') or []
     if not contains(title,recipe['title']) or not contains(creators,recipe['author']):return None
-    if not contains(rights,'No known restrictions on publication') or not 1800<=year<=1929:return None
-    # The exact reproduction must occur in the item metadata, not merely in a URL guessed from a search.
-    if not re.search(r'ppmsca[. -]'+re.escape(digital)+r'\b',json.dumps(data),re.I):return None
-    path='https://tile.loc.gov/storage-services/service/pnp/ppmsca/'+digital[:3]+'00/'+digital
+    if not contains(rights,'No known restrictions on publication'):return None
+    dates=str(item.get('date') or item.get('created_published') or item.get('dates') or '')
+    years=[int(y) for y in re.findall(r'\b(?:18|19)\d{2}\b',dates)]
+    if not years or max(years)>1929:return None
+    # Follow image_url and resource file links actually supplied by the item.
+    def urls(value):
+        if isinstance(value,str):
+            if value.startswith('//'):value='https:'+value
+            p=urlparse(value)
+            if (p.scheme=='https' and p.hostname in ('tile.loc.gov','cdn.loc.gov')
+                    and not p.username and not p.password and p.port in (None,443)
+                    and p.path.lower().endswith(('.jpg','.jpeg'))):
+                yield value
+        elif isinstance(value,list):
+            for x in value:yield from urls(x)
+        elif isinstance(value,dict):
+            for x in value.values():yield from urls(x)
+    images=list(dict.fromkeys(urls([data.get('image_url',[]),item.get('image_url',[]),data.get('resources',[])])))
+    if digital:
+        images=[u for u in images if re.search(r'/'+re.escape(digital)+r'(?:[a-z]|\b|_)',urlparse(u).path,re.I)]
+    images.sort(key=lambda u:('150px' in u or 'thumb' in u,not u.endswith('v.jpg')))
+    if not images:return None
     return {'id':'loc:'+oid,'notice':LOC+'/item/'+oid+'/','title':str(title),'author':recipe['creator'],
-        'licence':'Domaine public — publication antérieure à 1930, auteur décédé depuis plus de 70 ans; LOC sans restriction connue',
-        'urls':[path+'v.jpg',path+'r.jpg']}
+        'licence':'Domaine public — œuvre ancienne; LOC sans restriction connue',
+        'urls':images[:4]}
 def records(session,recipe):
     if 'loc' in recipe:
         for oid,digital,year in recipe['loc']:
@@ -87,14 +105,12 @@ def records(session,recipe):
                 print('CATALOGUE_MET',oid,type(exc).__name__,flush=True)
     yield from met_rows(recipe['met'])
     try:
-        params=urlencode({'q':recipe['title'],'hasImages':'true','artistOrCulture':'true'})
-        # The title query is intentionally not restricted to artistOrCulture: it describes the work.
-        params=urlencode({'q':recipe['title'],'hasImages':'true'})
-        ids=json_get(session,MET+'/search?'+params).get('objectIDs') or []
+        params=urlencode({'q':recipe['title'],'hasImages':'true','limit':12,'offset':0})
+        ids=json_get(session,MET+'.1/search?'+params).get('objectIDs') or []
         yield from met_rows(ids[:12])
     except (requests.RequestException,ValueError,TypeError,KeyError,PhotosIndisponibles):pass
     try:
-        params=urlencode({'q':recipe['title'],'query[term][is_public_domain]':'true','limit':20',
+        params=urlencode({'q':recipe['title'],'query[term][is_public_domain]':'true','limit':20,
             'fields':'id,title,artist_title,image_id,is_public_domain'})
         for obj in json_get(session,AIC+'/artworks/search?'+params).get('data',[]):
             row=aic_record(obj,recipe)
