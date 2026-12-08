@@ -6,10 +6,10 @@ from .catalogue import CONFIG,read,fingerprint
 from media_integrite import read_photo_cache
 from .photos_reelles import _phash
 
-def pack(fact,files,proofs,state):
+def pack(fact,files,proofs,state,*,minimum=3):
     """Le manifeste et les preuves locales doivent décrire les mêmes médias."""
     state=Path(state).resolve()
-    if len(files)!=len(proofs) or not 3<=len(files)<=5:return None
+    if len(files)!=len(proofs) or not minimum<=len(files)<=5:return None
     rows=[];pages=set();origins=set();notices=set();hashes=[]
     try:
         for file,proof in zip(files,proofs):

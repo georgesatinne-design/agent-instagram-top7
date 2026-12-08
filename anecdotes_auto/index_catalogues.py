@@ -9,7 +9,7 @@ from .catalogue import STATE,read,write
 from .catalogues_archives import MET,json_get,norm
 import requests
 
-QUERIES=('comic strip','caricature series','illustrated satire','picture story','manga sketchbook','graphic narrative')
+QUERIES=('caricature','illustrated satire','comic strip','picture story','manga','graphic narrative','lithograph','illustrated book')
 def group_records(objects,*,minimum=3):
     groups=defaultdict(dict)
     for obj in objects:
@@ -19,7 +19,7 @@ def group_records(objects,*,minimum=3):
         if type(oid) is not int or not isinstance(artist,str) or not isinstance(series,str):continue
         if not 4<=len(artist)<=100 or not 5<=len(series)<=200:continue
         if not obj.get('primaryImageSmall') and not obj.get('primaryImage'):continue
-        if not any(x in norm(series+' '+str(obj.get('title',''))) for x in ('comic','caricatur','satir','manga','adventure','syntax','story','histoire')):continue
+        if not any(x in norm(series+' '+str(obj.get('title',''))) for x in ('comic','caricatur','satir','manga','adventure','syntax','story','histoire','metamorphos','charivari','recueil','feuilleton')):continue
         key=norm(artist)+'|'+norm(series)
         if not norm(artist) or not norm(series):continue
         groups[key][oid]={'id':oid,'titre':str(obj.get('title',''))[:200],'notice':'https://www.metmuseum.org/art/collection/search/'+str(oid)}
@@ -52,7 +52,7 @@ def discover(*,state=STATE,session=None,now=None):
     cursor=int(old.get('curseur',0))%len(QUERIES)
     query=QUERIES[cursor];objects=[];errors=[]
     try:
-        ids=json_get(session,MET+'.1/search?'+urlencode({'q':query,'hasImages':'true','limit':12,'offset':int(old.get('offset',0))})).get('objectIDs') or []
+        ids=json_get(session,MET+'.1/search?'+urlencode({'q':query,'hasImages':'true','departmentId':9,'limit':12,'offset':int(old.get('offset',0))})).get('objectIDs') or []
         for oid in ids[:12]:
             if type(oid) is not int:continue
             try:

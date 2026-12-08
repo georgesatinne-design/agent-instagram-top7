@@ -14,6 +14,7 @@ from media_integrite import atomic_bytes
 from .catalogue import STATE, read, write, fingerprint
 from .stock_images import eligible_stock,engine_version
 from .stock_reutilisable import restore_fresh
+from .catalogues_archives import PARTIAL,restore_partial
 
 BOOK='stock_photos_verifiees.json'
 ATTEMPTS='tentatives_stock.json'
@@ -34,9 +35,9 @@ def media_path(root,name):
         raise ValueError('Lien symbolique interdit')
     return path
 
-def checked_files(root,record):
+def checked_files(root,record,*,minimum=3):
     rows=record['medias']
-    if not isinstance(rows,list) or not 3<=len(rows)<=5:raise ValueError('Jeu de médias invalide')
+    if not isinstance(rows,list) or not minimum<=len(rows)<=5:raise ValueError('Jeu de médias invalide')
     files={}
     for row in rows:
         path=media_path(root,row['fichier'])
@@ -67,7 +68,8 @@ def export_bundle(bundle,*,state=STATE,now=None,facts=None):
         raise ValueError('Réserve et cache doivent être séparés')
     now=now or dt.datetime.now(dt.timezone.utc)
     book=read(state/BOOK,{}) or {};registry=read(state/'programmes.json',{}) or {}
-    kept={};files={};total=0;attempts={}
+    kept={};files={};total=0;attempts={};partial_kept={}
+    partials=read(state/PARTIAL,{}) or {}
     for fact in eligible_stock(book,registry,facts):
         record=book.get(fact['id'],{})
         if not restore_fresh(fact,state,now,record):
@@ -80,15 +82,25 @@ def export_bundle(bundle,*,state=STATE,now=None,facts=None):
         extra=sum(len(v) for k,v in new.items() if k not in files)
         if total+extra>MAX_BYTES or len(kept)>=MAX_SETS:continue
         total+=extra;files.update(new);kept[fact['id']]=record
+    for fact in eligible_stock(book,registry,facts):
+        fid=fact['id'];record=partials.get(fid,{})
+        if fid in kept or len(partial_kept)>=10 or not restore_partial(fact,state,now,record):continue
+        try:new=checked_files(state,record,minimum=1)
+        except (OSError,ValueError,TypeError,KeyError):continue
+        if any(k in files and files[k]!=v for k,v in new.items()):continue
+        extra=sum(len(v) for k,v in new.items() if k not in files)
+        if total+extra>MAX_BYTES:continue
+        total+=extra;files.update(new);partial_kept[fid]=record
     bundle.parent.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory(dir=bundle.parent) as temp:
         staging=Path(temp)/'bundle'
         for path,data in files.items():atomic_bytes(staging/path,data)
         write(staging/BOOK,kept)
         write(staging/ATTEMPTS,attempts)
+        write(staging/PARTIAL,partial_kept)
         if bundle.exists():shutil.rmtree(bundle)
         staging.replace(bundle)
-    return {'exportes':len(kept),'octets_medias':total,'tentatives_exportees':len(attempts)}
+    return {'exportes':len(kept),'octets_medias':total,'tentatives_exportees':len(attempts),'partiels_exportes':len(partial_kept)}
 
 def import_bundle(bundle,*,state=STATE,now=None,facts=None):
     state=Path(state).resolve();bundle=Path(bundle).resolve()
@@ -123,6 +135,33 @@ def import_bundle(bundle,*,state=STATE,now=None,facts=None):
             if not restore_fresh(fact,state,now,record):raise ValueError('Restauration non vérifiable')
             book[fid]=record;imported+=1
         except (OSError,ValueError,TypeError,KeyError,AttributeError):refused+=1
+    partial_path=bundle/PARTIAL;partial_count=0
+    local_partials=read(state/PARTIAL,{}) or {}
+    if partial_path.is_file() and not partial_path.is_symlink() and partial_path.stat().st_size<=1_000_000:
+        candidates=read(partial_path,{})
+        if isinstance(candidates,dict) and len(candidates)<=10:
+            for fid,record in candidates.items():
+                fact=eligible.get(fid)
+                if fact is None or restore_fresh(fact,state,now,book.get(fid,{})):continue
+                try:
+                    if not restore_partial(fact,bundle,now,record):continue
+                    local=local_partials.get(fid,{})
+                    if restore_partial(fact,state,now,local) and len(local['medias'])>=len(record['medias']):continue
+                    files=checked_files(bundle,record,minimum=1)
+                    total+=sum(map(len,files.values()))
+                    if total>MAX_BYTES:break
+                    targets={}
+                    for path,data in files.items():
+                        target=media_path(state,path.with_suffix('.jpg').as_posix()).with_suffix(path.suffix)
+                        if target.is_symlink() or (target.exists() and target.read_bytes()!=data):
+                            raise ValueError('Conflit média partiel')
+                        targets[target]=data
+                    for target,data in targets.items():
+                        if not target.exists():atomic_bytes(target,data)
+                    if restore_partial(fact,state,now,record):
+                        local_partials[fid]=record;partial_count+=1
+                except (OSError,ValueError,TypeError,KeyError,AttributeError):continue
+    if partial_count:write(state/PARTIAL,local_partials)
     attempts_path=bundle/ATTEMPTS
     carried=0
     if attempts_path.is_file() and not attempts_path.is_symlink() and attempts_path.stat().st_size<=1_000_000:
@@ -138,7 +177,7 @@ def import_bundle(bundle,*,state=STATE,now=None,facts=None):
                 except (KeyError,ValueError,TypeError):pass
                 book[fid]=attempt_projection(record,fact);carried+=1
     if imported or carried:write(state/BOOK,book)
-    return {'importes':imported,'refuses':refused,'tentatives_importees':carried}
+    return {'importes':imported,'refuses':refused,'tentatives_importees':carried,'partiels_importes':partial_count}
 
 def main():
     parser=argparse.ArgumentParser()

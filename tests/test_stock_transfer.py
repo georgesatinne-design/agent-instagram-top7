@@ -126,3 +126,21 @@ class StockTransferTests(unittest.TestCase):
             record['medias'][1]['preuve'].update(changes)
             write(self.state/BOOK,record)
             self.assertEqual(self.export()['exportes'],0)
+
+    def test_partial_corpus_roundtrip_never_counts_as_ready(self):
+        from anecdotes_auto.catalogues_archives import PARTIAL,recipe_fingerprint,restore_partial
+        self.fact=next(f for f in bank() if f['id']=='buster-brown-seconde-carriere')
+        self.facts=[self.fact]
+        rows=self.record['medias'][:2]
+        for row in rows:
+            row['preuve']['fact_id']=self.fact['id']
+            write((self.state/row['fichier']).with_suffix('.json'),row['preuve'])
+        partial={'empreinte_fait':fingerprint(self.fact),'empreinte_recette':recipe_fingerprint(self.fact),
+                 'date_controle':NOW.isoformat(),'medias':rows}
+        write(self.state/PARTIAL,{self.fact['id']:partial})
+        self.assertEqual(self.export()['partiels_exportes'],1)
+        self.assertEqual(self.restore()['partiels_importes'],1)
+        saved=read(self.dest/PARTIAL)[self.fact['id']]
+        self.assertIsNotNone(restore_partial(self.fact,self.dest,NOW,saved))
+        self.assertFalse((self.dest/BOOK).exists())
+        self.assertIsNone(restore_partial(self.fact,self.dest,NOW+dt.timedelta(days=8),saved))

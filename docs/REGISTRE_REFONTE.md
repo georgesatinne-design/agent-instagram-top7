@@ -118,3 +118,6 @@ Le moteur de scènes approuvées peut transmettre ses résultats partiels au mot
 
 ## Lot 24 — cohérence des preuves du stock
 Lot 23 : 629 tests, 628 réussis, voix et rendu réussis (47958918731). Réserve test 2/10, douze tentatives mémorisées, alignement 57,4 %. Lot 24 : les preuves de réserve doivent correspondre aux métadonnées locales (empreinte, licence, attribution, URL et titre). Refus des notices et familles dupliquées, des scènes hors limites et des images perceptuellement identiques, même réencodées. Trois tests supplémentaires, fixtures visuellement distinctes. Validation à effectuer ; aucune hausse du stock revendiquée, aucune mise en production.
+
+## Conservation progressive des archives et index patrimonial
+Dernier stock test confirmé : 5/10 (48113289887). Les corpus institutionnels incomplets sont conservés séparément du stock prêt, avec contrôle du fait, de la recette, des preuves et expiration à sept jours. Le cache CI transporte les ensembles incomplets sans les compter comme publiables. L'index de découverte privilégie les catégories d'estampes, caricatures et livres illustrés des catalogues, après une première recherche `comic strip` vide. La qualification éditoriale automatique de nouveaux corpus reste à construire.

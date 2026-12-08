@@ -5,13 +5,16 @@ Contrats publics Met Open Access, Art Institute API/IIIF et LOC JSON.
 Les recettes définissent le lien narratif, pas des URL de photographies à deviner.
 """
 import json,re,unicodedata
+import datetime as dt
+import hashlib
 from pathlib import Path
 from urllib.parse import urlencode,urlparse
 import requests
-from .catalogue import STATE
+from .catalogue import STATE,read,write,fingerprint
 from .photos_reelles import PhotosIndisponibles,_phash
 from .archives_institutionnelles import file_for
 CACHE=STATE/'photos_authentiques'/'catalogues_v1'
+PARTIAL='archives_partielles.json'
 UA='Illyadera/3.0 (documentary collection research)'
 MET='https://collectionapi.metmuseum.org/public/collection/v1'
 AIC='https://api.artic.edu/api/v1'
@@ -117,13 +120,38 @@ def records(session,recipe):
             row=aic_record(obj,recipe)
             if row:yield row
     except (requests.RequestException,ValueError,TypeError,KeyError,PhotosIndisponibles):pass
+def recipe_fingerprint(fact):
+    recipe=RECIPES.get(fact['id'])
+    if recipe is None:return None
+    return hashlib.sha256(json.dumps(recipe,sort_keys=True).encode()).hexdigest()
+
+def restore_partial(fact,state,now,record):
+    from .stock_reutilisable import pack
+    try:
+        if record['empreinte_recette']!=recipe_fingerprint(fact) or not record['empreinte_recette']:return None
+        if record['empreinte_fait']!=fingerprint(fact):return None
+        if not dt.timedelta(0)<=now-dt.datetime.fromisoformat(record['date_controle'])<dt.timedelta(days=7):return None
+        rows=record['medias']
+        if not 1<=len(rows)<=2:return None
+        files=[Path(state)/r['fichier'] for r in rows];proofs=[r['preuve'] for r in rows]
+        if [p['page'] for p in proofs]!=[1,3][:len(rows)]:return None
+        if not pack(fact,files,proofs,state,minimum=1):return None
+        return files,proofs
+    except (OSError,ValueError,TypeError,KeyError,AttributeError):return None
+
 def resolve(fact,*,session=None,cache=None):
     if session is None:
         with requests.Session() as shared:return resolve(fact,session=shared,cache=cache)
     recipe=RECIPES.get(fact['id'])
     if recipe is None:raise PhotosIndisponibles('Aucun corpus institutionnel associé')
+    state=Path(STATE if cache is None else cache)
     cache=Path(cache or CACHE);cache.mkdir(parents=True,exist_ok=True)
-    files=[];proofs=[];hashes=[];origins=set()
+    now=dt.datetime.now(dt.timezone.utc)
+    partials=read(state/PARTIAL,{}) or {};previous=partials.get(fact['id'],{})
+    restored=restore_partial(fact,state,now,previous)
+    files,proofs=restored if restored else ([],[])
+    hashes=[_phash(p) for p in files];origins={p['famille_source'] for p in proofs}
+    from .stock_reutilisable import pack
     for row in records(session,recipe):
         if row['id'] in origins:continue
         for url in row['urls']:
@@ -135,8 +163,17 @@ def resolve(fact,*,session=None,cache=None):
                 proofs.append({**meta,'page':page,'role':'ARCHIVE ORIGINALE','pertinence':'Document original du corpus '+recipe['title']+' : '+row['title'],
                     'famille_source':row['id'],'fact_id':fact['id'],'epoque':'historique'})
                 files.append(file);hashes.append(h);origins.add(row['id'])
+                if len(files)<3:
+                    packed=pack(fact,files,proofs,state,minimum=1)
+                    if packed:
+                        partials[fact['id']]={**packed,'empreinte_recette':recipe_fingerprint(fact),
+                            'date_controle':previous['date_controle'] if restored else now.isoformat()}
+                        write(state/PARTIAL,partials)
                 break
             except (requests.RequestException,ValueError,OSError,PhotosIndisponibles) as exc:
                 print('CATALOGUE_IMAGE',row['id'],type(exc).__name__,flush=True)
-        if len(files)==3:return files,proofs
+        if len(files)==3:
+            if fact['id'] in partials:
+                partials.pop(fact['id']);write(state/PARTIAL,partials)
+            return files,proofs
     raise PhotosIndisponibles('Corpus catalogue '+fact['id']+' : '+str(len(files))+'/3 archives')
