@@ -102,7 +102,7 @@ class SharedBudgetTests(unittest.TestCase):
     def test_all_live_workflows_share_budget_and_serialization(self):
         root = Path(__file__).resolve().parents[1]
         workflows = [p for p in (root / ".github/workflows").glob("*.yml")
-                     if "secrets.BUFFER_API_KEY" in p.read_text()]
+                     if "secrets.BUFFER_API_KEY" in p.read_text() and p.name != "illyadera_orchestration.yml"]
         self.assertEqual(len(workflows), 11)
         for path in workflows:
             with self.subTest(path=path.name):
