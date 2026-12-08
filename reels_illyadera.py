@@ -122,15 +122,20 @@ def prepare(repo,buffer=None,now=None):
         write(PLAN,{'skip':'Aucune anecdote du mercredi validée','date':key});return
     post=exact_post(buffer.list_scheduled(),record,day)
     if not post:write(PLAN,{'skip':'Carrousel du mercredi non identifié','date':key});return
+    if old.get('etat')=='EN_COURS':
+        from reprise_formats import recover_record
+        change=recover_record('REEL',old,[post],now,video_sources=lambda pid:video_sources(buffer,pid))
+        if change:
+            old.update(change);path=STATE/(key+'.json');write(path,old);checkpoint(path)
+        write(PLAN,{'skip':'Réel en réconciliation ou déjà confirmé','date':key});return
+    if old.get('etat')=='EXPIRE_INCERTAIN':
+        write(PLAN,{'skip':'Intention précédente non confirmée','date':key});return
     if kind(post) in ('reel','reels'):
         if old.get('id_buffer')!=post['id'] or old.get('etat') not in ('PROGRAMME','REFUSE_REEL_CONSERVE'):
             raise RuntimeError('Réel existant non confirmé par notre reçu')
         if old.get('version')==VERSION and old.get('etat')=='PROGRAMME':
             write(PLAN,{'skip':'Réel neuronal déjà présent','date':key});return
         # Révision autorisée du Réel exact déjà programmé, même identifiant et date.
-    if old.get('etat')=='EN_COURS':
-        # An unresolved request can only be reconciled, not repeated blindly.
-        raise RuntimeError('Édition précédente incertaine, carrousel préservé')
     fact=next((x for x in bank() if x['id']==record.get('fact_id')),None)
     if not fact or not editorial_eligible(fact) or fingerprint(fact)!=record.get('empreinte_fait'):raise RuntimeError('Fait non éligible ou modifié')
     files=source_files(record)
@@ -205,7 +210,7 @@ def send(buffer=None,now=None):
     if buffer.list_scheduled()!=q:raise RuntimeError('File modifiée')
     before=video_sources(buffer,post['id'])
     plan['sources_avant']=before
-    plan['etat']='EN_COURS';write(path,plan);checkpoint(path)
+    plan.update(etat='EN_COURS',mutation_id_attendu=post['id']);write(path,plan);checkpoint(path)
     payload={'id':post['id'],'text':post['text'],'assets':[{'video':{'url':plan['url'],'metadata':{'thumbnailOffset':offset}}}],
              'metadata':{'instagram':{'type':'reel','shouldShareToFeed':True}},'schedulingType':'automatic','mode':'customScheduled','dueAt':plan['due']}
     result=buffer.call(EDIT,{'input':payload}).get('editPost') or {}
@@ -218,6 +223,7 @@ def send(buffer=None,now=None):
         raise RuntimeError('Buffer refuse le Réel: '+str(result['message'])[:180])
     from buffer_confirmation import confirmed_post
     saved=confirmed_post(result,plan['due'],expected_id=post['id'])
+    plan['mutation_id_confirme']=saved['id'];write(path,plan);checkpoint(path)
     live=exact_post(buffer.list_scheduled(),record,day)
     if not live or kind(live) not in ('reel','reels'):raise RuntimeError('Type Réel non confirmé')
     for _ in range(12):

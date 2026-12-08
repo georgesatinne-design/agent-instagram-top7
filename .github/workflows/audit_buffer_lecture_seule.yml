@@ -20,6 +20,7 @@ on:
     branches: [main]
     paths:
       - 'reconciliation_auto.py'
+      - 'reprise_formats.py'
       - 'audit_coherence.py'
       - 'audit_buffer.py'
       - 'qualite_illyadera.py'
@@ -80,7 +81,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          for p in anecdotes_state/programmes.json anecdotes_state/intentions_tops.json buffer_receipts manga_buffer_receipts comics_buffer_receipts marketing_state/coherence_buffer.json marketing_state/corrections_documentaires.json anecdotes_state/stock_photos_verifiees.json anecdotes_state/stock_photos_rapport.json anecdotes_state/images_recherche_v7 anecdotes_state/photos_authentiques; do
+          for p in anecdotes_state/programmes.json anecdotes_state/intentions_tops.json buffer_receipts manga_buffer_receipts comics_buffer_receipts stories_state reels_state actus_state marketing_state/coherence_buffer.json marketing_state/corrections_documentaires.json anecdotes_state/stock_photos_verifiees.json anecdotes_state/stock_photos_rapport.json anecdotes_state/images_recherche_v7 anecdotes_state/photos_authentiques; do
             if [ -e "$p" ]; then git add -- "$p"; fi
           done
           if ! git diff --cached --quiet; then

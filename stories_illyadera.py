@@ -159,7 +159,14 @@ def prepare(repo,*,buffer=None,now=None):
             write(PLAN,{'skip':'story déjà publiée'});return
         raise RuntimeError('Story antérieure absente : pas de doublon')
     if rec.get('etat')=='EN_COURS':
-        write(PLAN,rec);return
+        from reprise_formats import recover_record
+        change=recover_record('STORY',rec,posts,now)
+        if change:
+            rec.update(change);path=STATE/(day.isoformat()+'.json');write(path,rec);checkpoint(path)
+            write(PLAN,{'skip':'story réconciliée'});return
+        write(PLAN,{'skip':'confirmation story différée'});return
+    if rec.get('etat') in ('ANNULATION_EN_COURS','EXPIRE_INCERTAIN'):
+        write(PLAN,{'skip':'story incertaine : aucun doublon'});return
     dest=adapted_media(source,day,digest)
     text=PREFIX+' — '+day.isoformat()+' — '+title(post)[0]+' — image entière'
     plan={'date':day.isoformat(),'due':due,'etat':'PRET','id_post_principal':post['id'],'revision':digest,'text':text,
@@ -195,11 +202,12 @@ def send(*,buffer=None,now=None):
     prior=read(path,{}) or {};queue=buffer.list_scheduled()
     stories=[p for p in queue if is_story(p) and parse(p['dueAt']).astimezone(PARIS).date()==day]
     # Real story metadata is mandatory; no duplicates even if text is stripped.
-    if prior.get('etat')=='EN_COURS':
-        exact=[p for p in stories if is_automatic(p) and parse(p['dueAt'])==parse(due) and p['text']==plan['text']]
-        if len(exact)==1 and (not plan.get('previous') or exact[0]['id']==plan['previous']['id_buffer']):
-            plan.update(etat='PROGRAMME',id_buffer=exact[0]['id']);write(path,plan);checkpoint(path);print('STORY_PROGRAMMEE_RECONCILIEE',day);return
-        raise RuntimeError('Mutation incertaine : aucun doublon')
+    if prior.get('etat') in ('EN_COURS','ANNULATION_EN_COURS','EXPIRE_INCERTAIN'):
+        from reprise_formats import recover_record
+        change=recover_record('STORY',prior,queue,now)
+        if change:
+            prior.update(change);write(path,prior);checkpoint(path)
+        print('STORY_REPRISE',prior['etat']);return
     assets=[{'image':{'url':plan['url']}}]
     src=PUBLIC/day.isoformat()/revision/'story.png'
     if src.relative_to(ROOT).as_posix()!=plan['file']:raise RuntimeError('Visuel source modifié')
@@ -216,10 +224,11 @@ def send(*,buffer=None,now=None):
         payload={'channelId':buffer.channel_id,'needsApproval':False};query=CREATE;key='createPost'
     payload.update(text=plan['text'],assets=assets,mode='customScheduled',dueAt=due,schedulingType='automatic',metadata={'instagram':{'type':'story','shouldShareToFeed':False}})
     if buffer.list_scheduled()!=queue:raise RuntimeError('File modifiée pendant le contrôle')
-    plan['etat']='EN_COURS';write(path,plan);checkpoint(path)
+    plan.update(etat='EN_COURS',mutation_id_attendu=payload.get('id'));write(path,plan);checkpoint(path)
     from buffer_confirmation import confirmed_post
     saved=confirmed_post(buffer.call(query,{'input':payload}).get(key),due,
                          expected_id=payload.get('id'))
+    plan['mutation_id_confirme']=saved['id'];write(path,plan);checkpoint(path)
     live=[p for p in buffer.list_scheduled() if p['id']==saved['id'] and is_story(p) and is_automatic(p) and parse(p['dueAt'])==parse(due)]
     if len(live)!=1 or live[0]['text'] not in ('',plan['text']):raise RuntimeError('Story non confirmée par relecture Buffer')
     plan.update(etat='PROGRAMME',id_buffer=saved['id'],confirmation_utc=dt.datetime.now(dt.timezone.utc).isoformat());write(path,plan);checkpoint(path)

@@ -131,6 +131,9 @@ def run(*,root=Path('.'),buffer=None,now=None):
     result['reconciliation_liberations']=len(repaired)
     result['reconciliation_anecdotes']=len(recovered)
     result['anecdotes_envoi_incertain']=sum(bool(r.get('intention_envoi')) for r in registry.values() if isinstance(r,dict))
+    from reprise_formats import reconcile_formats
+    from reels_illyadera import video_sources
+    result['reconciliation_formats']=reconcile_formats(root,posts,now,video_sources=lambda pid:video_sources(buffer,pid),read=read_json,write=save_json)
     from audit_coherence import audit_receipts
     result['coherence']=audit_receipts(root,posts,now)
     from qualite_illyadera import quality_snapshot,repair_advice

@@ -140,12 +140,21 @@ def send(*,buffer=None,now=None):
     previous=plan.get('previous') or {}
     visual_only=bool(previous and previous.get('text','').strip()==plan['text'].strip())
     if len(exact)==1 and len(same)==1 and not visual_only and prior.get('etat') in ('EN_COURS','PROGRAMME') and (prior.get('mutation_id_confirme') or prior.get('id_buffer') or prior.get('mutation_id_attendu'))==exact[0]['id'] and (not previous or exact[0]['id']==previous.get('id_buffer')) and (exact[0].get('metadata') or {}).get('type')=='post' and exact[0].get('schedulingType')=='automatic':
-        plan.update(etat='PROGRAMME',id_buffer=exact[0]['id']);write(path,plan)
+        plan.update(etat='PROGRAMME',id_buffer=exact[0]['id']);write(path,plan);checkpoint(path)
         registry=read_registry();target=registry.get(date,{})
         if target.get('id_buffer')==exact[0]['id'] and target.get('etat')=='PROGRAMME':
             target['etat']='SUPPLANTE_PAR_ACTUS';save_registry(registry)
         print('POST_PROGRAMME ACTUS',date);return
-    if prior.get('etat')=='EN_COURS':raise RuntimeError('Mutation incertaine, aucune répétition')
+    if prior.get('etat') in ('EN_COURS','EXPIRE_INCERTAIN'):
+        from reprise_formats import recover_record
+        change=recover_record('ACTUS',prior,posts,now)
+        if change:
+            prior.update(change);write(path,prior);checkpoint(path)
+            if change['etat']=='PROGRAMME':
+                registry=read_registry();target=registry.get(date,{})
+                if target.get('id_buffer')==change['id_buffer'] and target.get('etat')=='PROGRAMME':
+                    target['etat']='SUPPLANTE_PAR_ACTUS';save_registry(registry)
+        print('ACTUS_REPRISE',prior['etat']);return
     assets=[{'image':{'url':plan['base_url']+n}} for n in plan['names']]
     verify_pages(ROOT/plan['folder'],plan['names'],count=6)
     verify_public_assets(assets)
@@ -184,7 +193,7 @@ def send(*,buffer=None,now=None):
     live=[p for p in buffer.list_scheduled() if not is_story(p) and parse_due(p['dueAt']).date().isoformat()==date]
     if (previous and post['id']!=previous['id_buffer']):raise RuntimeError('Identifiant de révision modifié')
     if len(live)!=1 or parse(live[0]['dueAt'])!=parse(due) or live[0]['id']!=post['id'] or live[0]['text'].strip()!=plan['text'].strip():raise RuntimeError('Relecture Buffer non confirmée')
-    plan.update(etat='PROGRAMME',id_buffer=post['id'],confirmation_utc=dt.datetime.now(dt.timezone.utc).isoformat());write(path,plan)
+    plan.update(etat='PROGRAMME',id_buffer=post['id'],confirmation_utc=dt.datetime.now(dt.timezone.utc).isoformat());write(path,plan);checkpoint(path)
     if owned:
         target['etat']='SUPPLANTE_PAR_ACTUS';save_registry(registry)
     print('POST_PROGRAMME ACTUS',date,'6 pages, relecture Buffer confirmée, revision',plan.get('revision',1))
