@@ -61,6 +61,9 @@ on:
     - cron: '31 6 * * 1'
       timezone: 'Europe/Paris'
 
+    - cron: '21 6,20 * * *'
+      timezone: 'Europe/Paris'
+
 permissions:
   contents: write
   actions: read
@@ -156,5 +159,10 @@ jobs:
   audit_manga_sources:
     if: github.ref == 'refs/heads/main' && vars.ILLYADERA_CENTRAL_PUBLICATION != '0' && (github.event.schedule == '17 21 * * 5' || github.event.schedule == '31 6 * * 1')
     uses: ./.github/workflows/audit_manga_sources.yml
+    with:
+      central_call: true
+  autonomie_illyadera:
+    if: github.ref == 'refs/heads/main' && vars.ILLYADERA_CENTRAL_PUBLICATION != '0' && (github.event.schedule == '21 6,20 * * *')
+    uses: ./.github/workflows/autonomie_illyadera.yml
     with:
       central_call: true
