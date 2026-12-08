@@ -11,11 +11,13 @@ import shutil
 import tempfile
 
 from media_integrite import atomic_bytes
-from .catalogue import STATE, read, write
+from .catalogue import STATE, read, write, fingerprint
 from .stock_images import eligible_stock
 from .stock_reutilisable import restore_fresh
 
 BOOK='stock_photos_verifiees.json'
+ATTEMPTS='tentatives_stock.json'
+MAX_ATTEMPTS=200
 MAX_BYTES=130*1024*1024
 MAX_SETS=10
 MEDIA_ROOTS={'photos_authentiques','images_recherche_v7'}
@@ -44,16 +46,33 @@ def checked_files(root,record):
             files[p.relative_to(root)]=p.read_bytes()
     return files
 
+def valid_attempt(record,fact,now):
+    """Only carry bounded, recent failure metadata for the exact current fact."""
+    try:
+        if record['statut'] not in ('INDISPONIBLE','A_REPORTER'):return False
+        if record['empreinte_fait']!=fingerprint(fact):return False
+        when=dt.datetime.fromisoformat(record['date_controle'])
+        count=record['echecs']
+        return type(count) is int and 0<=count<=4 and dt.timedelta(0)<=now-when<dt.timedelta(days=7)
+    except (KeyError,ValueError,TypeError,AttributeError):return False
+
+def attempt_projection(record,fact):
+    return {'statut':record['statut'],'date_controle':record['date_controle'],
+            'echecs':record['echecs'],'empreinte_fait':fingerprint(fact)}
+
 def export_bundle(bundle,*,state=STATE,now=None,facts=None):
     state=Path(state).resolve();bundle=Path(bundle).resolve()
     if state==bundle or state.is_relative_to(bundle) or bundle.is_relative_to(state):
         raise ValueError('Réserve et cache doivent être séparés')
     now=now or dt.datetime.now(dt.timezone.utc)
     book=read(state/BOOK,{}) or {};registry=read(state/'programmes.json',{}) or {}
-    kept={};files={};total=0
+    kept={};files={};total=0;attempts={}
     for fact in eligible_stock(book,registry,facts):
         record=book.get(fact['id'],{})
-        if not restore_fresh(fact,state,now,record):continue
+        if not restore_fresh(fact,state,now,record):
+            if len(attempts)<MAX_ATTEMPTS and valid_attempt(record,fact,now):
+                attempts[fact['id']]=attempt_projection(record,fact)
+            continue
         try:new=checked_files(state,record)
         except (OSError,ValueError,TypeError,KeyError):continue
         if any(k in files and files[k]!=v for k,v in new.items()):continue
@@ -65,9 +84,10 @@ def export_bundle(bundle,*,state=STATE,now=None,facts=None):
         staging=Path(temp)/'bundle'
         for path,data in files.items():atomic_bytes(staging/path,data)
         write(staging/BOOK,kept)
+        write(staging/ATTEMPTS,attempts)
         if bundle.exists():shutil.rmtree(bundle)
         staging.replace(bundle)
-    return {'exportes':len(kept),'octets_medias':total}
+    return {'exportes':len(kept),'octets_medias':total,'tentatives_exportees':len(attempts)}
 
 def import_bundle(bundle,*,state=STATE,now=None,facts=None):
     state=Path(state).resolve();bundle=Path(bundle).resolve()
@@ -102,8 +122,22 @@ def import_bundle(bundle,*,state=STATE,now=None,facts=None):
             if not restore_fresh(fact,state,now,record):raise ValueError('Restauration non vérifiable')
             book[fid]=record;imported+=1
         except (OSError,ValueError,TypeError,KeyError,AttributeError):refused+=1
-    if imported:write(state/BOOK,book)
-    return {'importes':imported,'refuses':refused}
+    attempts_path=bundle/ATTEMPTS
+    carried=0
+    if attempts_path.is_file() and not attempts_path.is_symlink() and attempts_path.stat().st_size<=1_000_000:
+        attempts=read(attempts_path,{})
+        if isinstance(attempts,dict) and len(attempts)<=MAX_ATTEMPTS:
+            for fid,record in attempts.items():
+                fact=eligible.get(fid)
+                if fact is None or not valid_attempt(record,fact,now):continue
+                local=book.get(fid,{})
+                if local.get('statut')=='PRET':continue
+                try:
+                    if dt.datetime.fromisoformat(local['date_controle'])>=dt.datetime.fromisoformat(record['date_controle']):continue
+                except (KeyError,ValueError,TypeError):pass
+                book[fid]=attempt_projection(record,fact);carried+=1
+    if imported or carried:write(state/BOOK,book)
+    return {'importes':imported,'refuses':refused,'tentatives_importees':carried}
 
 def main():
     parser=argparse.ArgumentParser()

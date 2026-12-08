@@ -1,5 +1,5 @@
 import unittest
-from reel_alignment import align_words
+from reel_alignment import align_words,combine_timings
 
 class ExactAcousticAlignmentTests(unittest.TestCase):
     def test_split_contraction_keeps_measured_endpoints(self):
@@ -20,3 +20,14 @@ class ExactAcousticAlignmentTests(unittest.TestCase):
     def test_better_confidence_resolves_duplicate(self):
         rows=[('Une',.1,.2,.51),('Une',.3,.4,.99),('brique',.5,.9,.9)]
         self.assertEqual(align_words('Une brique',rows,1)[0]['start'],.3)
+
+    def test_complementary_passes_use_only_measured_intervals(self):
+        text='une brique dans le ciel'
+        a=align_words(text,[('une',.1,.2,.9),('brique',.3,.5,.9),('dans',.6,.7,.9)],2,min_coverage=0)
+        b=align_words(text,[('dans',.61,.71,.9),('le',.8,.9,.9),('ciel',1.,1.4,.9)],2,min_coverage=0)
+        self.assertEqual(combine_timings(a,b,text),a[:3]+b[3:])
+    def test_disagreeing_passes_never_merge(self):
+        text='une brique dans le ciel'
+        a=align_words(text,[('une',.1,.2,.9),('brique',.3,.5,.9),('dans',.6,.7,.9)],2,min_coverage=0)
+        b=align_words(text,[('dans',1.,1.1,.9),('le',1.2,1.3,.9),('ciel',1.4,1.8,.9)],2,min_coverage=0)
+        self.assertEqual(combine_timings(a,b,text),[None]*5)

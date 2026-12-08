@@ -61,3 +61,38 @@ class StockTransferTests(unittest.TestCase):
         path.parent.mkdir(parents=True);path.write_bytes(b'local')
         self.assertEqual(self.restore()['refuses'],1)
         self.assertEqual(path.read_bytes(),b'local')
+
+    def test_failed_attempt_carries_without_media_or_ready_claim(self):
+        failed={'statut':'INDISPONIBLE','date_controle':NOW.isoformat(),'echecs':2,
+                'empreinte_fait':fingerprint(self.fact),'raison':'untrusted text'}
+        write(self.state/BOOK,{self.fact['id']:failed})
+        self.assertEqual(self.export()['tentatives_exportees'],1)
+        result=self.restore()
+        self.assertEqual(result['importes'],0)
+        self.assertEqual(result['tentatives_importees'],1)
+        saved=read(self.dest/BOOK)[self.fact['id']]
+        self.assertEqual(saved['statut'],'INDISPONIBLE')
+        self.assertNotIn('raison',saved)
+        self.assertNotIn('medias',saved)
+
+    def test_old_failure_does_not_override_ready_record(self):
+        failed={'statut':'A_REPORTER','date_controle':NOW.isoformat(),'echecs':0,
+                'empreinte_fait':fingerprint(self.fact)}
+        write(self.state/BOOK,{self.fact['id']:failed})
+        self.export()
+        write(self.dest/BOOK,{self.fact['id']:self.record})
+        self.assertEqual(self.restore()['tentatives_importees'],0)
+        self.assertEqual(read(self.dest/BOOK)[self.fact['id']]['statut'],'PRET')
+
+    def test_failure_for_changed_fact_is_discarded(self):
+        failed={'statut':'INDISPONIBLE','date_controle':NOW.isoformat(),'echecs':1,
+                'empreinte_fait':'0'*64}
+        write(self.state/BOOK,{self.fact['id']:failed})
+        self.assertEqual(self.export()['tentatives_exportees'],0)
+
+    def test_expired_failure_does_not_block_research(self):
+        failed={'statut':'INDISPONIBLE','date_controle':NOW.isoformat(),'echecs':1,
+                'empreinte_fait':fingerprint(self.fact)}
+        write(self.state/BOOK,{self.fact['id']:failed})
+        self.export()
+        self.assertEqual(self.restore(NOW+dt.timedelta(days=8))['tentatives_importees'],0)

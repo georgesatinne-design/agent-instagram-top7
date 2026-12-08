@@ -7,7 +7,7 @@ import math,re,unicodedata
 def normalized(text):
     return ''.join(c for c in unicodedata.normalize('NFKD',text.casefold()) if c.isalnum() and not unicodedata.combining(c))
 
-def align_words(text,recognized,duration,spoken_text=None):
+def align_words(text,recognized,duration,spoken_text=None,*,min_coverage=.70):
     """Aligner des formes exactes, y compris les contractions découpées par ASR.
 
     Un mot affiché peut correspondre à plusieurs mots entendus, jamais
@@ -61,7 +61,26 @@ def align_words(text,recognized,duration,spoken_text=None):
         j=indices[i];result[j]={'word':tokens[j],'start':round(start,3),'end':round(end,3)}
         previous=end
     coverage=sum(x is not None for x in result)/max(1,len(indices))
-    return result if coverage>=.70 else [None]*len(tokens)
+    return result if coverage>=min_coverage else [None]*len(tokens)
+
+def combine_timings(first,second,text):
+    """Combine measured intervals only when both passes agree on shared anchors.
+
+    Prefer one complete pass on disagreement; never manufacture a timestamp.
+    """
+    count=sum(bool(normalized(x)) for x in text.split())
+    empty=[None]*len(text.split())
+    if not count or len(first)!=len(empty) or len(second)!=len(empty):return empty
+    best=max((first,second),key=lambda rows:sum(w is not None for w in rows))
+    anchors=[(a,b) for a,b in zip(first,second) if a and b]
+    compatible=bool(anchors) and all(abs(a['start']-b['start'])<=.12 and abs(a['end']-b['end'])<=.12 for a,b in anchors)
+    if compatible:
+        other=second if best is first else first
+        merged=[a or b for a,b in zip(best,other)]
+        present=[w for w in merged if w]
+        if all(a['end']<=b['start']+.04 for a,b in zip(present,present[1:])):
+            best=merged
+    return best if sum(w is not None for w in best)/count>=.70 else empty
 
 
 class LocalAligner:
@@ -111,10 +130,12 @@ class LocalAligner:
             local=[(word,max(0.,start-cursor),min(duration,end-cursor),prob)
                    for word,start,end,prob in heard
                    if cursor-.04<=start<cursor+duration and end<=cursor+duration+.10]
-            full=align_words(b['text'],local,duration,spoken(b['text']))
+            full=align_words(b['text'],local,duration,spoken(b['text']),min_coverage=0.)
             if sum(x is not None for x in full)<.85*sum(bool(normalized(x)) for x in b['text'].split()):
-                short=self.timings(wav,b['text'],duration,spoken(b['text']))
-                full=max((full,short),key=lambda v:sum(x is not None for x in v))
+                short=align_words(b['text'],self.recognize(wav),duration,spoken(b['text']),min_coverage=0.)
+                full=combine_timings(full,short,b['text'])
+            elif sum(x is not None for x in full)<.70*sum(bool(normalized(x)) for x in b['text'].split()):
+                full=[None]*len(b['text'].split())
             b['word_times']=full
             cursor+=span
         return beats

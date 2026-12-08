@@ -85,7 +85,7 @@ def stock_snapshot(*,now=None,state=None,facts=None):
 def preparer_stock(*,limit=5,now=None,resolver=resolve_avance):
     now=now or dt.datetime.now(dt.timezone.utc)
     from .recherche_images import reinitialiser_quota
-    from .catalogue import CONFIG,independent_proofs
+    from .catalogue import CONFIG,independent_proofs,fingerprint
     from .stock_reutilisable import pack,restore_fresh
     if type(limit) is not int or not 0<=limit<=18:raise ValueError('Limite de préparation du stock invalide')
     reinitialiser_quota(28)
@@ -156,6 +156,7 @@ def preparer_stock(*,limit=5,now=None,resolver=resolve_avance):
             waiting='Budget de recherches atteint' in str(exc) or 'ReadTimeout' in str(exc) or 'temporairement indisponible' in str(exc)
             book[f['id']]={'statut':'A_REPORTER' if waiting else 'INDISPONIBLE',
                            'date_controle':now.isoformat(),'raison':str(exc)[:400],
+                           'empreinte_fait':fingerprint(f),
                            'echecs':0 if waiting else min(4,int(book.get(f['id'],{}).get('echecs',0))+1)}
             attempts.append({'fait':f['id'],'statut':book[f['id']]['statut'],'raison':str(exc)[:700]})
         # Persistence after each attempt, even if a subsequent API times out.
