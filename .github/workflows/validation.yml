@@ -92,6 +92,14 @@ jobs:
           cache: pip
           cache-dependency-path: requirements.txt
       - run: python -m pip install -r requirements.txt
+      - uses: actions/cache/restore@v4
+        with:
+          path: /tmp/illyadera-reserve-test
+          key: illyadera-reserve-test-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            illyadera-reserve-test-v1-
+      - name: Réintégrer uniquement les preuves encore vérifiables
+        run: python -m anecdotes_auto.stock_transfer import /tmp/illyadera-reserve-test
       - name: Tentative réelle de qualification hors publication
         run: |
           mkdir -p sorties
@@ -103,6 +111,15 @@ jobs:
           python -m anecdotes_auto.stock_images --audit-only --output sorties/stock_apres.json
           echo "code_collecte=$status" >> "$GITHUB_STEP_SUMMARY"
           exit "$status"
+      - name: Exporter les preuves de réserve vérifiées
+        if: always()
+        id: export_reserve
+        run: python -m anecdotes_auto.stock_transfer export /tmp/illyadera-reserve-test
+      - uses: actions/cache/save@v4
+        if: always() && steps.export_reserve.outcome == 'success'
+        with:
+          path: /tmp/illyadera-reserve-test
+          key: illyadera-reserve-test-v1-${{ github.run_id }}-${{ github.run_attempt }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -112,4 +129,5 @@ jobs:
             sorties/stock_apres.json
             anecdotes_state/stock_photos_rapport.json
             anecdotes_state/stock_photos_verifiees.json
+            /tmp/illyadera-reserve-test/
           retention-days: 7
