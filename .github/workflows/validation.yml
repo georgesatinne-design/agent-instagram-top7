@@ -131,3 +131,37 @@ jobs:
             anecdotes_state/stock_photos_verifiees.json
             /tmp/illyadera-reserve-test/
           retention-days: 7
+  decouverte_catalogues:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: python -m pip install -r requirements.txt
+      - uses: actions/cache/restore@v4
+        with:
+          path: /tmp/illyadera-index-test
+          key: illyadera-index-test-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: illyadera-index-test-v1-
+      - name: Interroger réellement le catalogue officiel
+        run: |
+          mkdir -p /tmp/illyadera-index-test
+          python -m anecdotes_auto.index_catalogues --state /tmp/illyadera-index-test
+      - uses: actions/cache/save@v4
+        with:
+          path: /tmp/illyadera-index-test
+          key: illyadera-index-test-v1-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: index-catalogues-hors-production
+          path: /tmp/illyadera-index-test/pistes_catalogues.json
+          retention-days: 7
