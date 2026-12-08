@@ -1019,6 +1019,20 @@
       "preuve_courte": "Notices du Met : artiste (639308), boursier (639458), magnétiseur (639561), série Caricaturana.",
       "type_preuve": "SOURCE_PRIMAIRE_OFFICIELLE",
       "controle_editorial": "ARCHIVE_INSTITUTIONNELLE_VERIFIEE_2026_12_08"
+    },
+    {
+      "id": "rowlandson-syntax-feuilleton",
+      "topic": "doctor-syntax",
+      "theme": "HISTOIRE",
+      "hook": "Un héros de feuilleton se moquait déjà des touristes en 1809 ?",
+      "fait": "Thomas Rowlandson imagine le docteur Syntax pour tourner en dérision la mode du paysage pittoresque.",
+      "contexte": "Les 29 gravures suivent un curé parti dessiner des paysages du Lake District. Ses mésaventures paraissent dans le Poetical Magazine de 1809 à 1811.",
+      "detail": "Les images accompagnées des vers de William Combe sont réunies en livre en 1812, bien avant la bande dessinée moderne.",
+      "question": "Tu connaissais ce précurseur du feuilleton illustré ?",
+      "url_source": "https://www.metmuseum.org/art/collection/search/823944",
+      "preuve_courte": "Notice du Met 823944 : satire du pittoresque, 29 aquatintes, publication 1809–1811 puis livre en 1812.",
+      "type_preuve": "SOURCE_PRIMAIRE_OFFICIELLE",
+      "controle_editorial": "ARCHIVE_INSTITUTIONNELLE_VERIFIEE_2026_12_08"
     }
   ]
 }
