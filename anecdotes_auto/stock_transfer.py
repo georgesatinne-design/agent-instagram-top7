@@ -12,7 +12,7 @@ import tempfile
 
 from media_integrite import atomic_bytes
 from .catalogue import STATE, read, write, fingerprint
-from .stock_images import eligible_stock
+from .stock_images import eligible_stock,engine_version
 from .stock_reutilisable import restore_fresh
 
 BOOK='stock_photos_verifiees.json'
@@ -51,6 +51,7 @@ def valid_attempt(record,fact,now):
     try:
         if record['statut'] not in ('INDISPONIBLE','A_REPORTER'):return False
         if record['empreinte_fait']!=fingerprint(fact):return False
+        if record.get('moteur','multi-sources-v7')!=engine_version(fact):return False
         when=dt.datetime.fromisoformat(record['date_controle'])
         count=record['echecs']
         return type(count) is int and 0<=count<=4 and dt.timedelta(0)<=now-when<dt.timedelta(days=7)
@@ -58,7 +59,7 @@ def valid_attempt(record,fact,now):
 
 def attempt_projection(record,fact):
     return {'statut':record['statut'],'date_controle':record['date_controle'],
-            'echecs':record['echecs'],'empreinte_fait':fingerprint(fact)}
+            'echecs':record['echecs'],'empreinte_fait':fingerprint(fact),'moteur':engine_version(fact)}
 
 def export_bundle(bundle,*,state=STATE,now=None,facts=None):
     state=Path(state).resolve();bundle=Path(bundle).resolve()

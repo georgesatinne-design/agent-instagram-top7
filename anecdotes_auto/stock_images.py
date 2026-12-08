@@ -82,6 +82,22 @@ def stock_snapshot(*,now=None,state=None,facts=None):
             'stock_cible':target,'deficit':max(0,target-len(ready)), 'faits_prets':ready,
             'prets_non_verifiables':invalid,'etat_stock':'OBJECTIF_ATTEINT' if len(ready)>=target else 'STOCK_INSUFFISANT'}
 
+def engine_version(fact):
+    from .catalogues_archives import RECIPES
+    return 'catalogues-v1' if fact['id'] in RECIPES else 'multi-sources-v7'
+
+def attempt_is_deferred(fact,record,now):
+    if record.get('moteur','multi-sources-v7')!=engine_version(fact):return False
+    try:
+        age=now-dt.datetime.fromisoformat(record['date_controle'])
+        if age<dt.timedelta(0):return False
+        count=record.get('echecs',0)
+        if type(count) is not int or not 0<=count<=4:return False
+    except (ValueError,KeyError,TypeError):return False
+    if record.get('statut')=='INDISPONIBLE':return age<dt.timedelta(days=min(7,2**min(count,3)))
+    if record.get('statut')=='A_REPORTER':return age<dt.timedelta(hours=4)
+    return False
+
 def preparer_stock(*,limit=5,now=None,resolver=resolve_avance):
     now=now or dt.datetime.now(dt.timezone.utc)
     from .recherche_images import reinitialiser_quota
@@ -106,8 +122,7 @@ def preparer_stock(*,limit=5,now=None,resolver=resolve_avance):
                 ready_count+=1;continue
             # A bounded run may not revisit every expired set. Never count them.
             rec['statut']='A_REVALIDER'
-        if rec.get('statut')=='INDISPONIBLE' and age<dt.timedelta(days=min(7,2**min(int(rec.get('echecs',0)),3))):continue
-        if rec.get('statut')=='A_REPORTER' and age<dt.timedelta(hours=4):continue
+        if attempt_is_deferred(f,rec,now):continue
         pending.append(f)
     # Priority to facts already scenarized / and those with broad public-domain corpus.
     from .catalogue import ROOT
@@ -123,7 +138,7 @@ def preparer_stock(*,limit=5,now=None,resolver=resolve_avance):
         prior=book.get(f['id'],{})
         # Try verified institutional / curated media and partially successful
         # subjects before spending the entire budget on unknown image sources.
-        return (f['id'] not in archive_ids and f['id'] not in scenarios,
+        return (f['id'] not in RECIPES, f['id'] not in archive_ids and f['id'] not in scenarios,
                 bool(prior),str(prior.get('date_controle') or ''),-score(f),f['id'])
     pending.sort(key=priority)
     # Un premier tour par univers avant de réessayer un deuxième sujet du même univers.
@@ -158,8 +173,8 @@ def preparer_stock(*,limit=5,now=None,resolver=resolve_avance):
             waiting='Budget de recherches atteint' in str(exc) or 'ReadTimeout' in str(exc) or 'temporairement indisponible' in str(exc)
             book[f['id']]={'statut':'A_REPORTER' if waiting else 'INDISPONIBLE',
                            'date_controle':now.isoformat(),'raison':str(exc)[:400],
-                           'empreinte_fait':fingerprint(f),
-                           'echecs':0 if waiting else min(4,int(book.get(f['id'],{}).get('echecs',0))+1)}
+                           'empreinte_fait':fingerprint(f),'moteur':engine_version(f),
+                           'echecs':0 if waiting else min(4,(book.get(f['id'],{}).get('echecs',0) if book.get(f['id'],{}).get('moteur','multi-sources-v7')==engine_version(f) and type(book.get(f['id'],{}).get('echecs',0)) is int else 0)+1)}
             attempts.append({'fait':f['id'],'statut':book[f['id']]['statut'],'raison':str(exc)[:700]})
         # Persistence after each attempt, even if a subsequent API times out.
         write(STOCK,book)
@@ -202,6 +217,6 @@ def main():
         return
     report=preparer_stock(limit=args.limit)
     print('Photothèque :',report['prets_en_stock'],'faits prêts ; tentatives:',len(report['tentatives']))
-    for t in report['tentatives']:print(t['fait'],t['statut'])
+    for t in report['tentatives']:print(t['fait'],t['statut'],t.get('raison',''))
 
 if __name__=='__main__':main()

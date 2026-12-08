@@ -46,3 +46,15 @@ class StockInventoryTests(unittest.TestCase):
                 self.assertEqual(stock_snapshot(now=NOW,state=state,facts=[fact])['faits_prets'],[fact['id']])
                 write(state/'programmes.json',{'2026-12-09':{'etat':'PROGRAMME','fact_id':fact['id']}})
                 self.assertEqual(stock_snapshot(now=NOW,state=state,facts=[fact])['prets_en_stock'],0)
+
+    def test_new_engine_is_not_blocked_by_previous_failures(self):
+        from anecdotes_auto.stock_images import attempt_is_deferred,engine_version
+        fact={'id':'little-nemo-reves-journal'}
+        rec={'statut':'INDISPONIBLE','date_controle':NOW.isoformat(),'echecs':4}
+        self.assertFalse(attempt_is_deferred(fact,rec,NOW))
+        rec['moteur']=engine_version(fact)
+        self.assertTrue(attempt_is_deferred(fact,rec,NOW))
+        self.assertFalse(attempt_is_deferred(fact,rec,NOW+dt.timedelta(days=8)))
+    def test_existing_engine_keeps_its_backoff(self):
+        from anecdotes_auto.stock_images import attempt_is_deferred
+        self.assertTrue(attempt_is_deferred({'id':'other'},{'statut':'A_REPORTER','date_controle':NOW.isoformat(),'echecs':0},NOW))
