@@ -98,9 +98,26 @@ def run(*,root=Path('.'),buffer=None,now=None):
     from anecdotes_auto.buffer import Buffer
     root=Path(root);now=now or dt.datetime.now(dt.timezone.utc)
     buffer=buffer if buffer is not None else Buffer()
-    posts=buffer.list_scheduled()
+    from buffer_budget import BufferCooldown
+    try:posts=buffer.list_scheduled()
+    except BufferCooldown as exc:
+        path=root/'marketing_state'/'coherence_buffer.json'
+        try:
+            previous=read_json(path)
+            last=(previous.get('derniere_lecture_confirmee_utc') if previous.get('etat')=='DIFFERE_QUOTA_BUFFER' else previous.get('date_utc'))
+        except (OSError,ValueError,TypeError,AttributeError):last=None
+        from qualite_illyadera import quality_snapshot,repair_advice
+        quality=quality_snapshot(root)
+        result={'etat':'DIFFERE_QUOTA_BUFFER','date_utc':now.isoformat(),
+                'derniere_lecture_confirmee_utc':last,'raison':str(exc),
+                'coherence':{'etat':'LECTURE_NON_EFFECTUEE'},
+                'diffusion':{'etat':'ACCES_NON_CONFIRME','alertes':None},
+                'qualite_editoriale':quality,'corrections_documentaires':repair_advice(quality)}
+        save_json(path,result)
+        return result
     # Validate all dates and queue shape before touching any state.
     result=report(posts)
+    result['etat']='LECTURE_EFFECTUEE'
     path=root/'anecdotes_state'/'intentions_tops.json'
     intents=read_json(path)
     old=json.dumps(intents,sort_keys=True)
