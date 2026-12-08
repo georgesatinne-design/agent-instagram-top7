@@ -3,45 +3,64 @@ Les mots affichés proviennent exclusivement du scénario validé.
 En cas de reconnaissance incertaine, le groupe reste lisible sans surlignage trompeur.
 """
 import math,re,unicodedata
-from difflib import SequenceMatcher
 
 def normalized(text):
     return ''.join(c for c in unicodedata.normalize('NFKD',text.casefold()) if c.isalnum() and not unicodedata.combining(c))
 
 def align_words(text,recognized,duration,spoken_text=None):
+    """Aligner des formes exactes, y compris les contractions découpées par ASR.
+
+    Un mot affiché peut correspondre à plusieurs mots entendus, jamais
+    l'inverse : aucune subdivision temporelle inventée. Le seuil acoustique
+    et le seuil de couverture historique sont conservés.
+    """
+    from functools import lru_cache
     tokens=text.split()
-    indices=[i for i,x in enumerate(tokens) if normalized(x)]
-    expected=[normalized(tokens[i]) for i in indices]
+    result=[None]*len(tokens)
+    if not math.isfinite(duration) or duration<=0:return result
+    indices=[i for i,t in enumerate(tokens) if normalized(t)]
     spoken_tokens=(spoken_text or text).split()
-    if len(spoken_tokens)==len(tokens):
-        expected=[normalized(spoken_tokens[i]) for i in indices]
-    canonical=[normalized(tokens[i]) for i in indices]
+    variants=[]
+    for i in indices:
+        forms={normalized(tokens[i])}
+        if len(spoken_tokens)==len(tokens):forms.add(normalized(spoken_tokens[i]))
+        variants.append(forms-{''})
     seen=[]
     for w in recognized:
         try:
-            if normalized(str(w[0])):seen.append((normalized(str(w[0])),float(w[1]),float(w[2]),float(w[3])))
+            word=normalized(str(w[0]));start,end,confidence=map(float,w[1:4])
         except (TypeError,ValueError,IndexError):continue
-    result=[None]*len(tokens)
-    # Deux transcriptions possibles : graphie originale et prononciation Piper.
-    # Les mots affichés restent toujours ceux du scénario.
-    def matching(target):
-        match=SequenceMatcher(None,target,[w[0] for w in seen],autojunk=False)
-        found={}
-        for block in match.get_matching_blocks():
-            for k in range(block.size):found[block.a+k]=seen[block.b+k]
-        return found
-    first=matching(canonical);second=matching(expected)
-    # Choisir la correspondance monotone la plus complète, sans interpolation.
-    found=max((first,second),key=len)
+        if not word or not all(math.isfinite(x) for x in (start,end,confidence)):continue
+        if not .45<=confidence<=1 or not 0<=start<min(end,duration) or end>duration+.12:
+            # Keep an explicit barrier: a rejected word cannot silently join two fragments.
+            seen.append(None);continue
+        seen.append((word,start,min(end,duration),confidence))
+    if len(seen)>200 or len(indices)>100:return result
+
+    @lru_cache(maxsize=None)
+    def best(i,j):
+        if i>=len(indices) or j>=len(seen):return (0,0.,())
+        options=[best(i+1,j),best(i,j+1)]
+        joined='';previous=None
+        for k in range(j,min(j+3,len(seen))):
+            row=seen[k]
+            if row is None:break
+            word,start,end,confidence=row
+            if previous is not None and not -.04<=start-previous<=.16:break
+            previous=end;joined+=word
+            if joined not in variants[i]:continue
+            first=seen[j];score=min(r[3] for r in seen[j:k+1])
+            count,total,tail=best(i+1,k+1)
+            options.append((count+1,total+score,((i,first[1],end),)+tail))
+        return max(options,key=lambda x:(x[0],x[1]))
+
+    _,_,matches=best(0,0)
     previous=0.
-    for i,(_,start,end,confidence) in sorted(found.items()):
-        j=indices[i]
-        if not all(math.isfinite(x) for x in (start,end,confidence)):continue
-        if confidence<.45 or start<previous-.04 or end<=start or start<0 or end>duration+.12:continue
-        result[j]={'word':tokens[j],'start':round(start,3),'end':round(min(end,duration),3)}
+    for i,start,end in matches:
+        if start<previous-.04 or round(start,3)>=round(end,3):continue
+        j=indices[i];result[j]={'word':tokens[j],'start':round(start,3),'end':round(end,3)}
         previous=end
     coverage=sum(x is not None for x in result)/max(1,len(indices))
-    # Ne pas inventer d'horodatages. Si le groupe est mal reconnu, pas de karaoké.
     return result if coverage>=.70 else [None]*len(tokens)
 
 
