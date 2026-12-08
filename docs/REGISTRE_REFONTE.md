@@ -112,3 +112,6 @@ Lot 19 : 612 tests, 611 réussis (47956424744), corrections formats Story, versi
 
 ## Lot 22 — cohérence durable des reprises
 Une confirmation de mutation antérieure ne peut plus être héritée par une nouvelle version (Stories, ACTUS, Réels). Une reprise ACTUS après interruption entre reçu et registre répare automatiquement l'anecdote suppléée depuis le reçu confirmé et la file exacte, sans mutation distante et sans écraser une intention concurrente. La preuve du sujet remplacé est désormais persistée avant l'envoi. Le client Réel refuse une intention non résolue même si le plan de travail est ancien. Deux tests ciblés, dont répétition idempotente et refus des preuves incomplètes ou contradictoires. Aucune mise en production ni validation réelle revendiquée.
+
+## Lot 23 — compléter les scènes documentaires au lieu de recommencer
+Le moteur de scènes approuvées peut transmettre ses résultats partiels au moteur multi-sources. Chaque preuve est revérifiée (empreinte, licence déclarée, identité du fait, rôle, page, origine et dédoublonnage visuel). Les pages déjà satisfaites ne sont pas recherchées à nouveau ; le minimum de trois images et la présence de la couverture restent impératifs. Deux tests ajoutés. Ce lot ne prétend pas avoir augmenté le stock avant exécution réelle. Aucun changement de main.

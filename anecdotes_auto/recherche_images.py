@@ -410,14 +410,33 @@ def discover(fact,*,session=None,cache=None,existing_proofs=(),min_required=3,bu
         from .decouverte_structuree import scenes_for
         scenes=scenes_for(fact)
     if not scenes:raise PhotosIndisponibles('Sujet sans plan de recherche photographique précis: '+prefix)
-    selected=[];proofs=[];hashes=[];origins=set();logs=[]
+    selected=[];proofs=[];hashes=[];origins=set();logs=[];pages=set()
+    # Les résultats partiels proviennent du moteur de scènes approuvées.
+    # Vérifier à nouveau les octets et les preuves, sans leur attribuer un autre rôle.
+    for file,proof in existing_proofs:
+        try:
+            file=Path(file)
+            page=proof['page'];origin=proof.get('famille_source') or proof['url_commons']
+            if (proof.get('fact_id')!=fact['id'] or page not in (1,2,3,4,5)
+                    or page in pages or not proof.get('pertinence') or not proof.get('role')
+                    or not origin or origin in origins or proof.get('illustration_IA') is True):continue
+            meta=read_photo_cache(file,file.with_suffix('.json'),expected_notice=proof['url_commons'])
+            if not meta or any(meta.get(k)!=proof.get(k) for k in ('sha256','licence')):continue
+            h=_phash(file)
+            if any((h^other).bit_count()<=6 for other in hashes):continue
+            selected.append(file);proofs.append(proof);hashes.append(h);origins.add(origin);pages.add(page)
+        except (OSError,ValueError,TypeError,KeyError,AttributeError):continue
     for page,role,query,must,secondary in scenes:
+        if page in pages:continue
         ok=False
         # independent source paths; Openverse and LoC may return no results or 403
         for provider in ('commons','openverse','loc'):
             if budget<=0:break
             budget-=1
             try:results=_cached_search(provider,query,session,cache)
+            except PhotosIndisponibles:
+                if len(selected)>=min_required and 1 in pages:return selected,proofs
+                raise
             except (requests.RequestException,ValueError,KeyError) as exc:
                 logs.append(f'{provider} p{page}: {type(exc).__name__}');continue
             # Favor title, specific place and enough detail (without search-engine inventing proof).
@@ -429,14 +448,14 @@ def discover(fact,*,session=None,cache=None,existing_proofs=(),min_required=3,bu
                     image_path,meta=_file_from_candidate(cand,session,cache)
                     origin=meta.get('url_commons') or cand.get('page_url')
                     fingerprint=_phash(image_path)
-                    if origin in origins or any((fingerprint^h).bit_count()<=6 for h in hashes):
+                    if not origin or origin in origins or any((fingerprint^h).bit_count()<=6 for h in hashes):
                         continue
                     proof={**meta,'page':page,'role':role,
                        'pertinence':f'Photographie retrouvée sur le sujet « {query} » ; relation confirmée dans son titre/description.',
                        'epoque':'contemporaine' if 'AUJOURD HUI' in role else 'non attestée',
                        'famille_source':origin,'fact_id':fact['id'],'intention_editoriale':fact.get('hook','')}
                     selected.append(image_path);proofs.append(proof);hashes.append(fingerprint)
-                    origins.add(origin);ok=True;break
+                    origins.add(origin);pages.add(page);ok=True;break
                 except (PhotosIndisponibles,requests.RequestException,OSError,ValueError,KeyError) as exc:
                     logs.append(f'{provider} p{page}: {type(exc).__name__} {str(exc)[:65]}')
             if ok:break
@@ -456,7 +475,7 @@ def discover(fact,*,session=None,cache=None,existing_proofs=(),min_required=3,bu
                            'page':page,'role':role,'pertinence':'Deux ancres narratives confirmées sur la page source',
                            'epoque':'non attestée','famille_source':origin,'fact_id':fact['id'],'illustration_IA':False}
                     write(dest.with_suffix('.json'),proof)
-                    selected.append(dest);proofs.append(proof);hashes.append(fingerprint);origins.add(origin);ok=True;break
+                    selected.append(dest);proofs.append(proof);hashes.append(fingerprint);origins.add(origin);pages.add(page);ok=True;break
                 except (requests.RequestException,OSError,ValueError,KeyError):continue
         if not ok:logs.append(f'p{page}: image pertinente introuvable')
     if len(selected)<min_required or 1 not in [p['page'] for p in proofs]:
@@ -479,12 +498,15 @@ def resolve_avance(fact,*,session=None,cache=None):
         try:return resolve_institution(fact,session=session)
         except PhotosIndisponibles as exc:print('ARCHIVES_INSTITUTIONNELLES',str(exc)[:350],flush=True)
     from .photos_reelles import resolve as resolve_curated
-    old_problem=''
+    old_problem='';partial=[]
     try:
-        return resolve_curated(fact,session=session,cache=cache)
+        files,proofs=resolve_curated(fact,session=session,cache=cache,allow_partial=True)
+        if len(files)>=MIN_DISTINCTES and any(p['page']==1 for p in proofs):return files,proofs
+        partial=list(zip(files,proofs))
+        old_problem=f'{len(partial)} scènes approuvées, ensemble incomplet'
     except PhotosIndisponibles as exc:
         old_problem=str(exc)
     try:
-        return discover(fact,session=session,cache=cache)
+        return discover(fact,session=session,cache=cache,existing_proofs=partial)
     except PhotosIndisponibles as exc:
         raise PhotosIndisponibles('Scènes approuvées: '+old_problem[:180]+' ; recherche 3 sources: '+str(exc)[:450]) from exc
