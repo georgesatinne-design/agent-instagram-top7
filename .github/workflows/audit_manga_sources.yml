@@ -1,6 +1,11 @@
 name: Manga - contrôle automatique des sources et diagnostic complet
 
 on:
+  workflow_call:
+    inputs:
+      central_call:
+        type: boolean
+        default: false
   workflow_dispatch:
   schedule:
     # Observation légère après la parution attendue ; diagnostic complet le lundi.
@@ -18,6 +23,7 @@ concurrency:
 
 jobs:
   verifier_manga:
+    if: ((inputs.central_call == true && vars.ILLYADERA_CENTRAL_PUBLICATION == '1' && github.event_name == 'schedule') || (inputs.central_call != true && (github.event_name != 'schedule' || vars.ILLYADERA_CENTRAL_PUBLICATION != '1')))
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:

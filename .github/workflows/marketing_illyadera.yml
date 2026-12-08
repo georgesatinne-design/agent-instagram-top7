@@ -1,5 +1,17 @@
 name: Marketing Illyadera - analyse des performances réelles
 on:
+  workflow_call:
+    inputs:
+      central_call:
+        type: boolean
+        default: false
+    secrets:
+      BUFFER_API_KEY:
+        required: false
+      BUFFER_CHANNEL_ID:
+        required: false
+      BUFFER_ORGANIZATION_ID:
+        required: false
   push:
     branches: [main]
     paths: ['marketing_illyadera.py', 'reel_learning.py', 'reel_retention.py', 'tests/test_reel_v9.py', 'marketing_veille.py', 'marketing_experiences.py', 'marketing_decisions.py', 'pilotage_illyadera.py', '.github/workflows/marketing_illyadera.yml']
@@ -19,7 +31,7 @@ env:
 
 jobs:
   marketing:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && ((inputs.central_call == true && vars.ILLYADERA_CENTRAL_PUBLICATION == '1' && github.event_name == 'schedule') || (inputs.central_call != true && (github.event_name != 'schedule' || vars.ILLYADERA_CENTRAL_PUBLICATION != '1')))
     runs-on: ubuntu-latest
     timeout-minutes: 12
     env:
@@ -37,7 +49,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: /tmp/illyadera-buffer-budget/state.json
-          key: illyadera-buffer-budget-v2-${{ github.run_id }}-${{ github.run_attempt }}
+          key: illyadera-buffer-budget-v2-${{ github.run_id }}-${{ github.run_attempt }}-marketing_illyadera
           restore-keys: |
             illyadera-buffer-budget-v2-
       - uses: actions/setup-python@v5
@@ -65,4 +77,4 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: /tmp/illyadera-buffer-budget/state.json
-          key: illyadera-buffer-budget-v2-${{ github.run_id }}-${{ github.run_attempt }}
+          key: illyadera-buffer-budget-v2-${{ github.run_id }}-${{ github.run_attempt }}-marketing_illyadera

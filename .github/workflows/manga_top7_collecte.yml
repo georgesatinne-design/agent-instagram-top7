@@ -1,6 +1,18 @@
 name: Manga - agent complet Top 7 ventes France vers Buffer
 
 on:
+  workflow_call:
+    inputs:
+      central_call:
+        type: boolean
+        default: false
+    secrets:
+      BUFFER_API_KEY:
+        required: false
+      BUFFER_CHANNEL_ID:
+        required: false
+      BUFFER_ORGANIZATION_ID:
+        required: false
   workflow_dispatch:
   push:
     branches: [main]
@@ -31,7 +43,7 @@ env:
 
 jobs:
   manga:
-    if: github.ref == 'refs/heads/main' && vars.ILLYADERA_PAUSE_PUBLICATION != '1'
+    if: github.ref == 'refs/heads/main' && vars.ILLYADERA_PAUSE_PUBLICATION != '1' && ((inputs.central_call == true && vars.ILLYADERA_CENTRAL_PUBLICATION == '1' && github.event_name == 'schedule') || (inputs.central_call != true && (github.event_name != 'schedule' || vars.ILLYADERA_CENTRAL_PUBLICATION != '1')))
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -45,7 +57,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: /tmp/illyadera-buffer-budget/state.json
-          key: illyadera-buffer-budget-v2-${{ github.run_id }}-${{ github.run_attempt }}
+          key: illyadera-buffer-budget-v2-${{ github.run_id }}-${{ github.run_attempt }}-manga_top7_collecte
           restore-keys: |
             illyadera-buffer-budget-v2-
       - uses: actions/setup-python@v5
@@ -246,7 +258,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: /tmp/illyadera-buffer-budget/state.json
-          key: illyadera-buffer-budget-v2-${{ github.run_id }}-${{ github.run_attempt }}
+          key: illyadera-buffer-budget-v2-${{ github.run_id }}-${{ github.run_attempt }}-manga_top7_collecte
 
 # V6 : reprise ciblée des couvertures officielles par EAN.
 

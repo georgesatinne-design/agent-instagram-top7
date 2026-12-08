@@ -1,6 +1,11 @@
 name: Anecdotes BD - photothèque fiable en avance
 
 on:
+  workflow_call:
+    inputs:
+      central_call:
+        type: boolean
+        default: false
   workflow_dispatch:
   push:
     branches: [main]
@@ -19,7 +24,7 @@ concurrency:
 
 jobs:
   phototheque:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && ((inputs.central_call == true && vars.ILLYADERA_CENTRAL_PUBLICATION == '1' && github.event_name == 'schedule') || (inputs.central_call != true && (github.event_name != 'schedule' || vars.ILLYADERA_CENTRAL_PUBLICATION != '1')))
     runs-on: ubuntu-latest
     timeout-minutes: 29
     steps:

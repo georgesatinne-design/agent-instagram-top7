@@ -1,5 +1,17 @@
 name: Buffer - audit et réconciliation automatiques (aucune mutation Buffer)
 on:
+  workflow_call:
+    inputs:
+      central_call:
+        type: boolean
+        default: false
+    secrets:
+      BUFFER_API_KEY:
+        required: false
+      BUFFER_CHANNEL_ID:
+        required: false
+      BUFFER_ORGANIZATION_ID:
+        required: false
   workflow_dispatch:
   schedule:
     - cron: '11 5,13,21 * * *'
@@ -26,7 +38,7 @@ env:
 
 jobs:
   audit:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && ((inputs.central_call == true && vars.ILLYADERA_CENTRAL_PUBLICATION == '1' && github.event_name == 'schedule') || (inputs.central_call != true && (github.event_name != 'schedule' || vars.ILLYADERA_CENTRAL_PUBLICATION != '1')))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -39,7 +51,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: /tmp/illyadera-buffer-budget/state.json
-          key: illyadera-buffer-budget-v2-${{ github.run_id }}-${{ github.run_attempt }}
+          key: illyadera-buffer-budget-v2-${{ github.run_id }}-${{ github.run_attempt }}-audit_buffer_lecture_seule
           restore-keys: |
             illyadera-buffer-budget-v2-
       - uses: actions/setup-python@v5
@@ -81,4 +93,4 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: /tmp/illyadera-buffer-budget/state.json
-          key: illyadera-buffer-budget-v2-${{ github.run_id }}-${{ github.run_attempt }}
+          key: illyadera-buffer-budget-v2-${{ github.run_id }}-${{ github.run_attempt }}-audit_buffer_lecture_seule
