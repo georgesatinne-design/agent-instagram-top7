@@ -3,7 +3,8 @@ import hashlib
 import tempfile
 import unittest
 from pathlib import Path
-from PIL import Image
+from PIL import Image,ImageDraw
+import random
 from anecdotes_auto.catalogue import bank,write,read,fingerprint
 from anecdotes_auto.stock_transfer import export_bundle,import_bundle,BOOK
 from anecdotes_auto.run import editorial_eligible
@@ -20,7 +21,12 @@ class StockTransferTests(unittest.TestCase):
         for i,page in enumerate((1,3,4)):
             p=self.state/'images_recherche_v7'/f'image{i}.jpg'
             p.parent.mkdir(parents=True,exist_ok=True)
-            Image.new('RGB',(400,400),(i*70,30,50)).save(p,'JPEG')
+            image=Image.new('RGB',(400,400),'white');draw=ImageDraw.Draw(image)
+            rng=random.Random(i+423)
+            for _ in range(70):
+                x,y=rng.randrange(350),rng.randrange(350)
+                draw.rectangle((x,y,x+40,y+40),fill=tuple(rng.randrange(256) for _ in range(3)))
+            image.save(p,'JPEG')
             proof={'fact_id':self.fact['id'],'page':page,'pertinence':'Source du sujet',
                 'url_commons':f'https://example.org/{i}','licence':'CC0 1.0',
                 'sha256':hashlib.sha256(p.read_bytes()).hexdigest()}
@@ -96,3 +102,27 @@ class StockTransferTests(unittest.TestCase):
         write(self.state/BOOK,{self.fact['id']:failed})
         self.export()
         self.assertEqual(self.restore(NOW+dt.timedelta(days=8))['tentatives_importees'],0)
+
+    def test_manifest_cannot_change_license_or_origin_metadata(self):
+        self.export()
+        record=read(self.bundle/BOOK)
+        record[self.fact['id']]['medias'][0]['preuve']['licence']='Domaine public'
+        write(self.bundle/BOOK,record)
+        self.assertEqual(self.restore()['refuses'],1)
+
+    def test_same_photo_reencoded_does_not_count_twice(self):
+        first,second=self.record['medias'][:2]
+        with Image.open(self.state/first['fichier']) as im:
+            im.save(self.state/second['fichier'],'JPEG',quality=72)
+        second['preuve']['sha256']=hashlib.sha256((self.state/second['fichier']).read_bytes()).hexdigest()
+        write((self.state/second['fichier']).with_suffix('.json'),second['preuve'])
+        write(self.state/BOOK,{self.fact['id']:self.record})
+        self.assertEqual(self.export()['exportes'],0)
+
+    def test_duplicate_source_or_out_of_range_scene_rejected(self):
+        from copy import deepcopy
+        for changes in ({'famille_source':'https://example.org/0'},{'page':6},{'illustration_IA':True}):
+            record=deepcopy(self.record)
+            record['medias'][1]['preuve'].update(changes)
+            write(self.state/BOOK,record)
+            self.assertEqual(self.export()['exportes'],0)

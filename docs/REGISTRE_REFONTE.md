@@ -115,3 +115,6 @@ Une confirmation de mutation antérieure ne peut plus être héritée par une no
 
 ## Lot 23 — compléter les scènes documentaires au lieu de recommencer
 Le moteur de scènes approuvées peut transmettre ses résultats partiels au moteur multi-sources. Chaque preuve est revérifiée (empreinte, licence déclarée, identité du fait, rôle, page, origine et dédoublonnage visuel). Les pages déjà satisfaites ne sont pas recherchées à nouveau ; le minimum de trois images et la présence de la couverture restent impératifs. Deux tests ajoutés. Ce lot ne prétend pas avoir augmenté le stock avant exécution réelle. Aucun changement de main.
+
+## Lot 24 — cohérence des preuves du stock
+Lot 23 : 629 tests, 628 réussis, voix et rendu réussis (47958918731). Réserve test 2/10, douze tentatives mémorisées, alignement 57,4 %. Lot 24 : les preuves de réserve doivent correspondre aux métadonnées locales (empreinte, licence, attribution, URL et titre). Refus des notices et familles dupliquées, des scènes hors limites et des images perceptuellement identiques, même réencodées. Trois tests supplémentaires, fixtures visuellement distinctes. Validation à effectuer ; aucune hausse du stock revendiquée, aucune mise en production.
