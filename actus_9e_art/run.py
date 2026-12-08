@@ -176,9 +176,9 @@ def send(*,buffer=None,now=None):
     plan.update(etat='EN_COURS');write(path,plan)
     # Persist intent in main before contacting Buffer.
     checkpoint(path)
-    result=(buffer.call(query,{'input':payload}).get(key) or {})
-    post=result.get('post') or {}
-    if result.get('message') or not post.get('id') or post.get('status')!='scheduled' or parse(post['dueAt'])!=parse(due):raise RuntimeError('Buffer sans confirmation')
+    from buffer_confirmation import confirmed_post
+    post=confirmed_post(buffer.call(query,{'input':payload}).get(key),due,
+                        expected_id=payload.get('id'))
     live=[p for p in buffer.list_scheduled() if not is_story(p) and parse_due(p['dueAt']).date().isoformat()==date]
     if (previous and post['id']!=previous['id_buffer']):raise RuntimeError('Identifiant de révision modifié')
     if len(live)!=1 or parse(live[0]['dueAt'])!=parse(due) or live[0]['id']!=post['id'] or live[0]['text'].strip()!=plan['text'].strip():raise RuntimeError('Relecture Buffer non confirmée')

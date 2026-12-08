@@ -209,7 +209,6 @@ def send(buffer=None,now=None):
     payload={'id':post['id'],'text':post['text'],'assets':[{'video':{'url':plan['url'],'metadata':{'thumbnailOffset':offset}}}],
              'metadata':{'instagram':{'type':'reel','shouldShareToFeed':True}},'schedulingType':'automatic','mode':'customScheduled','dueAt':plan['due']}
     result=buffer.call(EDIT,{'input':payload}).get('editPost') or {}
-    saved=result.get('post') or {}
     if result.get('message'):
         # Explicit rejection can be retried; ambiguous failures remain EN_COURS.
         fresh=exact_post(buffer.list_scheduled(),record,day)
@@ -217,7 +216,8 @@ def send(buffer=None,now=None):
             previous['etat']='REFUSE_REEL_CONSERVE' if kind(fresh) in ('reel','reels') else 'REFUSE_CARROUSEL_CONSERVE'
             write(path,previous if previous.get('id_buffer') else plan|{'etat':'REFUSE_CARROUSEL_CONSERVE'});checkpoint(path)
         raise RuntimeError('Buffer refuse le Réel: '+str(result['message'])[:180])
-    if saved.get('id')!=post['id'] or saved.get('status')!='scheduled' or parse(saved['dueAt'])!=parse(plan['due']):raise RuntimeError('Édition non confirmée')
+    from buffer_confirmation import confirmed_post
+    saved=confirmed_post(result,plan['due'],expected_id=post['id'])
     live=exact_post(buffer.list_scheduled(),record,day)
     if not live or kind(live) not in ('reel','reels'):raise RuntimeError('Type Réel non confirmé')
     for _ in range(12):

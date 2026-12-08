@@ -219,23 +219,10 @@ def _find_scheduled_bd_slot(api_key, channel_id, due_at, *, post):
 
 
 def _mutation_result(api_key, response, op, due_at, expected_id=None):
-    entry = response.get(op) or {}
-    response_type = entry.get('__typename', 'inconnu')
-    if entry.get('message'):
-        msg = str(entry['message']).replace(api_key, '[CLE_MASQUEE]')[:700]
-        raise RuntimeError(f'Buffer refuse la programmation ({response_type}) : {msg}')
-    record = entry.get('post') or {}
-    identifier = record.get('id')
-    if not identifier:
-        raise RuntimeError(f'Buffer ne confirme pas le post ({op}, type {response_type}). Vérifier Buffer avant de réessayer.')
-    if expected_id and identifier != expected_id:
-        raise RuntimeError('Buffer a renvoyé un autre ID après modification : contrôle nécessaire')
-    status = str(record.get('status') or '').lower()
-    if status not in ('scheduled', 'buffer'):
-        raise RuntimeError(f'Buffer ne confirme pas un post programmé (statut : {status or "absent"})')
-    if record.get('dueAt') and _parse_due(record['dueAt']) != _parse_due(due_at):
-        raise RuntimeError('Buffer a confirmé un horaire différent : contrôler la Queue')
-    return identifier, status
+    from buffer_confirmation import confirmed_post
+    if not isinstance(response,dict):raise RuntimeError('Réponse Buffer illisible')
+    record=confirmed_post(response.get(op),due_at,expected_id=expected_id)
+    return record['id'],record['status']
 
 
 def deposit_draft(folder, public_base_url, channel_id, api_key, *, send=False, check_images=True, post=requests.post):

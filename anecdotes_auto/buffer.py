@@ -150,12 +150,8 @@ class Buffer:
         inp={'text':caption,'channelId':self.channel_id,'schedulingType':'automatic',
              'mode':'customScheduled','needsApproval':False,'dueAt':due_at,
              'assets':assets,'metadata':{'instagram':{'type':'post','shouldShareToFeed':True}}}
-        ans=(self.call(CREATE,{'input':inp}).get('createPost') or {})
-        if ans.get('message'):raise BufferError('Buffer refuse la publication: '+str(ans['message'])[:250])
-        post=ans.get('post') or {}
-        if not post.get('id') or post.get('status')!='scheduled' or (post.get('dueAt') and parse(post['dueAt'])!=parse(due_at)):
-            raise BufferError('Publication non confirmée: vérifier Buffer avant de relancer')
-        return post
+        from buffer_confirmation import confirmed_post
+        return confirmed_post(self.call(CREATE,{'input':inp}).get('createPost'),due_at,error=BufferError)
     def edit_own(self,post_id,caption,due_at,assets):
         """Corrige exactement notre post programmé, sans toucher au créneau ni en créer un autre."""
         if not post_id or not is_anecdote({'text':caption}) or len(assets)!=5:
@@ -163,13 +159,9 @@ class Buffer:
         payload={'id':post_id,'text':caption,'assets':assets,
                  'metadata':{'instagram':{'type':'post','shouldShareToFeed':True}},
                  'schedulingType':'automatic','mode':'customScheduled','dueAt':due_at}
-        ans=(self.call(EDIT,{'input':payload}).get('editPost') or {})
-        if ans.get('message'):raise BufferError('Édition refusée : '+str(ans['message'])[:200])
-        post=ans.get('post') or {}
-        if post.get('id')!=post_id or post.get('status')!='scheduled' or (
-           post.get('dueAt') and parse(post['dueAt'])!=parse(due_at)):
-            raise BufferError('Modification non confirmée : vérifier la file Buffer')
-        return post
+        from buffer_confirmation import confirmed_post
+        return confirmed_post(self.call(EDIT,{'input':payload}).get('editPost'),due_at,
+                              expected_id=post_id,error=BufferError)
     def delete_own(self,post_id):
         ans=self.call(DELETE,{'input':{'id':post_id}}).get('deletePost') or {}
         if ans.get('__typename')!='DeletePostSuccess' or ans.get('id')!=post_id:

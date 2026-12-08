@@ -212,8 +212,9 @@ def send(*,buffer=None,now=None):
     payload.update(text=plan['text'],assets=assets,mode='customScheduled',dueAt=due,schedulingType='automatic',metadata={'instagram':{'type':'story','shouldShareToFeed':False}})
     if buffer.list_scheduled()!=queue:raise RuntimeError('File modifiée pendant le contrôle')
     plan['etat']='EN_COURS';write(path,plan);checkpoint(path)
-    result=buffer.call(query,{'input':payload}).get(key) or {};saved=result.get('post') or {}
-    if result.get('message') or saved.get('status')!='scheduled' or not saved.get('id') or (previous and saved['id']!=previous['id_buffer']) or parse(saved['dueAt'])!=parse(due):raise RuntimeError('Buffer story refusée : '+str(result.get('message','réponse incomplète'))[:180])
+    from buffer_confirmation import confirmed_post
+    saved=confirmed_post(buffer.call(query,{'input':payload}).get(key),due,
+                         expected_id=payload.get('id'))
     live=[p for p in buffer.list_scheduled() if p['id']==saved['id'] and is_story(p) and is_automatic(p) and parse(p['dueAt'])==parse(due)]
     if len(live)!=1 or live[0]['text'] not in ('',plan['text']):raise RuntimeError('Story non confirmée par relecture Buffer')
     plan.update(etat='PROGRAMME',id_buffer=saved['id'],confirmation_utc=dt.datetime.now(dt.timezone.utc).isoformat());write(path,plan);checkpoint(path)
