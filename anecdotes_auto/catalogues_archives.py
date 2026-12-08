@@ -1,0 +1,125 @@
+"""Archives d'abord : collecter des objets de catalogue, jamais des images de moteur web.
+
+Modèle GLAM : identité stable -> notice -> droits -> fichier -> corpus -> rendu.
+Contrats publics Met Open Access, Art Institute API/IIIF et LOC JSON.
+Les recettes définissent le lien narratif, pas des URL de photographies à deviner.
+"""
+import json,re,unicodedata
+from pathlib import Path
+from urllib.parse import urlencode,urlparse
+import requests
+from .catalogue import STATE
+from .photos_reelles import PhotosIndisponibles,_phash
+from .archives_institutionnelles import file_for
+CACHE=STATE/'photos_authentiques'/'catalogues_v1'
+UA='Illyadera/3.0 (documentary collection research)'
+MET='https://collectionapi.metmuseum.org/public/collection/v1'
+AIC='https://api.artic.edu/api/v1'
+LOC='https://www.loc.gov'
+RECIPES={
+ 'little-nemo-reves-journal':{'author':'McCay','creator':'Winsor McCay (mort en 1934)','title':'Little Nemo','loc':[
+    ('2004672673','05788',1909),('2009616051','59752',1908),('2003675426','03302',1910),('2009616052','13285',1909)]},
+ 'buster-brown-seconde-carriere':{'author':'Outcault','creator':'Richard F. Outcault (mort en 1928)','title':'Buster Brown','loc':[
+    ('2004676895','06589',1914),('2011660275','04632',1916),('2015646291','43032',1906)]},
+ 'daumier-macaire-metiers':{'author':'Daumier','title':'Robert Macaire','series':'Caricaturana','met':[757882,758011,757743,757717,757756,639372,639308]},
+ 'hokusai-manga-carnets':{'author':'Hokusai','title':'Hokusai','series':'manga','met':[57679,57682,57686,57687,57741,57742]},
+ 'hogarth-gravures-incendie':{'author':'Hogarth','title':'Harlot','series':'Harlot','met':[399540,399542,399545,399547,399551]},
+ 'hogarth-heritage-huit-images':{'author':'Hogarth','title':'Rake','series':'Rake','met':[401576,401573,399561]},
+}
+def norm(value):
+    return ' '.join(re.findall(r'[a-z0-9]+',''.join(c for c in unicodedata.normalize('NFKD',str(value).lower()) if not unicodedata.combining(c))))
+def contains(value,term):
+    return norm(term) in norm(value)
+def json_get(session,url):
+    with session.get(url,headers={'User-Agent':UA,'Accept':'application/json'},timeout=(5,15),stream=True,allow_redirects=False) as response:
+        if response.status_code!=200:raise PhotosIndisponibles('Catalogue HTTP '+str(response.status_code))
+        data=bytearray()
+        for part in response.iter_content(65536):
+            data.extend(part)
+            if len(data)>4_000_000:raise PhotosIndisponibles('Notice trop volumineuse')
+    return json.loads(data)
+def met_record(obj,recipe):
+    oid=obj.get('objectID')
+    title=obj.get('title','')
+    if type(oid) is not int or obj.get('isPublicDomain') is not True:return None
+    if not contains(obj.get('artistDisplayName',''),recipe['author']) or not contains(title,recipe['title']):return None
+    if not contains(title+' '+str(obj.get('portfolio','')),recipe['series']):return None
+    urls=[u for u in (obj.get('primaryImageSmall'),obj.get('primaryImage')) if isinstance(u,str) and urlparse(u).hostname=='images.metmuseum.org']
+    if not urls:return None
+    return {'id':'met:'+str(oid),'notice':'https://www.metmuseum.org/art/collection/search/'+str(oid),'title':title,'author':obj['artistDisplayName'],'licence':'CC0 1.0','urls':list(dict.fromkeys(urls))}
+def aic_record(obj,recipe):
+    title=obj.get('title','');oid=obj.get('id');img=obj.get('image_id')
+    if type(oid) is not int or obj.get('is_public_domain') is not True or not isinstance(img,str) or not re.fullmatch(r'[0-9a-f-]{36}',img):return None
+    if not contains(obj.get('artist_title',''),recipe['author']) or not contains(title,recipe['title']) or not contains(title,recipe['series']):return None
+    return {'id':'aic:'+str(oid),'notice':'https://www.artic.edu/artworks/'+str(oid),'title':title,'author':obj['artist_title'],'licence':'CC0 1.0','urls':['https://www.artic.edu/iiif/2/'+img+'/full/1686,/0/default.jpg']}
+def loc_record(data,recipe,oid,digital,year):
+    item=data.get('item') or {}
+    title=item.get('title') or data.get('title') or ''
+    rights=item.get('rights_advisory') or []
+    creators=item.get('contributors') or item.get('creator') or item.get('names') or data.get('contributors') or []
+    if not contains(title,recipe['title']) or not contains(creators,recipe['author']):return None
+    if not contains(rights,'No known restrictions on publication') or not 1800<=year<=1929:return None
+    # The exact reproduction must occur in the item metadata, not merely in a URL guessed from a search.
+    if not re.search(r'ppmsca[. -]'+re.escape(digital)+r'\b',json.dumps(data),re.I):return None
+    path='https://tile.loc.gov/storage-services/service/pnp/ppmsca/'+digital[:3]+'00/'+digital
+    return {'id':'loc:'+oid,'notice':LOC+'/item/'+oid+'/','title':str(title),'author':recipe['creator'],
+        'licence':'Domaine public — publication antérieure à 1930, auteur décédé depuis plus de 70 ans; LOC sans restriction connue',
+        'urls':[path+'v.jpg',path+'r.jpg']}
+def records(session,recipe):
+    if 'loc' in recipe:
+        for oid,digital,year in recipe['loc']:
+            try:
+                row=loc_record(json_get(session,LOC+'/item/'+oid+'/?fo=json'),recipe,oid,digital,year)
+                if row:yield row
+            except (requests.RequestException,ValueError,TypeError,KeyError,PhotosIndisponibles) as exc:
+                print('CATALOGUE_LOC',oid,type(exc).__name__,flush=True)
+        return
+    seen=set()
+    # Seed IDs from public catalogues, then expand through official search.
+    def met_rows(ids):
+        for oid in ids:
+            if type(oid) is not int or oid in seen:continue
+            seen.add(oid)
+            try:
+                row=met_record(json_get(session,MET+'/objects/'+str(oid)),recipe)
+                if row:yield row
+            except (requests.RequestException,ValueError,TypeError,KeyError,PhotosIndisponibles) as exc:
+                print('CATALOGUE_MET',oid,type(exc).__name__,flush=True)
+    yield from met_rows(recipe['met'])
+    try:
+        params=urlencode({'q':recipe['title'],'hasImages':'true','artistOrCulture':'true'})
+        # The title query is intentionally not restricted to artistOrCulture: it describes the work.
+        params=urlencode({'q':recipe['title'],'hasImages':'true'})
+        ids=json_get(session,MET+'/search?'+params).get('objectIDs') or []
+        yield from met_rows(ids[:12])
+    except (requests.RequestException,ValueError,TypeError,KeyError,PhotosIndisponibles):pass
+    try:
+        params=urlencode({'q':recipe['title'],'query[term][is_public_domain]':'true','limit':20',
+            'fields':'id,title,artist_title,image_id,is_public_domain'})
+        for obj in json_get(session,AIC+'/artworks/search?'+params).get('data',[]):
+            row=aic_record(obj,recipe)
+            if row:yield row
+    except (requests.RequestException,ValueError,TypeError,KeyError,PhotosIndisponibles):pass
+def resolve(fact,*,session=None,cache=None):
+    if session is None:
+        with requests.Session() as shared:return resolve(fact,session=shared,cache=cache)
+    recipe=RECIPES.get(fact['id'])
+    if recipe is None:raise PhotosIndisponibles('Aucun corpus institutionnel associé')
+    cache=Path(cache or CACHE);cache.mkdir(parents=True,exist_ok=True)
+    files=[];proofs=[];hashes=[];origins=set()
+    for row in records(session,recipe):
+        if row['id'] in origins:continue
+        for url in row['urls']:
+            try:
+                file,meta=file_for(session,url,row['notice'],row['licence'],row['author'],row['title'],cache)
+                h=_phash(file)
+                if any((h^x).bit_count()<=6 for x in hashes):break
+                page=(1,3,4)[len(files)]
+                proofs.append({**meta,'page':page,'role':'ARCHIVE ORIGINALE','pertinence':'Document original du corpus '+recipe['title']+' : '+row['title'],
+                    'famille_source':row['id'],'fact_id':fact['id'],'epoque':'historique'})
+                files.append(file);hashes.append(h);origins.add(row['id'])
+                break
+            except (requests.RequestException,ValueError,OSError,PhotosIndisponibles) as exc:
+                print('CATALOGUE_IMAGE',row['id'],type(exc).__name__,flush=True)
+        if len(files)==3:return files,proofs
+    raise PhotosIndisponibles('Corpus catalogue '+fact['id']+' : '+str(len(files))+'/3 archives')

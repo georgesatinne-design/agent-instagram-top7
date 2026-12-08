@@ -115,6 +115,8 @@ def preparer_stock(*,limit=5,now=None,resolver=resolve_avance):
     from .qualite_editoriale import score
     from .catalogue import topic
     from .archives_institutionnelles import FACTS as archive_ids
+    from .catalogues_archives import RECIPES
+    archive_ids=archive_ids|set(RECIPES)
     # La qualité reste un filtre d'éligibilité ; essayer d'abord les corpus
     # documentaires identifiés plutôt que des photos hypothétiques.
     def priority(f):

@@ -493,6 +493,9 @@ def resolve_avance(fact,*,session=None,cache=None):
     if session is None:
         with requests.Session() as shared:
             return resolve_avance(fact,session=shared,cache=cache)
+    from .catalogues_archives import RECIPES,resolve as resolve_catalogue
+    if fact['id'] in RECIPES:
+        return resolve_catalogue(fact,session=session)
     from .archives_institutionnelles import FACTS,resolve as resolve_institution
     if fact['id'] in FACTS:
         try:return resolve_institution(fact,session=session)
