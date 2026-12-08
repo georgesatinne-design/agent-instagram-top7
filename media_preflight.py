@@ -7,6 +7,7 @@ from PIL import Image
 
 MAX_BYTES=12_000_000
 SIZE=(1080,1350)
+STORY_SIZE=(1080,1920)
 
 def _url(value):
     p=urlparse(value)
@@ -19,7 +20,7 @@ def _url(value):
         raise ValueError('Chemin média non valide')
     return value
 
-def _valid_png(response):
+def _valid_png(response,size=SIZE):
     if response.status_code!=200 or response.headers.get('Content-Type','').split(';',1)[0].strip().lower()!='image/png':
         return False
     length=response.headers.get('Content-Length')
@@ -34,13 +35,14 @@ def _valid_png(response):
     try:
         if length is not None and len(data)!=int(length):return False
         with Image.open(BytesIO(data)) as im:
-            if im.format!='PNG' or im.size!=SIZE:return False
+            if im.format!='PNG' or im.size!=size:return False
             im.verify()
         with Image.open(BytesIO(data)) as im:im.load()
         return True
     except (OSError,ValueError,SyntaxError,Image.DecompressionBombError):return False
 
-def verify_public_assets(assets, *, getter=requests.get, attempts=3, pause=time.sleep):
+def verify_public_assets(assets, *, getter=requests.get, attempts=3, pause=time.sleep, size=SIZE):
+    if size not in (SIZE,STORY_SIZE):raise ValueError('Format Instagram non autorisé')
     if not isinstance(assets,list) or not 1<=len(assets)<=10:
         raise ValueError('Nombre de médias invalide')
     if type(attempts) is not int or not 1<=attempts<=6:raise ValueError('Nombre de tentatives invalide')
@@ -53,7 +55,7 @@ def verify_public_assets(assets, *, getter=requests.get, attempts=3, pause=time.
                 response=getter(url,timeout=(4,12),stream=True,allow_redirects=False)
                 try:
                     response.raise_for_status()
-                    ok=_valid_png(response)
+                    ok=_valid_png(response,size)
                 finally:response.close()
             except requests.RequestException:
                 pass

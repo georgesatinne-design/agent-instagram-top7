@@ -35,3 +35,14 @@ class CommonCalendarTests(unittest.TestCase):
         self.assertTrue(guard(p))
         for change in ({'metadata':{'type':'reel'}},{'schedulingType':'notification'},{'text':'📚 TOP 7 BD'}):
             with self.subTest(change=change),self.assertRaises(RuntimeError):guard(dict(p,**change))
+
+    def test_actus_can_replace_only_exact_owned_anecdote(self):
+        now=dt.datetime(2026,12,7,9,tzinfo=PARIS)
+        due='2026-12-07T17:00:00Z'
+        text='📚 ANECDOTE BD — sujet vérifié'
+        row={'id':'p','status':'scheduled','text':text,'dueAt':due,'channelId':'chan','metadata':{'type':'post'},'schedulingType':'automatic'}
+        def guard(p,proof):
+            return final_guard('ACTUS',due,api_key='x',channel_id='chan',post=None,expected_id='p',buffer=FakeBuffer([p]),now=now,expected_anecdote_text=proof)
+        self.assertTrue(guard(row,text))
+        for p,proof in ((row,None),(row,'autre texte'),(dict(row,metadata={'type':'reel'}),text),(dict(row,schedulingType='notification'),text)):
+            with self.assertRaises(RuntimeError):guard(p,proof)

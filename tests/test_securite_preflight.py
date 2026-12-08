@@ -36,6 +36,13 @@ class SafetyTests(unittest.TestCase):
             with self.subTest(response=response),self.assertRaises(RuntimeError):
                 verify_public_assets([item],getter=lambda *a,**k:response,attempts=1)
 
+    def test_story_uses_vertical_dimensions(self):
+        item={'image':{'url':'https://raw.githubusercontent.com/a/b/main/story.png'}}
+        self.assertTrue(verify_public_assets([item],size=(1080,1920),
+                         getter=lambda *a,**k:ImageResponse(size=(1080,1920))))
+        with self.assertRaises(RuntimeError):
+            verify_public_assets([item],size=(1080,1920),getter=lambda *a,**k:ImageResponse(),attempts=1)
+
     def test_duplicate_urls_rejected_before_network(self):
         item={'image':{'url':'https://raw.githubusercontent.com/a/b/main/x.png'}}
         from unittest.mock import Mock

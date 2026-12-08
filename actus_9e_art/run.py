@@ -139,7 +139,7 @@ def send(*,buffer=None,now=None):
     exact=[p for p in same if p['text'].strip()==plan['text'].strip() and parse(p['dueAt'])==parse(due)]
     previous=plan.get('previous') or {}
     visual_only=bool(previous and previous.get('text','').strip()==plan['text'].strip())
-    if len(exact)==1 and len(same)==1 and not visual_only and (not previous or exact[0]['id']==previous.get('id_buffer')):
+    if len(exact)==1 and len(same)==1 and not visual_only and prior.get('etat') in ('EN_COURS','PROGRAMME') and (prior.get('mutation_id_confirme') or prior.get('id_buffer') or prior.get('mutation_id_attendu'))==exact[0]['id'] and (not previous or exact[0]['id']==previous.get('id_buffer')) and (exact[0].get('metadata') or {}).get('type')=='post' and exact[0].get('schedulingType')=='automatic':
         plan.update(etat='PROGRAMME',id_buffer=exact[0]['id']);write(path,plan)
         registry=read_registry();target=registry.get(date,{})
         if target.get('id_buffer')==exact[0]['id'] and target.get('etat')=='PROGRAMME':
@@ -160,10 +160,11 @@ def send(*,buffer=None,now=None):
         and previous.get('id_buffer')==same[0]['id']==prior.get('id_buffer')
         and previous.get('text','').strip()==same[0]['text'].strip()==prior.get('text','').strip()
         and parse(previous['due'])==parse(due)) if previous else False
+    if revision_owned and ((same[0].get('metadata') or {}).get('type')!='post' or same[0].get('schedulingType')!='automatic'):raise RuntimeError('Révision non automatique')
     if previous and not revision_owned:raise RuntimeError('Révision non identifiée : aucun envoi')
     if owned or revision_owned:
         identifier=same[0]['id']
-        final_guard('ACTUS',due,api_key='',channel_id='',post=None,buffer=buffer,expected_id=identifier,now=now)
+        final_guard('ACTUS',due,api_key='',channel_id='',post=None,buffer=buffer,expected_id=identifier,now=now,expected_anecdote_text=target['texte_public'] if owned else None)
         if not any(p==same[0] for p in buffer.list_scheduled()):raise RuntimeError('Post modifié')
         query=EDIT;key='editPost';payload={'id':identifier}
     elif same or previous:raise RuntimeError('Créneau occupé ou publication à réviser absente : aucune création')
@@ -173,12 +174,13 @@ def send(*,buffer=None,now=None):
         query=CREATE;key='createPost';payload={'channelId':buffer.channel_id,'needsApproval':False}
     payload.update(text=plan['text'],assets=assets,schedulingType='automatic',mode='customScheduled',dueAt=due,
                    metadata={'instagram':{'type':'post','shouldShareToFeed':True}})
-    plan.update(etat='EN_COURS');write(path,plan)
+    plan.update(etat='EN_COURS',mutation_operation=key,mutation_id_attendu=payload.get('id'));write(path,plan)
     # Persist intent in main before contacting Buffer.
     checkpoint(path)
     from buffer_confirmation import confirmed_post
     post=confirmed_post(buffer.call(query,{'input':payload}).get(key),due,
                         expected_id=payload.get('id'))
+    plan['mutation_id_confirme']=post['id'];write(path,plan);checkpoint(path)
     live=[p for p in buffer.list_scheduled() if not is_story(p) and parse_due(p['dueAt']).date().isoformat()==date]
     if (previous and post['id']!=previous['id_buffer']):raise RuntimeError('Identifiant de révision modifié')
     if len(live)!=1 or parse(live[0]['dueAt'])!=parse(due) or live[0]['id']!=post['id'] or live[0]['text'].strip()!=plan['text'].strip():raise RuntimeError('Relecture Buffer non confirmée')

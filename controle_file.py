@@ -2,7 +2,9 @@
 from calendrier_editorial import parse_due,validate_slot
 from anecdotes_auto.buffer import Buffer,is_story,is_automatic
 
-def final_guard(kind,due,*,api_key,channel_id,post,expected_id=None,buffer=None,now=None):
+def final_guard(kind,due,*,api_key,channel_id,post,expected_id=None,buffer=None,now=None,expected_anecdote_text=None):
+    if expected_anecdote_text is not None and (kind!='ACTUS' or not expected_id or not isinstance(expected_anecdote_text,str) or not expected_anecdote_text.strip()):
+        raise ValueError('Remplacement prioritaire non autorisé')
     exact=validate_slot(kind,due,now=now,check_margin=expected_id is None)
     target=parse_due(exact).date()
     buf=buffer if buffer is not None else Buffer(api_key=api_key,channel_id=channel_id,post=post)
@@ -19,7 +21,8 @@ def final_guard(kind,due,*,api_key,channel_id,post,expected_id=None,buffer=None,
         from audit_buffer import category
         p=same_day[0]
         if (not is_automatic(p) or ('metadata' in p and (p.get('metadata') or {}).get('type')!='post')
-                or category(p['text'])!=kind):
+                or (category(p['text'])!=kind and not (expected_anecdote_text is not None
+                    and category(p['text'])=='ANECDOTE' and p['text'].strip()==expected_anecdote_text.strip()))):
             raise RuntimeError('Format ou mode de publication modifié avant édition')
     elif same_day or len(posts)>=10:
         raise RuntimeError('Créneau occupé ou file pleine avant création')

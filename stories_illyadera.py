@@ -15,7 +15,7 @@ from anecdotes_auto.buffer import Buffer,CREATE,EDIT,is_story,is_automatic,parse
 
 from audit_buffer import category
 from calendrier_editorial import aware,PARIS,utc,slot_on,story_slot,validate_slot,STORY_MARGIN,STORY_CONFIRMATION_MARGIN
-from media_preflight import verify_public_assets
+from media_preflight import verify_public_assets,STORY_SIZE
 from media_integrite import verify_png
 
 ROOT=Path(__file__).resolve().parent
@@ -69,7 +69,12 @@ def source_record(post,day):
         if r.get('statut')!='POST_PROGRAMME' or r.get('id_buffer')!=pid or not r.get('date_programmee_utc') or parse(r['date_programmee_utc'])!=parse(post['dueAt']):continue
         folder=ROOT/'public_media'/r['edition']
         if k=='BD':choices=[folder/'BD']
-        elif k=='MANGA':choices=[folder/(r.get('version_contenu') and 'MANGA_sans_sources_v1' or 'MANGA')]
+        elif k=='MANGA':
+            version=r.get('version_contenu')
+            if version is None:choices=[folder/'MANGA']
+            elif version in ('manga_sans_sources_v1','manga_sans_sources_v2','manga_sans_sources_v3'):
+                choices=[folder/version.replace('manga_','MANGA_',1)]
+            else:return None
         else:choices=sorted(folder.glob('COMICS_*'))
         # If multiple revisions cannot be resolved, use the actual caption
         # without copying an unverified old visual.
@@ -85,7 +90,7 @@ def select(posts,day,now):
     p=main[0]
     if now>=slot_on(day)+dt.timedelta(minutes=STORY_CONFIRMATION_MARGIN):
         if p.get('status')!='sent' or p.get('schedulingType')!='automatic':return None
-    elif p.get('status') not in ('scheduled','sent'):return None
+    elif p.get('status') not in ('scheduled','sent') or not is_automatic(p):return None
     r=source_record(p,day)
     return (p,r) if r is not None else None
 def title(post):
@@ -199,7 +204,7 @@ def send(*,buffer=None,now=None):
     src=PUBLIC/day.isoformat()/revision/'story.png'
     if src.relative_to(ROOT).as_posix()!=plan['file']:raise RuntimeError('Visuel source modifié')
     verify_png(src.parent,src.name,size=(1080,1920))
-    verify_public_assets(assets)
+    verify_public_assets(assets,size=STORY_SIZE)
     previous=plan.get('previous')
     if previous:
         owned=[p for p in stories if is_automatic(p) and p['id']==previous['id_buffer'] and parse(p['dueAt'])==parse(previous['due']) and p['text'] in ('',previous['text'])]
