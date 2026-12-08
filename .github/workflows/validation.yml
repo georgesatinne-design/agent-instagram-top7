@@ -20,6 +20,13 @@ jobs:
           cache-dependency-path: requirements.txt
       - run: python -m pip install -r requirements.txt
       - run: python -m compileall -q -x '/\.git/' .
+      - name: Inventorier le stock réel avant les tests
+        run: python -m anecdotes_auto.stock_images --audit-only --output sorties/stock_validation.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: inventaire-stock-hors-production
+          path: sorties/stock_validation.json
+          retention-days: 7
       - run: python -m unittest discover -s tests -v
   audiovisuel:
     runs-on: ubuntu-latest

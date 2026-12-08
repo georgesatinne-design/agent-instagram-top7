@@ -14,7 +14,7 @@ from .recherche_images import resolve_avance, PhotosIndisponibles
 
 STOCK = STATE/'stock_photos_verifiees.json'
 
-def limiter_cache_images(directory=None,*,max_photos=180,max_total_mb=130):
+def limiter_cache_images(directory=None,*,max_photos=180,max_total_mb=130,protected=()):
     """Empêche une croissance illimitée du cache media dans le dépôt.
 
     Les PNG publics déjà déposés pour Buffer sont complètement séparés et ne
@@ -25,9 +25,11 @@ def limiter_cache_images(directory=None,*,max_photos=180,max_total_mb=130):
     imgs=sorted(root.glob('*.jpg'),key=lambda p:p.stat().st_mtime if p.exists() else 0)
     total=sum(p.stat().st_size for p in imgs)
     limit=max_total_mb*1024*1024
+    protected={Path(p).resolve() for p in protected}
+    removable=[p for p in imgs if p.resolve() not in protected]
     count=0
-    while imgs and (len(imgs)>max_photos or total>limit):
-        older=imgs.pop(0)
+    while removable and (len(imgs)-count>max_photos or total>limit):
+        older=removable.pop(0)
         size=older.stat().st_size
         proof=older.with_suffix('.json')
         older.unlink(missing_ok=True);proof.unlink(missing_ok=True)
@@ -42,17 +44,10 @@ def limiter_cache_images(directory=None,*,max_photos=180,max_total_mb=130):
     return count
 
 
-def preparer_stock(*,limit=5,now=None,resolver=resolve_avance):
-    now=now or dt.datetime.now(dt.timezone.utc)
-    from .recherche_images import reinitialiser_quota
-    from .catalogue import CONFIG,independent_proofs
-    from .stock_reutilisable import pack,restore_fresh
-    if type(limit) is not int or not 0<=limit<=18:raise ValueError('Limite de préparation du stock invalide')
-    reinitialiser_quota(28)
-    book=read(STOCK,{}) or {}
-    registry=read(STATE/'programmes.json',{}) or {}
+def eligible_stock(book,registry,facts=None):
+    """Même sélection pour production et inventaire de contrôle."""
     from .catalogue import fingerprint
-    facts=bank()
+    facts=bank() if facts is None else facts
     reserved=[r for r in registry.values() if isinstance(r,dict) and (r.get('intention_envoi') or r.get('etat') in
         ('PROGRAMME','EN_ATTENTE','EN_ATTENTE_MAJ','EXPIRE_INCERTAIN','SUPPLANTE_PAR_ACTUS','LIBERATION_EN_COURS','LIBERATION_A_VERIFIER'))]
     used={r.get('fact_id') for r in reserved}
@@ -64,6 +59,39 @@ def preparer_stock(*,limit=5,now=None,resolver=resolve_avance):
     for f in sorted(facts,key=lambda f:(book.get(f['id'],{}).get('statut')!='PRET',f['id'])):
         if f['id'] in used or not editorial_eligible(f) or fingerprint(f) in seen:continue
         seen.add(fingerprint(f));eligible.append(f)
+    return eligible
+
+
+def stock_snapshot(*,now=None,state=None,facts=None):
+    """Inventaire réellement vérifié, sans réseau ni écriture."""
+    from .catalogue import CONFIG
+    from .stock_reutilisable import restore_fresh
+    state=Path(state or STATE)
+    now=now or dt.datetime.now(dt.timezone.utc)
+    book=read(state/'stock_photos_verifiees.json',{}) or {}
+    registry=read(state/'programmes.json',{}) or {}
+    eligible=eligible_stock(book,registry,facts)
+    ready=[];invalid=[]
+    for fact in eligible:
+        record=book.get(fact['id'],{})
+        if record.get('statut')!='PRET':continue
+        if restore_fresh(fact,state,now,record):ready.append(fact['id'])
+        else:invalid.append(fact['id'])
+    target=CONFIG.get('stock_cible',10)
+    return {'date':now.isoformat(),'nombre_en_banque':len(eligible),'prets_en_stock':len(ready),
+            'stock_cible':target,'deficit':max(0,target-len(ready)), 'faits_prets':ready,
+            'prets_non_verifiables':invalid,'etat_stock':'OBJECTIF_ATTEINT' if len(ready)>=target else 'STOCK_INSUFFISANT'}
+
+def preparer_stock(*,limit=5,now=None,resolver=resolve_avance):
+    now=now or dt.datetime.now(dt.timezone.utc)
+    from .recherche_images import reinitialiser_quota
+    from .catalogue import CONFIG,independent_proofs
+    from .stock_reutilisable import pack,restore_fresh
+    if type(limit) is not int or not 0<=limit<=18:raise ValueError('Limite de préparation du stock invalide')
+    reinitialiser_quota(28)
+    book=read(STOCK,{}) or {}
+    registry=read(STATE/'programmes.json',{}) or {}
+    eligible=eligible_stock(book,registry)
     valid_ids={f['id'] for f in eligible}
     book={k:v for k,v in book.items() if k in valid_ids}
     pending=[];ready_count=0
@@ -133,7 +161,11 @@ def preparer_stock(*,limit=5,now=None,resolver=resolve_avance):
         # Persistence after each attempt, even if a subsequent API times out.
         write(STOCK,book)
     write(STOCK,book)
-    purges=limiter_cache_images()
+    protected=[]
+    for f in eligible:
+        restored=restore_fresh(f,STATE,now,book.get(f['id'],{}))
+        if restored:protected.extend(restored[0])
+    purges=limiter_cache_images(protected=protected)
     # Le nettoyage ne doit pas laisser de faux stock prêt.
     for f in eligible:
         rec=book.get(f['id'],{})
@@ -156,7 +188,15 @@ def preparer_stock(*,limit=5,now=None,resolver=resolve_avance):
 def main():
     cli=argparse.ArgumentParser()
     cli.add_argument('--limit',type=int,default=5)
+    cli.add_argument('--audit-only',action='store_true')
+    cli.add_argument('--output',type=Path)
     args=cli.parse_args()
+    if args.audit_only:
+        import json
+        report=stock_snapshot()
+        if args.output:write(args.output,report)
+        print(json.dumps(report,ensure_ascii=False,indent=2))
+        return
     report=preparer_stock(limit=args.limit)
     print('Photothèque :',report['prets_en_stock'],'faits prêts ; tentatives:',len(report['tentatives']))
     for t in report['tentatives']:print(t['fait'],t['statut'])

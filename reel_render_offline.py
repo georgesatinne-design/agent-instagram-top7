@@ -9,10 +9,11 @@ from reel_quality import inspect
 from reel_review import verify_timeline
 
 DAY='2026-12-02'
+FIXTURE=ROOT/'tests'/'fixtures'/'reel_krazykat_20261202.json'
 
 def archived_input():
-    record=json.loads((ROOT/'anecdotes_state'/'programmes.json').read_text(encoding='utf8'))[DAY]
-    if record.get('etat')!='PROGRAMME':raise ValueError('Archive non confirmée')
+    record=json.loads(FIXTURE.read_text(encoding='utf8'))
+    if record.get('date')!=DAY:raise ValueError('Archive de contrôle incohérente')
     fact=next(f for f in bank() if f['id']==record['fact_id'])
     if fingerprint(fact)!=record['empreinte_fait']:raise ValueError('Fait archivé modifié')
     return source_files(record),fact
