@@ -209,11 +209,12 @@ def audio_track(beats,wavs,out):
     with wave.open(str(out),'wb') as f:
         f.setnchannels(1);f.setsampwidth(2);f.setframerate(rate);f.writeframes(track.tobytes())
 
-def render_video(files,fact,dest,*,root,lines,voice,synthesize,run,inspect,profile='A'):
+def render_video(files,fact,dest,*,root,lines,voice,synthesize,run,inspect,profile='A',archived_only=False):
     from reel_editorial import universe
     genre=universe(fact)
     from reel_archives import enrich
-    archives=enrich(fact,load_archives(files,fact,root),root)
+    archives=load_archives(files,fact,root)
+    if not archived_only:archives=enrich(fact,archives,root)
     beats=script_beats(lines,archives,profile,genre)
     dest.parent.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
@@ -231,7 +232,7 @@ def render_video(files,fact,dest,*,root,lines,voice,synthesize,run,inspect,profi
         aligner.full_timings(wavs,beats,tmp/'voice_alignment.wav',FPS,spoken)
         from reel_video_archives import find as find_clips
         from reel_director import direct
-        clips=find_clips(fact,tmp)
+        clips={} if archived_only else find_clips(fact,tmp)
         beats=direct(beats,archives,FPS,clips)
         total=sum(b['frames'] for b in beats);duration=total/FPS
         first_reveal=sum(b['frames'] for b in beats if b['scene']==1)/FPS
