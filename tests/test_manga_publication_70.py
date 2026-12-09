@@ -63,6 +63,16 @@ class Publication70Tests(unittest.TestCase):
         proofs['articles_dans_top200']=199
         self.assertFalse(evaluer(data,proofs,covers)['autorise_publication'])
 
+    def test_lacune_de_source_apres_prefixe_et_non_avant(self):
+        data,proofs,covers=jeu()
+        proofs.update(identites_resolues=199,prefixe_identites_verifie=True,
+                      rangs_identite_non_resolue=[{'rang':199,'raison':'ISBN_ABSENT'}])
+        self.assertTrue(evaluer(data,proofs,covers)['source_ok'])
+        proofs['rangs_identite_non_resolue'][0]['rang']=4
+        self.assertFalse(evaluer(data,proofs,covers)['autorise_publication'])
+        proofs['rangs_identite_non_resolue'][0]['rang']=199
+        proofs['identites_resolues']=200
+        self.assertFalse(evaluer(data,proofs,covers)['autorise_publication'])
     def test_ean_de_genre_inconnu_invalide_interdit(self):
         data,proofs,covers=jeu()
         data['titres'][0]['ean']='9782749958201'

@@ -116,62 +116,92 @@ def _period_for_article(html, publication):
         raise EvidenceError('Date de publication incompatible avec la semaine de ventes')
     return start.isoformat(),end.isoformat()
 
-def _card_text_after_heading(heading, max_chars=3500):
-    texts=[];count=0
+def _card_elements(heading):
+    """Bound each card by the next ranked heading."""
     for element in heading.next_elements:
-        if element is heading:continue
         if isinstance(element,Tag) and element.name in ('h1','h2','h3'):
             break
+        yield element
+
+
+def _card_text_after_heading(heading, max_chars=3500):
+    parts=[];size=0
+    for element in _card_elements(heading):
         if isinstance(element,NavigableString):
             value=str(element).strip()
             if value:
-                texts.append(value);count+=len(value)
-                if count>=max_chars:break
-    return ' '.join(texts)
+                parts.append(value);size+=len(value)
+                if size>=max_chars:break
+    return ' '.join(parts)
+
 
 def _card_identifiers(heading,block):
-    """Barcode evidence within a card, including text and explicit ISBN fields."""
+    """Only ISBN evidence attached to the card, never unrelated recommendations."""
     pattern=r'(?<!\d)(?:978|979)(?:[\s\u00a0\u202f-]*\d){10}(?!\d)'
-    values=set(re.sub(r'\D','',x) for x in re.findall(pattern,block))
-    for element in heading.next_elements:
-        if isinstance(element,Tag) and element.name in ('h1','h2','h3'):break
+    def extract(value):
+        return {re.sub(r'\D','',x) for x in re.findall(pattern,str(value or ''))}
+    text=re.split(r'\ben partenariat avec\b',block,maxsplit=1,flags=re.I)[0]
+    values=extract(text)
+    for element in _card_elements(heading):
         if not isinstance(element,Tag):continue
         for key in ('data-isbn','data-isbn13','data-ean','data-ean13'):
-            raw=str(element.get(key,''))
-            values.update(re.sub(r'\D','',x) for x in re.findall(pattern,raw))
+            values.update(extract(element.get(key)))
         if str(element.get('itemprop','')).lower() in ('isbn','gtin13'):
-            raw=str(element.get('content') or element.get_text(' ',strip=True))
-            values.update(re.sub(r'\D','',x) for x in re.findall(pattern,raw))
+            values.update(extract(element.get('content') or element.get_text(' ',strip=True)))
+        if element.name=='img':
+            alt=str(element.get('alt') or '')
+            if re.search(r'\b(?:isbn|ean|code[\s-]*barres?)\b',alt,re.I):
+                values.update(extract(alt))
     return sorted(values)
 
-def parse_top200(html, *, min_required=200):
-    """Ordre des fiches Edistat, jamais ordre d'une sélection éditoriale.
 
-    Seules les fiches avec EAN-13 et mention partenaire sont comptées. Si
-    moins de 200 fiches, on REFUSE de traiter comme Top200 exhaustif.
+def scan_top200(html, *, min_required=200):
+    """Inventory the source's positions before resolving ISBNs.
+
+    A missing or conflicting identifier never compresses the ranking. A
+    genuine 199-card list is still rejected, as are surplus ranked cards.
     """
     soup=BeautifulSoup(html,'html.parser')
-    items=[];seen=set()
+    rows=[];by_ean={}
     for h in soup.find_all(['h2','h3']):
         title=h.get_text(' ',strip=True)
-        if not (1<=len(title)<=250):continue  # Un titre réel peut être « Je ».
         block=_card_text_after_heading(h)
         if 'edistat' not in norm(block):continue
         eans=_card_identifiers(h,block)
-        if len(eans)!=1:continue
-        ean=eans[0]
-        if ean in seen:continue
-        # La liste générale de livres est ordonnée par rang de vente.
-        # Les sections d'article n'ont pas le bloc ISBN + Edistat et sont exclues.
+        barcode=bool(re.search(r'\bcode[\s-]*barres?\b',block,re.I))
+        published=bool(re.search(r'\bparu le \d{1,2}/\d{1,2}/\d{4}\b',block,re.I))
+        if not (eans or (barcode and published)):continue
         publisher=''
         match=re.search(r'\bParu le \d{2}/\d{2}/\d{4}\b\s*(?:\d+ pages?\s*)?(.{2,70}?)\s+\d+[,.]\d{2}\s*€',block,re.I)
         if match:publisher=match.group(1).strip()
-        seen.add(ean)
-        items.append({'rang_general':len(items)+1,'titre_article':title,'ean':ean,'editeur_article':publisher})
-        if len(items)==200:break
-    if len(items)!=200 or len(items)<min_required:
-        raise EvidenceError(f'Top 200 incomplet : seulement {len(items)} fiches avec EAN/Edistat')
-    return items
+        row={'rang_general':len(rows)+1,'titre_article':title,
+             'ean':eans[0] if len(eans)==1 and 1<=len(title)<=250 else None,
+             'editeur_article':publisher}
+        if row['ean']:
+            by_ean.setdefault(row['ean'],[]).append(row)
+        else:
+            row['incident_identite']=('TITRE_INVALIDE' if not 1<=len(title)<=250
+                else 'ISBN_CONTRADICTOIRES' if len(eans)>1 else 'ISBN_ABSENT')
+        rows.append(row)
+    for group in by_ean.values():
+        if len(group)>1:
+            for row in group:
+                row['ean']=None
+                row['incident_identite']='ISBN_DUPLIQUE'
+    if len(rows)!=200 or len(rows)<min_required:
+        raise EvidenceError(f'Top 200 incomplet : {len(rows)} positions documentées; aucune renumérotation')
+    return rows
+
+
+def parse_top200(html, *, min_required=200):
+    """Historical ranks require all 200 bibliographic identities."""
+    rows=scan_top200(html,min_required=min_required)
+    missing=[r for r in rows if not r['ean']]
+    if missing:
+        detail=', '.join(f"{r['rang_general']}:{r['incident_identite']}" for r in missing)
+        raise EvidenceError(f'Top 200 : {200-len(missing)}/200 identités résolues ({detail})')
+    return rows
+
 
 def latest_article_urls(index_html, limit=6):
     soup=BeautifulSoup(index_html,'html.parser');urls=[]
@@ -314,7 +344,7 @@ def palmares_correspond(published, sales_end, date_palmares):
 def source_report(article_html,bede_html,annual_html='', *, root=Path('.'),source_url='',previous=None, min_books=200):
     published=pub_date(article_html)
     start,end=_period_for_article(article_html,published)
-    books=parse_top200(article_html,min_required=min_books)
+    books=scan_top200(article_html,min_required=min_books)
     current=parse_bede_current(bede_html)
     if not palmares_correspond(published,end,current['date_palmares']):
         raise EvidenceError('Le palmarès Bédé.fr ne correspond pas à la publication ActuaLitté')
@@ -322,6 +352,8 @@ def source_report(article_html,bede_html,annual_html='', *, root=Path('.'),sourc
     annual=annual_titles_from_html(annual_html) if annual_html else []
     candidates=[];unconfirmed=[]
     for row in books:
+        if not row['ean']:
+            raise EvidenceError(f"Identité non résolue au rang général {row['rang_general']} avant le septième manga : {row['incident_identite']}")
         is_manga,title,why,_=classify_item(row,known,current['lignes'],annual)
         if is_manga:
             item={'rang_general_livres':row['rang_general'],'titre':title,
@@ -358,6 +390,9 @@ def source_report(article_html,bede_html,annual_html='', *, root=Path('.'),sourc
     evidence={'source_principale':source_url,'date_palmares_bede':current['date_palmares'],
               'url_secondaire':BEDE,'periode_ventes':[start,end],
               'articles_dans_top200':len(books),'rangs_bede_trouves':len(current['lignes']),
+              'identites_resolues':sum(bool(b['ean']) for b in books),
+              'rangs_identite_non_resolue':[{'rang':b['rang_general'],'raison':b['incident_identite']} for b in books if not b['ean']],
+              'prefixe_identites_verifie':True,
               'rangs_generaux':[{ 'ean':b['ean'],'rang':b['rang_general']} for b in books],
               'bede_lignes':current['lignes'],
               'mangas_reconnus_avant_septieme':len(top),
@@ -369,6 +404,7 @@ def source_report(article_html,bede_html,annual_html='', *, root=Path('.'),sourc
               'limites':['Top 200 général plafonné à 200 ouvrages',
                          'Classification manga hors catalogue parfois incertaine',
                          'Pas de volume de ventes individuel de chaque ouvrage dans les 200 fiches',
+                         'Les identités manquantes après le septième manga restent signalées; pas de variation générale exhaustive',
                          'Bédé.fr et ActuaLitté reprennent une même source Edistat, non deux panels indépendants']}
     return data,evidence
 
@@ -386,13 +422,13 @@ def collect(root, dest, *, article_url=None, actualitte_html=None,bede_html=None
             try:
                 html=get_html(url)
                 dates=pub_date(html);_,end=_period_for_article(html,dates)
-                parse_top200(html,min_required=min_books)
+                scan_top200(html,min_required=min_books)
                 if not palmares_correspond(dates,end,expected_date):
                     raise EvidenceError('Date incompatible avec le palmarès Bédé.fr')
                 article_url=url;actualitte_html=html;break
             except EvidenceError as exc:errors.append(f'{url}: {exc}')
             except (requests.RequestException,ValueError,TypeError) as exc:errors.append(f'{url}: {type(exc).__name__}')
-        if article_url is None:raise EvidenceError('Aucun article avec Top 200 complet: '+' | '.join(errors))
+        if article_url is None:raise EvidenceError('Aucun article avec 200 positions documentées: '+' | '.join(errors))
     if actualitte_html is None:actualitte_html=get_html(article_url)
     if annual_html is None:
         # Année de publication réelle, afin de ne pas réutiliser le catalogue 2026

@@ -27,7 +27,50 @@ jobs:
           name: inventaire-stock-hors-production
           path: sorties/stock_validation.json
           retention-days: 7
+      - name: Reproduire les suites isolées des agents en incident
+        run: |
+          python -m unittest discover -s tests -p 'test_illyadera_covers.py' -v
+          python -m unittest discover -s tests -p 'test_anecdotes_v7_images.py' -v
+          python -m unittest discover -s tests -p 'test_manga_sources_hebdo.py' -v
       - run: python -m unittest discover -s tests -v
+  qualification_manga:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - name: Vérifier la source réelle de l'incident 199 sur 200
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from manga_sources_hebdo import get_html,scan_top200
+          url='https://actualitte.com/article/135656/meilleures-ventes/melenchon-sans-rival-le-retour-de-mcfadden-un-horizon-sur-les-meilleures-ventes'
+          rows=scan_top200(get_html(url))
+          report={'positions':len(rows),'identites_resolues':sum(bool(x['ean']) for x in rows),
+                  'incidents':[{'rang':x['rang_general'],'raison':x['incident_identite']} for x in rows if not x['ean']]}
+          Path('sorties').mkdir(exist_ok=True)
+          Path('sorties/qualification_incident_manga.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf8')
+          print(json.dumps(report,ensure_ascii=False))
+          PY
+      - name: Collecter le classement actuel sans génération ni publication
+        run: python -m manga_sources_hebdo --sortie sorties/qualification_manga
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qualification-manga-hors-production
+          path: |
+            sorties/qualification_incident_manga.json
+            sorties/qualification_manga/
+          if-no-files-found: warn
+          retention-days: 7
   audiovisuel:
     runs-on: ubuntu-latest
     timeout-minutes: 30
