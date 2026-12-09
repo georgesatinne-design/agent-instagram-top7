@@ -57,6 +57,8 @@ def recoverable(edition,post,payload,*,path=None):
     rec=lookup(edition,path)
     if not rec:return False
     return bool(post.get('id') and post.get('status')=='scheduled'
+                and ('metadata' not in post or (post.get('metadata') or {}).get('type')=='post')
+                and ('schedulingType' not in post or post['schedulingType']=='automatic')
                 and fingerprint(post.get('text',''))==rec.get('empreinte_texte')==fingerprint(payload['text'])
                 and parse_due(post['dueAt'])==parse_due(rec['due_at'])
                 and (not rec.get('id_buffer') or rec['id_buffer']==post['id']))

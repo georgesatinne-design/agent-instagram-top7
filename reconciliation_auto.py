@@ -61,7 +61,8 @@ def reconcile_tops(intents,posts,*,root,now):
             counts['recu_existant']+=1;continue
         if claims[(kind,due,digest)]!=1:
             counts['ambigus']+=1;continue
-        matches=[p for p in posts if p.get('id') and p.get('status')=='scheduled' and not is_story(p) and category(p.get('text',''))==kind
+        matches=[p for p in posts if p.get('id') and p.get('status')=='scheduled' and not is_story(p) and ('metadata' not in p or (p.get('metadata') or {}).get('type')=='post')
+                 and ('schedulingType' not in p or p['schedulingType']=='automatic') and category(p.get('text',''))==kind
                  and parse_due(p['dueAt'])==due and fingerprint(p['text'])==intent.get('empreinte_texte')
                  and (not intent.get('id_buffer') or p.get('id')==intent['id_buffer'])]
         if len(matches)==1:
@@ -96,9 +97,27 @@ def reconcile_tops(intents,posts,*,root,now):
 def run(*,root=Path('.'),buffer=None,now=None):
     from anecdotes_auto.buffer import Buffer
     root=Path(root);now=now or dt.datetime.now(dt.timezone.utc)
-    posts=(buffer if buffer is not None else Buffer()).list_scheduled()
+    buffer=buffer if buffer is not None else Buffer()
+    from buffer_budget import BufferCooldown
+    try:posts=buffer.list_scheduled()
+    except BufferCooldown as exc:
+        path=root/'marketing_state'/'coherence_buffer.json'
+        try:
+            previous=read_json(path)
+            last=(previous.get('derniere_lecture_confirmee_utc') if previous.get('etat')=='DIFFERE_QUOTA_BUFFER' else previous.get('date_utc'))
+        except (OSError,ValueError,TypeError,AttributeError):last=None
+        from qualite_illyadera import quality_snapshot,repair_advice
+        quality=quality_snapshot(root)
+        result={'etat':'DIFFERE_QUOTA_BUFFER','date_utc':now.isoformat(),
+                'derniere_lecture_confirmee_utc':last,'raison':str(exc),
+                'coherence':{'etat':'LECTURE_NON_EFFECTUEE'},
+                'diffusion':{'etat':'ACCES_NON_CONFIRME','alertes':None},
+                'qualite_editoriale':quality,'corrections_documentaires':repair_advice(quality)}
+        save_json(path,result)
+        return result
     # Validate all dates and queue shape before touching any state.
     result=report(posts)
+    result['etat']='LECTURE_EFFECTUEE'
     path=root/'anecdotes_state'/'intentions_tops.json'
     intents=read_json(path)
     old=json.dumps(intents,sort_keys=True)
@@ -112,11 +131,23 @@ def run(*,root=Path('.'),buffer=None,now=None):
     result['reconciliation_liberations']=len(repaired)
     result['reconciliation_anecdotes']=len(recovered)
     result['anecdotes_envoi_incertain']=sum(bool(r.get('intention_envoi')) for r in registry.values() if isinstance(r,dict))
+    from reprise_formats import reconcile_formats,reconcile_actus_registry
+    from reels_illyadera import video_sources
+    result['reconciliation_formats']=reconcile_formats(root,posts,now,video_sources=lambda pid:video_sources(buffer,pid),read=read_json,write=save_json)
+    superseded=reconcile_actus_registry(registry,root,posts,read=read_json)
+    if superseded:save_json(registry_path,registry)
+    result['anecdotes_supplantees_reconciliees']=len(superseded)
     from audit_coherence import audit_receipts
     result['coherence']=audit_receipts(root,posts,now)
     from qualite_illyadera import quality_snapshot,repair_advice
     result['qualite_editoriale']=quality_snapshot(root)
     result['corrections_documentaires']=repair_advice(result['qualite_editoriale'])
+    # Independent history read: a failure must not invalidate a successful
+    # queue reconciliation or be presented as evidence of delivery.
+    from publication_delivery import audit as audit_delivery
+    try:result['diffusion']=audit_delivery(root,buffer,now)
+    except Exception as exc:
+        result['diffusion']={'etat':'ACCES_NON_CONFIRME','raison':type(exc).__name__,'alertes':None}
     result['date_utc']=now.isoformat()
     save_json(root/'marketing_state'/'coherence_buffer.json',result)
     return result
@@ -124,7 +155,9 @@ def run(*,root=Path('.'),buffer=None,now=None):
 def main():
     try:result=run()
     except Exception as exc:
-        print('Réconciliation non effectuée : '+type(exc).__name__)
+        from buffer_budget import BufferCooldown
+        if isinstance(exc,BufferCooldown):print('Réconciliation différée : '+str(exc))
+        else:print('Réconciliation non effectuée : '+type(exc).__name__)
         raise SystemExit(1) from None
     print(json.dumps(result,ensure_ascii=False,indent=2))
 if __name__=='__main__':main()

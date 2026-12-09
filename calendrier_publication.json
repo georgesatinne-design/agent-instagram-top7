@@ -67,6 +67,15 @@
         "heure": "18:00",
         "frequence": "hebdomadaire"
       }
+    },
+    "story": {
+      "heure": "20:00",
+      "marge_minutes": 15,
+      "confirmation_principal_minutes": 30
+    },
+    "reel": {
+      "jour": 2,
+      "marge_minutes": 90
     }
   }
 }

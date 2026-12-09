@@ -1,6 +1,18 @@
 name: Comics - TOP 5 hebdomadaire + TOP 7 mensuel vers Buffer
 
 on:
+  workflow_call:
+    inputs:
+      central_call:
+        type: boolean
+        default: false
+    secrets:
+      BUFFER_API_KEY:
+        required: false
+      BUFFER_CHANNEL_ID:
+        required: false
+      BUFFER_ORGANIZATION_ID:
+        required: false
   workflow_dispatch:
   push:
     branches: [main]
@@ -27,9 +39,12 @@ concurrency:
   cancel-in-progress: false
   queue: max
 
+env:
+  ILLYADERA_BUFFER_BUDGET: /tmp/illyadera-buffer-budget/state.json
+
 jobs:
   comics:
-    if: github.ref == 'refs/heads/main' && vars.ILLYADERA_PAUSE_PUBLICATION != '1'
+    if: github.ref == 'refs/heads/main' && vars.ILLYADERA_PAUSE_PUBLICATION != '1' && ((inputs.central_call == true && vars.ILLYADERA_CENTRAL_PUBLICATION != '0' && github.event_name == 'schedule') || (inputs.central_call != true && (github.event_name != 'schedule' || vars.ILLYADERA_CENTRAL_PUBLICATION == '0')))
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -38,6 +53,14 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
+      - name: Restaurer le budget partagé Buffer
+        id: buffer_budget_restore
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/illyadera-buffer-budget/state.json
+          key: illyadera-buffer-budget-v2-${{ github.run_id }}-${{ github.run_attempt }}-comics_top7_auto
+          restore-keys: |
+            illyadera-buffer-budget-v2-
       - name: Préparer Git pour les deux historiques comics
         run: |
           git config user.name 'github-actions[bot]'
@@ -105,6 +128,13 @@ jobs:
           path: sorties/comics_periodique/
           retention-days: 1
           if-no-files-found: warn
+
+      - name: Conserver le budget partagé Buffer
+        if: always() && steps.buffer_budget_restore.outcome == 'success'
+        uses: actions/cache/save@v4
+        with:
+          path: /tmp/illyadera-buffer-budget/state.json
+          key: illyadera-buffer-budget-v2-${{ github.run_id }}-${{ github.run_attempt }}-comics_top7_auto
 
 # V6 : découverte élargie des palmarès, dates et rangs contrôlés.
 

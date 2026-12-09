@@ -9,7 +9,7 @@ import os
 from pathlib import Path
 from PIL import Image,ImageDraw
 from anecdotes_auto.visuels import font,text_fit,NIGHT,CREAM,YELLOW,PURPLE
-from anecdotes_auto.buffer import Buffer,CREATE,EDIT,is_anecdote,is_story,parse
+from anecdotes_auto.buffer import Buffer,CREATE,EDIT,is_anecdote_carousel,is_story,parse
 from calendrier_editorial import next_weekly,parse_due,validate_slot
 from illyadera_queue import free_capacity_for_priority,read_registry,save_registry,REGISTRY
 from journal_publication import checkpoint
@@ -39,7 +39,10 @@ def caption(items,day):
 def prepare(repo,*,now=None,buffer=None):
     now=now or dt.datetime.now(dt.timezone.utc)
     due=next_weekly('ACTUS',now);day=parse_due(due).date()
-    if (day-parse_due(now).date()).days>4:raise RuntimeError('Hors fenêtre de collecte du lundi')
+    if (day-parse_due(now).date()).days>4:
+        write(OUT/'plan.json',{'skip':True,'etat':'HORS_FENETRE','date':day.isoformat()})
+        print('ACTUS HORS_FENETRE : aucune collecte ni programmation')
+        return
     receipt=STATE/(day.isoformat()+'.json');old=read(receipt,{})
     # Explicit, one-time editorial correction of the first issue only.
     revision=14 if day.isoformat()=='2026-11-30' else 1
@@ -48,6 +51,8 @@ def prepare(repo,*,now=None,buffer=None):
     # A persisted intent is reused exactly, never recreated with new content.
     if old.get('etat')=='EN_COURS':
         write(OUT/'plan.json',old);return
+    if old.get('etat')=='EXPIRE_INCERTAIN':
+        write(OUT/'plan.json',{'skip':True,'etat':'EXPIRE_INCERTAIN','date':day.isoformat()});return
     # Une retouche purement graphique ne doit jamais relancer la collecte.
     # Réutiliser les six médias déjà confirmés et préserver les cinq sujets.
     if revising and old.get('revision')==13 and old.get('design_version')=='ACTUS_NEWS_V7' and DESIGN_VERSION=='ACTUS_NEWS_V8':
@@ -118,9 +123,12 @@ def prepare(repo,*,now=None,buffer=None):
     if revising:plan['previous']={k:old[k] for k in ('id_buffer','text','due')}
     write(OUT/'plan.json',plan)
 def send(*,buffer=None,now=None):
-    now=now or dt.datetime.now(dt.timezone.utc);buffer=buffer or Buffer()
+    now=now or dt.datetime.now(dt.timezone.utc)
     plan=read(OUT/'plan.json',{})
-    if plan.get('skip'):return
+    if plan.get('skip'):
+        print('ACTUS AUCUN_ENVOI',plan.get('etat','EDITION_DEJA_PROGRAMMEE'))
+        return
+    buffer=buffer or Buffer()
     if len(plan.get('preuves_images',[]))!=5 or any(not p.get('sha256') or not p.get('image_url') or p.get('etat')=='SANS_VISUEL' for p in plan['preuves_images']):
         raise RuntimeError('Publication incomplète interdite : cinq illustrations vérifiées requises')
     if len({p['sha256'] for p in plan['preuves_images']})!=5:raise RuntimeError('Illustrations répétées')
@@ -133,19 +141,28 @@ def send(*,buffer=None,now=None):
     exact=[p for p in same if p['text'].strip()==plan['text'].strip() and parse(p['dueAt'])==parse(due)]
     previous=plan.get('previous') or {}
     visual_only=bool(previous and previous.get('text','').strip()==plan['text'].strip())
-    if len(exact)==1 and len(same)==1 and not visual_only and (not previous or exact[0]['id']==previous.get('id_buffer')):
-        plan.update(etat='PROGRAMME',id_buffer=exact[0]['id']);write(path,plan)
+    if len(exact)==1 and len(same)==1 and not visual_only and prior.get('etat') in ('EN_COURS','PROGRAMME') and (prior.get('mutation_id_confirme') or prior.get('id_buffer') or prior.get('mutation_id_attendu'))==exact[0]['id'] and (not previous or exact[0]['id']==previous.get('id_buffer')) and (exact[0].get('metadata') or {}).get('type')=='post' and exact[0].get('schedulingType')=='automatic':
+        plan.update(etat='PROGRAMME',id_buffer=exact[0]['id']);write(path,plan);checkpoint(path)
         registry=read_registry();target=registry.get(date,{})
         if target.get('id_buffer')==exact[0]['id'] and target.get('etat')=='PROGRAMME':
             target['etat']='SUPPLANTE_PAR_ACTUS';save_registry(registry)
         print('POST_PROGRAMME ACTUS',date);return
-    if prior.get('etat')=='EN_COURS':raise RuntimeError('Mutation incertaine, aucune répétition')
+    if prior.get('etat') in ('EN_COURS','EXPIRE_INCERTAIN'):
+        from reprise_formats import recover_record
+        change=recover_record('ACTUS',prior,posts,now)
+        if change:
+            prior.update(change);write(path,prior);checkpoint(path)
+            if change['etat']=='PROGRAMME':
+                registry=read_registry();target=registry.get(date,{})
+                if target.get('id_buffer')==change['id_buffer'] and target.get('etat')=='PROGRAMME':
+                    target['etat']='SUPPLANTE_PAR_ACTUS';save_registry(registry)
+        print('ACTUS_REPRISE',prior['etat']);return
     assets=[{'image':{'url':plan['base_url']+n}} for n in plan['names']]
     verify_pages(ROOT/plan['folder'],plan['names'],count=6)
     verify_public_assets(assets)
     registry=read_registry()
     target=registry.get(date,{})
-    owned=(len(same)==1 and is_anecdote(same[0]) and target.get('etat')=='PROGRAMME' and
+    owned=(len(same)==1 and is_anecdote_carousel(same[0]) and target.get('etat')=='PROGRAMME' and
            target.get('id_buffer')==same[0]['id'] and target.get('texte_public','').strip()==same[0]['text'].strip() and
            parse(target['due_at'])==parse(due))
     # A Monday anecdote can be replaced in place (no delete, no extra capacity).
@@ -154,10 +171,11 @@ def send(*,buffer=None,now=None):
         and previous.get('id_buffer')==same[0]['id']==prior.get('id_buffer')
         and previous.get('text','').strip()==same[0]['text'].strip()==prior.get('text','').strip()
         and parse(previous['due'])==parse(due)) if previous else False
+    if revision_owned and ((same[0].get('metadata') or {}).get('type')!='post' or same[0].get('schedulingType')!='automatic'):raise RuntimeError('Révision non automatique')
     if previous and not revision_owned:raise RuntimeError('Révision non identifiée : aucun envoi')
     if owned or revision_owned:
         identifier=same[0]['id']
-        final_guard('ACTUS',due,api_key='',channel_id='',post=None,buffer=buffer,expected_id=identifier,now=now)
+        final_guard('ACTUS',due,api_key='',channel_id='',post=None,buffer=buffer,expected_id=identifier,now=now,expected_anecdote_text=target['texte_public'] if owned else None)
         if not any(p==same[0] for p in buffer.list_scheduled()):raise RuntimeError('Post modifié')
         query=EDIT;key='editPost';payload={'id':identifier}
     elif same or previous:raise RuntimeError('Créneau occupé ou publication à réviser absente : aucune création')
@@ -167,16 +185,22 @@ def send(*,buffer=None,now=None):
         query=CREATE;key='createPost';payload={'channelId':buffer.channel_id,'needsApproval':False}
     payload.update(text=plan['text'],assets=assets,schedulingType='automatic',mode='customScheduled',dueAt=due,
                    metadata={'instagram':{'type':'post','shouldShareToFeed':True}})
-    plan.update(etat='EN_COURS');write(path,plan)
+    from reprise_formats import begin_mutation
+    begin_mutation(plan,payload.get('id'))
+    plan['mutation_operation']=key
+    if owned:
+        plan['anecdote_remplacee']={k:target.get(k) for k in ('id_buffer','fact_id','revision','texte_public')}
+    write(path,plan)
     # Persist intent in main before contacting Buffer.
     checkpoint(path)
-    result=(buffer.call(query,{'input':payload}).get(key) or {})
-    post=result.get('post') or {}
-    if result.get('message') or not post.get('id') or post.get('status')!='scheduled' or parse(post['dueAt'])!=parse(due):raise RuntimeError('Buffer sans confirmation')
+    from buffer_confirmation import confirmed_post
+    post=confirmed_post(buffer.call(query,{'input':payload}).get(key),due,
+                        expected_id=payload.get('id'))
+    plan['mutation_id_confirme']=post['id'];write(path,plan);checkpoint(path)
     live=[p for p in buffer.list_scheduled() if not is_story(p) and parse_due(p['dueAt']).date().isoformat()==date]
     if (previous and post['id']!=previous['id_buffer']):raise RuntimeError('Identifiant de révision modifié')
-    if len(live)!=1 or parse(live[0]['dueAt'])!=parse(due) or live[0]['id']!=post['id'] or live[0]['text'].strip()!=plan['text'].strip():raise RuntimeError('Relecture Buffer non confirmée')
-    plan.update(etat='PROGRAMME',id_buffer=post['id'],confirmation_utc=dt.datetime.now(dt.timezone.utc).isoformat());write(path,plan)
+    if len(live)!=1 or parse(live[0]['dueAt'])!=parse(due) or live[0]['id']!=post['id'] or live[0]['text'].strip()!=plan['text'].strip() or live[0].get('status')!='scheduled' or live[0].get('schedulingType')!='automatic' or (live[0].get('metadata') or {}).get('type')!='post':raise RuntimeError('Relecture Buffer non confirmée')
+    plan.update(etat='PROGRAMME',id_buffer=post['id'],confirmation_utc=dt.datetime.now(dt.timezone.utc).isoformat());write(path,plan);checkpoint(path)
     if owned:
         target['etat']='SUPPLANTE_PAR_ACTUS';save_registry(registry)
     print('POST_PROGRAMME ACTUS',date,'6 pages, relecture Buffer confirmée, revision',plan.get('revision',1))

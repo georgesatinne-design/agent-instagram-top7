@@ -1,7 +1,8 @@
 import datetime as dt
 import tempfile,unittest,hashlib
 from pathlib import Path
-from PIL import Image
+from PIL import Image,ImageDraw
+import random
 from anecdotes_auto.decouverte_directe import extract,run,organization
 from anecdotes_auto.catalogue import write,read,independent_proofs
 from anecdotes_auto.stock_reutilisable import pack,restore
@@ -40,7 +41,12 @@ class AutonomousDiscoveryTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             state=Path(td);files=[];proofs=[]
             for page,color in [(1,'red'),(3,'green'),(4,'blue')]:
-                p=state/f'{page}.jpg';Image.new('RGB',(420,420),color).save(p)
+                p=state/f'{page}.jpg';im=Image.new('RGB',(420,420),'white');draw=ImageDraw.Draw(im)
+                rng=random.Random(page)
+                for _ in range(75):
+                    x,y=rng.randrange(370),rng.randrange(370)
+                    draw.rectangle((x,y,x+40,y+40),fill=tuple(rng.randrange(256) for _ in range(3)))
+                im.save(p)
                 proof={'page':page,'fact_id':fact['id'],'pertinence':'Archive du sujet','url_commons':URL1+str(page),'licence':'CC0','sha256':hashlib.sha256(p.read_bytes()).hexdigest(),'illustration_IA':False}
                 write(p.with_suffix('.json'),proof);files.append(p);proofs.append(proof)
             packed=pack(fact,files,proofs,state)

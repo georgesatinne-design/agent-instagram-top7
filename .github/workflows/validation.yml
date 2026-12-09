@@ -20,4 +20,191 @@ jobs:
           cache-dependency-path: requirements.txt
       - run: python -m pip install -r requirements.txt
       - run: python -m compileall -q -x '/\.git/' .
+      - name: Inventorier le stock réel avant les tests
+        run: python -m anecdotes_auto.stock_images --audit-only --output sorties/stock_validation.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: inventaire-stock-hors-production
+          path: sorties/stock_validation.json
+          retention-days: 7
+      - name: Reproduire les suites isolées des agents en incident
+        run: |
+          python -m unittest discover -s tests -p 'test_illyadera_covers.py' -v
+          python -m unittest discover -s tests -p 'test_anecdotes_v7_images.py' -v
+          python -m unittest discover -s tests -p 'test_manga_sources_hebdo.py' -v
       - run: python -m unittest discover -s tests -v
+  qualification_manga:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - name: Vérifier la source réelle de l'incident 199 sur 200
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from manga_sources_hebdo import get_html,scan_top200
+          url='https://actualitte.com/article/135656/meilleures-ventes/melenchon-sans-rival-le-retour-de-mcfadden-un-horizon-sur-les-meilleures-ventes'
+          rows=scan_top200(get_html(url))
+          report={'positions':len(rows),'identites_resolues':sum(bool(x['ean']) for x in rows),
+                  'incidents':[{'rang':x['rang_general'],'raison':x['incident_identite']} for x in rows if not x['ean']]}
+          Path('sorties').mkdir(exist_ok=True)
+          Path('sorties/qualification_incident_manga.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf8')
+          print(json.dumps(report,ensure_ascii=False))
+          PY
+      - name: Collecter le classement actuel sans génération ni publication
+        run: python -m manga_sources_hebdo --sortie sorties/qualification_manga
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qualification-manga-hors-production
+          path: |
+            sorties/qualification_incident_manga.json
+            sorties/qualification_manga/
+          if-no-files-found: warn
+          retention-days: 7
+  audiovisuel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Installer les outils locaux
+        run: |
+          python -m pip install -r requirements.txt 'piper-tts==1.3.0' 'faster-whisper==1.2.1'
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/illyadera-voice
+          key: illyadera-voice-49a0d23f04e055f1766e5ad15ea2d121a90fa17a
+      - name: Charger le modèle vocal français épinglé
+        run: |
+          mkdir -p /tmp/illyadera-voice
+          base=https://huggingface.co/rhasspy/piper-voices/resolve/49a0d23f04e055f1766e5ad15ea2d121a90fa17a/fr/fr_FR/siwis/medium
+          for file in fr_FR-siwis-medium.onnx fr_FR-siwis-medium.onnx.json; do
+            if [ ! -s "/tmp/illyadera-voice/$file" ]; then
+              curl --fail --location --retry 2 --max-time 180 "$base/$file" -o "/tmp/illyadera-voice/$file"
+            fi
+          done
+          test -s /tmp/illyadera-voice/fr_FR-siwis-medium.onnx
+          test -s /tmp/illyadera-voice/fr_FR-siwis-medium.onnx.json
+      - name: Vérifier la voix réelle et le MP4 archivé
+        run: |
+          PYTHONPATH=tests:. python -m unittest test_reels_illyadera.ReelTests.test_real_neural_voice -v
+          python -m reel_validation_offline --output sorties/validation_reel.json
+      - name: Générer un nouveau Réel depuis les archives vérifiées
+        run: python -m reel_render_offline --output sorties/reel_controle
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: validation-audiovisuelle-hors-production
+          path: |
+            sorties/validation_reel.json
+            sorties/reel_controle/
+          if-no-files-found: warn
+          retention-days: 7
+  reserve_documentaire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: python -m pip install -r requirements.txt
+      - uses: actions/cache/restore@v4
+        with:
+          path: /tmp/illyadera-reserve-test
+          key: illyadera-reserve-test-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            illyadera-reserve-test-v1-
+      - name: Réintégrer uniquement les preuves encore vérifiables
+        run: python -m anecdotes_auto.stock_transfer import /tmp/illyadera-reserve-test
+      - name: Tentative réelle de qualification hors publication
+        run: |
+          mkdir -p sorties
+          python -m anecdotes_auto.stock_images --audit-only --output sorties/stock_avant.json
+          set +e
+          timeout 8m python -m anecdotes_auto.stock_images --limit 4
+          status=$?
+          set -e
+          python -m anecdotes_auto.stock_images --audit-only --output sorties/stock_apres.json
+          echo "code_collecte=$status" >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+      - name: Exporter les preuves de réserve vérifiées
+        if: always()
+        id: export_reserve
+        run: python -m anecdotes_auto.stock_transfer export /tmp/illyadera-reserve-test
+      - uses: actions/cache/save@v4
+        if: always() && steps.export_reserve.outcome == 'success'
+        with:
+          path: /tmp/illyadera-reserve-test
+          key: illyadera-reserve-test-v1-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: essai-reserve-documentaire
+          path: |
+            sorties/stock_avant.json
+            sorties/stock_apres.json
+            anecdotes_state/stock_photos_rapport.json
+            anecdotes_state/stock_photos_verifiees.json
+            /tmp/illyadera-reserve-test/
+          retention-days: 7
+  decouverte_catalogues:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: python -m pip install -r requirements.txt
+      - uses: actions/cache/restore@v4
+        with:
+          path: /tmp/illyadera-index-test
+          key: illyadera-index-test-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: illyadera-index-test-v1-
+      - name: Interroger réellement le catalogue officiel
+        run: |
+          mkdir -p /tmp/illyadera-index-test
+          python -m anecdotes_auto.index_catalogues --state /tmp/illyadera-index-test
+      - uses: actions/cache/save@v4
+        with:
+          path: /tmp/illyadera-index-test
+          key: illyadera-index-test-v1-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: index-catalogues-hors-production
+          path: /tmp/illyadera-index-test/pistes_catalogues.json
+          retention-days: 7

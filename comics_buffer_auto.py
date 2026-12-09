@@ -84,32 +84,11 @@ def construire(folder,base_url,channel_id,*,now=None):
             'metadata':{'instagram':{'type':'post','shouldShareToFeed':True}}}
 
 def _listed(api_key,channel_id,due,*,post=requests.post,now=None):
-    orgs=((_graphql(post,api_key,ORG_QUERY).get('account') or {}).get('organizations') or [])
-    ids=[str(x.get('id')) for x in orgs if isinstance(x,dict) and x.get('id')]
-    preferred=os.getenv('BUFFER_ORGANIZATION_ID','').strip()
-    if preferred:
-        if preferred not in ids:raise RuntimeError('Organisation Buffer non reconnue')
-        org=preferred
-    elif len(ids)==1:org=ids[0]
-    else:raise RuntimeError('Organisation Buffer ambiguë')
+    from buffer_client import scheduled_selection
     now=now or dt.datetime.now(dt.timezone.utc)
-    start=utc_string(now-dt.timedelta(minutes=3))
-    end=utc_string(_parse_due(due)+dt.timedelta(days=7))
-    result=_graphql(post,api_key,SLOT_QUERY,{'organizationId':org,'channelId':channel_id,
-        'slotStart':start,'slotEnd':end}).get('posts')
-    if not isinstance(result,dict) or (result.get('pageInfo') or {}).get('hasNextPage') is not False:
-        raise RuntimeError('Recherche Buffer partielle; création bloquée pour éviter doublons')
-    edges=result.get('edges')
-    if not isinstance(edges,list):raise RuntimeError('Buffer ne retourne pas les posts')
-    selected=[]
-    for e in edges:
-        node=(e or {}).get('node') or {}
-        if node.get('status')!='scheduled' or node.get('channelId')!=channel_id:continue
-        if not HEADER.match(node.get('text') or ''):continue
-        if not node.get('id') or not node.get('dueAt'):
-            raise RuntimeError('Post comics existant mais identifiant ou date manquant')
-        selected.append(node)
-    return selected
+    return scheduled_selection(api_key,channel_id,now-dt.timedelta(minutes=3),
+        _parse_due(due)+dt.timedelta(days=7),post=post,header=HEADER,graphql=_graphql)
+
 
 def transmettre(folder,base_url,*,api_key,channel_id,send=False,
                  now=None,post=requests.post,get=requests.get,previous_receipt=None):

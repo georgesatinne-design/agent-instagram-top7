@@ -1,5 +1,17 @@
 name: Buffer - audit et réconciliation automatiques (aucune mutation Buffer)
 on:
+  workflow_call:
+    inputs:
+      central_call:
+        type: boolean
+        default: false
+    secrets:
+      BUFFER_API_KEY:
+        required: false
+      BUFFER_CHANNEL_ID:
+        required: false
+      BUFFER_ORGANIZATION_ID:
+        required: false
   workflow_dispatch:
   schedule:
     - cron: '11 5,13,21 * * *'
@@ -8,6 +20,7 @@ on:
     branches: [main]
     paths:
       - 'reconciliation_auto.py'
+      - 'reprise_formats.py'
       - 'audit_coherence.py'
       - 'audit_buffer.py'
       - 'qualite_illyadera.py'
@@ -21,9 +34,12 @@ concurrency:
   group: illyadera-buffer-operations
   cancel-in-progress: false
   queue: max
+env:
+  ILLYADERA_BUFFER_BUDGET: /tmp/illyadera-buffer-budget/state.json
+
 jobs:
   audit:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && ((inputs.central_call == true && vars.ILLYADERA_CENTRAL_PUBLICATION != '0' && github.event_name == 'schedule') || (inputs.central_call != true && (github.event_name != 'schedule' || vars.ILLYADERA_CENTRAL_PUBLICATION == '0')))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -31,6 +47,14 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
+      - name: Restaurer le budget partagé Buffer
+        id: buffer_budget_restore
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/illyadera-buffer-budget/state.json
+          key: illyadera-buffer-budget-v2-${{ github.run_id }}-${{ github.run_attempt }}-audit_buffer_lecture_seule
+          restore-keys: |
+            illyadera-buffer-budget-v2-
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -38,12 +62,15 @@ jobs:
           cache-dependency-path: requirements.txt
       - run: python -m pip install -r requirements.txt
       - name: Réconcilier les reçus depuis la file en lecture seule
+        id: reconciliation
         env:
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           BUFFER_CHANNEL_ID: ${{ secrets.BUFFER_CHANNEL_ID }}
           BUFFER_ORGANIZATION_ID: ${{ secrets.BUFFER_ORGANIZATION_ID }}
         run: python reconciliation_auto.py
       - name: Reprises documentaires sans mutation Buffer
+        id: documentaire
+        if: ${{ !cancelled() && (steps.reconciliation.outcome == 'success' || steps.reconciliation.outcome == 'failure') }}
         run: |
           python - <<'PY'
           import json
@@ -54,13 +81,21 @@ jobs:
           path.write_text(json.dumps(execute(Path('.')),ensure_ascii=False,indent=2),encoding='utf8')
           PY
       - name: Enregistrer uniquement les reçus et intentions réconciliés
+        if: ${{ !cancelled() && steps.documentaire.outcome == 'success' }}
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          for p in anecdotes_state/programmes.json anecdotes_state/intentions_tops.json buffer_receipts manga_buffer_receipts comics_buffer_receipts marketing_state/coherence_buffer.json marketing_state/corrections_documentaires.json anecdotes_state/stock_photos_verifiees.json anecdotes_state/stock_photos_rapport.json anecdotes_state/images_recherche_v7 anecdotes_state/photos_authentiques; do
+          for p in anecdotes_state/programmes.json anecdotes_state/intentions_tops.json buffer_receipts manga_buffer_receipts comics_buffer_receipts stories_state reels_state actus_state marketing_state/coherence_buffer.json marketing_state/corrections_documentaires.json anecdotes_state/stock_photos_verifiees.json anecdotes_state/stock_photos_rapport.json anecdotes_state/archives_partielles.json anecdotes_state/images_recherche_v7 anecdotes_state/photos_authentiques; do
             if [ -e "$p" ]; then git add -- "$p"; fi
           done
           if ! git diff --cached --quiet; then
             git commit -m 'Réconciliation automatique Buffer (lecture seule)'
             python -m journal_publication
           fi
+
+      - name: Conserver le budget partagé Buffer
+        if: always() && steps.buffer_budget_restore.outcome == 'success'
+        uses: actions/cache/save@v4
+        with:
+          path: /tmp/illyadera-buffer-budget/state.json
+          key: illyadera-buffer-budget-v2-${{ github.run_id }}-${{ github.run_attempt }}-audit_buffer_lecture_seule

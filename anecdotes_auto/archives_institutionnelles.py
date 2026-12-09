@@ -17,7 +17,7 @@ from .photos_reelles import PhotosIndisponibles,_phash
 CACHE=STATE/'photos_authentiques'/'archives_institutionnelles'
 UA='Illyadera/2.0 (public GitHub repository; archival research)'
 ALLOWED={'images.metmuseum.org','collectionapi.metmuseum.org','www.metmuseum.org','api.nga.gov',
-         'tile.loc.gov','cdn.loc.gov','upload.wikimedia.org','www.loc.gov'}
+         'tile.loc.gov','cdn.loc.gov','upload.wikimedia.org','www.loc.gov','www.artic.edu','api.artic.edu'}
 MET_CORPORA={
     'hogarth-gravures-incendie':('harlot',[(399540,1),(399542,2),(399545,3),(399547,4),(399551,6)]),
     'hogarth-heritage-huit-images':('rake',[(401576,1),(401573,2),(399561,8)]),

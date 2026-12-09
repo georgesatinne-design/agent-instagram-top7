@@ -28,3 +28,23 @@ class StoryTests(unittest.TestCase):
     def test_pas_de_story_si_post_absent(self):
         now=dt.datetime(2026,11,27,18,45,tzinfo=PARIS)
         self.assertIsNone(select([],now.date(),now))
+
+    def test_manga_story_uses_confirmed_version_not_old_v1(self):
+        import tempfile,json
+        from pathlib import Path
+        from unittest.mock import patch
+        from stories_illyadera import source_record
+        day=dt.date(2026,12,8)
+        post={'id':'p','text':'📚 TOP 7 MANGA','dueAt':'2026-12-08T17:00:00Z'}
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td);receipts=root/'manga_buffer_receipts';receipts.mkdir()
+            edition='MANGA_2026-11-29'
+            for version in (1,3):
+                folder=root/'public_media'/edition/f'MANGA_sans_sources_v{version}'
+                folder.mkdir(parents=True)
+                Image.new('RGB',(1080,1350)).save(folder/'01.png')
+            (receipts/'receipt.json').write_text(json.dumps({'statut':'POST_PROGRAMME',
+                'id_buffer':'p','edition':edition,'date_programmee_utc':post['dueAt'],
+                'version_contenu':'manga_sans_sources_v3'}))
+            with patch('stories_illyadera.ROOT',root):
+                self.assertEqual(source_record(post,day),(f'public_media/{edition}/MANGA_sans_sources_v3','01.png'))

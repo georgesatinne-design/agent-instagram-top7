@@ -1,0 +1,168 @@
+name: Illyadera - orchestration centrale des agents
+
+on:
+  schedule:
+    - cron: '23 13,19 * * 3'
+      timezone: 'Europe/Paris'
+    - cron: '23 10 * * 4,6'
+      timezone: 'Europe/Paris'
+    - cron: '23 10,14 * * 5'
+      timezone: 'Europe/Paris'
+    - cron: '17 13,19 * * 5'
+      timezone: 'Europe/Paris'
+    - cron: '17 10 * * 1,6,0'
+      timezone: 'Europe/Paris'
+    - cron: '17 13 * * 1,2'
+      timezone: 'Europe/Paris'
+    - cron: '17 10,15 * * 2'
+      timezone: 'Europe/Paris'
+    - cron: '17 10 * * 3'
+      timezone: 'Europe/Paris'
+    - cron: '27 11,17 * * 0'
+      timezone: 'Europe/Paris'
+    - cron: '27 10 * * 1,2,3'
+      timezone: 'Europe/Paris'
+    - cron: '27 15 * * 3'
+      timezone: 'Europe/Paris'
+    - cron: '27 10,15 * * 4'
+      timezone: 'Europe/Paris'
+    - cron: '47 10 1-14 * *'
+      timezone: 'Europe/Paris'
+    - cron: '23 9 * * 1'
+      timezone: 'Europe/Paris'
+    - cron: '23 11 * * 1'
+      timezone: 'Europe/Paris'
+    - cron: '23 14 * * 1'
+      timezone: 'Europe/Paris'
+    - cron: '23 16 * * 1'
+      timezone: 'Europe/Paris'
+    - cron: '37 8 * * *'
+      timezone: 'Europe/Paris'
+    - cron: '47 15 * * 0,2,4,5'
+      timezone: 'Europe/Paris'
+    - cron: '43 5,14 * * *'
+      timezone: 'Europe/Paris'
+    - cron: '7 11 * * *'
+      timezone: 'Europe/Paris'
+    - cron: '5 14 * * 3'
+      timezone: 'Europe/Paris'
+    - cron: '46 15 * * *'
+      timezone: 'Europe/Paris'
+    - cron: '46 18 * * *'
+      timezone: 'Europe/Paris'
+    - cron: '16 19 * * *'
+      timezone: 'Europe/Paris'
+    - cron: '11 5,13,21 * * *'
+      timezone: 'Europe/Paris'
+    - cron: '13 7 * * 1'
+      timezone: 'Europe/Paris'
+    - cron: '17 21 * * 5'
+      timezone: 'Europe/Paris'
+    - cron: '31 6 * * 1'
+      timezone: 'Europe/Paris'
+
+    - cron: '21 6,20 * * *'
+      timezone: 'Europe/Paris'
+
+permissions:
+  contents: write
+  actions: read
+
+# Le verrou est détenu uniquement par les workflows appelés.
+jobs:
+  hebdomadaire:
+    if: github.ref == 'refs/heads/main' && vars.ILLYADERA_CENTRAL_PUBLICATION != '0' && (github.event.schedule == '23 13,19 * * 3' || github.event.schedule == '23 10 * * 4,6' || github.event.schedule == '23 10,14 * * 5')
+    uses: ./.github/workflows/hebdomadaire.yml
+    with:
+      central_call: true
+    secrets:
+      BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+      BUFFER_CHANNEL_ID: ${{ secrets.BUFFER_CHANNEL_ID }}
+      BUFFER_ORGANIZATION_ID: ${{ secrets.BUFFER_ORGANIZATION_ID }}
+  manga_top7_collecte:
+    if: github.ref == 'refs/heads/main' && vars.ILLYADERA_CENTRAL_PUBLICATION != '0' && (github.event.schedule == '17 13,19 * * 5' || github.event.schedule == '17 10 * * 1,6,0' || github.event.schedule == '17 13 * * 1,2' || github.event.schedule == '17 10,15 * * 2' || github.event.schedule == '17 10 * * 3')
+    uses: ./.github/workflows/manga_top7_collecte.yml
+    with:
+      central_call: true
+    secrets:
+      BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+      BUFFER_CHANNEL_ID: ${{ secrets.BUFFER_CHANNEL_ID }}
+      BUFFER_ORGANIZATION_ID: ${{ secrets.BUFFER_ORGANIZATION_ID }}
+  comics_top7_auto:
+    if: github.ref == 'refs/heads/main' && vars.ILLYADERA_CENTRAL_PUBLICATION != '0' && (github.event.schedule == '27 11,17 * * 0' || github.event.schedule == '27 10 * * 1,2,3' || github.event.schedule == '27 15 * * 3' || github.event.schedule == '27 10,15 * * 4' || github.event.schedule == '47 10 1-14 * *')
+    uses: ./.github/workflows/comics_top7_auto.yml
+    with:
+      central_call: true
+    secrets:
+      BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+      BUFFER_CHANNEL_ID: ${{ secrets.BUFFER_CHANNEL_ID }}
+      BUFFER_ORGANIZATION_ID: ${{ secrets.BUFFER_ORGANIZATION_ID }}
+  actus_9e_art:
+    if: github.ref == 'refs/heads/main' && vars.ILLYADERA_CENTRAL_PUBLICATION != '0' && (github.event.schedule == '23 9 * * 1' || github.event.schedule == '23 11 * * 1' || github.event.schedule == '23 14 * * 1' || github.event.schedule == '23 16 * * 1')
+    uses: ./.github/workflows/actus_9e_art.yml
+    with:
+      central_call: true
+    secrets:
+      BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+      BUFFER_CHANNEL_ID: ${{ secrets.BUFFER_CHANNEL_ID }}
+      BUFFER_ORGANIZATION_ID: ${{ secrets.BUFFER_ORGANIZATION_ID }}
+  anecdotes_bd_auto:
+    if: github.ref == 'refs/heads/main' && vars.ILLYADERA_CENTRAL_PUBLICATION != '0' && (github.event.schedule == '37 8 * * *' || github.event.schedule == '47 15 * * 0,2,4,5')
+    uses: ./.github/workflows/anecdotes_bd_auto.yml
+    with:
+      central_call: true
+    secrets:
+      BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+      BUFFER_CHANNEL_ID: ${{ secrets.BUFFER_CHANNEL_ID }}
+      BUFFER_ORGANIZATION_ID: ${{ secrets.BUFFER_ORGANIZATION_ID }}
+  anecdotes_bd_phototheque:
+    if: github.ref == 'refs/heads/main' && vars.ILLYADERA_CENTRAL_PUBLICATION != '0' && (github.event.schedule == '43 5,14 * * *')
+    uses: ./.github/workflows/anecdotes_bd_phototheque.yml
+    with:
+      central_call: true
+  reels_illyadera:
+    if: github.ref == 'refs/heads/main' && vars.ILLYADERA_CENTRAL_PUBLICATION != '0' && (github.event.schedule == '7 11 * * *' || github.event.schedule == '5 14 * * 3')
+    uses: ./.github/workflows/reels_illyadera.yml
+    with:
+      central_call: true
+    secrets:
+      BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+      BUFFER_CHANNEL_ID: ${{ secrets.BUFFER_CHANNEL_ID }}
+      BUFFER_ORGANIZATION_ID: ${{ secrets.BUFFER_ORGANIZATION_ID }}
+  stories_illyadera:
+    if: github.ref == 'refs/heads/main' && vars.ILLYADERA_CENTRAL_PUBLICATION != '0' && (github.event.schedule == '46 15 * * *' || github.event.schedule == '46 18 * * *' || github.event.schedule == '16 19 * * *')
+    uses: ./.github/workflows/stories_illyadera.yml
+    with:
+      central_call: true
+    secrets:
+      BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+      BUFFER_CHANNEL_ID: ${{ secrets.BUFFER_CHANNEL_ID }}
+      BUFFER_ORGANIZATION_ID: ${{ secrets.BUFFER_ORGANIZATION_ID }}
+  audit_buffer_lecture_seule:
+    if: github.ref == 'refs/heads/main' && vars.ILLYADERA_CENTRAL_PUBLICATION != '0' && (github.event.schedule == '11 5,13,21 * * *')
+    uses: ./.github/workflows/audit_buffer_lecture_seule.yml
+    with:
+      central_call: true
+    secrets:
+      BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+      BUFFER_CHANNEL_ID: ${{ secrets.BUFFER_CHANNEL_ID }}
+      BUFFER_ORGANIZATION_ID: ${{ secrets.BUFFER_ORGANIZATION_ID }}
+  marketing_illyadera:
+    if: github.ref == 'refs/heads/main' && vars.ILLYADERA_CENTRAL_PUBLICATION != '0' && (github.event.schedule == '13 7 * * 1')
+    uses: ./.github/workflows/marketing_illyadera.yml
+    with:
+      central_call: true
+    secrets:
+      BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+      BUFFER_CHANNEL_ID: ${{ secrets.BUFFER_CHANNEL_ID }}
+      BUFFER_ORGANIZATION_ID: ${{ secrets.BUFFER_ORGANIZATION_ID }}
+  audit_manga_sources:
+    if: github.ref == 'refs/heads/main' && vars.ILLYADERA_CENTRAL_PUBLICATION != '0' && (github.event.schedule == '17 21 * * 5' || github.event.schedule == '31 6 * * 1')
+    uses: ./.github/workflows/audit_manga_sources.yml
+    with:
+      central_call: true
+  autonomie_illyadera:
+    if: github.ref == 'refs/heads/main' && vars.ILLYADERA_CENTRAL_PUBLICATION != '0' && (github.event.schedule == '21 6,20 * * *')
+    uses: ./.github/workflows/autonomie_illyadera.yml
+    with:
+      central_call: true

@@ -57,6 +57,19 @@ def mardi_suivant(now=None,*,weekday=1,hour=18,minute=0) -> str:
     raise RuntimeError('Prochaine date manga introuvable')
 
 
+def public_media_path(edition):
+    """Le dossier public suit la version réelle du format, pas une constante historique."""
+    from historique_editions import edition_key
+    if edition_key(edition)[0]!='MANGA':raise ValueError('Edition Manga invalide')
+    return Path('public_media')/edition/VERSION_PUBLIQUE.replace('manga_','MANGA_',1)
+
+
+def public_media_base(repo,edition):
+    if not isinstance(repo,str) or not re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+',repo) or any(x in ('.','..') for x in repo.split('/')):
+        raise ValueError('Dépôt GitHub invalide')
+    return f'https://raw.githubusercontent.com/{repo}/main/{public_media_path(edition).as_posix()}/'
+
+
 def construire(folder,base_url,channel_id,*,now=None):
     folder=Path(folder)
     m=json.loads((folder/'post_manifest.json').read_text(encoding='utf8'))
@@ -107,33 +120,10 @@ def construire(folder,base_url,channel_id,*,now=None):
 
 
 def _list_manga_programmes(api_key,channel_id,due_at,*,post=requests.post):
-    orgs=((_graphql(post,api_key,ORG_QUERY).get('account') or {}).get('organizations') or [])
-    ids=[str(x.get('id')) for x in orgs if isinstance(x,dict) and x.get('id')]
-    selected=os.environ.get('BUFFER_ORGANIZATION_ID','').strip()
-    if selected:
-        if selected not in ids:raise RuntimeError('Organisation Buffer non reconnue')
-        org=selected
-    elif len(ids)==1:org=ids[0]
-    else:raise RuntimeError('Organisation Buffer indéterminée')
-    due=_parse_due(due_at)
-    # Recherche sur 14 jours au lieu du seul créneau : détection des mêmes
-    # classements programmés un autre jour.
+    from buffer_client import scheduled_selection
     now=dt.datetime.now(dt.timezone.utc)
-    start=(now-dt.timedelta(minutes=3)).isoformat(timespec='milliseconds').replace('+00:00','Z')
-    end=(due+dt.timedelta(days=14)).isoformat(timespec='milliseconds').replace('+00:00','Z')
-    lst=_graphql(post,api_key,SLOT_QUERY,{'organizationId':org,'channelId':channel_id,
-        'slotStart':start,'slotEnd':end}).get('posts')
-    if not isinstance(lst,dict) or not isinstance(lst.get('edges'),list) or (lst.get('pageInfo') or {}).get('hasNextPage') is not False:
-        raise RuntimeError('Liste Buffer partielle : aucune nouvelle publication envoyée')
-    records=[]
-    for edge in lst['edges']:
-        b=(edge or {}).get('node') or {}
-        if b.get('status')!='scheduled' or b.get('channelId')!=channel_id:continue
-        if not MANGA_HEADER.match(b.get('text') or ''):continue
-        if not b.get('id') or not b.get('dueAt'):
-            raise RuntimeError('Post Buffer impossible à identifier : envoi arrêté')
-        records.append(b)
-    return records
+    return scheduled_selection(api_key,channel_id,now-dt.timedelta(minutes=3),
+        _parse_due(due_at)+dt.timedelta(days=14),post=post,header=MANGA_HEADER,graphql=_graphql)
 
 
 def transmettre(folder,base_url,*,api_key,channel_id,send=False,post=requests.post,
@@ -222,7 +212,7 @@ def transmettre(folder,base_url,*,api_key,channel_id,send=False,post=requests.po
         edited={'id':old['id'],'text':payload['text'],'assets':payload['assets'],
                 'metadata':payload['metadata'],'schedulingType':'automatic',
                 'mode':'customScheduled','dueAt':effective_due}
-        if os.environ.get('ILLYADERA_SLOT_PLAN'):
+        if enabled() or os.environ.get('ILLYADERA_SLOT_PLAN'):
             from controle_file import final_guard
             final_guard('MANGA',effective_due,api_key=api_key,channel_id=channel_id,post=post,expected_id=old['id'])
             if _parse_due(effective_due)!=_parse_due(prior['date_programmee_utc']):raise RuntimeError('Créneau du reçu modifié')
@@ -235,7 +225,7 @@ def transmettre(folder,base_url,*,api_key,channel_id,send=False,post=requests.po
         if same_slot:
             raise RuntimeError('Créneau manga occupé par une autre édition sans reçu correspondant')
         else:
-            if os.environ.get('ILLYADERA_SLOT_PLAN'):
+            if enabled() or os.environ.get('ILLYADERA_SLOT_PLAN'):
                 from controle_file import final_guard
                 assert_arbitrated('MANGA',payload['dueAt'])
                 final_guard('MANGA',payload['dueAt'],api_key=api_key,channel_id=channel_id,post=post)

@@ -5,10 +5,10 @@ from PIL import Image,ImageDraw
 
 def verify_timeline(t):
     fps=t['fps'];beats=t['beats'];frames=0;matched=0;count=0
-    if fps!=30 or not beats:raise ValueError('Timeline vide ou cadence invalide')
+    if fps!=30 or not beats or not math.isfinite(t['duration']) or t['duration']<=0:raise ValueError('Timeline vide ou cadence invalide')
     for b in beats:
         n=b['frames'];cursor=0
-        if n<1 or b['voice_seconds']>n/fps+.003:raise ValueError('Narration coupée')
+        if type(n) is not int or n<1 or not math.isfinite(b['voice_seconds']) or not 0<b['voice_seconds']<=n/fps+.003:raise ValueError('Narration coupée')
         for p in b['visual_plan']:
             if p['start']!=cursor or p['end']<=cursor or p['end']>n:raise ValueError('Plan discontinu')
             cursor=p['end']
@@ -22,7 +22,10 @@ def verify_timeline(t):
             last=w['end'];matched+=1
         frames+=n
     if abs(frames/fps-t['duration'])>.20:raise ValueError('Timeline désynchronisée')
-    return {'etat':'VALIDE','frames':frames,'words_aligned':matched,'words_total':count,'coverage':round(matched/max(1,count),3)}
+    coverage=round(matched/max(1,count),3)
+    return {'etat':'VALIDE','frames':frames,'words_aligned':matched,'words_total':count,'coverage':coverage,
+            'alignement_acoustique':'COMPLET' if matched==count and count else ('PARTIEL' if matched else 'GROUPES_SANS_HORODATAGE'),
+            'validation_artistique':'NON_EFFECTUEE'}
 def contact_sheet(video,t,dest):
     """Un échantillon de chaque plan, extrait du MP4 encodé, pas des maquettes."""
     moments=[.2];cursor=0

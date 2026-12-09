@@ -61,7 +61,7 @@ def reserve_anecdote(rec,*,now,operation,identifier=None):
 def reconcile_anecdotes(registry,posts,now):
     """Sans preuve exacte, ne jamais répéter un envoi potentiellement accepté."""
     from calendrier_editorial import parse_due
-    from anecdotes_auto.buffer import is_story,is_anecdote
+    from anecdotes_auto.buffer import is_story,is_anecdote_carousel
     outcomes=[]
     for day,rec in registry.items():
         if not isinstance(rec,dict) or not rec.get('intention_envoi'):continue
@@ -74,7 +74,7 @@ def reconcile_anecdotes(registry,posts,now):
                     or (op=='edit' and not intent.get('id_buffer'))):
                 raise ValueError('Intention incohérente')
             same=[p for p in posts if not is_story(p) and parse_due(p['dueAt']).date()==due.date()]
-            matches=[p for p in same if p.get('id') and p.get('status')=='scheduled' and is_anecdote(p)
+            matches=[p for p in same if p.get('id') and p.get('status')=='scheduled' and is_anecdote_carousel(p)
                      and parse_due(p['dueAt'])==due and p.get('text','').strip()==intent['texte_public'].strip()
                      and (not intent.get('id_buffer') or intent['id_buffer']==p['id'])]
             # Une édition de visuels avec texte inchangé ne peut être prouvée par le texte.
@@ -100,6 +100,7 @@ def reconcile_intents(registry,posts,now):
     n'est autorisé pour une intention ancienne ou un post modifié manuellement.
     """
     from calendrier_editorial import parse_due
+    from anecdotes_auto.buffer import is_anecdote_carousel
     byid={p['id']:p for p in posts}
     outcomes=[]
     for date,rec in registry.items():
@@ -116,7 +117,7 @@ def reconcile_intents(registry,posts,now):
             elif post is None:
                 rec['etat']='LIBERE_POUR_'+intent['priorite']
                 rec['ancien_id_buffer']=identity
-            elif (post.get('status')=='scheduled' and post.get('text','').strip()==rec.get('texte_public','').strip()
+            elif (post.get('status')=='scheduled' and is_anecdote_carousel(post) and post.get('text','').strip()==rec.get('texte_public','').strip()
                   and parse_due(post['dueAt'])==due):
                 rec['etat']='PROGRAMME'
             else:

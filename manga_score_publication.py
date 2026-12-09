@@ -49,6 +49,17 @@ def evaluer(classement:dict,preuves:dict,couvertures:list[dict]) -> dict:
                and '/article/' in src.path and preuves.get('articles_dans_top200')==200
                and p==[classement.get('debut_ventes'),classement.get('fin_ventes')]
                and bon_calendrier)
+    if 'rangs_identite_non_resolue' in preuves:
+        gaps=preuves['rangs_identite_non_resolue']
+        positions=[x.get('rang_general_livres') for x in books]
+        valid_positions=bool(positions and all(type(p) is int and 1<=p<=200 for p in positions))
+        gap_positions=[x.get('rang') for x in gaps if isinstance(x,dict)] if isinstance(gaps,list) else []
+        source_ok=bool(source_ok and valid_positions and isinstance(gaps,list)
+            and len(gap_positions)==len(gaps)
+            and all(type(p) is int and max(positions)<p<=200 for p in gap_positions)
+            and len(set(gap_positions))==len(gaps)
+            and preuves.get('identites_resolues')==200-len(gaps)
+            and preuves.get('prefixe_identites_verifie') is True)
     ranks=[x.get('rang') for x in books]
     positions=[x.get('rang_general_livres') for x in books]
     eans=[x.get('ean') for x in books]

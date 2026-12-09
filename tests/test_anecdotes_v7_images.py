@@ -61,6 +61,13 @@ class ImageDiscoveryV7(unittest.TestCase):
         self.assertEqual(res[0]['provider'],'commons')
         self.assertEqual(res[0]['license_label'],'cc0 1.0')
 
+    def test_cc_by_exige_credit_licence_et_url(self):
+        class S:
+            def get(self,*a,**kw):
+                meta={'LicenseShortName':{'value':'CC BY 4.0'},'Artist':{'value':'Photographe'},'LicenseUrl':{'value':'https://creativecommons.org/licenses/by/4.0/'}}
+                return DummyReply({'query':{'pages':[{'title':'File:Photo réelle.jpg','imageinfo':[{'mime':'image/jpeg','url':'https://upload.wikimedia.org/wikipedia/commons/a/b/photo.jpg','extmetadata':meta}]}]}})
+        self.assertEqual(len(ri._commons_results('photo',S())),1)
+
     def test_pas_d_image_sans_lien_avec_histoire(self):
         s=(1,'LE LIEU','Angoulême musée',('angouleme','angoulême'),('musée','angouleme'))
         self.assertFalse(ri._match_candidate({'meta_text':'Paris nature street park','title':'jardin'},s))
@@ -136,6 +143,38 @@ class ImageDiscoveryV7(unittest.TestCase):
             a,b=ri.resolve_avance(f)
         self.assertEqual(len(a),3)
         legacy.assert_called_once();nouveau.assert_called_once()
+
+
+    def test_partial_curated_scenes_completed_without_researching_verified_pages(self):
+        f=next(x for x in catalogue.bank() if x['id']=='angouleme-collections')
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td);files=[];proofs=[]
+            for page in (1,3):
+                blob=photo(100+page);p=root/f'curated-{page}.jpg';p.write_bytes(blob)
+                proof={'fact_id':f['id'],'page':page,'role':'LE LIEU','pertinence':'Musée Angoulême',
+                       'famille_source':f'origin-{page}','url_commons':f'https://example.org/{page}',
+                       'licence':'CC0 1.0','sha256':hashlib.sha256(blob).hexdigest()}
+                catalogue.write(p.with_suffix('.json'),proof)
+                files.append(p);proofs.append(proof)
+            def download(*args):
+                blob=photo(800);return blob,{'titre_commons':args[1],
+                    'url_commons':'https://example.org/new','licence':'CC0 1.0',
+                    'sha256':hashlib.sha256(blob).hexdigest()}
+            with patch('anecdotes_auto.photos_reelles.resolve',return_value=(files,proofs)),patch.object(ri,'_fetch_file',side_effect=download):
+                result,records=ri.resolve_avance(f,session=SearchSession(),cache=root)
+            self.assertEqual(result[:2],files)
+            self.assertEqual({p['page'] for p in records},{1,3,4})
+
+    def test_partial_wrong_fact_cannot_supply_a_scene(self):
+        f=next(x for x in catalogue.bank() if x['id']=='angouleme-collections')
+        with tempfile.TemporaryDirectory() as td:
+            p=Path(td)/'wrong.jpg';p.write_bytes(photo(1))
+            proof={'fact_id':'another-fact','page':1,'role':'LE LIEU','pertinence':'Wrong',
+                   'url_commons':'https://example.org/wrong','licence':'CC0 1.0',
+                   'sha256':hashlib.sha256(p.read_bytes()).hexdigest()}
+            catalogue.write(p.with_suffix('.json'),proof)
+            with self.assertRaises(photos_reelles.PhotosIndisponibles):
+                ri.discover(f,session=SearchSession(),cache=Path(td),existing_proofs=[(p,proof)],budget=0)
 
     def test_preparation_du_stock_sans_appel_buffer(self):
         with tempfile.TemporaryDirectory() as td:

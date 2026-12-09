@@ -1,5 +1,17 @@
 name: Réel hebdomadaire - anecdote du mercredi
 on:
+  workflow_call:
+    inputs:
+      central_call:
+        type: boolean
+        default: false
+    secrets:
+      BUFFER_API_KEY:
+        required: false
+      BUFFER_CHANNEL_ID:
+        required: false
+      BUFFER_ORGANIZATION_ID:
+        required: false
   push:
     branches: [main]
     paths: ['reels_illyadera.py', 'reel_studio.py', 'reel_review.py', 'tests/test_reel_review.py', 'reel_director.py', 'reel_video_archives.py', 'reel_retention.py', 'tests/test_reel_v9.py', 'reel_transitions.py', 'reel_archives.py', 'reel_quality.py', 'tests/test_reel_v8.py', 'reel_alignment.py', 'reel_motion.py', 'tests/test_reel_v7.py', 'reel_editorial.py', 'tests/test_reel_editorial.py', 'reel_learning.py', 'tests/test_reel_studio.py', '.github/workflows/reels_illyadera.yml']
@@ -15,9 +27,12 @@ concurrency:
   group: illyadera-buffer-operations
   cancel-in-progress: false
   queue: max
+env:
+  ILLYADERA_BUFFER_BUDGET: /tmp/illyadera-buffer-budget/state.json
+
 jobs:
   reel:
-    if: github.ref == 'refs/heads/main' && vars.ILLYADERA_PAUSE_PUBLICATION != '1'
+    if: github.ref == 'refs/heads/main' && vars.ILLYADERA_PAUSE_PUBLICATION != '1' && ((inputs.central_call == true && vars.ILLYADERA_CENTRAL_PUBLICATION != '0' && github.event_name == 'schedule') || (inputs.central_call != true && (github.event_name != 'schedule' || vars.ILLYADERA_CENTRAL_PUBLICATION == '0')))
     runs-on: ubuntu-latest
     timeout-minutes: 35
     env:
@@ -30,6 +45,14 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
+      - name: Restaurer le budget partagé Buffer
+        id: buffer_budget_restore
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/illyadera-buffer-budget/state.json
+          key: illyadera-buffer-budget-v2-${{ github.run_id }}-${{ github.run_attempt }}-reels_illyadera
+          restore-keys: |
+            illyadera-buffer-budget-v2-
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -66,3 +89,10 @@ jobs:
           fi
       - name: Convertir le post sans supprimer ni doubler et relire Buffer
         run: python reels_illyadera.py send
+
+      - name: Conserver le budget partagé Buffer
+        if: always() && steps.buffer_budget_restore.outcome == 'success'
+        uses: actions/cache/save@v4
+        with:
+          path: /tmp/illyadera-buffer-budget/state.json
+          key: illyadera-buffer-budget-v2-${{ github.run_id }}-${{ github.run_attempt }}-reels_illyadera

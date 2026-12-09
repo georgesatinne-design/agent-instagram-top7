@@ -155,7 +155,7 @@ def _maximise_diversite(files,proofs):
     return selected,evidence
 
 
-def resolve(fact,*,session=None,cache=None):
+def resolve(fact,*,session=None,cache=None,allow_partial=False):
     """Retourne (paths, preuves) : 3+ scènes pertinentes, uniques et sous licence admissible.
 
     Une photo *d'ambiance* n'est pas un substitut à la scène prévue : aucun repli
@@ -211,7 +211,7 @@ def resolve(fact,*,session=None,cache=None):
                 errors.append(f'page {op.get("page")}: {titre} — {type(exc).__name__} {str(exc)[:95]}')
         if not chosen:
             errors.append('page '+str(op['page'])+': aucune alternative pertinente disponible')
-    if len(choices)<min_required or not any(p['page']==1 for p in proofs):
+    if not allow_partial and (len(choices)<min_required or not any(p['page']==1 for p in proofs)):
         raise PhotosIndisponibles(
             f'Photos narratives insuffisantes pour {fact["id"]}: {len(choices)}/{min_required} '
             'photographies réellement différentes avec lien à la scène. '

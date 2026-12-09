@@ -1,0 +1,39 @@
+name: Illyadera - contrôle de l'autonomie réelle
+on:
+  workflow_call:
+    inputs:
+      central_call:
+        type: boolean
+        default: false
+  workflow_dispatch:
+  schedule:
+    - cron: '21 6,20 * * *'
+      timezone: 'Europe/Paris'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  autonomie:
+    if: github.ref == 'refs/heads/main' && ((inputs.central_call == true && vars.ILLYADERA_CENTRAL_PUBLICATION != '0' && github.event_name == 'schedule') || (inputs.central_call != true && (github.event_name != 'schedule' || vars.ILLYADERA_CENTRAL_PUBLICATION == '0')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: python -m pip install -r requirements.txt
+      - name: Contrôler les déclenchements et les preuves de diffusion
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python autonomie_illyadera.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: autonomie-illyadera
+          path: sorties/autonomie_illyadera.json
+          retention-days: 7

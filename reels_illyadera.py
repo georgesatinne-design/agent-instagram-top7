@@ -12,7 +12,7 @@ from anecdotes_auto.catalogue import bank,fingerprint
 from anecdotes_auto.storytelling import story
 from anecdotes_auto.run import editorial_eligible
 from anecdotes_auto.visuels import font,text_fit,NIGHT,CREAM,YELLOW
-from calendrier_editorial import aware,slot_on,PARIS
+from calendrier_editorial import aware,slot_on,PARIS,next_reel_day,validate_slot,REEL_DAY
 from stories_illyadera import read,write,checkpoint
 ROOT=Path(__file__).resolve().parent
 REG=ROOT/'anecdotes_state'/'programmes.json'
@@ -29,11 +29,7 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 def kind(p):return (p.get('metadata') or {}).get('type')
 def next_wednesday(now):
-    n=aware(now)
-    for i in range(8):
-        d=n.date()+dt.timedelta(days=i)
-        if d.weekday()==2 and slot_on(d)>n+dt.timedelta(minutes=90):return d
-    raise RuntimeError('Mercredi introuvable')
+    return next_reel_day(now)
 def exact_post(posts,record,day):
     due=slot_on(day)
     same=[p for p in posts if not is_story(p) and parse(p['dueAt']).astimezone(PARIS).date()==day]
@@ -41,7 +37,8 @@ def exact_post(posts,record,day):
     p=same[0]
     if (p.get('id')!=record.get('id_buffer') or p.get('text','').strip()!=record.get('texte_public','').strip()
         or parse(p['dueAt'])!=parse(record['due_at']) or parse(p['dueAt']).astimezone(PARIS)!=due
-        or not is_anecdote(p) or p.get('status')!='scheduled' or kind(p) not in ('post','reel','reels')):
+        or not is_anecdote(p) or p.get('status')!='scheduled' or kind(p) not in ('post','reel','reels')
+        or ('schedulingType' in p and p['schedulingType']!='automatic')):
         return None
     return p
 def source_files(record):
@@ -125,15 +122,20 @@ def prepare(repo,buffer=None,now=None):
         write(PLAN,{'skip':'Aucune anecdote du mercredi validée','date':key});return
     post=exact_post(buffer.list_scheduled(),record,day)
     if not post:write(PLAN,{'skip':'Carrousel du mercredi non identifié','date':key});return
+    if old.get('etat')=='EN_COURS':
+        from reprise_formats import recover_record
+        change=recover_record('REEL',old,[post],now,video_sources=lambda pid:video_sources(buffer,pid))
+        if change:
+            old.update(change);path=STATE/(key+'.json');write(path,old);checkpoint(path)
+        write(PLAN,{'skip':'Réel en réconciliation ou déjà confirmé','date':key});return
+    if old.get('etat')=='EXPIRE_INCERTAIN':
+        write(PLAN,{'skip':'Intention précédente non confirmée','date':key});return
     if kind(post) in ('reel','reels'):
         if old.get('id_buffer')!=post['id'] or old.get('etat') not in ('PROGRAMME','REFUSE_REEL_CONSERVE'):
             raise RuntimeError('Réel existant non confirmé par notre reçu')
         if old.get('version')==VERSION and old.get('etat')=='PROGRAMME':
             write(PLAN,{'skip':'Réel neuronal déjà présent','date':key});return
         # Révision autorisée du Réel exact déjà programmé, même identifiant et date.
-    if old.get('etat')=='EN_COURS':
-        # An unresolved request can only be reconciled, not repeated blindly.
-        raise RuntimeError('Édition précédente incertaine, carrousel préservé')
     fact=next((x for x in bank() if x['id']==record.get('fact_id')),None)
     if not fact or not editorial_eligible(fact) or fingerprint(fact)!=record.get('empreinte_fait'):raise RuntimeError('Fait non éligible ou modifié')
     files=source_files(record)
@@ -182,12 +184,15 @@ def send(buffer=None,now=None):
     now=aware(now);plan=read(PLAN,{})
     if plan.get('skip'):print('REEL_SKIP',plan['date'],plan['skip']);return
     day=dt.date.fromisoformat(plan['date']);path=STATE/(plan['date']+'.json')
-    if day.weekday()!=2 or parse(plan['due'])<=now+dt.timedelta(minutes=90):raise RuntimeError('Créneau expiré')
+    if day.weekday()!=REEL_DAY or parse(plan['due']).astimezone(PARIS).date()!=day:raise RuntimeError('Créneau incohérent')
+    validate_slot('REEL',plan['due'],now=now)
     record=(read(REG,{}) or {}).get(plan['date'],{})
     if record.get('revision')!=plan['record_revision'] or record.get('id_buffer')!=plan['id_buffer'] or record.get('etat')!='PROGRAMME':raise RuntimeError('Registre modifié')
     buffer=buffer or Buffer();q=buffer.list_scheduled();post=exact_post(q,record,day)
     if not post or kind(post)!=plan.get('type_avant') or post['id']!=plan['id_buffer'] or post['text']!=plan['text'] or len(q)>10:raise RuntimeError('Post modifié ou file non conforme')
     previous=read(path,{}) or {}
+    if previous.get('etat') in ('EN_COURS','EXPIRE_INCERTAIN'):
+        raise RuntimeError('Intention précédente non réconciliée : aucun renvoi')
     if kind(post) in ('reel','reels') and (previous.get('revision')!=plan.get('ancienne_revision') or previous.get('id_buffer')!=post['id'] or previous.get('etat') not in ('PROGRAMME','REFUSE_REEL_CONSERVE')):raise RuntimeError('Réel précédent non confirmé')
     dest=ROOT/plan['file']
     if sha(dest)!=plan['sha256']:raise RuntimeError('Vidéo modifiée')
@@ -207,11 +212,11 @@ def send(buffer=None,now=None):
     if buffer.list_scheduled()!=q:raise RuntimeError('File modifiée')
     before=video_sources(buffer,post['id'])
     plan['sources_avant']=before
-    plan['etat']='EN_COURS';write(path,plan);checkpoint(path)
+    from reprise_formats import begin_mutation
+    begin_mutation(plan,post['id']);write(path,plan);checkpoint(path)
     payload={'id':post['id'],'text':post['text'],'assets':[{'video':{'url':plan['url'],'metadata':{'thumbnailOffset':offset}}}],
              'metadata':{'instagram':{'type':'reel','shouldShareToFeed':True}},'schedulingType':'automatic','mode':'customScheduled','dueAt':plan['due']}
     result=buffer.call(EDIT,{'input':payload}).get('editPost') or {}
-    saved=result.get('post') or {}
     if result.get('message'):
         # Explicit rejection can be retried; ambiguous failures remain EN_COURS.
         fresh=exact_post(buffer.list_scheduled(),record,day)
@@ -219,7 +224,9 @@ def send(buffer=None,now=None):
             previous['etat']='REFUSE_REEL_CONSERVE' if kind(fresh) in ('reel','reels') else 'REFUSE_CARROUSEL_CONSERVE'
             write(path,previous if previous.get('id_buffer') else plan|{'etat':'REFUSE_CARROUSEL_CONSERVE'});checkpoint(path)
         raise RuntimeError('Buffer refuse le Réel: '+str(result['message'])[:180])
-    if saved.get('id')!=post['id'] or saved.get('status')!='scheduled' or parse(saved['dueAt'])!=parse(plan['due']):raise RuntimeError('Édition non confirmée')
+    from buffer_confirmation import confirmed_post
+    saved=confirmed_post(result,plan['due'],expected_id=post['id'])
+    plan['mutation_id_confirme']=saved['id'];write(path,plan);checkpoint(path)
     live=exact_post(buffer.list_scheduled(),record,day)
     if not live or kind(live) not in ('reel','reels'):raise RuntimeError('Type Réel non confirmé')
     for _ in range(12):

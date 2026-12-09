@@ -1,6 +1,18 @@
 name: Anecdotes BD - remplissage automatique Buffer
 
 on:
+  workflow_call:
+    inputs:
+      central_call:
+        type: boolean
+        default: false
+    secrets:
+      BUFFER_API_KEY:
+        required: false
+      BUFFER_CHANNEL_ID:
+        required: false
+      BUFFER_ORGANIZATION_ID:
+        required: false
   workflow_dispatch:
   push:
     branches: [main]
@@ -20,9 +32,12 @@ concurrency:
   cancel-in-progress: false
   queue: max
 
+env:
+  ILLYADERA_BUFFER_BUDGET: /tmp/illyadera-buffer-budget/state.json
+
 jobs:
   anecdotes:
-    if: github.ref == 'refs/heads/main' && vars.ILLYADERA_PAUSE_PUBLICATION != '1'
+    if: github.ref == 'refs/heads/main' && vars.ILLYADERA_PAUSE_PUBLICATION != '1' && ((inputs.central_call == true && vars.ILLYADERA_CENTRAL_PUBLICATION != '0' && github.event_name == 'schedule') || (inputs.central_call != true && (github.event_name != 'schedule' || vars.ILLYADERA_CENTRAL_PUBLICATION == '0')))
     runs-on: ubuntu-latest
     env:
       ILLYADERA_STORIES_ENABLED: '1'
@@ -33,6 +48,14 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
+      - name: Restaurer le budget partagé Buffer
+        id: buffer_budget_restore
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/illyadera-buffer-budget/state.json
+          key: illyadera-buffer-budget-v2-${{ github.run_id }}-${{ github.run_attempt }}-anecdotes_bd_auto
+          restore-keys: |
+            illyadera-buffer-budget-v2-
 
       - name: Préparer Git pour les reçus et médias
         run: |
@@ -59,6 +82,7 @@ jobs:
           env -u ILLYADERA_DURABLE_JOURNAL python -m unittest discover -s tests -p 'test_illyadera_queue.py' -v
 
       - name: Vérifier Buffer, chercher les faits et produire les 5 images par jour
+        id: preparation
         env:
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           BUFFER_CHANNEL_ID: ${{ secrets.BUFFER_CHANNEL_ID }}
@@ -78,6 +102,7 @@ jobs:
 
       - name: Remplir Buffer et retirer nos anecdotes si un TOP a pris la place
         id: publication
+        if: steps.preparation.outputs.publication_ready == 'true'
         env:
           ILLYADERA_DURABLE_JOURNAL: '1'
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
@@ -109,3 +134,10 @@ jobs:
       - name: Contrôler les reprises et afficher les vrais incidents
         if: always()
         run: python -m anecdotes_auto.controle_workflow --report-dir sorties/anecdotes_bd
+
+      - name: Conserver le budget partagé Buffer
+        if: always() && steps.buffer_budget_restore.outcome == 'success'
+        uses: actions/cache/save@v4
+        with:
+          path: /tmp/illyadera-buffer-budget/state.json
+          key: illyadera-buffer-budget-v2-${{ github.run_id }}-${{ github.run_attempt }}-anecdotes_bd_auto

@@ -58,6 +58,30 @@ class MangaSourcesTests(unittest.TestCase):
         self.assertEqual(items[33]['ean'],KNOWN[2][1])
     def test_refus_html_incomplet(self):
         with self.assertRaises(EvidenceError):parse_top200(article(size=40))
+    def test_lacune_apres_top7_ne_decale_aucun_rang(self):
+        from manga_sources_hebdo import scan_top200
+        html=article().replace('9781234500199','ISBN non renseigné')
+        rows=scan_top200(html)
+        self.assertEqual(len(rows),200)
+        self.assertIsNone(rows[198]['ean'])
+        self.assertEqual(rows[199]['rang_general'],200)
+        with self.assertRaises(EvidenceError):parse_top200(html)
+        data,proof=source_report(html,bede(),root=self.root)
+        self.assertEqual([x['rang_general_livres'] for x in data['titres']],LOCATIONS)
+        self.assertEqual(proof['identites_resolues'],199)
+        self.assertEqual(proof['rangs_identite_non_resolue'],[{'rang':199,'raison':'ISBN_ABSENT'}])
+    def test_lacune_avant_top7_bloque_sans_renumeroter(self):
+        html=article().replace('9781234500004','ISBN non renseigné')
+        with self.assertRaisesRegex(EvidenceError,'rang général 4'):
+            source_report(html,bede(),root=self.root)
+    def test_rang_duplique_bloque_si_une_occurrence_est_dans_prefixe(self):
+        html=article().replace('9781234500199',KNOWN[0][1])
+        with self.assertRaisesRegex(EvidenceError,'rang général 3'):
+            source_report(html,bede(),root=self.root)
+    def test_199_positions_ne_deviennent_jamais_200(self):
+        from manga_sources_hebdo import scan_top200
+        with self.assertRaisesRegex(EvidenceError,'199 positions'):
+            scan_top200(article(size=199))
     def test_bede_n_est_pas_liste_generale_complete(self):
         rows=parse_bede_current(bede())
         self.assertEqual(len(rows['lignes']),7)

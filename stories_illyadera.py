@@ -11,11 +11,11 @@ import os
 import subprocess
 from pathlib import Path
 from PIL import Image,ImageOps
-from anecdotes_auto.buffer import Buffer,CREATE,EDIT,is_story,parse
+from anecdotes_auto.buffer import Buffer,CREATE,EDIT,is_story,is_automatic,parse
 
 from audit_buffer import category
-from calendrier_editorial import aware,PARIS,utc,slot_on
-from media_preflight import verify_public_assets
+from calendrier_editorial import aware,PARIS,utc,slot_on,story_slot,validate_slot,STORY_MARGIN,STORY_CONFIRMATION_MARGIN
+from media_preflight import verify_public_assets,STORY_SIZE
 from media_integrite import verify_png
 
 ROOT=Path(__file__).resolve().parent
@@ -39,12 +39,18 @@ from journal_publication import checkpoint
 def today_posts(buffer,day):
     start=dt.datetime.combine(day,dt.time.min,tzinfo=PARIS)
     result=buffer.call(QUERY,{'organizationId':buffer.organization(),'channelId':buffer.channel_id,'start':utc(start),'end':utc(start+dt.timedelta(days=1))}).get('posts')
-    if not isinstance(result,dict) or (result.get('pageInfo') or {}).get('hasNextPage') is not False:raise RuntimeError('Lecture du jour incomplète')
-    out=[]
-    for edge in result.get('edges',[]):
-        p=edge.get('node') or {}
-        if p.get('channelId')!=buffer.channel_id or not p.get('dueAt'):continue
-        if parse(p['dueAt']).astimezone(PARIS).date()==day:out.append(p)
+    if not isinstance(result,dict) or not isinstance(result.get('edges'),list) or (result.get('pageInfo') or {}).get('hasNextPage') is not False:raise RuntimeError('Lecture du jour incomplète')
+    out=[];seen=set()
+    for edge in result['edges']:
+        p=(edge or {}).get('node') or {}
+        if (not p.get('id') or p['id'] in seen or p.get('channelId')!=buffer.channel_id
+                or not p.get('dueAt') or not isinstance(p.get('text'),str)
+                or p.get('status') not in ('scheduled','sent','error','sending')):
+            raise RuntimeError('Lecture du jour incohérente')
+        seen.add(p['id'])
+        local=parse(p['dueAt']).astimezone(PARIS).date()
+        if local==day:out.append({**p,'metadata':p.get('metadata'),'schedulingType':p.get('schedulingType')})
+        elif local!=day+dt.timedelta(days=1) or parse(p['dueAt'])!=start+dt.timedelta(days=1):raise RuntimeError('Publication hors intervalle')
     return out
 def source_record(post,day):
     k=category(post.get('text',''));d=day.isoformat();pid=post['id']
@@ -63,7 +69,12 @@ def source_record(post,day):
         if r.get('statut')!='POST_PROGRAMME' or r.get('id_buffer')!=pid or not r.get('date_programmee_utc') or parse(r['date_programmee_utc'])!=parse(post['dueAt']):continue
         folder=ROOT/'public_media'/r['edition']
         if k=='BD':choices=[folder/'BD']
-        elif k=='MANGA':choices=[folder/(r.get('version_contenu') and 'MANGA_sans_sources_v1' or 'MANGA')]
+        elif k=='MANGA':
+            version=r.get('version_contenu')
+            if version is None:choices=[folder/'MANGA']
+            elif version in ('manga_sans_sources_v1','manga_sans_sources_v2','manga_sans_sources_v3'):
+                choices=[folder/version.replace('manga_','MANGA_',1)]
+            else:return None
         else:choices=sorted(folder.glob('COMICS_*'))
         # If multiple revisions cannot be resolved, use the actual caption
         # without copying an unverified old visual.
@@ -77,9 +88,9 @@ def select(posts,day,now):
     main=[p for p in posts if not is_story(p) and category(p.get('text',''))!='AUTRE' and parse(p['dueAt']).astimezone(PARIS)==slot_on(day)]
     if len(main)!=1:return None
     p=main[0]
-    if now>=slot_on(day)+dt.timedelta(minutes=30):
+    if now>=slot_on(day)+dt.timedelta(minutes=STORY_CONFIRMATION_MARGIN):
         if p.get('status')!='sent' or p.get('schedulingType')!='automatic':return None
-    elif p.get('status') not in ('scheduled','sent'):return None
+    elif p.get('status') not in ('scheduled','sent') or not is_automatic(p):return None
     r=source_record(p,day)
     return (p,r) if r is not None else None
 def title(post):
@@ -120,13 +131,25 @@ def adapted_media(source,day,digest):
 def revision_for(post,source):
     src=original_media(source)
     return hashlib.sha256((STORY_VERSION+'|'+post['id']+'|'+post['text']+'|'+str(source)).encode()+src.read_bytes()).hexdigest()[:18]
+def principal_failed(posts,record,day,now):
+    """Annulation seulement après preuve d'absence ou d'erreur, pas de simple doute."""
+    identity=record.get('id_post_principal')
+    if record.get('etat')!='PROGRAMME' or not identity or now<slot_on(day)+dt.timedelta(minutes=STORY_CONFIRMATION_MARGIN):
+        return False
+    matches=[p for p in posts if p.get('id')==identity]
+    if len(matches)>1:return False
+    if not matches:
+        # A replacement or unexpected main post makes the situation ambiguous.
+        return not any(not is_story(p) and parse(p['dueAt']).astimezone(PARIS)==slot_on(day) for p in posts)
+    return not is_story(matches[0]) and matches[0].get('status')=='error'
+
 def prepare(repo,*,buffer=None,now=None):
-    now=aware(now);day=now.date();due=utc(dt.datetime.combine(day,dt.time(20),tzinfo=PARIS))
-    if parse(due)<=now+dt.timedelta(minutes=15):write(PLAN,{'skip':'créneau trop proche'});return
+    now=aware(now);day=now.date();due=utc(story_slot(day))
+    if parse(due)<=now+dt.timedelta(minutes=STORY_MARGIN):write(PLAN,{'skip':'créneau trop proche'});return
     buffer=buffer or Buffer();posts=today_posts(buffer,day);candidate=select(posts,day,now)
     rec=read(STATE/(day.isoformat()+'.json'),{}) or {}
     if not candidate:
-        write(PLAN,{'skip':'aucun post principal confirmé','date':day.isoformat(),'cancel':bool(rec.get('etat')=='PROGRAMME' and now>=slot_on(day)+dt.timedelta(minutes=30))});return
+        write(PLAN,{'skip':'aucun post principal confirmé','date':day.isoformat(),'cancel':principal_failed(posts,rec,day,now)});return
     post,source=candidate
     digest=revision_for(post,source)
     if rec.get('etat')=='PROGRAMME' and rec.get('revision')==digest:
@@ -136,7 +159,14 @@ def prepare(repo,*,buffer=None,now=None):
             write(PLAN,{'skip':'story déjà publiée'});return
         raise RuntimeError('Story antérieure absente : pas de doublon')
     if rec.get('etat')=='EN_COURS':
-        write(PLAN,rec);return
+        from reprise_formats import recover_record
+        change=recover_record('STORY',rec,posts,now)
+        if change:
+            rec.update(change);path=STATE/(day.isoformat()+'.json');write(path,rec);checkpoint(path)
+            write(PLAN,{'skip':'story réconciliée'});return
+        write(PLAN,{'skip':'confirmation story différée'});return
+    if rec.get('etat') in ('ANNULATION_EN_COURS','EXPIRE_INCERTAIN'):
+        write(PLAN,{'skip':'story incertaine : aucun doublon'});return
     dest=adapted_media(source,day,digest)
     text=PREFIX+' — '+day.isoformat()+' — '+title(post)[0]+' — image entière'
     plan={'date':day.isoformat(),'due':due,'etat':'PRET','id_post_principal':post['id'],'revision':digest,'text':text,
@@ -147,18 +177,23 @@ def prepare(repo,*,buffer=None,now=None):
         elif any(is_story(p) for p in posts):raise RuntimeError('Autre story déjà présente')
     write(PLAN,plan)
 def send(*,buffer=None,now=None):
-    now=aware(now);buffer=buffer or Buffer();plan=read(PLAN,{})
+    now=aware(now);plan=read(PLAN,{})
     if plan.get('skip'):
-        if plan.get('cancel'):
+        if plan.get('cancel') and plan.get('date')==now.date().isoformat():
             path=STATE/(plan['date']+'.json');r=read(path,{})
-            q=buffer.list_scheduled()
-            matching=[p for p in q if is_story(p) and p['id']==r.get('id_buffer') and parse(p['dueAt'])==parse(r['due']) and p['text'] in ('',r['text'])]
-            if len(matching)==1:
-                r['etat']='ANNULATION_EN_COURS';write(path,r);checkpoint(path)
-                buffer.delete_own(matching[0]['id']);r['etat']='ANNULE_POST_PRINCIPAL_NON_CONFIRME';write(path,r);checkpoint(path)
+            buffer=buffer or Buffer()
+            if principal_failed(today_posts(buffer,now.date()),r,now.date(),now):
+                q=buffer.list_scheduled()
+                matching=[p for p in q if is_story(p) and is_automatic(p) and p['id']==r.get('id_buffer') and parse(p['dueAt'])==parse(r['due']) and p['text'] in ('',r['text'])]
+                if len(matching)==1 and parse(r['due'])>now+dt.timedelta(minutes=STORY_MARGIN):
+                    if buffer.list_scheduled()!=q:raise RuntimeError('File modifiée avant annulation story')
+                    r['etat']='ANNULATION_EN_COURS';write(path,r);checkpoint(path)
+                    buffer.delete_own(matching[0]['id']);r['etat']='ANNULE_POST_PRINCIPAL_NON_CONFIRME';write(path,r);checkpoint(path)
         print('STORY_SKIP',plan['skip']);return
+    buffer=buffer or Buffer()
     day=dt.date.fromisoformat(plan['date']);due=plan['due'];path=STATE/(plan['date']+'.json')
-    if day!=now.date() or parse(due)<=now+dt.timedelta(minutes=15):raise RuntimeError('Créneau story expiré')
+    if day!=now.date() or parse(due)<=now+dt.timedelta(minutes=STORY_MARGIN):raise RuntimeError('Créneau story expiré')
+    validate_slot('STORY',due,now=now)
     current=today_posts(buffer,day);candidate=select(current,day,now)
     if not candidate or candidate[0]['id']!=plan['id_post_principal']:raise RuntimeError('Post principal modifié')
     post,source=candidate
@@ -167,19 +202,20 @@ def send(*,buffer=None,now=None):
     prior=read(path,{}) or {};queue=buffer.list_scheduled()
     stories=[p for p in queue if is_story(p) and parse(p['dueAt']).astimezone(PARIS).date()==day]
     # Real story metadata is mandatory; no duplicates even if text is stripped.
-    if prior.get('etat')=='EN_COURS':
-        exact=[p for p in stories if parse(p['dueAt'])==parse(due) and p['text']==plan['text']]
-        if len(exact)==1 and (not plan.get('previous') or exact[0]['id']==plan['previous']['id_buffer']):
-            plan.update(etat='PROGRAMME',id_buffer=exact[0]['id']);write(path,plan);checkpoint(path);print('STORY_PROGRAMMEE_RECONCILIEE',day);return
-        raise RuntimeError('Mutation incertaine : aucun doublon')
+    if prior.get('etat') in ('EN_COURS','ANNULATION_EN_COURS','EXPIRE_INCERTAIN'):
+        from reprise_formats import recover_record
+        change=recover_record('STORY',prior,queue,now)
+        if change:
+            prior.update(change);write(path,prior);checkpoint(path)
+        print('STORY_REPRISE',prior['etat']);return
     assets=[{'image':{'url':plan['url']}}]
     src=PUBLIC/day.isoformat()/revision/'story.png'
     if src.relative_to(ROOT).as_posix()!=plan['file']:raise RuntimeError('Visuel source modifié')
     verify_png(src.parent,src.name,size=(1080,1920))
-    verify_public_assets(assets)
+    verify_public_assets(assets,size=STORY_SIZE)
     previous=plan.get('previous')
     if previous:
-        owned=[p for p in stories if p['id']==previous['id_buffer'] and parse(p['dueAt'])==parse(previous['due']) and p['text'] in ('',previous['text'])]
+        owned=[p for p in stories if is_automatic(p) and p['id']==previous['id_buffer'] and parse(p['dueAt'])==parse(previous['due']) and p['text'] in ('',previous['text'])]
         if len(stories)!=1 or len(owned)!=1:raise RuntimeError('Story à modifier non identifiée')
         payload={'id':owned[0]['id']};query=EDIT;key='editPost'
     else:
@@ -188,10 +224,13 @@ def send(*,buffer=None,now=None):
         payload={'channelId':buffer.channel_id,'needsApproval':False};query=CREATE;key='createPost'
     payload.update(text=plan['text'],assets=assets,mode='customScheduled',dueAt=due,schedulingType='automatic',metadata={'instagram':{'type':'story','shouldShareToFeed':False}})
     if buffer.list_scheduled()!=queue:raise RuntimeError('File modifiée pendant le contrôle')
-    plan['etat']='EN_COURS';write(path,plan);checkpoint(path)
-    result=buffer.call(query,{'input':payload}).get(key) or {};saved=result.get('post') or {}
-    if result.get('message') or saved.get('status')!='scheduled' or not saved.get('id') or parse(saved['dueAt'])!=parse(due):raise RuntimeError('Buffer story refusée : '+str(result.get('message','réponse incomplète'))[:180])
-    live=[p for p in buffer.list_scheduled() if p['id']==saved['id'] and is_story(p) and parse(p['dueAt'])==parse(due)]
+    from reprise_formats import begin_mutation
+    begin_mutation(plan,payload.get('id'));write(path,plan);checkpoint(path)
+    from buffer_confirmation import confirmed_post
+    saved=confirmed_post(buffer.call(query,{'input':payload}).get(key),due,
+                         expected_id=payload.get('id'))
+    plan['mutation_id_confirme']=saved['id'];write(path,plan);checkpoint(path)
+    live=[p for p in buffer.list_scheduled() if p['id']==saved['id'] and is_story(p) and is_automatic(p) and parse(p['dueAt'])==parse(due)]
     if len(live)!=1 or live[0]['text'] not in ('',plan['text']):raise RuntimeError('Story non confirmée par relecture Buffer')
     plan.update(etat='PROGRAMME',id_buffer=saved['id'],confirmation_utc=dt.datetime.now(dt.timezone.utc).isoformat());write(path,plan);checkpoint(path)
     print('STORY_PROGRAMMEE',day,'20h Paris','original',plan['file'],'type story vérifié dans Buffer')

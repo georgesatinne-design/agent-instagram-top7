@@ -1,6 +1,18 @@
 name: Agent Top 7 BD - surveillance et Queue automatiques
 
 on:
+  workflow_call:
+    inputs:
+      central_call:
+        type: boolean
+        default: false
+    secrets:
+      BUFFER_API_KEY:
+        required: false
+      BUFFER_CHANNEL_ID:
+        required: false
+      BUFFER_ORGANIZATION_ID:
+        required: false
   schedule:
     # BDZoom publie habituellement le mercredi ; secours jeudi/vendredi.
     - cron: '23 13,19 * * 3'
@@ -26,9 +38,12 @@ concurrency:
 permissions:
   contents: write
 
+env:
+  ILLYADERA_BUFFER_BUDGET: /tmp/illyadera-buffer-budget/state.json
+
 jobs:
   surveiller_et_programmer:
-    if: github.ref == 'refs/heads/main' && vars.ILLYADERA_PAUSE_PUBLICATION != '1'
+    if: github.ref == 'refs/heads/main' && vars.ILLYADERA_PAUSE_PUBLICATION != '1' && ((inputs.central_call == true && vars.ILLYADERA_CENTRAL_PUBLICATION != '0' && github.event_name == 'schedule') || (inputs.central_call != true && (github.event_name != 'schedule' || vars.ILLYADERA_CENTRAL_PUBLICATION == '0')))
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -36,6 +51,14 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
+      - name: Restaurer le budget partagé Buffer
+        id: buffer_budget_restore
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/illyadera-buffer-budget/state.json
+          key: illyadera-buffer-budget-v2-${{ github.run_id }}-${{ github.run_attempt }}-hebdomadaire
+          restore-keys: |
+            illyadera-buffer-budget-v2-
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -123,35 +146,6 @@ jobs:
             python -m journal_publication
           fi
 
-      - name: Vérifier la disponibilité publique des images avant toute réservation
-        if: steps.source.outputs.new == 'true' && steps.dossier.outputs.ready == 'true'
-        env:
-          EDITION: ${{ steps.source.outputs.edition }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
-        run: |
-          python - <<'PY'
-          import os,time
-          import requests
-          edition=os.environ['EDITION'];repo=os.environ['GITHUB_REPOSITORY']
-          base=f'https://raw.githubusercontent.com/{repo}/main/public_media/{edition}/BD/'
-          for attempt in range(1,7):
-              not_ready=[]
-              for i in range(1,9):
-                  name=f'{i:02d}_rang_{8-i}.png' if i<8 else '08_recapitulatif.png'
-                  try:
-                      r=requests.get(base+name,timeout=15,stream=True)
-                      good=r.ok and r.headers.get('Content-Type','').lower().startswith('image/')
-                      r.close()
-                  except requests.RequestException:
-                      good=False
-                  if not good: not_ready.append(name)
-              if not not_ready:
-                  print('Huit images publiques disponibles pour Buffer.');break
-              print(f'Tentative {attempt}: images encore indisponibles :',not_ready)
-              if attempt==6:raise SystemExit('Images publiques non disponibles. Aucun appel Buffer effectué; le prochain contrôle pourra réessayer.')
-              time.sleep(8)
-          PY
-
       - name: Vérifier les accès Buffer AVANT de réserver l'édition
         if: steps.source.outputs.new == 'true' && steps.dossier.outputs.ready == 'true'
         env:
@@ -171,6 +165,8 @@ jobs:
           BUFFER_CHANNEL_ID: ${{ secrets.BUFFER_CHANNEL_ID }}
           BUFFER_ORGANIZATION_ID: ${{ secrets.BUFFER_ORGANIZATION_ID }}
           ILLYADERA_TOP_VERIFIED: 'true'
+          EDITION: ${{ steps.source.outputs.edition }}
+          SIGNATURE: ${{ steps.source.outputs.signature }}
         run: |
           ILLYADERA_DURABLE_JOURNAL=0 python -m unittest discover -s tests -p 'test_illyadera_queue.py' -q
           python -m illyadera_queue before-top --kind BD
@@ -189,6 +185,7 @@ jobs:
           ILLYADERA_SLOT_PLAN: sorties/queue_illyadera/ARBITRAGE_TOP.json
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           BUFFER_CHANNEL_ID: ${{ secrets.BUFFER_CHANNEL_ID }}
+          BUFFER_ORGANIZATION_ID: ${{ secrets.BUFFER_ORGANIZATION_ID }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           EDITION: ${{ steps.source.outputs.edition }}
           SIGNATURE: ${{ steps.source.outputs.signature }}
@@ -221,3 +218,10 @@ jobs:
           path: sorties/hebdomadaire/
           if-no-files-found: ignore
           retention-days: 1
+
+      - name: Conserver le budget partagé Buffer
+        if: always() && steps.buffer_budget_restore.outcome == 'success'
+        uses: actions/cache/save@v4
+        with:
+          path: /tmp/illyadera-buffer-budget/state.json
+          key: illyadera-buffer-budget-v2-${{ github.run_id }}-${{ github.run_attempt }}-hebdomadaire

@@ -169,7 +169,9 @@ def discover(session=None,*,limit=None,now=None):
     structured=enrich(session=session,now=now,state=STATE)
     from .decouverte_directe import run as direct_discover
     direct=direct_discover(session=session,now=now,state=STATE,root=ROOT,fetch_html=html_get)
-    report={'mode':'PISTES_EDITORIALES','pages_consultees':pages,'nouveaux_faits':structured.get('nouveaux',0)+direct.get('nouveaux',0),
+    from .index_catalogues import discover as discover_catalogues
+    catalogue_index=discover_catalogues(session=session,now=now,state=STATE)
+    report={'catalogues':{'nouveaux_corpus':catalogue_index['nouveaux_corpus'],'statut':catalogue_index['statut']},'mode':'PISTES_EDITORIALES','pages_consultees':pages,'nouveaux_faits':structured.get('nouveaux',0)+direct.get('nouveaux',0),
             'decouverte_directe':direct,
             'decouverte_structuree':structured,
             'nouvelles_pistes':len(set(candidates)-before),'total_pistes':len(ranked),

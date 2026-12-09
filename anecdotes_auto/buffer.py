@@ -14,7 +14,7 @@ ORG_QUERY='query Organizations { account { organizations { id } } }'
 DAY_QUERY='''query Posts($organizationId: OrganizationId!, $channelId: ChannelId!, $slotStart: DateTime!, $slotEnd: DateTime!) {
   posts(first: 40, input: {organizationId: $organizationId, filter: { status: [scheduled], channelIds: [$channelId], dueAt: {start: $slotStart, end: $slotEnd}}}) {
     pageInfo { hasNextPage }
-    edges { node { id text dueAt status channelId metadata { ... on InstagramPostMetadata { type } } } }
+    edges { node { id text dueAt status channelId schedulingType metadata { ... on InstagramPostMetadata { type } } } }
   }
 }'''
 CREATE='''mutation CreatePost($input: CreatePostInput!) {createPost(input:$input) {
@@ -76,7 +76,7 @@ class Buffer:
             filter: {status: [scheduled], channelIds: [$channelId]}
           }) {
             pageInfo {hasNextPage endCursor}
-            edges {node {id text dueAt status channelId metadata { ... on InstagramPostMetadata { type } }}}
+            edges {node {id text dueAt status channelId schedulingType metadata { ... on InstagramPostMetadata { type } }}}
           }
         }"""
         items=[];cursor=None;seen={};cursors=set()
@@ -91,6 +91,7 @@ class Buffer:
                     raise BufferError('Publication Buffer incomplète : aucune création autorisée')
                 if node['status']!='scheduled' or node['channelId']!=self.channel_id:continue
                 parse(node['dueAt'])
+                node={**node,'metadata':node.get('metadata'),'schedulingType':node.get('schedulingType')}
                 if node['id'] in seen:
                     if seen[node['id']]!=node:raise BufferError('Publication changeante pendant la lecture')
                 else:
@@ -118,7 +119,10 @@ class Buffer:
             node=(edge or {}).get('node') or {}
             if not all(node.get(k) for k in ('id','dueAt','channelId','status')) or not isinstance(node.get('text'),str):
                 raise BufferError('Une publication Buffer est illisible')
-            if node['channelId']==self.channel_id and node['status']=='scheduled' and not is_story(node):out.append(node)
+            node={**node,'metadata':node.get('metadata'),'schedulingType':node.get('schedulingType')}
+            if node['channelId']==self.channel_id and node['status']=='scheduled' and not is_story(node):
+                if not start<=parse(node['dueAt'])<end:raise BufferError('Publication hors du jour demandé')
+                out.append(node)
         return out
     def verify_images(self,base_url,names,folder):
         p=urlparse(base_url)
@@ -146,12 +150,8 @@ class Buffer:
         inp={'text':caption,'channelId':self.channel_id,'schedulingType':'automatic',
              'mode':'customScheduled','needsApproval':False,'dueAt':due_at,
              'assets':assets,'metadata':{'instagram':{'type':'post','shouldShareToFeed':True}}}
-        ans=(self.call(CREATE,{'input':inp}).get('createPost') or {})
-        if ans.get('message'):raise BufferError('Buffer refuse la publication: '+str(ans['message'])[:250])
-        post=ans.get('post') or {}
-        if not post.get('id') or post.get('status')!='scheduled' or (post.get('dueAt') and parse(post['dueAt'])!=parse(due_at)):
-            raise BufferError('Publication non confirmée: vérifier Buffer avant de relancer')
-        return post
+        from buffer_confirmation import confirmed_post
+        return confirmed_post(self.call(CREATE,{'input':inp}).get('createPost'),due_at,error=BufferError)
     def edit_own(self,post_id,caption,due_at,assets):
         """Corrige exactement notre post programmé, sans toucher au créneau ni en créer un autre."""
         if not post_id or not is_anecdote({'text':caption}) or len(assets)!=5:
@@ -159,13 +159,9 @@ class Buffer:
         payload={'id':post_id,'text':caption,'assets':assets,
                  'metadata':{'instagram':{'type':'post','shouldShareToFeed':True}},
                  'schedulingType':'automatic','mode':'customScheduled','dueAt':due_at}
-        ans=(self.call(EDIT,{'input':payload}).get('editPost') or {})
-        if ans.get('message'):raise BufferError('Édition refusée : '+str(ans['message'])[:200])
-        post=ans.get('post') or {}
-        if post.get('id')!=post_id or post.get('status')!='scheduled' or (
-           post.get('dueAt') and parse(post['dueAt'])!=parse(due_at)):
-            raise BufferError('Modification non confirmée : vérifier la file Buffer')
-        return post
+        from buffer_confirmation import confirmed_post
+        return confirmed_post(self.call(EDIT,{'input':payload}).get('editPost'),due_at,
+                              expected_id=post_id,error=BufferError)
     def delete_own(self,post_id):
         ans=self.call(DELETE,{'input':{'id':post_id}}).get('deletePost') or {}
         if ans.get('__typename')!='DeletePostSuccess' or ans.get('id')!=post_id:
@@ -178,6 +174,22 @@ def is_top(post):
     return bool(re.match(r'^(?:📚\s*)?TOP\s*(?:5|7)\s*(?:BD|MANGA|COMICS)\b',t,re.I))
 
 def is_anecdote(post):return str(post.get('text','')).startswith(('📚 ANECDOTE BD','📚 ANECDOTE DU 9e ART'))
+
+
+def is_automatic(post):
+    """Live reads normalize absent fields to None; legacy offline fixtures omit them."""
+    return 'schedulingType' not in post or post['schedulingType']=='automatic'
+
+
+def is_anecdote_carousel(post):
+    """A narrative caption is not proof of a mutable carousel: never a Reel/story.
+
+    Live Buffer reads explicitly include metadata and schedulingType, including
+    None for unavailable evidence. Legacy offline fixtures omit these keys.
+    """
+    meta=post.get('metadata')
+    return (is_anecdote(post) and is_automatic(post)
+            and ('metadata' not in post or isinstance(meta,dict) and meta.get('type')=='post'))
 
 
 def is_story(post):

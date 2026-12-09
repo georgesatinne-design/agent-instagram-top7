@@ -31,14 +31,16 @@ SAFE_IMAGE_HOSTS = {
     'www.dargaud.com', 'www.dupuis.com', 'www.urban-comics.com', 'www.editions-delcourt.fr',
 }
 USER_AGENT = 'Illyadera-CoverResearch/1.0 (metadata cross-check; modest requests)'
-OFFICIAL_PUBLISHERS = {'www.dargaud.com','www.dupuis.com','www.urban-comics.com','www.editions-delcourt.fr',
-    'www.michel-lafon.fr','ki-oon.com','www.ki-oon.com','www.nobi-nobi.fr','www.hachette.fr'}
+OFFICIAL_PUBLISHERS = {'www.glenat.com','www.dargaud.com','www.dupuis.com','www.urban-comics.com','www.editions-delcourt.fr',
+    'www.drakoo.fr','www.michel-lafon.fr','ki-oon.com','www.ki-oon.com','www.nobi-nobi.fr','www.hachette.fr'}
 SAFE_IMAGE_HOSTS.update(OFFICIAL_PUBLISHERS)
 # Fiches libraires utilisées exclusivement pour l'identification et les visuels,
 # jamais pour déduire un palmarès national ou le volume de ventes.
 RETAIL_HOSTS={'www.cultura.com','www.maisondelapresse.com','www.eyrolles.com','www.mollat.com','www.hachette.fr','www.fnac.com','www.comics-zone.com','www.bdfugue.com'}
 SAFE_IMAGE_HOSTS.update(RETAIL_HOSTS|{'cdn.cultura.com','media.cultura.com'})
 RETAIL_PAGES={
+ '9782723488525':('https://www.mollat.com/livres/1154336/eiichiro-oda-one-piece-edition-originale-vol-1-romance-dawn-a-l-aube-d-une-grande-aventure','https://www.decitre.fr/livres/one-piece-tome-1-romance-dawn-9782723488525.html'),
+ '9782382333709':('https://www.maisondelapresse.com/le-grimoire-d-elfie-vol-07-histoire-complete-la-riviere-aux-etoiles-9782382333709-c.html',),
  '9782749958200':('https://www.fnac.com/a23181608/Instinct-Instinct-Tome-3-Inoxtag',
                   'https://www.eyrolles.com/BD-Jeunesse/Livre/instinct-tome-3-9782749958200/',
                   'https://www.maisondelapresse.com/instinct-tome-3-9782749958200-c.html',
@@ -56,6 +58,8 @@ RETAIL_PAGES={
 }
 # Fiches officielles vérifiées par EAN, non des URL d'images supposées.
 PUBLISHER_PAGES={
+ '9782723488525':'https://www.glenat.com/glenat-manga/one-piece-edition-originale-tome-01-9782723488525/',
+    '9782382333709': 'https://www.drakoo.fr/bd/drakoo/grimoire_d_elfie_le/le_grimoire_d_elfie_-_vol_07_-_histoire_complete/9782382333709',
     '9782749958200': 'https://www.michel-lafon.fr/books/instinct---tome-3',
     '9791032723531': 'https://ki-oon.com/9791032723531-les-carnets-de-l-apothicaire-edition-simple-volume-17',
     '9782384967643': 'https://www.nobi-nobi.fr/livre/minecraft-le-manga-officiel-voyage-au-bout-du-monde-t11-9782384967643/',
@@ -205,19 +209,23 @@ def retail_candidates(book,get,*,diagnostics=None):
             if diagnostics is not None:diagnostics.append({'source':urlparse(page).hostname,'raison':type(exc).__name__})
             continue
 
+# Curated bibliographic identity, not a guessed image URL. The exact product
+# page must still pass the title/volume/ISBN/image checks at retrieval time.
+# An ambiguous or special edition is never mapped by partial title.
+CONFIRMED_EDITIONS={'le grimoire d elfie t7 la riviere aux etoiles':'9782382333709'}
+def identify_missing_isbn(book):
+    if isbn13(book):return book
+    ean=CONFIRMED_EDITIONS.get(_norm(book.get('titre') or book.get('title') or ''))
+    if ean:return {**book,'ean':ean}
+    return book
+
 def _candidates(book,get,diagnostics=None):
     """Renvoie (fournisseur, url, preuve). Google vérifie le n° d'édition."""
+    book=identify_missing_isbn(book)
     ean=isbn13(book)
     title=book.get('titre') or book.get('title') or ''
     if ean and (ean in PUBLISHER_PAGES or book.get('publisher_url')):
         yield from publisher_candidates(book,get)
-    if ean and os.environ.get('ILLYADERA_ISBN_DYNAMIC','1')=='1':
-        from isbn_catalogues import candidates,IMAGE_HOSTS
-        SAFE_IMAGE_HOSTS.update(IMAGE_HOSTS)
-        extra=tuple(x for x in (PUBLISHER_PAGES.get(ean),book.get('publisher_url')) if x)+RETAIL_PAGES.get(ean,())
-        yield from candidates(book,get,extra,diagnostics)
-    elif ean in RETAIL_PAGES:
-        yield from retail_candidates(book,get,diagnostics=diagnostics)
     if ean:
         # Vérification bibliographique avant même de demander une image à Open Library.
         try:
@@ -248,6 +256,13 @@ def _candidates(book,get,diagnostics=None):
         # En mode sans crédit public Illiyadera, NE PAS publier ce visuel par défaut.
         if os.environ.get('ILLYADERA_BNF_ATTRIBUTION_AUTORISEE')=='1':
             yield ('BnF — EAN exact',BNF+'?EAN='+ean+'&couverture=1&taille=originale',{'ean':ean,'attribution':'BnF + date publique obligatoire'})
+    if ean and os.environ.get('ILLYADERA_ISBN_DYNAMIC','1')=='1':
+        from isbn_catalogues import candidates,IMAGE_HOSTS
+        SAFE_IMAGE_HOSTS.update(IMAGE_HOSTS)
+        extra=tuple(x for x in (PUBLISHER_PAGES.get(ean),book.get('publisher_url')) if x)+RETAIL_PAGES.get(ean,())
+        yield from candidates(book,get,extra,diagnostics)
+    elif ean in RETAIL_PAGES:
+        yield from retail_candidates(book,get,diagnostics=diagnostics)
     # Fiche éditeur explicitement connue : ISBN présent dans le HTML ET titre conforme.
     page_url=book.get('url_produit') or book.get('url_editeur') or book.get('publisher_url') or ''
     parsed=urlparse(page_url)
@@ -290,6 +305,7 @@ def resolve_cover(book,folder,*,get=requests.get):
     """Sauvegarde à chemin COMPATIBLE avec les anciens rendus; audit de toutes les tentatives."""
     from sources.couvertures import cover_path
     title=book.get('titre') or book.get('title') or ''
+    book=identify_missing_isbn(book)
     output=cover_path(folder,title)
     if valid_cover(output,max_pixels=17_000_000):
         return {'ok':True,'rang':book.get('rang'),'ean':isbn13(book),'source':'cache local','chemin':str(output),'essais':[]}

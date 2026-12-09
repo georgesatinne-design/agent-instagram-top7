@@ -1,6 +1,18 @@
 name: Manga - agent complet Top 7 ventes France vers Buffer
 
 on:
+  workflow_call:
+    inputs:
+      central_call:
+        type: boolean
+        default: false
+    secrets:
+      BUFFER_API_KEY:
+        required: false
+      BUFFER_CHANNEL_ID:
+        required: false
+      BUFFER_ORGANIZATION_ID:
+        required: false
   workflow_dispatch:
   push:
     branches: [main]
@@ -26,9 +38,12 @@ concurrency:
   cancel-in-progress: false
   queue: max
 
+env:
+  ILLYADERA_BUFFER_BUDGET: /tmp/illyadera-buffer-budget/state.json
+
 jobs:
   manga:
-    if: github.ref == 'refs/heads/main' && vars.ILLYADERA_PAUSE_PUBLICATION != '1'
+    if: github.ref == 'refs/heads/main' && vars.ILLYADERA_PAUSE_PUBLICATION != '1' && ((inputs.central_call == true && vars.ILLYADERA_CENTRAL_PUBLICATION != '0' && github.event_name == 'schedule') || (inputs.central_call != true && (github.event_name != 'schedule' || vars.ILLYADERA_CENTRAL_PUBLICATION == '0')))
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -37,6 +52,14 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
+      - name: Restaurer le budget partagé Buffer
+        id: buffer_budget_restore
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/illyadera-buffer-budget/state.json
+          key: illyadera-buffer-budget-v2-${{ github.run_id }}-${{ github.run_attempt }}-manga_top7_collecte
+          restore-keys: |
+            illyadera-buffer-budget-v2-
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -159,7 +182,8 @@ jobs:
               raise SystemExit('Score éditorial manga sous 70 : aucun média public envoyé')
           names=manifest['pages']
           if len(names)!=8:raise SystemExit('Huit images nécessaires')
-          dest=Path('public_media')/edition/'MANGA_sans_sources_v3';dest.mkdir(parents=True,exist_ok=True)
+          from manga_buffer_auto import public_media_path
+          dest=public_media_path(edition);dest.mkdir(parents=True,exist_ok=True)
           for name in names:
               if name not in [f'{i:02d}_rang_{8-i}.png' for i in range(1,8)]+['08_recapitulatif.png']:
                   raise SystemExit('Nom de fichier inattendu : '+name)
@@ -205,7 +229,7 @@ jobs:
             echo 'Accès Buffer absent : aucun envoi. Les données et les images restent disponibles.'
             exit 1
           fi
-          BASE="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/main/public_media/${EDITION}/MANGA_sans_sources_v3/"
+          BASE=$(python -c 'import os; from manga_buffer_auto import public_media_base; print(public_media_base(os.environ["GITHUB_REPOSITORY"],os.environ["EDITION"]))')
           python manga_buffer_auto.py --send \
             --folder "sorties/manga_production/${EDITION}/MANGA" \
             --public-base-url "$BASE" \
@@ -228,6 +252,13 @@ jobs:
           path: sorties/manga_production/
           if-no-files-found: warn
           retention-days: 1
+
+      - name: Conserver le budget partagé Buffer
+        if: always() && steps.buffer_budget_restore.outcome == 'success'
+        uses: actions/cache/save@v4
+        with:
+          path: /tmp/illyadera-buffer-budget/state.json
+          key: illyadera-buffer-budget-v2-${{ github.run_id }}-${{ github.run_attempt }}-manga_top7_collecte
 
 # V6 : reprise ciblée des couvertures officielles par EAN.
 
