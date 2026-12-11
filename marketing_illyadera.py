@@ -42,7 +42,7 @@ def read_policy():
         p=json.loads(STATE.read_text(encoding='utf8'))
         age=(dt.datetime.now(ZoneInfo('Europe/Paris')).date()-dt.date.fromisoformat(p['date'])).days
         return p if 0<=age<=14 and p.get('status')=='MESURES_DISPONIBLES' else {}
-    except (OSError,ValueError,KeyError,TypeError):return {}
+    except (OSError,ValueError,KeyError,TypeError,AttributeError):return {}
 def action(kind,policy=None):
     p=read_policy() if policy is None else policy
     chosen=(p.get('formats',{}).get(kind,{}) or {}).get('cta')
@@ -86,13 +86,13 @@ def summarize(posts,now):
     groups=defaultdict(list);seen=set();experiment=[];mature_experiment=[]
     cohorts=defaultdict(lambda: defaultdict(list))
     for post in posts:
-        if not post.get('id') or post['id'] in seen:continue
+        if not isinstance(post,dict) or not post.get('id') or post['id'] in seen:continue
         seen.add(post['id']);k=classify(post)
         if k not in KINDS:continue
         try:
             date=dt.datetime.fromisoformat(post['dueAt'].replace('Z','+00:00'))
             age=(now-date).total_seconds()/86400
-        except (ValueError,TypeError,KeyError):continue
+        except (ValueError,TypeError,KeyError,AttributeError):continue
         m=metrics(post)
         local_day=date.astimezone(ZoneInfo('Europe/Paris')).date()
         if 3<=age<=56 and local_day>=START and k=='ANECDOTE' and m.get('reach',0)>0 and 'share' in m:
