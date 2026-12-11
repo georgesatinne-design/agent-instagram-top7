@@ -58,3 +58,13 @@ class RankingHealthTests(unittest.TestCase):
             self.assertEqual(ranking_health('.',now)['etat'],'AUCUNE_ALERTE_VISIBLE')
         with patch('continuite_editoriale.check_slots',side_effect=OSError):
             self.assertEqual(ranking_health('.',now)['etat'],'CONTROLE_NON_CONFIRME')
+
+class InvalidRunTests(unittest.TestCase):
+    def test_invalid_records_do_not_hide_valid_runs(self):
+        from pilotage_illyadera import inspect_runs, coordination_health
+        now=dt.datetime(2026,12,12,tzinfo=dt.timezone.utc)
+        runs=[None, {}, {'id':2,'created_at':'invalid'}, {'id':3,'created_at':now.isoformat(),'status':'completed','conclusion':'success'}]
+        result=inspect_runs(runs,36,now)
+        self.assertEqual(result['enregistrements_invalides'],3)
+        self.assertEqual(result['run_id'],3)
+        self.assertIn('DONNEES_EXECUTION_INVALIDES',[a['motif'] for a in coordination_health({'stories_illyadera.yml':result})['alertes']])
