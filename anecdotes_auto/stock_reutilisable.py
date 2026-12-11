@@ -12,6 +12,7 @@ def pack(fact,files,proofs,state):
     for file,proof in zip(files,proofs):
         p=Path(file).resolve()
         if not p.is_relative_to(state) or not p.is_file():return None
+        if not isinstance(proof,dict):return None
         if proof.get('fact_id')!=fact['id'] or not proof.get('pertinence'):return None
         if not proof.get('url_commons') or not proof.get('licence') or proof.get('illustration_IA') is True:return None
         cached=read_photo_cache(p,p.with_suffix('.json'),expected_notice=proof['url_commons'])
@@ -28,7 +29,9 @@ def pack(fact,files,proofs,state):
 def restore(fact,state,record=None,*,now=None):
     state=Path(state).resolve()
     if record is None:
-        record=(read(state/'stock_photos_verifiees.json',{}) or {}).get(fact['id'],{})
+        manifest=read(state/'stock_photos_verifiees.json',{})
+        if not isinstance(manifest,dict):return None
+        record=manifest.get(fact['id'],{})
     now=now or dt.datetime.now(dt.timezone.utc)
     if now is not None:
         try:
