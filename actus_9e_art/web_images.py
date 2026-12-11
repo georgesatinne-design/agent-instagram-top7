@@ -31,7 +31,9 @@ def search_pages(session,query):
     from urllib.parse import urlencode
     from .recherche_memoire import get,put
     cached=get('web',query)
-    if cached is not None:return [tuple(x) for x in cached['data']]
+    if cached is not None and all(isinstance(x,list) and len(x)==2 and
+                                  all(isinstance(field,str) for field in x) for x in cached['data']):
+        return [tuple(x) for x in cached['data']]
     out=[]
     try:
         url='https://www.bing.com/search?'+urlencode({'q':query,'format':'rss'})

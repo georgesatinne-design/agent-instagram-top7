@@ -3,6 +3,7 @@ import os,datetime as dt
 import statistics
 from pathlib import Path
 import requests
+from reseau_illyadera import read_request
 EXPECTED={'anecdotes_bd_auto.yml':36,'anecdotes_bd_phototheque.yml':40,'stories_illyadera.yml':30,
           'reels_illyadera.yml':48,'audit_buffer_lecture_seule.yml':18,'manga_top7_collecte.yml':96,
           'hebdomadaire.yml':96,'comics_top7_auto.yml':144,'actus_9e_art.yml':192,
@@ -76,7 +77,7 @@ def health():
     for file,limit in {**EXPECTED,**dict.fromkeys(MANUAL)}.items():
         try:
             url='https://api.github.com/repos/'+repo+'/actions/workflows/'+file+'/runs'
-            r=requests.get(url,params={'per_page':10,**({} if file=='validation.yml' else {'branch':'main'})},headers={'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json'},timeout=(3,8))
+            r=read_request(requests.get,url,params={'per_page':10,**({} if file=='validation.yml' else {'branch':'main'})},headers={'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json'},timeout=(3,8))
             r.raise_for_status();runs=r.json()['workflow_runs']
             if not isinstance(runs,list):raise ValueError('Liste invalide')
             report[file]=inspect_runs(runs,limit,now)

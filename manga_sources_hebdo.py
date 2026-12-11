@@ -139,7 +139,7 @@ def parse_top200(html, *, min_required=200):
     items=[];seen=set()
     for h in soup.find_all(['h2','h3']):
         title=h.get_text(' ',strip=True)
-        if not (2<len(title)<=250):continue
+        if not title or len(title)>250:continue  # « Je » (Lilia Hassaine) est un titre valide.
         block=_card_text_after_heading(h)
         if 'edistat' not in norm(block):continue
         eans=re.findall(r'\b(?:978|979)\d{10}\b',block)
@@ -153,6 +153,13 @@ def parse_top200(html, *, min_required=200):
         if match:publisher=match.group(1).strip()
         seen.add(ean)
         items.append({'rang_general':len(items)+1,'titre_article':title,'ean':ean,'editeur_article':publisher})
+        shelf=h.find_parent('div',class_='book-shelf')
+        if shelf and len(shelf.find_all(['h2','h3']))==1:
+            images=shelf.select('picture.book-shelf-cover img[src]')
+            if len(images)==1:
+                url=urljoin(ACTUALITTE_INDEX,images[0]['src'])
+                if re.fullmatch(r'https://actualitte[.]com/uploads/images/'+ean+r'-[a-zA-Z0-9._-]+[.](?:jpg|jpeg|png|webp)',url):
+                    items[-1]['image_fiche']=url
         if len(items)==200:break
     if len(items)!=200 or len(items)<min_required:
         raise EvidenceError(f'Top 200 incomplet : seulement {len(items)} fiches avec EAN/Edistat')
@@ -344,6 +351,8 @@ def source_report(article_html,bede_html,annual_html='', *, root=Path('.'),sourc
               'url_secondaire':BEDE,'periode_ventes':[start,end],
               'articles_dans_top200':len(books),'rangs_bede_trouves':len(current['lignes']),
               'rangs_generaux':[{ 'ean':b['ean'],'rang':b['rang_general']} for b in books],
+              'couvertures_fiches':{b['ean']:{'titre':b['titre_article'],'url':b['image_fiche']}
+                                     for b in books if b.get('image_fiche')},
               'bede_lignes':current['lignes'],
               'mangas_reconnus_avant_septieme':len(top),
               'titres_anterieurs_sans_preuve_genre':unconfirmed,
@@ -404,13 +413,18 @@ def collect(root, dest, *, article_url=None, actualitte_html=None,bede_html=None
     target=dest/edition;target.mkdir(parents=True,exist_ok=True)
     for name,obj in (('classement_manga.json',data),('preuves_manga.json',evidence)):
         (target/name).write_text(json.dumps(obj,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
+    write_bilan(target,data)
+    return target
+
+def write_bilan(target,data):
+    edition='MANGA_'+data['fin_ventes']
     (target/'BILAN.md').write_text(
         f'# {edition}\n\nSemaine de ventes : {data["debut_ventes"]} au {data["fin_ventes"]}\n\n'
         'Top 7 reconstruit d’après le palmarès Edistat/ActuaLitté, recoupé avec Bédé.fr.\n\n'
         + '\n'.join(f'{x["rang"]}. {x["titre"]} (EAN {x["ean"]}, rang général {x["rang_general_livres"]})' for x in data['titres'])
         + '\n\nATTENTION : reconstitution sérieuse, pas certification du Top 7 exhaustif de tous les mangas distribués.\n',
         encoding='utf8')
-    return target
+
 
 def main(argv=None):
     p=argparse.ArgumentParser(description='Reconstituer le Top 7 manga France sans modifier le pipeline BD')

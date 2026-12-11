@@ -45,7 +45,9 @@ def read_policy():
     except (OSError,ValueError,KeyError,TypeError,AttributeError):return {}
 def action(kind,policy=None):
     p=read_policy() if policy is None else policy
-    chosen=(p.get('formats',{}).get(kind,{}) or {}).get('cta')
+    formats=p.get('formats') if isinstance(p,dict) else None
+    rule=formats.get(kind) if isinstance(formats,dict) else None
+    chosen=rule.get('cta') if isinstance(rule,dict) else None
     return chosen if chosen in ('save','share','comment') else DEFAULT[kind]
 def cta(kind,question=None,policy=None):
     a=action(kind,policy)
@@ -62,7 +64,9 @@ def key(s):
 def metrics(post):
     aliases={'reach':'reach','accountsreached':'reach','portee':'reach','impressions':'views','views':'views','likes':'likes','likecount':'likes','comments':'comment','commentcount':'comment','shares':'share','sharecount':'share','saves':'save','saved':'save','savecount':'save','savedcount':'save','follows':'follows','followersgained':'follows','followscount':'follows','nonfollowersreach':'nonfollowers_reach','nonfollowerreach':'nonfollowers_reach','sends':'sends','sendcount':'sends','profilevisits':'profile_visits','plays':'plays','averagetimewatched':'watch_time','averagewatchtime':'watch_time','avgwatchtime':'watch_time','averagetimewatched':'watch_time','viewthroughrate':'completion'}
     out={};conflicting=set()
-    for item in post.get('metrics') or []:
+    items=post.get('metrics')
+    if not isinstance(items,list):return {}
+    for item in items:
         if not isinstance(item,dict):continue
         k=aliases.get(key(item.get('type',''))) or aliases.get(key(item.get('name','')))
         if not k or isinstance(item.get('value'),bool):continue
@@ -78,7 +82,7 @@ def classify(post):
     metadata=post.get('metadata') or {}
     kind=str(metadata.get('type') or '').lower() if isinstance(metadata,dict) else ''
     if kind=='story':return 'STORY'
-    k=category(post.get('text') or '')
+    k=category(post['text'] if isinstance(post.get('text'),str) else '')
     if kind in ('reel','reels'):return 'REEL' if k=='ANECDOTE' else 'AUTRE'
     return k
 def summarize(posts,now):
@@ -86,7 +90,7 @@ def summarize(posts,now):
     groups=defaultdict(list);seen=set();experiment=[];mature_experiment=[]
     cohorts=defaultdict(lambda: defaultdict(list))
     for post in posts:
-        if not isinstance(post,dict) or not post.get('id') or post['id'] in seen:continue
+        if not isinstance(post,dict) or not isinstance(post.get('id'),str) or not post['id'] or post['id'] in seen:continue
         seen.add(post['id']);k=classify(post)
         if k not in KINDS:continue
         try:
@@ -149,7 +153,7 @@ def main():
         result['diffusion_tops']=audit_sent_tops(ROOT,sent,now)
         from reel_learning import sample,evaluate
         try:previous=json.loads(STATE.read_text(encoding='utf8')).get('experience_reels',{}).get('observations',[])
-        except (OSError,ValueError,TypeError):previous=[]
+        except (OSError,ValueError,TypeError,AttributeError):previous=[]
         result['experience_reels']=evaluate(sample(sent,ROOT,now,previous))
         from reel_retention import report
         result['retention_reels']=report(sent,ROOT,now)
@@ -158,7 +162,7 @@ def main():
         result['diffusion_tops']={'etat':'LECTURE_NON_CONFIRMEE'}
         result['retention_reels']={'etat':'ACCES_NON_CONFIRME','reels':[]}
         try:result['experience_reels']={**json.loads(STATE.read_text(encoding='utf8')).get('experience_reels',{}),'etat':'ACCES_NON_CONFIRME','choix':None}
-        except (OSError,ValueError,TypeError):result['experience_reels']={'etat':'ACCES_NON_CONFIRME','choix':None,'observations':[]}
+        except (OSError,ValueError,TypeError,AttributeError):result['experience_reels']={'etat':'ACCES_NON_CONFIRME','choix':None,'observations':[]}
     from marketing_veille import collect_watch
     from pilotage_illyadera import health, documentary_health, ranking_health
     result['veille']=collect_watch()

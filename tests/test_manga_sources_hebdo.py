@@ -56,6 +56,13 @@ class MangaSourcesTests(unittest.TestCase):
         self.assertEqual(len(items),200)
         self.assertEqual(items[2]['ean'],KNOWN[0][1])
         self.assertEqual(items[33]['ean'],KNOWN[2][1])
+    def test_titre_court_conserve_son_rang(self):
+        html=article().replace('Roman numéro 11</h2>','Je</h2>')
+        rows=parse_top200(html)
+        self.assertEqual(len(rows),200)
+        self.assertEqual(rows[10]['titre_article'],'Je')
+        self.assertEqual(rows[11]['rang_general'],12)
+        with self.assertRaises(EvidenceError):parse_top200(html.replace('Je</h2>','</h2>'))
     def test_refus_html_incomplet(self):
         with self.assertRaises(EvidenceError):parse_top200(article(size=40))
     def test_bede_n_est_pas_liste_generale_complete(self):

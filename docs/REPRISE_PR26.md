@@ -1,0 +1,20 @@
+# Illyadera · intégration de la PR 26
+
+## Préparation
+
+- Base testée initialement `9ae8e61`, ancienne tête VNext `3def3ce`, réunion des historiques `16776c9`. Les fichiers de simulation et les reçus de test restent hors du dépôt.
+- Relever les SHA de la tête et de la base GitHub. Si la base a évolué, réintégrer ses changements sur VNext sans forcer et relancer les contrôles. Vérifier les résultats sur le SHA exact.
+- Reproduire sous Python 3.12 dans une copie isolée sans secrets. Installer `requirements.txt`, puis exécuter `python -m compileall -q .` et `python -m unittest discover -s tests -v`. Pour la voix réelle, installer Piper et le modèle Siwis épinglés dans le workflow Reels. Pour le diagnostic des pages publiques, exécuter `python audit_sources_classements.py`. Un site lisible ne confirme aucun rang.
+- Les tests hebdomadaires simulent les horaires, le flux principal et la sélection des Stories. Ils ne prouvent ni la disponibilité des services ni la diffusion. Le test de quota simule le refus 429 et son expiration. Le journal de quota est alimenté au prochain refus avec délai numérique dans une exécution de production dotée du journal durable. Aucune valeur historique n’est injectée.
+- Contrôler les rapports de validation par catégorie avant toute exploitation. Les dossiers manga sont des reconstitutions. Contrôler le classement final après audit ISBN, le nombre de couvertures, les éventuels genres incertains et les huit pages. Un score interne ne certifie pas l’exhaustivité nationale.
+
+## Déploiement après accord explicite
+
+1. Vérifier que les workflows à mutation ne sont pas en cours. Conserver la valeur initiale de la variable Actions `ILLYADERA_PAUSE_PUBLICATION`, la passer à `1` et vérifier la pause avant intégration. Consigner le SHA de main et les derniers reçus. Ne pas lancer manuellement les workflows de publication.
+2. Fusionner la PR par commit de fusion et relever son SHA. Les neuf workflows susceptibles de programmer ou modifier des contenus restent manuels ou planifiés. Les changements de code déclenchent la validation isolée. Les lectures opérationnelles du marketing et de la réconciliation disposent de leurs propres déclencheurs sur main. La pause de publication ne coupe pas ces lectures.
+3. Vérifier la validation sur main et les journaux. Ne pas interpréter une exécution ignorée ou un quota expiré comme une confirmation de programmation. Contrôler les reçus, intentions en attente, éventuels doublons et calendriers. Si la lecture de la file reste impossible, conserver la pause et signaler le blocage.
+4. Rétablir la valeur de pause uniquement lorsque les conditions de validation du propriétaire sont réunies. Contrôler la prochaine exécution de chaque format et distinguer préparation, programmation, envoi et diffusion observée.
+
+## Retour arrière
+
+Maintenir la pause. Partir de la tête courante de main sur une branche de retour. Exécuter `git revert -m 1 SHA_DE_FUSION` uniquement pour un commit de fusion dont le premier parent est l’ancienne main. Conserver les reçus et journaux produits depuis. Inspecter le diff, tester puis intégrer par PR après autorisation. La version antérieure peut réagir à un push, donc contrôler à nouveau la pause. Un retour Git ne modifie pas la file externe. Ne rien renvoyer, supprimer ou reprogrammer sans réconciliation et validation.

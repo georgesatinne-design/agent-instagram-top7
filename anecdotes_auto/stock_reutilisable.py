@@ -29,7 +29,8 @@ def pack(fact,files,proofs,state):
 def restore(fact,state,record=None,*,now=None):
     state=Path(state).resolve()
     if record is None:
-        manifest=read(state/'stock_photos_verifiees.json',{})
+        try:manifest=read(state/'stock_photos_verifiees.json',{})
+        except (ValueError,OSError):return None
         if not isinstance(manifest,dict):return None
         record=manifest.get(fact['id'],{})
     now=now or dt.datetime.now(dt.timezone.utc)

@@ -1,9 +1,5 @@
 name: Exemple anecdote - 9 décembre uniquement
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'anecdotes_auto/exemple_9_decembre.py'
   workflow_dispatch:
 permissions:
   contents: write
@@ -13,7 +9,7 @@ concurrency:
   queue: max
 jobs:
   exemple:
-    if: github.ref == 'refs/heads/main' && vars.ILLYADERA_PAUSE_PUBLICATION != '1'
+    if: github.ref == 'refs/heads/main' && vars.ILLYADERA_PAUSE_PUBLICATION != '1' && github.event_name != 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:

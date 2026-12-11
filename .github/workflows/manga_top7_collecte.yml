@@ -2,9 +2,6 @@ name: Manga - agent complet Top 7 ventes France vers Buffer
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/manga_top7_collecte.yml']
   schedule:
     # ActuaLitté/Edistat publie le vendredi ; secours samedi/lundi/mardi.
     - cron: '17 13,19 * * 5'
@@ -28,7 +25,7 @@ concurrency:
 
 jobs:
   manga:
-    if: github.ref == 'refs/heads/main' && vars.ILLYADERA_PAUSE_PUBLICATION != '1'
+    if: github.ref == 'refs/heads/main' && vars.ILLYADERA_PAUSE_PUBLICATION != '1' && github.event_name != 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:

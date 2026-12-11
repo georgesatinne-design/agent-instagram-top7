@@ -1,8 +1,5 @@
 name: Réel hebdomadaire - anecdote du mercredi
 on:
-  push:
-    branches: [main]
-    paths: ['reels_illyadera.py', 'reel_studio.py', 'reel_review.py', 'tests/test_reel_review.py', 'reel_director.py', 'reel_video_archives.py', 'reel_retention.py', 'tests/test_reel_v9.py', 'reel_transitions.py', 'reel_archives.py', 'reel_quality.py', 'tests/test_reel_v8.py', 'reel_alignment.py', 'reel_motion.py', 'tests/test_reel_v7.py', 'reel_editorial.py', 'tests/test_reel_editorial.py', 'reel_learning.py', 'tests/test_reel_studio.py', '.github/workflows/reels_illyadera.yml']
   workflow_dispatch:
   schedule:
     - cron: '7 11 * * *'
@@ -17,7 +14,7 @@ concurrency:
   queue: max
 jobs:
   reel:
-    if: github.ref == 'refs/heads/main' && vars.ILLYADERA_PAUSE_PUBLICATION != '1'
+    if: github.ref == 'refs/heads/main' && vars.ILLYADERA_PAUSE_PUBLICATION != '1' && github.event_name != 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 35
     env:

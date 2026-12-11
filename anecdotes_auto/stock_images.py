@@ -49,8 +49,17 @@ def preparer_stock(*,limit=5,now=None,resolver=resolve_avance):
     from .catalogue import CONFIG,independent_proofs
     from .stock_reutilisable import pack,restore
     reinitialiser_quota(28)
-    book=read(STOCK,{}) or {}
-    registry=read(STATE/'programmes.json',{}) or {}
+    book=read(STOCK,{})
+    registry=read(STATE/'programmes.json',{})
+    if not isinstance(registry,dict) or not all(isinstance(r,dict) for r in registry.values()):
+        raise ValueError('Registre des anecdotes invalide, stock inchangé')
+    if not isinstance(book,dict):
+        raise ValueError('Manifeste photo invalide, stock inchangé')
+    invalid=[]
+    for key,record in book.items():
+        if not isinstance(record,dict) or type(record.get('echecs',0)) is not int or record.get('echecs',0)<0:
+            book[key]={'statut':'A_REVALIDER'}
+            invalid.append(key)
     used={r.get('fact_id') for r in registry.values() if isinstance(r,dict) and r.get('etat') in
         ('PROGRAMME','EN_ATTENTE','EN_ATTENTE_MAJ','EXPIRE_INCERTAIN')}
     eligible=[f for f in bank() if editorial_eligible(f) and f['id'] not in used]
@@ -63,10 +72,10 @@ def preparer_stock(*,limit=5,now=None,resolver=resolve_avance):
             age=now-dt.datetime.fromisoformat(rec['date_controle'])
         except (ValueError,KeyError,TypeError):age=dt.timedelta(days=1000)
         # A successful set lives in the shared image-cache; refresh on new week.
-        if rec.get('statut')=='PRET' and dt.timedelta(0)<=age<dt.timedelta(days=CONFIG.get('stock_validite_jours',21)) and restore(f,STATE,rec):
+        if rec.get('statut')=='PRET' and dt.timedelta(0)<=age<dt.timedelta(days=CONFIG.get('stock_validite_jours',21)) and restore(f,STATE,rec,now=now):
             ready_count+=1;continue
-        if rec.get('statut')=='INDISPONIBLE' and age<dt.timedelta(days=min(7,2**min(int(rec.get('echecs',0)),3))):continue
-        if rec.get('statut')=='A_REPORTER' and age<dt.timedelta(hours=4):continue
+        if rec.get('statut')=='INDISPONIBLE' and dt.timedelta(0)<=age<dt.timedelta(days=min(7,2**min(int(rec.get('echecs',0)),3))):continue
+        if rec.get('statut')=='A_REPORTER' and dt.timedelta(0)<=age<dt.timedelta(hours=4):continue
         pending.append(f)
     # Priority to facts already scenarized / and those with broad public-domain corpus.
     from .catalogue import ROOT
@@ -132,12 +141,12 @@ def preparer_stock(*,limit=5,now=None,resolver=resolve_avance):
         if rec.get('statut')=='PRET':
             try:age=now-dt.datetime.fromisoformat(rec['date_controle'])
             except (ValueError,KeyError,TypeError):age=None
-            if age is None or not dt.timedelta(0)<=age<dt.timedelta(days=CONFIG.get('stock_validite_jours',21)) or not restore(f,STATE,rec):
+            if age is None or not dt.timedelta(0)<=age<dt.timedelta(days=CONFIG.get('stock_validite_jours',21)) or not restore(f,STATE,rec,now=now):
                 rec['statut']='A_REVALIDER'
     write(STOCK,book)
     ready_count=sum(book.get(f['id'],{}).get('statut')=='PRET' for f in eligible)
     from .catalogue import curated_proofs
-    report={'date':now.isoformat(),'fichiers_cache_purges':purges,
+    report={'entrees_invalides':invalid,'date':now.isoformat(),'fichiers_cache_purges':purges,
       'nouveaux_recoupes_editorialement':sum(curated_proofs(f) for f in eligible),
       'nouveaux_decouverts_automatiquement':sum(independent_proofs(f) for f in eligible),
       'nouveaux_automatiques_prets':sum(independent_proofs(f) and book.get(f['id'],{}).get('statut')=='PRET' for f in eligible),

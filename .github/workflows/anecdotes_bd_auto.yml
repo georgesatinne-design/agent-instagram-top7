@@ -2,9 +2,6 @@ name: Anecdotes BD - remplissage automatique Buffer
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/anecdotes_bd_auto.yml']
   schedule:
     # Un remplissage quotidien, puis une relance de secours les jours de Top.
     - cron: '37 8 * * *'
@@ -22,7 +19,7 @@ concurrency:
 
 jobs:
   anecdotes:
-    if: github.ref == 'refs/heads/main' && vars.ILLYADERA_PAUSE_PUBLICATION != '1'
+    if: github.ref == 'refs/heads/main' && vars.ILLYADERA_PAUSE_PUBLICATION != '1' && github.event_name != 'push'
     runs-on: ubuntu-latest
     env:
       ILLYADERA_STORIES_ENABLED: '1'

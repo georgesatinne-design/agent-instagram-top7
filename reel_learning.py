@@ -19,7 +19,7 @@ def select_profile(day,root):
         if 0<=age<=14 and r.get('version')=='V9_1' and r.get('etat')=='SIGNAL_CONFIRME' and r.get('choix') in ('A','B'):
             # Une semaine sur quatre reste une exploration; le signal n'est pas causal.
             return assignment(day) if ((day-START).days//7)%4==3 else r['choix']
-    except (OSError,ValueError,TypeError,KeyError):pass
+    except (OSError,ValueError,TypeError,KeyError,AttributeError):pass
     return assignment(day)
 def sample(posts,root,now,previous=()):
     from marketing_illyadera import classify,metrics,key
@@ -29,10 +29,17 @@ def sample(posts,root,now,previous=()):
             r=json.loads(path.read_text(encoding='utf8'))
             if r.get('etat')=='PROGRAMME' and r.get('version')=='REEL_FR_MOTION_STUDIO_V9_1' and r.get('montage',{}).get('profile') in ('A','B'):
                 received[r['id_buffer']]=r
-        except (OSError,ValueError,KeyError,TypeError):continue
-    rows={r['edition']:r for r in previous if isinstance(r,dict) and r.get('edition') and r.get('profile') in ('A','B') and r.get('version')=='V9_1'}
+        except (OSError,ValueError,KeyError,TypeError,AttributeError):continue
+    rows={}
+    for row in previous if isinstance(previous,(list,tuple)) else ():
+        if not isinstance(row,dict) or row.get('version')!='V9_1' or row.get('profile') not in ('A','B'):continue
+        if not isinstance(row.get('edition'),str) or not row['edition']:continue
+        values=[row.get('partages_par_portee'),row.get('visionnage_normalise',0)]
+        if all(type(x) in (int,float) and 0<=x<math.inf for x in values):
+            rows.setdefault(row['edition'],row)
     for post in posts:
-        r=received.get(post.get('id'))
+        if not isinstance(post,dict) or not isinstance(post.get('id'),str):continue
+        r=received.get(post['id'])
         if not r or classify(post)!='REEL':continue
         try:
             date=dt.datetime.fromisoformat(post['dueAt'].replace('Z','+00:00'))
@@ -48,7 +55,7 @@ def sample(posts,root,now,previous=()):
             if watch is not None and float(r.get('duration',0))>0:row['visionnage_normalise']=watch/float(r['duration'])
             # Un seul relevé par vidéo, le premier à maturité comparable.
             rows.setdefault(row['edition'],row)
-        except (ValueError,TypeError,KeyError,ZeroDivisionError):continue
+        except (ValueError,TypeError,KeyError,ZeroDivisionError,AttributeError):continue
     return sorted(rows.values(),key=lambda x:x['edition'])[-48:]
 def evaluate(rows):
     arms={a:[r for r in rows if r.get('profile')==a] for a in ('A','B')}

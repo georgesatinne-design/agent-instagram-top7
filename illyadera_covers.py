@@ -107,9 +107,11 @@ def _get(get, url, *, params=None, timeout=12):
     return r
 
 
-def _save_image(response, target):
+def _save_image(response, target, *, card_url=None):
     final_url=getattr(response,'url','')
-    if not _safe(final_url):
+    if card_url is not None:
+        if final_url!=card_url or response.status_code!=200:raise ValueError('Redirection de la fiche refusée')
+    elif not _safe(final_url):
         raise ValueError('Hôte image de redirection non autorisé')
     raw=response.content
     if len(raw)>5_000_000 or len(raw)<1500:
@@ -302,6 +304,22 @@ def resolve_cover(book,folder,*,get=requests.get):
     if valid_cover(output,max_pixels=17_000_000):
         return {'ok':True,'rang':book.get('rang'),'ean':isbn13(book),'source':'cache local','chemin':str(output),'essais':[]}
     attempts=[]
+    card=book.get('fiche_classement')
+    ean=isbn13(book)
+    if ean and isinstance(card,dict) and isinstance(card.get('url'),str) and isinstance(card.get('titre'),str):
+        url=card['url']
+        if (re.fullmatch(r'https://actualitte[.]com/uploads/images/'+ean+r'-[a-zA-Z0-9._-]+[.](?:jpg|jpeg|png|webp)',url)
+                and title_agrees(title,card['titre']) and _tome(title)==_tome(card['titre'])):
+            provider='ActuaLitté — fiche du classement et ISBN exact'
+            try:
+                response=get(url,timeout=16,headers={'User-Agent':USER_AGENT},allow_redirects=False)
+                response.raise_for_status()
+                meta=_save_image(response,output,card_url=url)
+                return {'ok':True,'rang':book.get('rang'),'ean':ean,'source':provider,
+                        'url':url,'preuve':{'ean':ean,'reference':card['titre']},
+                        'dimensions':meta,'chemin':str(output),'essais':attempts}
+            except (requests.RequestException,ValueError,OSError) as exc:
+                attempts.append({'source':provider,'raison':str(exc)[:150]})
     for provider,url,proof in _candidates(book,get,attempts):
         if not _safe(url):
             attempts.append({'source':provider,'raison':'hôte non autorisé'});continue

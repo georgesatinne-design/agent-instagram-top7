@@ -1,6 +1,9 @@
 """Reprises bornées pour lectures uniquement. Jamais de répétition de mutation."""
 import re
 import time
+import os
+import json
+from pathlib import Path
 import requests
 
 TRANSIENT={408,429,500,502,503,504}
@@ -24,7 +27,31 @@ def read_request(request,*args,attempts=2,pause=time.sleep,**kwargs):
         if hasattr(response,'close'):response.close()
         pause(delay)
 
+QUOTA=Path(__file__).resolve().parent/'marketing_state'/'quota_buffer.json'
+
 def graphql_request(post,url,*,query,**kwargs):
+    # La limite est commune au compte. Aucun jeton ni contenu de publication dans le journal.
+    token=os.getenv('BUFFER_API_KEY')
+    live=(url=='https://api.buffer.com' and os.getenv('GITHUB_ACTIONS')=='true'
+          and os.getenv('GITHUB_REF')=='refs/heads/main' and token
+          and kwargs.get('headers',{}).get('Authorization')=='Bearer '+token)
+    if live and QUOTA.exists():
+        until=json.loads(QUOTA.read_text(encoding='utf8'))['retry_at']
+        if type(until) is not int:raise ValueError('Journal quota Buffer invalide')
+        if until>time.time():
+            raise requests.HTTPError('Quota Buffer en attente jusqu’au '+time.strftime('%Y-%m-%d %H:%M UTC',time.gmtime(until)))
+    response=_request_once_or_read(post,url,query=query,**kwargs)
+    if live and response.status_code==429 and os.getenv('ILLYADERA_DURABLE_JOURNAL')=='1':
+        from journal_publication import checkpoint
+        from media_integrite import atomic_bytes
+        value=response.headers.get('Retry-After','')
+        if re.fullmatch(r'[0-9]{1,8}',value) and int(value)>0:
+            QUOTA.parent.mkdir(parents=True,exist_ok=True)
+            atomic_bytes(QUOTA,json.dumps({'retry_at':int(time.time())+int(value)+1}).encode())
+            checkpoint(QUOTA)
+    return response
+
+def _request_once_or_read(post,url,*,query,**kwargs):
     # Seules les opérations explicitement déclarées query sont réessayables.
     # Les mutations, opérations anonymes ou documents mixtes restent à un appel.
     clean=query.strip()

@@ -1,8 +1,5 @@
 name: Les 5 actus du 9e art - lundi
 on:
-  push:
-    branches: [main]
-    paths: ['actus_9e_art/**', 'anecdotes_auto/migration_9e_art.py', '.github/workflows/actus_9e_art.yml']
   workflow_dispatch:
   schedule:
     - cron: '23 9 * * 1'
@@ -21,7 +18,7 @@ concurrency:
   queue: max
 jobs:
   actus:
-    if: github.ref == 'refs/heads/main' && vars.ILLYADERA_PAUSE_PUBLICATION != '1'
+    if: github.ref == 'refs/heads/main' && vars.ILLYADERA_PAUSE_PUBLICATION != '1' && github.event_name != 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 55
     steps:
