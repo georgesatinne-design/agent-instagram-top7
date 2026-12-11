@@ -10,6 +10,10 @@ on:
       - 'reconciliation_auto.py'
       - 'audit_coherence.py'
       - 'audit_buffer.py'
+      - 'qualite_illyadera.py'
+      - 'corrections_documentaires.py'
+      - 'qualite_publication.py'
+      - 'pilotage_illyadera.py'
       - '.github/workflows/audit_buffer_lecture_seule.yml'
 permissions:
   contents: write
@@ -21,7 +25,7 @@ jobs:
   audit:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -39,11 +43,21 @@ jobs:
           BUFFER_CHANNEL_ID: ${{ secrets.BUFFER_CHANNEL_ID }}
           BUFFER_ORGANIZATION_ID: ${{ secrets.BUFFER_ORGANIZATION_ID }}
         run: python reconciliation_auto.py
+      - name: Reprises documentaires sans mutation Buffer
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from corrections_documentaires import execute
+          path=Path('marketing_state/corrections_documentaires.json')
+          path.parent.mkdir(parents=True,exist_ok=True)
+          path.write_text(json.dumps(execute(Path('.')),ensure_ascii=False,indent=2),encoding='utf8')
+          PY
       - name: Enregistrer uniquement les reçus et intentions réconciliés
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          for p in anecdotes_state/programmes.json anecdotes_state/intentions_tops.json buffer_receipts manga_buffer_receipts comics_buffer_receipts marketing_state/coherence_buffer.json; do
+          for p in anecdotes_state/programmes.json anecdotes_state/intentions_tops.json buffer_receipts manga_buffer_receipts comics_buffer_receipts marketing_state/coherence_buffer.json marketing_state/corrections_documentaires.json anecdotes_state/stock_photos_verifiees.json anecdotes_state/stock_photos_rapport.json anecdotes_state/images_recherche_v7 anecdotes_state/photos_authentiques; do
             if [ -e "$p" ]; then git add -- "$p"; fi
           done
           if ! git diff --cached --quiet; then

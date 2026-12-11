@@ -114,6 +114,9 @@ def run(*,root=Path('.'),buffer=None,now=None):
     result['anecdotes_envoi_incertain']=sum(bool(r.get('intention_envoi')) for r in registry.values() if isinstance(r,dict))
     from audit_coherence import audit_receipts
     result['coherence']=audit_receipts(root,posts,now)
+    from qualite_illyadera import quality_snapshot,repair_advice
+    result['qualite_editoriale']=quality_snapshot(root)
+    result['corrections_documentaires']=repair_advice(result['qualite_editoriale'])
     result['date_utc']=now.isoformat()
     save_json(root/'marketing_state'/'coherence_buffer.json',result)
     return result

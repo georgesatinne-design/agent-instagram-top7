@@ -46,6 +46,8 @@ class AutonomousDiscoveryTests(unittest.TestCase):
             packed=pack(fact,files,proofs,state)
             self.assertIsNotNone(packed)
             record={'statut':'PRET',**packed}
+            self.assertIsNone(restore(fact,state,record))
+            record['date_controle']=dt.datetime.now(dt.timezone.utc).isoformat()
             self.assertIsNotNone(restore(fact,state,record))
             files[0].write_bytes(b'bad')
             self.assertIsNone(restore(fact,state,record))

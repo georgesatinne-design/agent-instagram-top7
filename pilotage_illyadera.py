@@ -7,7 +7,7 @@ EXPECTED={'anecdotes_bd_auto.yml':36,'anecdotes_bd_phototheque.yml':40,'stories_
           'reels_illyadera.yml':48,'audit_buffer_lecture_seule.yml':18,'manga_top7_collecte.yml':96,
           'hebdomadaire.yml':96,'comics_top7_auto.yml':144,'actus_9e_art.yml':192,
           'audit_manga_sources.yml':96,'marketing_illyadera.yml':192}
-MANUAL=('exemple_anecdote_9_decembre.yml','renouvellement_anecdotes.yml','validation.yml')
+MANUAL=('exemple_anecdote_9_decembre.yml','renouvellement_anecdotes.yml','diagnostic_sources_classements.yml','validation.yml')
 
 def _age(run,now):
     return (now-dt.datetime.fromisoformat(run['created_at'].replace('Z','+00:00'))).total_seconds()/3600
@@ -34,7 +34,7 @@ def inspect_runs(runs,limit,now):
     def valid_run(r):
         if not isinstance(r,dict) or not r.get('id'):return False
         try:
-            _age(r,now)
+            if _age(r,now)<0:return False
             return True
         except (KeyError,ValueError,TypeError,AttributeError):return False
     invalid=sum(not valid_run(r) for r in runs)
@@ -54,10 +54,10 @@ def inspect_runs(runs,limit,now):
             'effectif_termine':len(completed)}
     if not completed:
         return dict(result,etat='AUCUNE_EXECUTION_TERMINEE_VISIBLE',succes_en_retard=limit is not None)
-    last=max(completed,key=lambda r:r['created_at'])
+    last=min(completed,key=lambda r:_age(r,now))
     age=_age(last,now)
     success=[r for r in completed if r.get('conclusion')=='success']
-    last_ok=max(success,key=lambda r:r['created_at']) if success else None
+    last_ok=min(success,key=lambda r:_age(r,now)) if success else None
     state='OK' if last.get('conclusion')=='success' else 'A_CONTROLER'
     if limit is not None and age>limit:state='RETARD_A_CONTROLER'
     result['succes_en_retard']=bool(limit is not None and (last_ok is None or _age(last_ok,now)>limit))
@@ -83,9 +83,11 @@ def health():
             report[file]['cadence']='MANUEL_OU_EVENEMENT' if limit is None else 'PLANIFIE'
         except (requests.RequestException,ValueError,KeyError,TypeError,AttributeError):
             report[file]={'etat':'ACCES_NON_CONFIRME'}
+    from qualite_illyadera import quality_snapshot,repair_advice
+    quality=quality_snapshot(Path('.'))
     readable=sum(r['etat']!='ACCES_NON_CONFIRME' for r in report.values())
     return {'etat':'LECTURE_DIRECTE' if readable==len(report) else ('LECTURE_PARTIELLE' if readable else 'ACCES_NON_CONFIRME'),
-            'workflows':report,'coordination':coordination_health(report),'politique':'Un succès technique ne prouve pas une publication. Pas de relance après mutation incertaine sans réconciliation des reçus. Aucun secret ni log brut conservé.'}
+            'workflows':report,'qualite_editoriale':quality,'corrections_documentaires':repair_advice(quality),'coordination':coordination_health(report),'politique':'Un succès technique ne prouve pas une publication. Pas de relance après mutation incertaine sans réconciliation des reçus. Aucun secret ni log brut conservé.'}
 
 def documentary_health(root, now):
     """Indicateurs locaux sans accès Buffer ni déclenchement de publication."""

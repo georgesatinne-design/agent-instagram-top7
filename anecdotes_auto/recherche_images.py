@@ -216,7 +216,10 @@ def _commons_results(query,session,*,limit=18):
         if info.get('mime') not in ('image/jpeg','image/png','image/webp'):continue
         desc=_field(meta,'ImageDescription')
         lic=norm(_field(meta,'LicenseShortName')+' '+_field(meta,'UsageTerms'))
-        if not ('cc0' in lic or 'cc-zero' in lic or 'public domain' in lic or 'domaine public' in lic):continue
+        from image_policy import open_credit_license
+        if 'cc by' in lic or 'cc-by' in lic:
+            if not open_credit_license(_field(meta,'LicenseShortName'),_field(meta,'LicenseUrl'),_field(meta,'Artist')):continue
+        elif not any(tag in lic for tag in ('cc0','cc-zero','public domain','domaine public')):continue
         results.append({'provider':'commons','title':title[5:],'description':desc,
                         'meta_text':title+' '+desc,'license_label':lic.strip(),'creator':_field(meta,'Artist'),
                         'url':info.get('thumburl') or info.get('url'),
@@ -434,6 +437,24 @@ def discover(fact,*,session=None,cache=None,existing_proofs=(),min_required=3,bu
                 except (PhotosIndisponibles,requests.RequestException,OSError,ValueError,KeyError) as exc:
                     logs.append(f'{provider} p{page}: {type(exc).__name__} {str(exc)[:65]}')
             if ok:break
+        if not ok and budget>0:
+            budget-=1
+            from illyadera_image_search import anecdote_web_candidates
+            from actus_9e_art.illustrations import download
+            from actus_9e_art.web_images import public_url
+            for record in anecdote_web_candidates(fact,(page,role,query,must,secondary),session):
+                if not public_url(record['image_url']):continue
+                try:
+                    dest=cache/(hashlib.sha256(record['image_url'].encode()).hexdigest()[:24]+'.jpg')
+                    download(session,record,dest)
+                    fingerprint=_phash(dest);origin=record['notice']
+                    if origin in origins or any((fingerprint^h).bit_count()<=6 for h in hashes):continue
+                    proof={**record,'titre_commons':record['titre'],'url_commons':origin,'auteur':record['credit'],
+                           'page':page,'role':role,'pertinence':'Deux ancres narratives confirmées sur la page source',
+                           'epoque':'non attestée','famille_source':origin,'fact_id':fact['id'],'illustration_IA':False}
+                    write(dest.with_suffix('.json'),proof)
+                    selected.append(dest);proofs.append(proof);hashes.append(fingerprint);origins.add(origin);ok=True;break
+                except (requests.RequestException,OSError,ValueError,KeyError):continue
         if not ok:logs.append(f'p{page}: image pertinente introuvable')
     if len(selected)<min_required or 1 not in [p['page'] for p in proofs]:
         raise PhotosIndisponibles(f'Photothèque multi-sources insuffisante pour {fact["id"]}: '

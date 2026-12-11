@@ -1,0 +1,3 @@
+# Reels V5
+Bande-son originale par synthèse de percussions, 104 BPM, atténuée sous la voix. Motion design inspiré des cases de BD, numérotation discrète, variations de plans, transition oblique et entrée de sous-titres.
+Deux profils de cadence A/B testés à tour de rôle. Les faits, les images et le calendrier restent fixes. Lecture des métriques Buffer des Reels effectivement envoyés, rapprochement par identifiant, date et texte avec le reçu. Un relevé par Reel entre 7 et 14 jours, au moins 6 vidéos par profil. Signal concordant sur deux sous-périodes, avec garde-fou de visionnage si disponible. Si les données sont manquantes, aucune victoire déclarée. Pas de revendication de causalité, ni de garantie de viralité.

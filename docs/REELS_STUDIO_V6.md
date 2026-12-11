@@ -1,0 +1,4 @@
+# Reels V6 — narration et motion design
+La voix Piper reste locale : groupes syntaxiques, débit légèrement variable selon accroche/révélation/contexte/détail/question, filtrage des graves et compression modérée. Les pauses exactes sont celles du son réellement synthétisé, sans revendication d'alignement mot à mot ni de voix humaine.
+Trois langages graphiques : gouttières BD, trames comics, lignes de vitesse manga. Les ornements sont vectoriels, les illustrations restent authentiques. Pas de génération d'images ni d'animation inventée des personnages.
+Scénario à cinq étapes, fait central conservé, contexte condensé à la phrase entière, révélation avant six secondes contrôlée au montage. Les preuves et le script sont conservés dans le journal de montage. Le test prospectif A/B reste séparé des versions antérieures.

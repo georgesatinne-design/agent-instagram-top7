@@ -30,7 +30,7 @@ def write(p,data):
 from .design_news import render, VERSION as DESIGN_VERSION
 def caption(items,day):
     t=PREFIX+' — '+day.strftime('%d/%m/%Y')+'\n\n'
-    for i,x in enumerate(items,1):t+=f"{i}. {x['title']}\nSource : {x['source']} — {x['url']}\n\n"
+    for i,x in enumerate(items,1):t+=f"{i}. {x['title']}\n\n"
     from marketing_illyadera import cta,tags
     if len(t)+len(cta('ACTUS'))+len(tags('ACTUS'))+4<=2200:t+=cta('ACTUS')+'\n\n'
     t+=tags('ACTUS')
@@ -42,12 +42,41 @@ def prepare(repo,*,now=None,buffer=None):
     if (day-parse_due(now).date()).days>4:raise RuntimeError('Hors fenêtre de collecte du lundi')
     receipt=STATE/(day.isoformat()+'.json');old=read(receipt,{})
     # Explicit, one-time editorial correction of the first issue only.
-    revision=3 if day.isoformat()=='2026-11-30' else 1
+    revision=14 if day.isoformat()=='2026-11-30' else 1
     revising=old.get('etat')=='PROGRAMME' and old.get('revision',1)<revision
     if old.get('etat')=='PROGRAMME' and not revising:write(OUT/'plan.json',{'skip':True});return
     # A persisted intent is reused exactly, never recreated with new content.
     if old.get('etat')=='EN_COURS':
         write(OUT/'plan.json',old);return
+    # Une retouche purement graphique ne doit jamais relancer la collecte.
+    # Réutiliser les six médias déjà confirmés et préserver les cinq sujets.
+    if revising and old.get('revision')==13 and old.get('design_version')=='ACTUS_NEWS_V7' and DESIGN_VERSION=='ACTUS_NEWS_V8':
+        from qualite_publication import check_news_plan
+        from .design_news import BG
+        check_news_plan(old)
+        original=ROOT/old['folder']
+        verify_pages(original,old['names'],count=6)
+        digest=hashlib.sha256((old['folder']+'|'+DESIGN_VERSION).encode()).hexdigest()[:18]
+        folder=ROOT/'public_media'/'actus_9e_art'/day.isoformat()/digest
+        folder.mkdir(parents=True,exist_ok=True)
+        for i,name in enumerate(old['names']):
+            with Image.open(original/name) as src:
+                im=src.convert('RGB')
+            if i:
+                # Exact ancien emplacement de SOURCE, hors du texte et du visuel.
+                ImageDraw.Draw(im).rectangle((620,1130,1030,1225),fill=BG)
+            im.save(folder/name,optimize=True)
+        write(folder/'preuves_images.json',old['preuves_images'])
+        plan={**old,'etat':'PRET','revision':revision,'design_version':DESIGN_VERSION,
+              'folder':str(folder.relative_to(ROOT)),
+              'base_url':f'https://raw.githubusercontent.com/{repo}/main/{folder.relative_to(ROOT).as_posix()}/',
+              'previous':{k:old[k] for k in ('id_buffer','text','due')}}
+        plan.pop('confirmation_utc',None)
+        check_news_plan(plan)
+        verify_pages(folder,plan['names'],count=6)
+        write(OUT/'plan.json',plan)
+        print('ACTUS_RETOUCHE_LOCALE',day.isoformat(),'6 pages, 5 visuels conservés')
+        return
     used=[u for p in STATE.glob('*.json') if not (revising and p==receipt) for u in (read(p,{}) or {}).get('urls',[])]
     from .illustrations import resolve_all,resolve
     import tempfile
@@ -63,31 +92,40 @@ def prepare(repo,*,now=None,buffer=None):
                     print('ACTUS_IMAGE_REFUSEE',str(exc));cache[item['url']]=None
             if cache[item['url']] is not None:print('ACTUS_IMAGE_VALIDEE',item['title'],cache[item['url']][1]['notice'])
             return cache[item['url']] is not None
-        try:items=collect(day,used=used,session=session,eligible=eligible)
+        try:
+            items=collect(day,used=used,session=session,eligible=eligible)
         finally:write(OUT/'diagnostic_images.json',{'date':day.isoformat(),'candidats':[{'article':u,'etat':'VALIDE' if r else 'REFUSE','preuve':r[1] if r else None} for u,r in cache.items()]})
-        illustrations,proofs=resolve_all(items,Path(tmp),session=session,resolved=cache)
+        illustrations,proofs=resolve_all(items,Path(tmp),session=session,resolved=cache,allow_text_only=False)
         text=caption(items,day)
-        credits='\n\nVisuels (recadrés) :\n'+'\n'.join(f"{p['credit']} — {p['licence']} — {p['notice']} — {p['licence_url']}" for p in proofs)
-        # Préserver toutes les mentions obligatoires, ne jamais tronquer les crédits.
-        if len(text+credits)>2200:
-            text=PREFIX+' — '+day.strftime('%d/%m/%Y')+'\n\n'+'\n'.join(f"{i}. {x['title']} — {x['source']}" for i,x in enumerate(items,1))
-        if len(text+credits)>2200:raise ValueError('Légende et crédits trop longs')
-        text+=credits
+        # La légende ne contient aucune source ni crédit. Si une licence
+        # impose une attribution publique, choisir un autre visuel en amont.
+        from image_policy import caption_free
+        if not all(caption_free(p) for p in proofs):
+            raise RuntimeError('Visuel incompatible avec une légende sans crédits')
         digest=hashlib.sha256(json.dumps({'items':items,'design':DESIGN_VERSION,'images':proofs},sort_keys=True,ensure_ascii=False).encode()).hexdigest()[:18]
         folder=ROOT/'public_media'/'actus_9e_art'/day.isoformat()/digest
-        names=render(items,folder,day,illustrations=illustrations)
+        names=render(items,folder,day,illustrations=illustrations,proofs=proofs)
         write(folder/'preuves_images.json',proofs)
+        if any(p['licence']=='CC BY-SA 4.0' for p in proofs):
+            (folder/'LICENCE-IMAGES.txt').write_text('Les adaptations des photographies CC BY-SA, dont les recadrages et le montage, sont disponibles sous CC BY-SA 4.0. Notices et auteurs dans preuves_images.json. https://creativecommons.org/licenses/by-sa/4.0/\n',encoding='utf8')
     plan={'date':day.isoformat(),'due':due,'etat':'PRET','text':text,'urls':[x['url'] for x in items],
           'folder':str(folder.relative_to(ROOT)),'names':names,'base_url':f'https://raw.githubusercontent.com/{repo}/main/{folder.relative_to(ROOT).as_posix()}/'}
     plan['revision']=revision
     plan['design_version']=DESIGN_VERSION
     plan['preuves_images']=proofs
+    plan['sujets']=items
+    plan['editorial_version']='ACTUS_EDITORIAL_V3'
     if revising:plan['previous']={k:old[k] for k in ('id_buffer','text','due')}
     write(OUT/'plan.json',plan)
 def send(*,buffer=None,now=None):
     now=now or dt.datetime.now(dt.timezone.utc);buffer=buffer or Buffer()
     plan=read(OUT/'plan.json',{})
     if plan.get('skip'):return
+    if len(plan.get('preuves_images',[]))!=5 or any(not p.get('sha256') or not p.get('image_url') or p.get('etat')=='SANS_VISUEL' for p in plan['preuves_images']):
+        raise RuntimeError('Publication incomplète interdite : cinq illustrations vérifiées requises')
+    if len({p['sha256'] for p in plan['preuves_images']})!=5:raise RuntimeError('Illustrations répétées')
+    from qualite_publication import check_news_plan
+    check_news_plan(plan)
     due=validate_slot('ACTUS',plan['due'],now=now);date=plan['date']
     path=STATE/(date+'.json');prior=read(path,{})
     posts=buffer.list_scheduled()

@@ -19,7 +19,7 @@ REG=ROOT/'anecdotes_state'/'programmes.json'
 STATE=ROOT/'reels_state'
 PUBLIC=ROOT/'public_media'/'reels_illyadera'
 PLAN=ROOT/'sorties'/'reels_illyadera'/'plan.json'
-VERSION='REEL_FR_NEURAL_STUDIO_V3'
+VERSION='REEL_FR_MOTION_STUDIO_V9_1'
 VOICE_MODEL='fr_FR-siwis-medium'
 MODEL_REVISION='49a0d23f04e055f1766e5ad15ea2d121a90fa17a'
 VOICE_PATH=Path(os.environ.get('ILLYADERA_VOICE_MODEL','/tmp/illyadera-voice/fr_FR-siwis-medium.onnx'))
@@ -82,10 +82,11 @@ def load_voice():
     if not VOICE_PATH.is_file() or not VOICE_PATH.with_suffix('.onnx.json').is_file():
         raise RuntimeError('Modèle neuronal absent; aucun recours à la voix robotique')
     return PiperVoice.load(str(VOICE_PATH),use_cuda=False)
-def synthesize(voice,text,dest):
+def synthesize(voice,text,dest,*,scene=0):
     from piper import SynthesisConfig
+    from reel_editorial import speech_settings
     with wave.open(str(dest),'wb') as f:
-        voice.synthesize_wav(spoken(text),f,syn_config=SynthesisConfig(length_scale=1.10,noise_scale=0.55,noise_w_scale=0.65))
+        voice.synthesize_wav(spoken(text),f,syn_config=SynthesisConfig(**speech_settings(text,scene)))
     with wave.open(str(dest),'rb') as f:
         rate=f.getframerate();n=f.getnframes();raw=f.readframes(n)
         if f.getsampwidth()!=2 or rate<16000 or n/rate<.45:raise RuntimeError('Voix neuronale vide ou invalide')
@@ -96,10 +97,8 @@ def synthesize(voice,text,dest):
     return n/rate
 
 def scene_script(fact):
-    s=story(fact)
-    if fact['id']=='krazykat-brique-amour':return ['Et si une brique était une déclaration d’amour ?', 'Dans Krazy Kat, la souris Ignatz lance des briques à Krazy. Pour Krazy, c’est une preuve d’affection.', 'George Herriman fait de ce malentendu le ressort comique de sa bande dessinée.', 'Le policier Offisa Pup protège Krazy et tente d’enfermer Ignatz.', 'Tu connaissais ce drôle de triangle ?']
-    from anecdotes_auto.storytelling import sentence_case
-    return [sentence_case(s['hook']),s['revelation'],s['contexte'],s['detail'],s['question']]
+    from reel_editorial import build
+    return build(fact,story(fact))
 def canvas(src,subtitle):
     im=Image.new('RGB',(1080,1920),NIGHT)
     with Image.open(src) as raw:art=ImageOps.contain(raw.convert('RGB'),(870,1088))
@@ -115,25 +114,9 @@ def inspect_video(path):
     dur=float(p['format']['duration'])
     if len(video)!=1 or len(audio)!=1 or (video[0]['width'],video[0]['height'])!=(1080,1920) or video[0]['codec_name']!='h264' or audio[0]['codec_name']!='aac' or not 18<=dur<=60 or not 10000<path.stat().st_size<35_000_000:raise RuntimeError('Vidéo hors spécification')
     return round(dur,2)
-def render(files,fact,dest):
-    dest.parent.mkdir(parents=True,exist_ok=True)
-    voice=load_voice()
-    with tempfile.TemporaryDirectory() as tmp:
-        tmp=Path(tmp);clips=[]
-        for idx,(src,line) in enumerate(zip(files,scene_script(fact))):
-            for j,subtitle in enumerate(chunks(line)):
-                stem=tmp/f'{idx:02d}-{j:02d}';wav=stem.with_suffix('.wav');png=stem.with_suffix('.png');clip=stem.with_suffix('.mp4')
-                seconds=synthesize(voice,subtitle,wav)
-                # Align each subtitle with its own voice segment. Minimal pause
-                # for reading, not a static 5-slide slideshow at fixed intervals.
-                duration=max(1.9,seconds+.25);frames=math.ceil(duration*25);duration=frames/25
-                canvas(src,subtitle).save(png)
-                vf="scale=2160:3840,zoompan=z='1+0.024*on/"+str(max(1,frames-1))+"':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d="+str(frames)+":s=1080x1920:fps=25,format=yuv420p"
-                run('ffmpeg','-hide_banner','-loglevel','error','-y','-i',png,'-i',wav,'-vf',vf,'-af','loudnorm=I=-16:TP=-1.5:LRA=7,apad','-t',str(duration),'-c:v','libx264','-preset','veryfast','-crf','22','-threads','2','-pix_fmt','yuv420p','-c:a','aac','-ar','48000','-ac','1','-b:a','160k',clip)
-                clips.append(clip)
-        listing=tmp/'concat.txt';listing.write_text(''.join("file '"+str(p)+"'\n" for p in clips),encoding='utf8')
-        run('ffmpeg','-hide_banner','-loglevel','error','-y','-f','concat','-safe','0','-i',listing,'-c','copy','-movflags','+faststart',dest)
-    return inspect_video(dest)
+def render(files,fact,dest,profile='A'):
+    from reel_studio import render_video
+    return render_video(files,fact,dest,root=ROOT,lines=scene_script(fact),voice=load_voice(),synthesize=synthesize,run=run,inspect=inspect_video,profile=profile)
 def prepare(repo,buffer=None,now=None):
     now=aware(now);day=next_wednesday(now);key=day.isoformat()
     buffer=buffer or Buffer();record=(read(REG,{}) or {}).get(key,{})
@@ -154,15 +137,19 @@ def prepare(repo,buffer=None,now=None):
     fact=next((x for x in bank() if x['id']==record.get('fact_id')),None)
     if not fact or not editorial_eligible(fact) or fingerprint(fact)!=record.get('empreinte_fait'):raise RuntimeError('Fait non éligible ou modifié')
     files=source_files(record)
-    revision=hashlib.sha256((VERSION+'|'+post['id']+'|'+json.dumps(scene_script(fact),ensure_ascii=False)+'|'+','.join(sha(p) for p in files)).encode()).hexdigest()[:18]
+    from reel_learning import select_profile
+    profile=select_profile(day,ROOT)
+    revision=hashlib.sha256((VERSION+'|'+profile+'|'+post['id']+'|'+json.dumps(scene_script(fact),ensure_ascii=False)+'|'+','.join(sha(p) for p in files)).encode()).hexdigest()[:18]
     dest=PUBLIC/key/revision/'reel.mp4'
-    duration=inspect_video(dest) if dest.is_file() else render(files,fact,dest)
+    duration=inspect_video(dest) if dest.is_file() and (dest.parent/'montage.json').is_file() and (dest.parent/'cover.png').is_file() and (dest.parent/'review.jpg').is_file() else render(files,fact,dest,profile)
     plan={'date':key,'due':post['dueAt'],'id_buffer':post['id'],'text':post['text'],'fact_id':fact['id'],
           'record_revision':record['revision'],'revision':revision,'file':dest.relative_to(ROOT).as_posix(),
           'sha256':sha(dest),'duration':duration,'url':f'https://raw.githubusercontent.com/{repo}/main/{dest.relative_to(ROOT).as_posix()}','etat':'PRET','version':VERSION}
     plan['type_avant']=kind(post)
     if kind(post) in ('reel','reels'):plan['ancienne_revision']=old.get('revision')
     plan['voix']=VOICE_MODEL;plan['model_revision']=MODEL_REVISION
+    montage=json.loads((dest.parent/'montage.json').read_text(encoding='utf8'))
+    plan['montage']={k:montage[k] for k in ('version','fps','shots','archive_count','audio','subtitle_alignment','profile','universe','narration','first_reveal_s','aligned_words','total_words','alignment_error','thumbnail_offset_ms','cover_sha256','layers','quality','archive_used_count','transitions','video_archives','direction','review')}
     write(PLAN,plan);print('REEL_PRET',key,fact['id'],duration,'s',dest.stat().st_size,'octets')
 def verify_remote(plan):
     from urllib.parse import urlparse
@@ -204,12 +191,24 @@ def send(buffer=None,now=None):
     if kind(post) in ('reel','reels') and (previous.get('revision')!=plan.get('ancienne_revision') or previous.get('id_buffer')!=post['id'] or previous.get('etat') not in ('PROGRAMME','REFUSE_REEL_CONSERVE')):raise RuntimeError('Réel précédent non confirmé')
     dest=ROOT/plan['file']
     if sha(dest)!=plan['sha256']:raise RuntimeError('Vidéo modifiée')
-    inspect_video(dest);verify_remote(plan)
+    inspect_video(dest)
+    from reel_quality import inspect as inspect_av
+    inspect_av(dest,plan['duration']);verify_remote(plan)
+    cover=dest.parent/'cover.png'
+    if sha(cover)!=plan['montage']['cover_sha256']:raise RuntimeError('Couverture modifiée')
+    with Image.open(cover) as im:
+        if im.size!=(1080,1920):raise RuntimeError('Couverture hors gabarit')
+    from reel_review import verify_timeline
+    timeline=json.loads((dest.parent/'montage.json').read_text(encoding='utf8'))
+    verify_timeline(timeline)
+    if sha(dest.parent/'review.jpg')!=plan['montage']['review']['contact_sheet_sha256']:raise RuntimeError('Planche de contrôle modifiée')
+    offset=plan['montage']['thumbnail_offset_ms']
+    if not 0<=offset<400:raise RuntimeError('Miniature hors séquence couverture')
     if buffer.list_scheduled()!=q:raise RuntimeError('File modifiée')
     before=video_sources(buffer,post['id'])
     plan['sources_avant']=before
     plan['etat']='EN_COURS';write(path,plan);checkpoint(path)
-    payload={'id':post['id'],'text':post['text'],'assets':[{'video':{'url':plan['url'],'metadata':{'thumbnailOffset':500}}}],
+    payload={'id':post['id'],'text':post['text'],'assets':[{'video':{'url':plan['url'],'metadata':{'thumbnailOffset':offset}}}],
              'metadata':{'instagram':{'type':'reel','shouldShareToFeed':True}},'schedulingType':'automatic','mode':'customScheduled','dueAt':plan['due']}
     result=buffer.call(EDIT,{'input':payload}).get('editPost') or {}
     saved=result.get('post') or {}

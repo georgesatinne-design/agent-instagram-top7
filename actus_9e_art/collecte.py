@@ -11,6 +11,7 @@ from urllib.parse import urlparse,urljoin,urldefrag
 from pathlib import Path
 import requests
 from bs4 import BeautifulSoup
+from .editorial import important,score,brief,editorial_score,compose_brief,rewrite_brief
 
 ROOT=Path(__file__).resolve().parent
 SOURCES={
@@ -119,40 +120,43 @@ def article(html,url,fallback_date=None):
             if day:break
     day=day or fallback_date
     host=urlparse(url).hostname;kind=theme(title,host)
-    if not kind or not day or not 22<=len(title)<=145 or len(title.split())>22:return None
-    # Explicitly labelled short attributed title, no invented article details.
-    context={'MANGA':'Une information sur les séries et la création manga.','COMICS':'Une annonce à suivre dans le monde des comics.','PRIX':'Les distinctions et sélections qui mettent les albums et leurs auteurs en lumière.',
-      'EXPOSITION':'Une piste pour découvrir la bande dessinée au-delà de la lecture des albums.',
-      'FESTIVAL':'Un rendez-vous à suivre dans le calendrier des passionnés.',
-      'LIBRAIRIES':'Une information sur les lieux qui font vivre la lecture et la BD.',
-      'ÉDITION':'Une annonce à suivre du côté des auteurs, des albums et des maisons d’édition.',
-      'PATRIMOINE':'Une actualité autour de la transmission et de la conservation du neuvième art.',
-      'CRÉATION':'Un éclairage sur les personnes et les projets qui font évoluer la bande dessinée.'}
-    return dict(title=title,body=context[kind],theme=kind,source=SOURCES[host][0],url=url,date=day.isoformat(),official=SOURCES[host][1],quote=True)
-def select(items,day,used=()):
+    if not kind or not day or not 18<=len(title)<=145 or len(title.split())>22:return None
+    if not important(title):return None
+    description=clean(meta('og:description') or meta('description'))
+    paragraphs=[p.get_text(' ',strip=True) for p in soup.select('article p, main p')]
+    rédaction=rewrite_brief(title,description,paragraphs)
+    if not rédaction:return None
+    body=rédaction['text']
+    if len(title)>85:
+        short=re.split(r'\s+[–—|]\s+',title)[0]
+        if len(short)<=85 and important(short):title=short
+        else:return None
+    return dict(title=title,body=body,theme=kind,source=SOURCES[host][0],url=url,date=day.isoformat(),official=SOURCES[host][1],quote=True,redaction=rédaction)
+
+def select(items,day,used=(),seed_compat=False):
     chosen=[];counts={};themes={};seen=set(used)
     def words(s):return set(re.findall(r'[a-z0-9]{4,}',fold(s)))-{'dans','pour','avec','bande','dessinee','manga','comics','nouvelle','prix','edition','2026','2027'}
-    def rank(x):return (x['theme'] not in ('MANGA','COMICS','PRIX','EXPOSITION','PATRIMOINE'),not x.get('official',False),-dt.date.fromisoformat(x['date']).toordinal(),x['url'])
+    def rank(x):return (-editorial_score(x)[0],-dt.date.fromisoformat(x['date']).toordinal(),not x.get('official',False),x['url'])
     # Diversité des sources d'abord, puis la priorité éditoriale existante.
     remaining=sorted(items,key=rank)
     while remaining:
-        x=min(remaining,key=lambda item:(counts.get(item['source'],0),themes.get(item['theme'],0),rank(item)))
+        x=min(remaining,key=lambda item:(-editorial_score(item)[0]+5*themes.get(item['theme'],0)+3*counts.get(item['source'],0),rank(item)))
         remaining.remove(x)
-        if not allowed(x['url']) or x['url'] in seen or not broad_interest(x['title']):continue
+        if not allowed(x['url']) or x['url'] in seen or not broad_interest(x['title']) or not important(x['title']):continue
         age=(day-dt.date.fromisoformat(x['date'])).days
-        if age<0 or age>14:continue
+        if age<0 or age>(14 if seed_compat else 7):continue
         if x.get('event') and dt.date.fromisoformat(x['event'])<day:continue
         if counts.get(x['source'],0)>=2 or themes.get(x['theme'],0)>=2:continue
         w=words(x['title'])
         if any(len(w&words(y['title']))>=2 and len(w&words(y['title']))/max(1,min(len(w),len(words(y['title']))))>=0.65 for y in chosen):continue
-        chosen.append(x);seen.add(x['url']);counts[x['source']]=counts.get(x['source'],0)+1;themes[x['theme']]=themes.get(x['theme'],0)+1
+        chosen.append({**x,'importance':editorial_score(x)[0],'criteres_importance':editorial_score(x)[1]});seen.add(x['url']);counts[x['source']]=counts.get(x['source'],0)+1;themes[x['theme']]=themes.get(x['theme'],0)+1
         if len(chosen)==5:break
     if len(chosen)!=5 or len(counts)<3:raise RuntimeError('Moins de cinq sujets fiables et diversifiés : aucune actualité inventée')
     return chosen
-def choose_illustrated(items,day,used,eligible):
+def choose_illustrated(items,day,used,eligible,*,seed_compat=False):
     pool=list({x['url']:x for x in items}.values())
     while True:
-        chosen=select(pool,day,used)
+        chosen=select(pool,day,used,seed_compat=seed_compat)
         rejected={x['url'] for x in chosen if not eligible(x)}
         if not rejected:return chosen
         pool=[x for x in pool if x['url'] not in rejected]
@@ -167,8 +171,8 @@ def collect(day,*,used=(),session=None,eligible=None):
         # if a temporary network failure prevents a fresh read.
         for x in seed['items']:
             x['official']=SOURCES[urlparse(x['url']).hostname][1]
-        if eligible is None:return select(seed['items'],day,used)
-        try:return choose_illustrated(seed['items'],day,used,eligible)
+        if eligible is None:return select(seed['items'],day,used,seed_compat=True)
+        try:return choose_illustrated(seed['items'],day,used,eligible,seed_compat=True)
         except RuntimeError:
             print('ACTUS : vivier initial insuffisant, élargissement aux sources de la semaine')
             items.extend(seed['items'])
@@ -181,7 +185,7 @@ def collect(day,*,used=(),session=None,eligible=None):
         try:
             for url in links(fetch(index,session),index):candidates.setdefault(url,None)
         except (requests.RequestException,ValueError):pass
-        for url,day_hint in list(candidates.items())[:16]:
+        for url,day_hint in list(candidates.items())[:24]:
             if url in used or (day_hint and not 0<=(day-day_hint).days<=14):continue
             try:
                 item=article(fetch(url,session),url,day_hint)

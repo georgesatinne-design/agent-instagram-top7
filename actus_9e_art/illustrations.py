@@ -3,17 +3,21 @@ Aucune génération, aucun téléchargement de visuel sans preuve de réutilisat
 """
 import hashlib,io,re
 from pathlib import Path
-from urllib.parse import urlparse,urljoin
+from urllib.parse import urlparse,urljoin,unquote
 import requests
 from PIL import Image,ImageOps
 from .collecte import fold,fetch,allowed
 from bs4 import BeautifulSoup
+from .page_images import discover,license_name
 from anecdotes_auto.photos_reelles import BAD_SIGNS,_meta_value,_valid_image_url
 API='https://commons.wikimedia.org/w/api.php'
-STOP=set('avec dans pour cette cette des les une sur par prix manga comics bande dessinee actualite nouveau nouvelle apres entre museum musee exposition edition publication termine'.split())
+STOP=set('janvier fevrier mars avril mai juin juillet aout septembre octobre novembre decembre lundi mardi mercredi jeudi vendredi samedi dimanche premier 1er 2eme 2026 2027 avec dans pour cette cette des les une sur par prix manga comics bande dessinee actualite nouveau nouvelle apres entre museum musee exposition edition publication termine'.split())
 
 def tokens(s):
     return set(re.findall(r'[a-z0-9]{3,}',fold(s)))-STOP
+
+def specific(q):
+    return len(tokens(q))>=2 and not re.search(r'\d',q) and not re.fullmatch(r'(?:[A-Z]{2,} )?[A-Z]{2,}',q)
 
 def queries(item):
     anchors=[a for a in item.get('anchors',[]) if len(tokens(a))>=2]
@@ -23,7 +27,13 @@ def queries(item):
     # Les noms propres présents dans le corps sont admissibles comme contexte
     # seulement si la notice confirme ces mêmes noms.
     context=re.findall(r'[A-ZÀ-ÖØ-Þ][\w’\'-]+(?: (?:[A-ZÀ-ÖØ-Þ][\w’\'-]+|de|du|et|la|le)){1,4}',item.get('body',''))
-    return list(dict.fromkeys(q for q in anchors+quoted+names+context if len(tokens(q))>=2))[:7]
+    places=re.findall(r'(?:forêt|festival|salon|musée) (?:de |d[’\']|du )?[A-ZÀ-ÖØ-Þ][\w’\'-]+',item.get('body',''))
+    # Noms d’œuvres et créateurs indépendamment de la casse des titres de presse.
+    subject=item['title']+' '+item.get('body','')
+    extra=[]
+    for pattern in (r'(?i)\b(?:manga|roman graphique|serie|série|comics|festival) (?:de |du |d[’\x27])?([A-ZÀ-ÖØ-Þ][\w’-]+(?: [A-ZÀ-ÖØ-Þ][\w’-]+){0,3})',):
+        extra.extend(m.group(1) for m in re.finditer(pattern,subject))
+    return list(dict.fromkeys(q for q in anchors+quoted+names+context+places+extra if specific(q)))[:14]
 
 def candidate(page,query,item):
     info=(page.get('imageinfo') or [{}])[0];meta=info.get('extmetadata') or {}
@@ -34,12 +44,13 @@ def candidate(page,query,item):
     license_url=_meta_value(meta,'LicenseUrl')
     text=' '.join((title,description,artist,_meta_value(meta,'Categories')))
     if BAD_SIGNS.search(text) or re.search(r'\b(?:ai art|generative ai|synthetic media)\b',text,re.I):return None
-    if re.search(r'logo|icon|placeholder|banner|flag|map|cosplay|fan art',title,re.I):return None
-    if not re.fullmatch(r'CC BY [234]\.0|CC0 1\.0',license,re.I):return None
-    expected='https://creativecommons.org/publicdomain/zero/1.0/' if license.lower().startswith('cc0') else 'https://creativecommons.org/licenses/by/'+license.split()[-1]+'/'
+    if re.search(r'logo|icon|placeholder|banner|flag|map|cosplay|fan art|wax|tussaud|school|signature|parade|training.day|metal.fest|concert',title,re.I):return None
+    if not re.fullmatch(r'CC BY (?:2\.5|[234]\.0)|CC BY-SA 4\.0|CC0 1\.0',license,re.I):return None
+    expected='https://creativecommons.org/publicdomain/zero/1.0/' if license.lower().startswith('cc0') else 'https://creativecommons.org/licenses/'+('by-sa' if 'BY-SA' in license.upper() else 'by')+'/'+license.split()[-1]+'/'
     if license_url.rstrip('/')!=expected.rstrip('/') or not artist or len(artist)>200:return None
     # Une expression spécifique complète doit être présente dans la notice.
-    if len(tokens(query))<2 or not tokens(query)<=tokens(title+' '+description):return None
+    if not specific(query) or not tokens(query)<=tokens(title+' '+description):return None
+    if re.search(r'\b(crossover|cross.over)\b',fold(item['title'])) and not {'marvel','star','wars'}<=tokens(title+' '+description):return None
     if not tokens(query)<=tokens(item['title']+' '+item.get('body','')+' '+' '.join(item.get('anchors',[]))):return None
     url=info.get('thumburl') or info.get('url')
     if not _valid_image_url(url):return None
@@ -58,9 +69,12 @@ def download(session,record,path):
             data.extend(block)
             if len(data)>8_000_000:raise ValueError('Image trop grande')
     with Image.open(io.BytesIO(data)) as src:
-        if min(src.size)<340 or src.width*src.height>30_000_000:raise ValueError('Dimensions image')
+        if min(src.size)<140 or src.width*src.height<30000 or src.width*src.height>30_000_000:raise ValueError('Dimensions image')
         image=ImageOps.exif_transpose(src).convert('RGB')
         image.thumbnail((1600,1600))
+        if min(image.size)<340:
+            factor=340/min(image.size)
+            image=image.resize(tuple(round(v*factor) for v in image.size),Image.Resampling.LANCZOS)
         image.save(path,'JPEG',quality=92)
     record['sha256']=hashlib.sha256(path.read_bytes()).hexdigest()
     return record
@@ -74,34 +88,84 @@ def official_candidates(html,item):
         caption=figure.find('figcaption')
         description=' '.join((img.get('alt',''),caption.get_text(' ',strip=True) if caption else ''))
         if BAD_SIGNS.search(description):continue
-        match=next((q for q in queries(item) if len(tokens(q))>=2 and tokens(q)<=tokens(description)),None)
+        match=next((q for q in queries(item) if specific(q) and tokens(q)<=tokens(description)),None)
         if not match:continue
         link=figure.select_one('a[rel~="license"]')
         credit=figure.select_one('[itemprop="creator"], [itemprop="creditText"]')
         if not link or not credit:continue
         licence_url=link.get('href','')
-        m=re.fullmatch(r'https://creativecommons.org/(licenses/by/([234]\.0)|publicdomain/zero/1\.0)/?',licence_url)
+        m=re.fullmatch(r'https://creativecommons.org/(licenses/(by|by-sa)/(2\.5|[234]\.0)|publicdomain/zero/1\.0)/?',licence_url)
         if not m:continue
+        if m[2]=='by-sa' and m[3]!='4.0':continue
         artist=credit.get_text(' ',strip=True)
         if not artist or len(artist)>200 or BAD_SIGNS.search(artist):continue
         url=urljoin(item['url'],img.get('src',''))
         p=urlparse(url)
         if p.scheme!='https' or p.hostname!=urlparse(item['url']).hostname or p.username or p.password or p.port not in (None,443):continue
         yield {'article':item['url'],'notice':item['url'],'image_url':url,'credit':artist,
-               'licence':'CC BY '+m[2] if m[2] else 'CC0 1.0','licence_url':licence_url,
+               'licence':('CC BY-SA ' if m[2]=='by-sa' else 'CC BY ')+m[3] if m[2] else 'CC0 1.0','licence_url':licence_url,
                'correspondance':match,'titre':description[:180]}
 
+def source_candidates(html,item):
+    from image_policy import editorial_image_host
+    rows=discover(html,item['url'])
+    ranked=[]
+    for row in rows:
+        if not editorial_image_host(row['image_url'],item['url']): 
+            print('ACTUS_IMAGE_HOST_REFUSE',urlparse(row['image_url']).hostname)
+            continue
+        evidence=row['description']+' '+unquote(urlparse(row['image_url']).path).replace('_',' ').replace('-',' ')
+        if BAD_SIGNS.search(evidence+' '+row['credit']):continue
+        licence=license_name(row['licence_url'])
+        match=next((q for q in list(dict.fromkeys(item.get('image_anchors',[])+queries(item))) if len(tokens(q))>=2 and tokens(q)<=tokens(evidence)),None)
+        main=row['origine']=='image principale'
+        if not match and not main:continue
+        if row['licence_url'] and not licence:continue
+        if licence and not row['credit']:continue
+        ranked.append((int(bool(match))*3+int(main)*2+int(bool(licence)),{**row,'article':item['url'],
+            'licence':licence or 'Droits non renseignés','credit':row['credit'] or ('Source : '+item.get('source',urlparse(item['url']).hostname)),
+            'correspondance':match or 'Image principale de l’article','titre':row['description'] or item['title'],'droits_verifies':bool(licence)}))
+    for _,record in sorted(ranked,key=lambda x:-x[0]):yield record
+
 def resolve(item,folder,session,seen):
+    from image_policy import caption_free
+    from .recherche_memoire import get,put
     path=folder/(hashlib.sha256(item['url'].encode()).hexdigest()[:20]+'.jpg')
     try:
-        for record in official_candidates(fetch(item['url'],session),item):
-            if record['image_url'] in seen:continue
+        html=fetch(item['url'],session)
+        discovered=discover(html,item['url'])
+        print('ACTUS_IMAGES_SOURCE',item['url'],len(discovered),'candidats;',sum(bool(license_name(x['licence_url']) and x['credit']) for x in discovered),'licences explicites')
+        from itertools import chain
+        records=list(chain(source_candidates(html,item),official_candidates(html,item)))
+        remembered=get('image',item['url'])
+        if remembered and remembered.get('ok'):
+            previous_url=remembered['data'].get('image_url')
+            records.sort(key=lambda r:r['image_url']!=previous_url)
+        for record in records:
+            if not caption_free(record) or record['image_url'] in seen:continue
             try:download(session,record,path)
-            except (OSError,ValueError,requests.RequestException):continue
+            except (OSError,ValueError,requests.RequestException) as exc:
+                print('ACTUS_IMAGE_DOWNLOAD_REFUSE',record['image_url'],str(exc)[:180]);continue
             if record['sha256'] in seen:continue
             seen.update((record['image_url'],record['sha256']))
+            put('image',item['url'],True,record)
             return path,record
     except (requests.RequestException,ValueError,TypeError,KeyError):pass
+    from .web_images import web_candidates,public_url
+    from .book_images import book_candidates,discover_books
+    from illyadera_image_search import exact_book_candidates
+    from itertools import chain
+    for record in chain(book_candidates(item,session),discover_books(item,session,queries(item)),exact_book_candidates(item,session),web_candidates(item,session,queries(item))):
+        if not caption_free(record) or record['image_url'] in seen or not public_url(record['image_url']):continue
+        if BAD_SIGNS.search(record['titre']+' '+record['image_url']):continue
+        try:download(session,record,path)
+        except (OSError,ValueError,requests.RequestException) as exc:
+            print('ACTUS_WEB_IMAGE_REFUSE',record['image_url'],str(exc)[:150]);continue
+        if record['sha256'] in seen:continue
+        seen.update((record['image_url'],record['sha256']))
+        put('image',item['url'],True,record)
+        return path,record
+    print('ACTUS_IMAGE_MOTS_CLES',item['title'],queries(item))
     for query in queries(item):
         try:
             r=session.get(API,params={'action':'query','generator':'search','gsrsearch':'"'+query+'"',
@@ -110,7 +174,7 @@ def resolve(item,folder,session,seen):
             r.raise_for_status()
             for page in (r.json().get('query') or {}).get('pages',[]):
                 record=candidate(page,query,item)
-                if not record or record['notice'] in seen:continue
+                if not record or not caption_free(record) or record['notice'] in seen:continue
                 path=folder/(hashlib.sha256(item['url'].encode()).hexdigest()[:20]+'.jpg')
                 try:download(session,record,path)
                 except (OSError,ValueError,requests.RequestException):continue
@@ -118,20 +182,34 @@ def resolve(item,folder,session,seen):
                 seen.update((record['notice'],record['sha256']))
                 return path,record
         except (requests.RequestException,ValueError,TypeError,KeyError):continue
+    put('image',item['url'],False,{'queries':queries(item),'raison':'aucune correspondance exploitable'})
     raise RuntimeError('Aucun visuel authentique autorisé et pertinent : '+item['title'])
 
-def resolve_all(items,folder,*,session=None,resolved=None):
+def resolve_all(items,folder,*,session=None,resolved=None,allow_text_only=False):
     folder=Path(folder);folder.mkdir(parents=True,exist_ok=True)
     session=session or requests.Session()
     session.headers.update({'User-Agent':'Illyadera/1.0 (editorial image verification)'})
     paths={};proofs=[];seen=set()
     for item in items:
-        path,proof=resolved[item['url']] if resolved is not None else resolve(item,folder,session,seen)
-        paths[item['url']]=path;proofs.append(proof)
+        try:
+            result=resolved.get(item['url']) if resolved is not None else resolve(item,folder,session,seen)
+            if not result:raise RuntimeError('Visuel indisponible')
+            path,proof=result
+            paths[item['url']]=path;proofs.append(proof)
+        except RuntimeError:
+            if not allow_text_only:raise
+            paths[item['url']]=None
+            proofs.append({'article':item['url'],'etat':'SANS_VISUEL','correspondance':'','licence':'','credit':'','notice':'','licence_url':''})
     # Couverture : montage des cinq images validées, aucune image supplémentaire.
-    cover=Image.new('RGB',(1000,1000))
-    for i,item in enumerate(items):
-        box=(0,0,500,500) if i==0 else [(500,0,1000,500),(0,500,334,1000),(334,500,667,1000),(667,500,1000,1000)][i-1]
+    valid=[x for x in items if paths[x['url']] is not None]
+    if not valid:
+        paths['cover']=None
+        return paths,proofs
+    cover=Image.new('RGB',(1000,1000),'#30143F')
+    for i,item in enumerate(valid):
+        if len(valid)==1:box=(0,0,1000,1000)
+        elif len(valid)==2:box=(i*500,0,(i+1)*500,1000)
+        else:box=(0,0,500,500) if i==0 else [(500,0,1000,500),(0,500,334,1000),(334,500,667,1000),(667,500,1000,1000)][i-1]
         with Image.open(paths[item['url']]) as src:
             cover.paste(ImageOps.fit(src,(box[2]-box[0],box[3]-box[1])),box[:2])
     paths['cover']=folder/'cover.jpg';cover.save(paths['cover'],quality=92)

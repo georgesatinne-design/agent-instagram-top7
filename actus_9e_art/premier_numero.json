@@ -28,7 +28,7 @@
     },
     {
       "title": "Cinq albums encore en lice pour le Grand Prix ACBD",
-      "body": "Les critiques et journalistes de BD ont arrêté leur sélection finale au festival bdBOUM. Le titre gagnant sera annoncé le 1er décembre.",
+      "body": "Bon débarras !, Detroit Roma, Les dissidents, L’enfance des ruines et Terre ou Lune T1 sont les cinq finalistes. Le lauréat sera annoncé le 1er décembre.",
       "theme": "PRIX",
       "source": "ACBD",
       "url": "https://www.acbd.fr/12097/actualites/selection-finale-du-grand-prix-de-la-critique-acbd-2027/",
@@ -36,6 +36,41 @@
       "anchors": [
         "finalistes",
         "1er décembre"
+      ],
+      "image_anchors": [
+        "Grand Prix ACBD",
+        "Grand Prix de la Critique ACBD",
+        "Bon débarras",
+        "Detroit Roma",
+        "Les dissidents",
+        "L’enfance des ruines",
+        "Terre ou Lune",
+        "Léa Murawiec",
+        "Elene Usdin",
+        "Derf Backderf",
+        "Pascal Rabaté",
+        "Jade Khoo"
+      ],
+      "image_sources": [
+        "https://www.bdbase.fr/bd/detroit-roma",
+        "https://www.mollat.com/livres/3503579/derf-backderf-les-dissidents",
+        "https://www.acbd.fr/12045/actualites/1ere-selection-du-grand-prix-de-la-critique-acbd-2027/"
+      ],
+      "books": [
+        {
+          "title": "Detroit Roma",
+          "author": "Elene Usdin",
+          "isbn": "9782377319145",
+          "notice": "https://catalogue.bnf.fr/ark%3A/12148/cb486367536",
+          "cover_page": "https://alivreouvert-peronnas.fr/index.php/bibliotheque?adv_Search=1&id=13127&task=hit&view=Book",
+          "cover": "https://alivreouvert-peronnas.fr/images/covers/DETROIT-ROMA_USDIN-ELENE-9782377319145.jpg"
+        },
+        {
+          "title": "Les dissidents",
+          "author": "Derf Backderf",
+          "isbn": "9782369904762",
+          "notice": "https://www.livreshebdo.fr/livres/les-dissidents-ed-ca-et-la-9782369904762"
+        }
       ]
     },
     {
@@ -54,7 +89,18 @@
       "source": "Manga-news",
       "url": "https://www.manga-news.com/index.php/actus/2026/11/23/Cest-fini-pour-SAKAMOTO-DAYS",
       "date": "2026-11-23",
-      "corroboration": "https://www.oricon-group.com/news/9530/"
+      "corroboration": "https://www.oricon-group.com/news/9530/",
+      "image_anchors": [
+        "Sakamoto Days",
+        "Yuto Suzuki"
+      ],
+      "image_sources": [
+        "https://www.glenat.com/glenat-manga/sakamoto-days-tome-01-9782344050989/",
+        "https://www.glenat.com/glenat-manga/series-sakamoto-days/",
+        "https://www.bdbase.fr/manga/sakamoto-days-vol-1-l-assassin-legendaire",
+        "https://www.mangabase.fr/book/sakamoto-days/volume/sakamoto-days-fr-tankobon/1"
+      ],
+      "isbn": "9782344050989"
     }
   ],
   "revision": 2

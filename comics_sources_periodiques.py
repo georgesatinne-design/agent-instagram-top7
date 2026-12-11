@@ -237,6 +237,8 @@ def probe_rolling_chart(fetcher=fetch):
             _,rows,url=rolling_chart(fetcher,count=5)
             return {'etat':'SOURCE_PARTIELLE','source':url,'titres_reconnus':len(rows),
                     'fenetre':'30 jours glissants','releve_30_jours_possible':True,
+                    'hebdomadaire_possible':True, # cadence de préparation uniquement
+                    'ventes_sur_7_jours':False,
                     'mensuel_confirme':False,'cause':str(exc)}
         except SourceError:
             return {'etat':'SOURCE_INDISPONIBLE','cause':str(exc)}

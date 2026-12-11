@@ -89,7 +89,9 @@ class TestsAncd(unittest.TestCase):
         rec={'2026-11-26':{'etat':'PROGRAMME','id_buffer':'anec-1',
              'texte_public':'📚 ANECDOTE BD — LE SAVAIS-TU ?'}}
         result={'erreurs':[],'supprimes_pour_top':[]}
-        run.reconcile(fake,rec,now,result)
+        with tempfile.TemporaryDirectory() as td, patch.object(run,'REGISTRY',Path(td)/'programmes.json'):
+            run.reconcile(fake,rec,now,result)
+            self.assertEqual(json.loads(run.REGISTRY.read_text()),rec)
         self.assertEqual(fake.deleted,['anec-1'])
         self.assertEqual(rec['2026-11-26']['etat'],'SUPPLANTE_PAR_TOP')
     def test_create_payload(self):

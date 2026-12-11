@@ -1,0 +1,421 @@
+{
+  "version": "STUDIO_MOTION_V9_1",
+  "profile": "A",
+  "duration": 20.33,
+  "fps": 30,
+  "shots": 8,
+  "archive_count": 6,
+  "archives": [
+    {
+      "page": 1,
+      "role": "KRAZY KAT, 1920",
+      "notice": "https://commons.wikimedia.org/wiki/File:Krazy_Kat_1920-09-05_original.jpg",
+      "sha256": "589de12952804d8d5819dc109c5adc5972f5d9b03e4f52e1e76739ac99013b82",
+      "method": "original_cache_sha256",
+      "title": "Krazy Kat 1920-09-05 original.jpg",
+      "pertinence": "Planche originale du 5 septembre 1920."
+    },
+    {
+      "page": 3,
+      "role": "KRAZY KAT, 1921",
+      "notice": "https://commons.wikimedia.org/wiki/File:Krazy_Kat_1921-11-20_original.jpg",
+      "sha256": "8dcb5f05b50d5ea0fe8b4b58254759a3dd31396d872e751b10e1d8e02604eb26",
+      "method": "original_cache_sha256",
+      "title": "Krazy Kat 1921-11-20 original.jpg",
+      "pertinence": "Planche originale du 20 novembre 1921."
+    },
+    {
+      "page": 4,
+      "role": "KRAZY KAT, 1920",
+      "notice": "https://commons.wikimedia.org/wiki/File:Krazy_Kat_1920-10-15_original.jpg",
+      "sha256": "e1dcdadba4bd7ed1e22952d3efa73633eccdc3b7d2eb455b529ca1f3bdcea04d",
+      "method": "original_cache_sha256",
+      "title": "Krazy Kat 1920-10-15 original.jpg",
+      "pertinence": "Planche originale du 15 octobre 1920."
+    },
+    {
+      "page": 1,
+      "role": "KRAZY KAT, 1918",
+      "notice": "https://commons.wikimedia.org/wiki/File:Krazykat.jpg",
+      "sha256": "499b6ce05a119e18a7c438aa935b8bb5d91151eeed7e4ed170e58e78726d45c9",
+      "title": "Krazykat.jpg",
+      "method": "archive_video_verifiee",
+      "pertinence": "Planche du 6 janvier 1918 de la série."
+    },
+    {
+      "page": 1,
+      "role": "KRAZY KAT, 1919",
+      "notice": "https://commons.wikimedia.org/wiki/File:Krazy_Kat_18_Dec_1919.jpg",
+      "sha256": "8c227e15f7189ad48a51f3fa67e896f46dd4b5a6c2116eb35f7b372c43ef09d4",
+      "title": "Krazy Kat 18 Dec 1919.jpg",
+      "method": "archive_video_verifiee",
+      "pertinence": "Planche du 18 décembre 1919."
+    },
+    {
+      "page": 1,
+      "role": "KRAZY KAT, 1916",
+      "notice": "https://commons.wikimedia.org/wiki/File:Krazy_Kat_1916-05-14.jpg",
+      "sha256": "213761eca8312f23a34440caae0d92464ebfc07bbcfc685ee9c01d116f7cf15e",
+      "title": "Krazy Kat 1916-05-14.jpg",
+      "method": "archive_video_verifiee",
+      "pertinence": "Planche du 14 mai 1916."
+    }
+  ],
+  "beats": [
+    {
+      "scene": 1,
+      "page": 1,
+      "text": "Et si une brique était une déclaration d’amour ?",
+      "shot": 0,
+      "variant": 0,
+      "universe": "COMICS",
+      "frames": 84,
+      "voice_seconds": 2.647,
+      "word_times": [
+        {
+          "word": "Et",
+          "start": 0.0,
+          "end": 0.18
+        },
+        {
+          "word": "si",
+          "start": 0.18,
+          "end": 0.42
+        },
+        {
+          "word": "une",
+          "start": 0.42,
+          "end": 0.58
+        },
+        {
+          "word": "brique",
+          "start": 0.58,
+          "end": 0.9
+        },
+        {
+          "word": "était",
+          "start": 0.9,
+          "end": 1.2
+        },
+        {
+          "word": "une",
+          "start": 1.2,
+          "end": 1.44
+        },
+        {
+          "word": "déclaration",
+          "start": 1.44,
+          "end": 1.9
+        },
+        null,
+        null
+      ],
+      "visual_plan": [
+        {
+          "start": 0,
+          "end": 42,
+          "page": 1,
+          "variant": 1,
+          "style": "detail"
+        },
+        {
+          "start": 42,
+          "end": 84,
+          "page": 6,
+          "variant": 1,
+          "style": "detail"
+        }
+      ],
+      "transition": "cut"
+    },
+    {
+      "scene": 2,
+      "page": 1,
+      "text": "Dans Krazy Kat, Ignatz lance des briques à Krazy.",
+      "shot": 1,
+      "variant": 1,
+      "universe": "COMICS",
+      "frames": 94,
+      "voice_seconds": 2.972,
+      "word_times": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "visual_plan": [
+        {
+          "start": 0,
+          "end": 94,
+          "page": 1,
+          "variant": 1,
+          "style": "detail"
+        }
+      ],
+      "transition": "panel_wipe"
+    },
+    {
+      "scene": 2,
+      "page": 1,
+      "text": "Pour Krazy, c’est une preuve d’affection.",
+      "shot": 2,
+      "variant": 2,
+      "universe": "COMICS",
+      "frames": 76,
+      "voice_seconds": 2.392,
+      "word_times": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "visual_plan": [
+        {
+          "start": 0,
+          "end": 76,
+          "page": 1,
+          "variant": 1,
+          "style": "detail"
+        }
+      ],
+      "transition": "cut"
+    },
+    {
+      "scene": 3,
+      "page": 3,
+      "text": "George Herriman fait de ce malentendu le ressort",
+      "shot": 3,
+      "variant": 2,
+      "universe": "COMICS",
+      "frames": 100,
+      "voice_seconds": 3.181,
+      "word_times": [
+        {
+          "word": "George",
+          "start": 0.093,
+          "end": 0.393
+        },
+        null,
+        {
+          "word": "fait",
+          "start": 1.033,
+          "end": 1.593
+        },
+        {
+          "word": "de",
+          "start": 1.593,
+          "end": 1.713
+        },
+        null,
+        {
+          "word": "malentendu",
+          "start": 1.833,
+          "end": 2.353
+        },
+        {
+          "word": "le",
+          "start": 2.353,
+          "end": 2.473
+        },
+        {
+          "word": "ressort",
+          "start": 2.473,
+          "end": 3.013
+        }
+      ],
+      "visual_plan": [
+        {
+          "start": 0,
+          "end": 100,
+          "page": 3,
+          "variant": 2,
+          "style": "whole"
+        }
+      ],
+      "transition": "dissolve"
+    },
+    {
+      "scene": 3,
+      "page": 3,
+      "text": "comique de sa bande dessinée.",
+      "shot": 4,
+      "variant": 0,
+      "universe": "COMICS",
+      "frames": 56,
+      "voice_seconds": 1.695,
+      "word_times": [
+        {
+          "word": "comique",
+          "start": 0.2,
+          "end": 0.46
+        },
+        {
+          "word": "de",
+          "start": 0.46,
+          "end": 0.56
+        },
+        {
+          "word": "sa",
+          "start": 0.56,
+          "end": 0.76
+        },
+        {
+          "word": "bande",
+          "start": 0.76,
+          "end": 0.96
+        },
+        {
+          "word": "dessinée.",
+          "start": 0.96,
+          "end": 1.52
+        }
+      ],
+      "visual_plan": [
+        {
+          "start": 0,
+          "end": 56,
+          "page": 3,
+          "variant": 2,
+          "style": "whole"
+        }
+      ],
+      "transition": "cut"
+    },
+    {
+      "scene": 4,
+      "page": 4,
+      "text": "Le policier Offisa Pup protège Krazy et tente d’enfermer Ignatz.",
+      "shot": 5,
+      "variant": 0,
+      "universe": "COMICS",
+      "frames": 134,
+      "voice_seconds": 4.307,
+      "word_times": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "visual_plan": [
+        {
+          "start": 0,
+          "end": 134,
+          "page": 4,
+          "variant": 2,
+          "style": "whole"
+        }
+      ],
+      "transition": "diagonal"
+    },
+    {
+      "scene": 5,
+      "page": 4,
+      "text": "Tu connaissais ce drôle de triangle ?",
+      "shot": 6,
+      "variant": 1,
+      "universe": "COMICS",
+      "frames": 66,
+      "voice_seconds": 2.043,
+      "word_times": [
+        null,
+        {
+          "word": "connaissais",
+          "start": 0.287,
+          "end": 0.807
+        },
+        {
+          "word": "ce",
+          "start": 0.807,
+          "end": 0.927
+        },
+        {
+          "word": "drôle",
+          "start": 0.927,
+          "end": 1.147
+        },
+        {
+          "word": "de",
+          "start": 1.147,
+          "end": 1.267
+        },
+        {
+          "word": "triangle",
+          "start": 1.267,
+          "end": 1.547
+        },
+        null
+      ],
+      "visual_plan": [
+        {
+          "start": 0,
+          "end": 66,
+          "page": 4,
+          "variant": 2,
+          "style": "whole"
+        }
+      ],
+      "transition": "iris"
+    }
+  ],
+  "audio": "voix française Piper, lit rythmique original 104 BPM et ducking",
+  "source_image_generation": false,
+  "subtitle_alignment": "horodatages acoustiques Whisper, groupes de repli sans surlignage",
+  "aligned_words": 23,
+  "total_words": 54,
+  "alignment_error": null,
+  "thumbnail_offset_ms": 200,
+  "cover_sha256": "611c6141f4caa3a0e2e86b92bb20e1172b452b5917fe769dd867f6589dffb9c5",
+  "layers": "fond indépendant, archive au premier plan, cadre, ombre et graphismes",
+  "universe": "COMICS",
+  "narration": "Piper, groupes syntaxiques et débit adapté à chaque étape",
+  "first_reveal_s": 2.8,
+  "script": [
+    "Et si une brique était une déclaration d’amour ?",
+    "Dans Krazy Kat, Ignatz lance des briques à Krazy. Pour Krazy, c’est une preuve d’affection.",
+    "George Herriman fait de ce malentendu le ressort comique de sa bande dessinée.",
+    "Le policier Offisa Pup protège Krazy et tente d’enfermer Ignatz.",
+    "Tu connaissais ce drôle de triangle ?"
+  ],
+  "quality": {
+    "longest_black_s": 0,
+    "longest_silence_s": 0,
+    "mean_db": -16.6,
+    "peak_db": -2.3,
+    "video_seconds": 20.333333,
+    "audio_seconds": 20.333,
+    "fps": 30.0,
+    "decode": "OK",
+    "etat": "VALIDE"
+  },
+  "archive_used_count": 4,
+  "video_archives": [],
+  "direction": "decoupage par scene, duree, dates et types de plans",
+  "transitions": [
+    "cut",
+    "panel_wipe",
+    "dissolve",
+    "diagonal",
+    "iris"
+  ],
+  "review": {
+    "etat": "VALIDE",
+    "frames": 610,
+    "words_aligned": 23,
+    "words_total": 54,
+    "coverage": 0.426,
+    "contact_sheet_sha256": "9506dbd62e6cb2a22372a4b47e03ab5d8332eb7a6a95843e363d2b23f1e0778d"
+  }
+}
