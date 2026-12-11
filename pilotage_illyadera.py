@@ -45,7 +45,7 @@ def inspect_runs(runs,limit,now):
             'annulations_recentes':sum(r.get('conclusion')=='cancelled' for r in completed),
             'effectif_termine':len(completed)}
     if not completed:
-        return dict(result,etat='AUCUNE_EXECUTION_TERMINEE_VISIBLE')
+        return dict(result,etat='AUCUNE_EXECUTION_TERMINEE_VISIBLE',succes_en_retard=limit is not None)
     last=max(completed,key=lambda r:r['created_at'])
     age=_age(last,now)
     success=[r for r in completed if r.get('conclusion')=='success']
