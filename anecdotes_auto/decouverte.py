@@ -124,7 +124,7 @@ SIGNALS = ('coulisse','secret','origine','histoire','naissance','archive','anecd
 
 def documentary_url(url):
     """Écarter les pistes manifestement commerciales, sans changer les preuves."""
-    if not valid_url(url):
+    if not isinstance(url,str) or not valid_url(url):
         return False
     p=urlparse(url)
     path=normalized(p.path)
@@ -167,7 +167,8 @@ def discover(session=None,*,limit=None,now=None):
     candidates={r['url']:r for r in old.get('pistes',[]) if isinstance(r,dict) and documentary_url(r.get('url'))}
     before=set(candidates);errors=[];pages=0
     portals=list(dict.fromkeys(SOURCES.get('points_entree_editoriaux',[])))
-    offset=int(last.get('portail_suivant',0))%max(1,len(portals))
+    try:offset=int(last.get('portail_suivant',0))%max(1,len(portals))
+    except (ValueError,TypeError):offset=0
     rotating=portals[offset:]+portals[:offset]
     for portal in rotating[:max_pages]:
         pages+=1
