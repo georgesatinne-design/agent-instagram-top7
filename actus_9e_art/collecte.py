@@ -45,7 +45,7 @@ def fetch(url,session):
         return b''.join(chunks).decode(r.encoding or 'utf8',errors='replace')
     finally:r.close()
 def date_value(s):
-    if not s:return None
+    if not isinstance(s,str) or not s:return None
     try:return dt.date.fromisoformat(s[:10])
     except (ValueError,TypeError):pass
     try:return parsedate_to_datetime(s).date()
@@ -78,7 +78,7 @@ def links(html,base):
     soup=BeautifulSoup(html,'html.parser')
     out=[]
     for a in soup.select('article a[href], main h2 a[href], main h3 a[href], h2 a[href], h3 a[href]'):
-        url=urldefrag(urljoin(base,a['href']))[0].split('?')[0]
+        url=urldefrag(urljoin(base,a['href']))[0]
         t=clean(a.get_text(' ',strip=True))
         if allowed(url) and urlparse(url).hostname==urlparse(base).hostname and url!=base and 20<=len(t)<=170 and theme(t,urlparse(url).hostname):
             if url not in out:out.append(url)
