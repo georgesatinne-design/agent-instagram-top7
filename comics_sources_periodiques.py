@@ -236,7 +236,7 @@ def probe_rolling_chart(fetcher=fetch):
         try:
             _,rows,url=rolling_chart(fetcher,count=5)
             return {'etat':'SOURCE_PARTIELLE','source':url,'titres_reconnus':len(rows),
-                    'fenetre':'30 jours glissants','hebdomadaire_possible':True,
+                    'fenetre':'30 jours glissants','releve_30_jours_possible':True,
                     'mensuel_confirme':False,'cause':str(exc)}
         except SourceError:
             return {'etat':'SOURCE_INDISPONIBLE','cause':str(exc)}
@@ -282,9 +282,9 @@ def collect_one(cadence,*,now=None,fetcher=fetch):
         return data,{'source_principale':url,'echelle':'ventes dune enseigne francaise','mode_interne':data['mode_interne'],'erreurs_sources':errors}
     if not valid:errors.append('Aucun article ne couvre la dernière période attendue')
     if not urls:errors.append('Aucun lien de palmarès trouvé dans les index autorisés')
-    # Relevé hebdomadaire de secours le jeudi seulement, lorsque le Top 7 jours manque.
+    # Relevé de secours à chaque exécution, lorsque le Top 7 jours manque.
     # La fenêtre réelle de 30 jours est affichée, jamais renommée en ventes sur 7 jours.
-    if cadence=='HEBDO' and today.weekday()==3:
+    if cadence=='HEBDO':
         try:
             from comics_sources_hebdo import parse_bdfugue,CollectError
             _,rows,chart_url=rolling_chart(fetcher,count=5)
