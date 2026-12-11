@@ -29,7 +29,7 @@ def restore(fact,state,record=None,*,now=None):
     state=Path(state).resolve()
     if record is None:
         record=(read(state/'stock_photos_verifiees.json',{}) or {}).get(fact['id'],{})
-        now=now or dt.datetime.now(dt.timezone.utc)
+    now=now or dt.datetime.now(dt.timezone.utc)
     if now is not None:
         try:
             age=now-dt.datetime.fromisoformat(record['date_controle'])
