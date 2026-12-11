@@ -31,6 +31,14 @@ def duration_summary(runs):
             'limite':'Durée observée du run, pas minutes facturées'}
 
 def inspect_runs(runs,limit,now):
+    def valid_run(r):
+        if not isinstance(r,dict) or not r.get('id'):return False
+        try:
+            _age(r,now)
+            return True
+        except (KeyError,ValueError,TypeError,AttributeError):return False
+    invalid=sum(not valid_run(r) for r in runs)
+    runs=[r for r in runs if valid_run(r)]
     completed=[r for r in runs if r.get('status')=='completed']
     active=[r for r in runs if r.get('status') in ('queued','in_progress','waiting','requested','pending')]
     waiting=[r for r in active if r.get('status') in ('queued','waiting','requested','pending')]
@@ -40,7 +48,7 @@ def inspect_runs(runs,limit,now):
             age=_age(r,now)
             if age>=0:ages.append(age)
         except (KeyError,ValueError,TypeError,AttributeError):continue
-    result={'en_cours':len(active),'performance':duration_summary(runs),
+    result={'enregistrements_invalides':invalid,'en_cours':len(active),'performance':duration_summary(runs),
             'file_attente':len(waiting),'attente_active_max_s':round(max(ages)*3600,1) if ages else None,
             'annulations_recentes':sum(r.get('conclusion')=='cancelled' for r in completed),
             'effectif_termine':len(completed)}
@@ -123,6 +131,8 @@ def coordination_health(workflows, *, alert_seconds=900):
     for name,report in sorted(workflows.items()):
         if name not in EXPECTED or not isinstance(report,dict):continue
         state=report.get('etat')
+        if report.get('enregistrements_invalides'):
+            alerts.append({'workflow':name,'motif':'DONNEES_EXECUTION_INVALIDES'})
         if state in ('ACCES_NON_CONFIRME','AUCUNE_EXECUTION_TERMINEE_VISIBLE'):
             alerts.append({'workflow':name,'motif':'VISIBILITE_INSUFFISANTE'})
         elif state=='RETARD_A_CONTROLER' or report.get('succes_en_retard'):
