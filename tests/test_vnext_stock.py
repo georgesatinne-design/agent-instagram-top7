@@ -88,3 +88,13 @@ class StockFreshnessTests(unittest.TestCase):
             self.assertFalse(new.with_suffix('.json').exists())
             self.assertEqual(stock.limiter_cache_images(root,max_photos=0,protected=[old]),1)
             self.assertFalse(old.exists())
+
+    def test_explicit_restore_rejects_expired_manifest(self):
+        from anecdotes_auto.stock_reutilisable import restore
+        from anecdotes_auto.catalogue import fingerprint
+        now=dt.datetime.now(dt.timezone.utc)
+        fact={'id':'example','fait':'Example','contexte':'Context','detail':'Detail'}
+        record={'statut':'PRET','date_controle':(now-dt.timedelta(days=30)).isoformat(),'empreinte_fait':fingerprint(fact),'medias':[]}
+        with tempfile.TemporaryDirectory() as tmp, patch('anecdotes_auto.stock_reutilisable.pack') as pack:
+            self.assertIsNone(restore(fact,Path(tmp),record))
+            pack.assert_not_called()
