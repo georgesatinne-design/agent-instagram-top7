@@ -28,3 +28,11 @@ class MangaCacheTests(unittest.TestCase):
         self.assertEqual(calls,['9782080490896'])
         self.assertEqual(data['titres'][0]['ean'],'9782080490896')
         self.assertEqual(cache['9782080490896']['statut'],'MANGA')
+
+    def test_catalog_conflicts_are_not_hidden(self):
+        from manga_qualite import catalog_status
+        for statuses in [('MANGA','NON_MANGA','INCERTAIN'), ('NON_MANGA','INCERTAIN','MANGA')]:
+            with self.subTest(statuses=statuses):
+                resolvers=[lambda ean,s=s: {'statut':s} for s in statuses]
+                result=catalog_status({'ean':'9782080490896'},google=resolvers[0],bnf=resolvers[1],openlibrary=resolvers[2])
+                self.assertEqual(result['statut'],'INCERTAIN')
