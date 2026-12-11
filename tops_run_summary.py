@@ -16,8 +16,8 @@ def summarize(root):
         for rec in p.parent.glob('*/RECU_BUFFER.json'):
             try:
                 obj=json.loads(rec.read_text(encoding='utf8'))
-                if obj.get('statut')=='POST_PROGRAMME' and obj.get('edition')==state.get('edition') and obj.get('id_buffer'):confirmed.append(obj)
-            except (OSError,ValueError,AttributeError):continue
+                if isinstance(obj,dict) and obj.get('statut')=='POST_PROGRAMME' and obj.get('edition')==state.get('edition') and obj.get('id_buffer'):confirmed.append(obj)
+            except (OSError,ValueError,AttributeError,TypeError):continue
         outcome=('RECU_CONFIRME' if len(confirmed)==1 else 'RECUS_AMBIGUS' if confirmed else
                  'PRET_SANS_CONFIRMATION' if state.get('pret_buffer') else 'NON_ENVOYE')
         # Une édition déjà traitée n'est pas un échec de ce cycle.
