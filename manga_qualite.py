@@ -142,11 +142,9 @@ def catalog_status(row: dict, *, google=google_isbn,
                    openlibrary=openlibrary_isbn, bnf=bnf_isbn) -> dict:
     ean=str(row['ean'])
     a=google(ean)
-    # BnF : source française, interrogée quand Google Books est insuffisant.
-    b=bnf(ean) if a.get('statut') != 'MANGA' else {'statut':'INCERTAIN','raison':'non interrogée','source':'BnF'}
-    if a.get('statut')=='MANGA' or b.get('statut')=='MANGA':
-        return merger(ean,[a,b])
-    c=openlibrary(ean) if a.get('statut')!='NON_MANGA' and b.get('statut')!='NON_MANGA' else {'statut':'INCERTAIN','raison':'non interrogée','source':'Open Library'}
+    # Vérifier les contradictions entre les trois catalogues indépendants.
+    b=bnf(ean)
+    c=openlibrary(ean)
     return merger(ean,[a,b,c])
 
 
