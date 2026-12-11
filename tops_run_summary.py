@@ -16,7 +16,7 @@ def summarize(root):
         for rec in p.parent.glob('*/RECU_BUFFER.json'):
             try:
                 obj=json.loads(rec.read_text(encoding='utf8'))
-                if isinstance(obj,dict) and obj.get('statut')=='POST_PROGRAMME' and obj.get('edition')==state.get('edition') and obj.get('id_buffer'):confirmed.append(obj)
+                if isinstance(obj,dict) and obj.get('statut')=='POST_PROGRAMME' and state.get('edition') and obj.get('edition')==state.get('edition') and obj.get('id_buffer'):confirmed.append(obj)
             except (OSError,ValueError,AttributeError,TypeError):continue
         outcome=('RECU_CONFIRME' if len(confirmed)==1 else 'RECUS_AMBIGUS' if confirmed else
                  'PRET_SANS_CONFIRMATION' if state.get('pret_buffer') else 'NON_ENVOYE')
@@ -36,7 +36,7 @@ def main():
     results=summarize(root)
     print(json.dumps(results,ensure_ascii=False))
     for item in results:
-        if item['etat'] in ('NON_ENVOYE','PRET_SANS_CONFIRMATION','AUCUN_RAPPORT_DE_COLLECTE','RAPPORT_ILLISIBLE','RECUS_AMBIGUS') and item.get('action') not in ('EDITION_DEJA_PROGRAMMEE','EDITION_DEPASSEE','EDITION_RESERVEE'):
+        if item['etat'] in ('NON_ENVOYE','PRET_SANS_CONFIRMATION','AUCUN_RAPPORT_DE_COLLECTE','RAPPORT_ILLISIBLE','RECUS_AMBIGUS') :
             print('::warning::Résultat fonctionnel non confirmé : '+str(item['edition'])+' '+item['etat'])
     path=os.environ.get('GITHUB_STEP_SUMMARY')
     if path:
