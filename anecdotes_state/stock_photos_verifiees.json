@@ -13,15 +13,17 @@
   },
   "astro-figurant-vedette": {
     "statut": "INDISPONIBLE",
-    "date_controle": "2026-11-28T05:39:21.606370+00:00",
-    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour astro-figurant-vedette (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour astro-figurant-vedette: 0/3 photographies distinctes ; loc p1: HTTPError | p1: image pertinente introuvable | loc p3: HTTPError | p3: image pertinente introuvable | loc p4: HTTPError | p4: image pertinente introuvable",
-    "echecs": 1
+    "date_controle": "2026-12-12T03:12:52.831985+00:00",
+    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour astro-figurant-vedette (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour astro-figurant-vedette: 0/3 photographies distinctes ; commons p1: HTTPError 429 Client Error: Too Many Requests for url: https://commons.wiki | commons p1: HTTPError 429 Client Error: Too Many Requests for url: https",
+    "echecs": 2,
+    "scenario_sha256": null
   },
   "tintin-chromos-savoirs": {
     "statut": "INDISPONIBLE",
-    "date_controle": "2026-11-28T05:39:21.606370+00:00",
-    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour tintin-chromos-savoirs (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour tintin-chromos-savoirs: 0/3 photographies distinctes ; commons p1: HTTPError | loc p1: HTTPError | p1: image pertinente introuvable | commons p3: HTTPError | loc p3: HTTPError | p3: image pertinente introuvable | comm",
-    "echecs": 1
+    "date_controle": "2026-12-12T03:12:52.831985+00:00",
+    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour tintin-chromos-savoirs (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour tintin-chromos-savoirs: 0/3 photographies distinctes ; commons p1: HTTPError | p1: image pertinente introuvable",
+    "echecs": 2,
+    "scenario_sha256": null
   },
   "zigpuce-reprise-greg": {
     "statut": "INDISPONIBLE",
@@ -30,16 +32,93 @@
     "echecs": 1
   },
   "asterix-cachets-pilote": {
-    "statut": "INDISPONIBLE",
-    "date_controle": "2026-12-03T21:55:36.973101+00:00",
-    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour asterix-cachets-pilote (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour asterix-cachets-pilote: 1/3 photographies distinctes ; p1: image pertinente introuvable | commons p3: PhotosIndisponibles Statut de réutilisation non établi : public domain | commons p3: PhotosIndisponibles Statut de ",
-    "echecs": 2
+    "statut": "PRET",
+    "date_controle": "2026-12-12T03:12:52.831985+00:00",
+    "photos": 3,
+    "pages_illustrees": [
+      1,
+      3,
+      4
+    ],
+    "empreinte_fait": "8d5ee39a889de2f4df",
+    "medias": [
+      {
+        "fichier": "photos_authentiques/actifs_v5/3cbe9aa3ac9a52726a2cc5.jpg",
+        "preuve": {
+          "titre_commons": "Albert Uderzo, 1971.jpg",
+          "url_commons": "https://commons.wikimedia.org/wiki/File:Albert_Uderzo,_1971.jpg",
+          "image_url": "https://upload.wikimedia.org/wikipedia/commons/b/b0/Albert_Uderzo%2C_1971.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+          "licence": "CC0 1.0",
+          "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+          "auteur": "Anefo",
+          "description": "Collectie / Archief : Fotocollectie Anefo\nReportage / Serie : Schrijvers van stripverhalen Bijenkorf, Amsterdam\nBeschrijving : Gehurkt Albert Uderzo (tekenaar Asterix) en staand Morris (tekenaar Lucky Luke)\nDatum : 27 mei 1971\nLocatie : Amsterdam, Noord-Holland\nTrefwoorden : strips, tekenaars, tekeningen\nPersoonsnaam : Morris (striptekenaar), Uderzo, Albert\nFotograaf : Fotograaf Onbekend / Anefo\nA",
+          "sha256": "0677d350e829aab46806065f9c805fa2008af3cf9970c7a0fb6050fd35f7ca55",
+          "date_collecte": "2026-12-12T03:12:53.066604+00:00",
+          "illustration_IA": false,
+          "page": 1,
+          "role": "Albert Uderzo, 1971",
+          "cadrage_haut": false,
+          "pertinence": "Portrait du dessinateur des planches originales.",
+          "epoque": "1971",
+          "famille_source": "Albert Uderzo, 1971.jpg",
+          "fact_id": "asterix-cachets-pilote",
+          "intention_editoriale": "Les auteurs de la première aventure puis la BnF, où sont conservées les planches. Aucune photo ne prétend montrer les cachets."
+        }
+      },
+      {
+        "fichier": "photos_authentiques/actifs_v5/0ac874b25399319d1469f6.jpg",
+        "preuve": {
+          "titre_commons": "Morris y Goscinny 1 - Amsterdam - 27051971.jpg",
+          "url_commons": "https://commons.wikimedia.org/wiki/File:Morris_y_Goscinny_1_-_Amsterdam_-_27051971.jpg",
+          "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Morris_y_Goscinny_1_-_Amsterdam_-_27051971.jpg/1920px-Morris_y_Goscinny_1_-_Amsterdam_-_27051971.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "licence": "CC0 1.0",
+          "auteur": "Hans Peters for Anefo",
+          "description": "Los creadores de Lucky Luke, de izquierda a derecha René Goscinny (guionista del personaje, así como también de Astérix el galo) y Morris (dibujante de la serie). Amsterdam",
+          "sha256": "046bc71dbffbe3a0e15a4b1b793a0b68627d7dd118223f166c699ad2273a6790",
+          "date_collecte": "2026-11-24T13:45:53.227960+00:00",
+          "illustration_IA": false,
+          "page": 3,
+          "role": "Morris et Goscinny, 1971",
+          "cadrage_haut": false,
+          "pertinence": "René Goscinny, scénariste de la première aventure, photographié avec Morris à Amsterdam.",
+          "epoque": "1971",
+          "famille_source": "Morris y Goscinny 1 - Amsterdam - 27051971.jpg",
+          "fact_id": "asterix-cachets-pilote",
+          "intention_editoriale": "Les auteurs de la première aventure puis la BnF, où sont conservées les planches. Aucune photo ne prétend montrer les cachets."
+        }
+      },
+      {
+        "fichier": "photos_authentiques/actifs_v5/a7415ccd01221ff571f5ee.jpg",
+        "preuve": {
+          "titre_commons": "BNF Richelieu - Vestibule 20260724 115029.jpg",
+          "url_commons": "https://commons.wikimedia.org/wiki/File:BNF_Richelieu_-_Vestibule_20260724_115029.jpg",
+          "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/BNF_Richelieu_-_Vestibule_20260724_115029.jpg/1920px-BNF_Richelieu_-_Vestibule_20260724_115029.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "licence": "CC0 1.0",
+          "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+          "auteur": "OwenBlacker",
+          "description": "Vestibule at the National Library of France Richelieu site",
+          "sha256": "ab8b244f9e79b32ae59b62b9e4ccade185d4086d71d7459a423c351958109f6a",
+          "date_collecte": "2026-12-12T03:12:53.399823+00:00",
+          "illustration_IA": false,
+          "page": 4,
+          "role": "BnF Richelieu, 2026",
+          "cadrage_haut": false,
+          "pertinence": "Vue de contexte de la Bibliothèque nationale de France, institution qui conserve les originaux.",
+          "epoque": "2026",
+          "famille_source": "BNF Richelieu - Vestibule 20260724 115029.jpg",
+          "fact_id": "asterix-cachets-pilote",
+          "intention_editoriale": "Les auteurs de la première aventure puis la BnF, où sont conservées les planches. Aucune photo ne prétend montrer les cachets."
+        }
+      }
+    ],
+    "scenario_sha256": "8db791977119e2dae5c1e0afdc7f58b45f5f5205d39a4cc7977889f03ae70ae0"
   },
   "blackjack-cinq-chapitres": {
     "statut": "INDISPONIBLE",
-    "date_controle": "2026-11-29T04:50:05.358245+00:00",
-    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour blackjack-cinq-chapitres (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour blackjack-cinq-chapitres: 0/3 photographies distinctes ; loc p1: ReadTimeout | p1: image pertinente introuvable | loc p3: ReadTimeout | p3: image pertinente introuvable | loc p4: ReadTimeout | p4: image pertinente i",
-    "echecs": 1
+    "date_controle": "2026-12-12T03:12:52.831985+00:00",
+    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour blackjack-cinq-chapitres (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour blackjack-cinq-chapitres: 0/3 photographies distinctes ; commons p1: HTTPError 429 Client Error: Too Many Requests for url: https://commons.wiki | commons p1: HTTPError 429 Client Error: Too Many Requests for url: h",
+    "echecs": 2,
+    "scenario_sha256": null
   },
   "peanuts-niche-incendie": {
     "statut": "INDISPONIBLE",
@@ -49,15 +128,17 @@
   },
   "superman-avant-action": {
     "statut": "INDISPONIBLE",
-    "date_controle": "2026-11-29T04:50:05.358245+00:00",
-    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour superman-avant-action (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour superman-avant-action: 0/3 photographies distinctes ; loc p1: ReadTimeout | p1: image pertinente introuvable | loc p3: ReadTimeout | p3: image pertinente introuvable | commons p4: PhotosIndisponibles Licence sans attri",
-    "echecs": 1
+    "date_controle": "2026-12-12T03:12:52.831985+00:00",
+    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour superman-avant-action (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour superman-avant-action: 0/3 photographies distinctes ; openverse p1: PhotosIndisponibles Origine image hors liste autorisée | commons p1: HTTPError | p1: image pertinente introuvable",
+    "echecs": 2,
+    "scenario_sha256": null
   },
   "little-nemo-reves-journal": {
     "statut": "INDISPONIBLE",
-    "date_controle": "2026-11-29T04:50:05.358245+00:00",
-    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour little-nemo-reves-journal (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour little-nemo-reves-journal: 0/3 photographies distinctes ; commons p1: PhotosIndisponibles Licence sans attribution publique non prouvée : public domain | commons p1: PhotosIndisponibles Licence sans attribution pub",
-    "echecs": 1
+    "date_controle": "2026-12-12T03:12:52.831985+00:00",
+    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour little-nemo-reves-journal (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour little-nemo-reves-journal: 0/3 photographies distinctes ; commons p1: PhotosIndisponibles Statut de réutilisation non établi : public domain | commons p1: PhotosIndisponibles Statut de réutilisation non établi : pu",
+    "echecs": 2,
+    "scenario_sha256": null
   },
   "peanuts-nom-refuse": {
     "statut": "INDISPONIBLE",
@@ -187,9 +268,166 @@
     ]
   },
   "peanuts-sept-journaux": {
-    "statut": "INDISPONIBLE",
-    "date_controle": "2026-11-29T13:15:03.899797+00:00",
-    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour peanuts-sept-journaux (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour peanuts-sept-journaux: 1/3 photographies distinctes ; openverse p1: PhotosIndisponibles Origine image hors liste autorisée | p1: image pertinente introuvable | p3: image pertinente introuvable",
-    "echecs": 1
+    "statut": "PRET",
+    "date_controle": "2026-12-12T03:12:52.831985+00:00",
+    "photos": 3,
+    "pages_illustrees": [
+      1,
+      3,
+      4
+    ],
+    "empreinte_fait": "2989467b759d39b3a1",
+    "medias": [
+      {
+        "fichier": "photos_authentiques/actifs_v5/0d04af47a3dbfa050ee7a8.jpg",
+        "preuve": {
+          "titre_commons": "Charles M. Schulz, with Marion and Virginia Knott, circa 1983 cropped (3).jpg",
+          "url_commons": "https://commons.wikimedia.org/wiki/File:Charles_M._Schulz,_with_Marion_and_Virginia_Knott,_circa_1983_cropped_(3).jpg",
+          "image_url": "https://upload.wikimedia.org/wikipedia/commons/6/6f/Charles_M._Schulz%2C_with_Marion_and_Virginia_Knott%2C_circa_1983_cropped_%283%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+          "licence": "CC BY 2.0",
+          "licence_url": "https://creativecommons.org/licenses/by/2.0",
+          "auteur": "Orange County Archives",
+          "description": "\"Peanuts\" cartoonist Charles M. Schulz \n(right) reviews visits the construction site of \"Camp Snoopy\" at Knott's Berry Farm with Virginia and Marion Knott (daughters of Farm founders Walter and Cordelia Knott), circa 1983.\nThere are no known copyright restrictions on this image. All future uses of this photo should include the courtesy line, \"Photo courtesy Orange County Archives.\"\nComments are we",
+          "sha256": "93c6b84e95395a94c03c87bfbefe1e79336145a55dbd37033448d9365d16bdaa",
+          "date_collecte": "2026-12-12T03:12:56.613710+00:00",
+          "illustration_IA": false,
+          "page": 1,
+          "role": "Charles Schulz, vers 1983",
+          "cadrage_haut": true,
+          "pertinence": "Charles Schulz, créateur de Peanuts, photographié vers 1983.",
+          "epoque": "vers 1983",
+          "famille_source": "Charles M. Schulz, with Marion and Virginia Knott, circa 1983 cropped (3).jpg",
+          "fact_id": "peanuts-sept-journaux",
+          "intention_editoriale": "Du lancement de Peanuts à sa postérité, avec des photographies de contexte datées séparément."
+        }
+      },
+      {
+        "fichier": "photos_authentiques/actifs_v5/3f06d9a122aa2bda07914e.jpg",
+        "preuve": {
+          "titre_commons": "051207-MPLS-007Strib.jpg",
+          "url_commons": "https://commons.wikimedia.org/wiki/File:051207-MPLS-007Strib.jpg",
+          "image_url": "https://upload.wikimedia.org/wikipedia/commons/1/16/051207-MPLS-007Strib.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+          "licence": "CC BY 3.0",
+          "licence_url": "https://creativecommons.org/licenses/by/3.0",
+          "auteur": "Bobak Ha'Eri",
+          "description": "Headquarters of the Star Tribune newspaper in Minneapolis, Minnesota",
+          "sha256": "25a008d5359e7f9e9e02cfad09369d1807104c922417c57afdb1b12cb4f9612d",
+          "date_collecte": "2026-12-12T03:12:56.786864+00:00",
+          "illustration_IA": false,
+          "page": 3,
+          "role": "Presse de Minneapolis",
+          "cadrage_haut": false,
+          "pertinence": "Siège du Star Tribune à Minneapolis. Vue postérieure, distincte du numéro de 1950.",
+          "epoque": "contemporaine",
+          "famille_source": "051207-MPLS-007Strib.jpg",
+          "fact_id": "peanuts-sept-journaux",
+          "intention_editoriale": "Du lancement de Peanuts à sa postérité, avec des photographies de contexte datées séparément."
+        }
+      },
+      {
+        "fichier": "photos_authentiques/actifs_v5/add119e79af88236d270db.jpg",
+        "preuve": {
+          "titre_commons": "Charles M. Schulz Museum & Research Center exterior 1.JPG",
+          "url_commons": "https://commons.wikimedia.org/wiki/File:Charles_M._Schulz_Museum_&_Research_Center_exterior_1.JPG",
+          "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Charles_M._Schulz_Museum_%26_Research_Center_exterior_1.JPG/1920px-Charles_M._Schulz_Museum_%26_Research_Center_exterior_1.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "licence": "CC BY 3.0",
+          "licence_url": "https://creativecommons.org/licenses/by/3.0",
+          "auteur": "BrokenSphere",
+          "description": "The Charles M. Schulz Museum and Research Center in Santa Rosa California.",
+          "sha256": "81788b33f3de7c0d184a120ac5da21bf3454add50e63d0c07db03caf5b19d398",
+          "date_collecte": "2026-12-12T03:12:56.958602+00:00",
+          "illustration_IA": false,
+          "page": 4,
+          "role": "Postérité",
+          "cadrage_haut": false,
+          "pertinence": "Musée consacré à Schulz à Santa Rosa, témoin de la postérité de la série après 2000.",
+          "epoque": "contemporaine",
+          "famille_source": "Charles M. Schulz Museum & Research Center exterior 1.JPG",
+          "fact_id": "peanuts-sept-journaux",
+          "intention_editoriale": "Du lancement de Peanuts à sa postérité, avec des photographies de contexte datées séparément."
+        }
+      }
+    ],
+    "scenario_sha256": "52f6454a0c4fd75e461ed5d203b3b26a787484bb2d70cb21336095f0fd93be40"
+  },
+  "yellowkid-guerre-journaux": {
+    "statut": "PRET",
+    "date_controle": "2026-12-12T03:12:52.831985+00:00",
+    "photos": 3,
+    "pages_illustrees": [
+      1,
+      3,
+      4
+    ],
+    "empreinte_fait": "28a7cde1c0b0d25099",
+    "medias": [
+      {
+        "fichier": "photos_authentiques/actifs_v5/d42c1ddb7752eb750b5a07.jpg",
+        "preuve": {
+          "titre_commons": "1896-11-08 Yellow Kid.jpg",
+          "url_commons": "https://commons.wikimedia.org/wiki/File:1896-11-08_Yellow_Kid.jpg",
+          "image_url": "https://upload.wikimedia.org/wikipedia/commons/4/40/1896-11-08_Yellow_Kid.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+          "licence": "Domaine public : Richard F. Outcault (1863–1928), publication 1896–1898",
+          "auteur": "Richard F. Outcault",
+          "description": "\"Yellow Kid\" cartoon, Sunday, November 8, 1896, by  Richard Felton Outcault. Note reference to the Barrison Sisters.",
+          "sha256": "8ba60bcf3706ca90fc100417de30fc92aac70e6467e0c1fc66a5317f632afffe",
+          "date_collecte": "2026-11-26T16:28:10.350011+00:00",
+          "illustration_IA": false,
+          "page": 1,
+          "role": "LE YELLOW KID — 1896",
+          "cadrage_haut": false,
+          "pertinence": "Planche d'Outcault publiée le 8 novembre 1896 dans le New York Journal.",
+          "epoque": "historique",
+          "famille_source": "1896-11-08 Yellow Kid.jpg",
+          "fact_id": "yellowkid-guerre-journaux",
+          "intention_editoriale": "Trois planches originales de Richard F. Outcault en 1896 : l'apparition du héros dans la presse, le contexte de Hogan's Alley, puis l'usage des bulles et des cases."
+        }
+      },
+      {
+        "fichier": "photos_authentiques/actifs_v5/16663bd2be2de998cef6ab.jpg",
+        "preuve": {
+          "titre_commons": "Yellow Kid 1896-3-15.jpg",
+          "url_commons": "https://commons.wikimedia.org/wiki/File:Yellow_Kid_1896-3-15.jpg",
+          "image_url": "https://upload.wikimedia.org/wikipedia/commons/2/28/Yellow_Kid_1896-3-15.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+          "licence": "Domaine public : Richard F. Outcault (1863–1928), publication 1896–1898",
+          "auteur": "Richard F. Outcault",
+          "description": "\"War Scare in Hogan's Alley\".\n\nChildren drilling under anti-British placards.",
+          "sha256": "0e4dbdf6dd51e5cfa190ed3f81169e182a68809e9cbec622676de84901c1e1de",
+          "date_collecte": "2026-11-26T16:28:10.714168+00:00",
+          "illustration_IA": false,
+          "page": 3,
+          "role": "HOGAN’S ALLEY — 1896",
+          "cadrage_haut": false,
+          "pertinence": "Planche War Scare in Hogan's Alley, datée du 15 mars 1896, avant le transfert d'Outcault.",
+          "epoque": "historique",
+          "famille_source": "Yellow Kid 1896-3-15.jpg",
+          "fact_id": "yellowkid-guerre-journaux",
+          "intention_editoriale": "Trois planches originales de Richard F. Outcault en 1896 : l'apparition du héros dans la presse, le contexte de Hogan's Alley, puis l'usage des bulles et des cases."
+        }
+      },
+      {
+        "fichier": "photos_authentiques/actifs_v5/97e13fe0c228d3010b9c67.jpg",
+        "preuve": {
+          "titre_commons": "Yellowkid phonograph.jpg",
+          "url_commons": "https://commons.wikimedia.org/wiki/File:Yellowkid_phonograph.jpg",
+          "image_url": "https://upload.wikimedia.org/wikipedia/commons/9/9b/Yellowkid_phonograph.jpg",
+          "licence": "Domaine public : Richard Outcault (1863–1928), 25 octobre 1896",
+          "auteur": "Richard F. Outcault (1863–1928)",
+          "description": "Yellow Kid, 25 octobre 1896, notice Commons et SHA-1 vérifiés",
+          "sha256": "14478181832a522e1581986b75dc4fc1253590d85707396ab15200364d6f7430",
+          "date_collecte": "2026-11-26T16:28:10.994819+00:00",
+          "illustration_IA": false,
+          "page": 4,
+          "role": "LES BULLES — 1896",
+          "cadrage_haut": false,
+          "pertinence": "Planche du 25 octobre 1896, originale authentifiée par SHA-1, illustrant les bulles et la succession des scènes.",
+          "epoque": "historique",
+          "famille_source": "Yellowkid phonograph.jpg",
+          "fact_id": "yellowkid-guerre-journaux",
+          "intention_editoriale": "Trois planches originales de Richard F. Outcault en 1896 : l'apparition du héros dans la presse, le contexte de Hogan's Alley, puis l'usage des bulles et des cases."
+        }
+      }
+    ],
+    "scenario_sha256": "baae7c4672d5919cda48ee9ccc51d086bc9e69b93c27f1f2c1a1b02d346dae5d"
   }
 }

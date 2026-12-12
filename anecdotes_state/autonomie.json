@@ -1,0 +1,469 @@
+{
+  "actions": {
+    "ACTUS": {
+      "date": "2026-12-12T03:12:52.831985+00:00",
+      "details": {
+        "indisponibles": 1,
+        "lectures": 4,
+        "pistes": 9
+      },
+      "echecs": 0,
+      "etat": "PISTES",
+      "limite": 4,
+      "priorite": 70,
+      "reprise": false
+    },
+    "COMICS_MENSUEL": {
+      "date": "2026-12-12T03:12:52.831985+00:00",
+      "details": {
+        "indisponibles": 0,
+        "lectures": 2,
+        "pistes": 0,
+        "secours": {
+          "fenetre": "30_JOURS_GLISSANTS",
+          "periode_calendaire_confirmee": false,
+          "source": "https://api.bdfugue.com/meilleures-ventes/comics",
+          "statut": "RELEVE_LU",
+          "titres": 30
+        }
+      },
+      "echecs": 0,
+      "etat": "RELEVE_GLISSANT",
+      "limite": 4,
+      "priorite": 82,
+      "reprise": false
+    },
+    "DOCUMENTS": {
+      "date": "2026-12-12T03:12:52.831985+00:00",
+      "details": {
+        "autonomes": 0,
+        "faits_verifies_supplementaires": 0,
+        "indisponibles": 0,
+        "lectures": 2,
+        "pistes": 15,
+        "pistes_ciblees": 0
+      },
+      "echecs": 0,
+      "etat": "PISTES",
+      "limite": 4,
+      "priorite": 95,
+      "reprise": false
+    },
+    "MANGA": {
+      "date": "2026-12-12T03:12:52.831985+00:00",
+      "details": {
+        "indisponibles": 0,
+        "lectures": 1,
+        "pistes": 6
+      },
+      "echecs": 0,
+      "etat": "PISTES",
+      "limite": 3,
+      "priorite": 58,
+      "reprise": false
+    },
+    "MARKETING": {
+      "date": "2026-12-12T03:12:52.831985+00:00",
+      "details": {
+        "indicateurs": 8,
+        "liens_partages": 0
+      },
+      "echecs": 0,
+      "etat": "ATTENTE_SOURCE",
+      "limite": 1,
+      "priorite": 45,
+      "reprise": false
+    },
+    "PHOTOS": {
+      "date": "2026-12-12T03:12:52.831985+00:00",
+      "details": {
+        "autonomes": 0,
+        "autonomes_illustres": 0,
+        "faits": 22,
+        "prets": 4
+      },
+      "echecs": 0,
+      "etat": "INSUFFISANT",
+      "limite": 8,
+      "priorite": 130,
+      "reprise": false
+    },
+    "REEL": {
+      "date": "2026-12-12T03:12:52.831985+00:00",
+      "details": {
+        "date": "2026-12-16",
+        "parent": "ANECDOTE"
+      },
+      "echecs": 0,
+      "etat": "ATTENTE_SOURCE",
+      "limite": 1,
+      "priorite": 85,
+      "reprise": false
+    },
+    "STORY": {
+      "date": "2026-12-12T03:12:52.831985+00:00",
+      "details": {
+        "date": "2026-12-12",
+        "parent": "ANECDOTE"
+      },
+      "echecs": 0,
+      "etat": "ATTENTE_SOURCE",
+      "limite": 1,
+      "priorite": 98,
+      "reprise": false
+    },
+    "VALIDATION@2026-12-12": {
+      "date": "2026-12-12T03:14:19.930189+00:00",
+      "details": {
+        "date": "2026-12-12",
+        "dossier": "public_media/anecdotes_bd/2026-12-12/asterix-cachets-pilote_c0702b643f003bcf28",
+        "empreintes": [
+          "2739ba709b26452ddf7320749ed5be1915d6e26820d899e5f87ed07c52b088b6",
+          "a8783e1528451f09506850d9d50d188c67ae5e0869561cd9ff600ba1a3a72fb9",
+          "f90568209000edfdd1913d80f7cbbe49065c78dcaac25afe911d4fc202e5659f",
+          "4aed1a92dfb5c7dcce0455c9291eee2986357cd694f2c81cf309eed3cfa4869e",
+          "19ff3be65f9b114c3acfa298be9fe5f083c735638398d549212c3afd063a9789"
+        ],
+        "pages": 5,
+        "source": "https://catalogue.bnf.fr/ark:/12148/cb42609813h",
+        "story": {
+          "parent_sha256": "2739ba709b26452ddf7320749ed5be1915d6e26820d899e5f87ed07c52b088b6",
+          "story_sha256": "d533e93f23d3086cc8f6576906d45e5d949f5700ed7840b392e9efdabd454b9c"
+        },
+        "sujet": "asterix-cachets-pilote"
+      },
+      "etat": "DOSSIER_VERIFIE",
+      "module": "ANECDOTE",
+      "reprise": false,
+      "stock": {
+        "autonomes": 0,
+        "autonomes_illustres": 0,
+        "besoins_huit_jours": 4,
+        "faits": 22,
+        "manquants": 6,
+        "prets": 4
+      },
+      "tentatives": 1
+    },
+    "VALIDATION@2026-12-13": {
+      "cause": "ValueError",
+      "date": "2026-12-12T03:14:19.930189+00:00",
+      "etat": "ECHEC",
+      "module": "COMICS_MENSUEL",
+      "reprise": false,
+      "stock": null,
+      "tentatives": 1
+    }
+  },
+  "liens": {
+    "0074cc7ea9d4bdf6e4c0890d": {
+      "date": "2026-12-12T03:12:52.831985+00:00",
+      "module": "ACTUS",
+      "origine": "https://www.comicsblog.fr/news",
+      "pertinence": 3,
+      "url": "https://www.comicsblog.fr/53178-avengers__Doomsday__un_extrait_avec__beaucoup_de_filtres_pour_les_XMen_et_Black_Widow"
+    },
+    "030bc0a1c4d780e7777c50f6": {
+      "date": "2026-12-12T03:12:52.831985+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://tezukaosamu.net/en/manga/656.html",
+      "pertinence": 3,
+      "url": "https://tezukaosamu.net/en/manga/399.html"
+    },
+    "075cc5fa7388a767c689f902": {
+      "date": "2026-12-12T03:12:52.831985+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://collections.hampshireculture.org.uk/object/harlots-progress-i-vi-william-hogarth",
+      "pertinence": 1,
+      "url": "https://collections.hampshireculture.org.uk/topics"
+    },
+    "1c375d1e671e47995a6836be": {
+      "date": "2026-12-12T03:12:52.831985+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://tezukaosamu.net/en/manga/656.html",
+      "pertinence": 3,
+      "url": "https://tezukaosamu.net/en/manga/458.html"
+    },
+    "1d274d2b46f1f312895900a9": {
+      "date": "2026-12-12T03:12:52.831985+00:00",
+      "module": "MANGA",
+      "origine": "https://actualitte.com/thematique/70/meilleures-ventes",
+      "pertinence": 5,
+      "url": "https://actualitte.com/article/135656/meilleures-ventes/melenchon-sans-rival-le-retour-de-mcfadden-un-horizon-sur-les-meilleures-ventes"
+    },
+    "20872ac296e7da3158dd19f2": {
+      "date": "2026-12-12T03:12:52.831985+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://collections.hampshireculture.org.uk/object/harlots-progress-i-vi-william-hogarth",
+      "pertinence": 1,
+      "url": "https://collections.hampshireculture.org.uk/our-collections"
+    },
+    "2509b3a8d002b8bc4fd6affc": {
+      "date": "2026-12-12T03:12:52.831985+00:00",
+      "module": "MANGA",
+      "origine": "https://actualitte.com/thematique/70/meilleures-ventes",
+      "pertinence": 2,
+      "url": "https://actualitte.com/article/135213/meilleures-ventes/la-politique-bouscule-les-meilleures-ventes-jean-luc-melenchon-en-tete"
+    },
+    "2ac8697f2d680be415785a34": {
+      "date": "2026-12-12T03:12:52.831985+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://tezukaosamu.net/en/manga/656.html",
+      "pertinence": 3,
+      "url": "https://tezukaosamu.net/en/manga/403.html"
+    },
+    "435fee150707138de0386b8b": {
+      "date": "2026-12-12T03:12:52.831985+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://tezukaosamu.net/en/manga/656.html",
+      "pertinence": 3,
+      "url": "https://tezukaosamu.net/en/manga/12.html"
+    },
+    "5451c9a1eb00b278d9a2831e": {
+      "date": "2026-12-12T03:12:52.831985+00:00",
+      "module": "MANGA",
+      "origine": "https://actualitte.com/thematique/70/meilleures-ventes",
+      "pertinence": 3,
+      "url": "https://actualitte.com/article/135341/meilleures-ventes/le-goncourt-fait-tomber-melenchon-jaenada-prend-la-tete"
+    },
+    "5965f4fad9782ceb53975fba": {
+      "date": "2026-12-12T03:12:52.831985+00:00",
+      "module": "ACTUS",
+      "origine": "https://www.manga-news.com/index.php/actus/",
+      "pertinence": 3,
+      "url": "https://www.manga-news.com/index.php/actus/2026/12/09/La-deuxieme-fournee-de-sorties-de-decembre-des-editions-Hana-arrive"
+    },
+    "6bf50678aa810598e7f90e9a": {
+      "date": "2026-12-12T03:12:52.831985+00:00",
+      "module": "ACTUS",
+      "origine": "https://www.comicsblog.fr/news",
+      "pertinence": 3,
+      "url": "https://www.comicsblog.fr/53169-avengers__Secret_Wars_deemarrera_son_tournage_en_janvier_2027_mais_Kevin_Feige_assure_que_la_sortie_ne_sera_pas_deecaleee"
+    },
+    "6f5a6037911dc8c8763ab51c": {
+      "date": "2026-12-12T03:12:52.831985+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://tezukaosamu.net/en/manga/656.html",
+      "pertinence": 3,
+      "url": "https://tezukaosamu.net/en/manga/395.html"
+    },
+    "6f6fb885a9203fe78807895f": {
+      "date": "2026-12-12T03:12:52.831985+00:00",
+      "module": "ACTUS",
+      "origine": "https://www.lemonde.fr/bande-dessinee/",
+      "pertinence": 3,
+      "url": "https://www.lemonde.fr/collection-histoire-de-france-en-bd/"
+    },
+    "85284c58aa459ca01591e2d8": {
+      "date": "2026-12-12T03:12:52.831985+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://tezukaosamu.net/en/manga/656.html",
+      "pertinence": 3,
+      "url": "https://tezukaosamu.net/en/manga/390.html"
+    },
+    "8536555e51a38fbbe9def35e": {
+      "date": "2026-12-12T03:12:52.831985+00:00",
+      "module": "ACTUS",
+      "origine": "https://www.manga-news.com/index.php/actus/",
+      "pertinence": 3,
+      "url": "https://www.manga-news.com/index.php/actus/2026/12/11/Fin-annoncee-pour-Kemono-Incidents"
+    },
+    "8dbe3f00c2b48d31b5dfa53d": {
+      "date": "2026-12-12T03:12:52.831985+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://tezukaosamu.net/en/manga/656.html",
+      "pertinence": 3,
+      "url": "https://tezukaosamu.net/en/manga/396.html"
+    },
+    "996af7050c8d912173eb67ef": {
+      "date": "2026-12-12T03:12:52.831985+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://tezukaosamu.net/en/manga/656.html",
+      "pertinence": 3,
+      "url": "https://tezukaosamu.net/en/manga/401.html"
+    },
+    "a53b1feb569d534e3f29b58a": {
+      "date": "2026-12-12T03:12:52.831985+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://tezukaosamu.net/en/manga/656.html",
+      "pertinence": 3,
+      "url": "https://tezukaosamu.net/en/manga/392.html"
+    },
+    "a57ef5cc3d88b29679fc1418": {
+      "date": "2026-12-12T03:12:52.831985+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://collections.hampshireculture.org.uk/object/harlots-progress-i-vi-william-hogarth",
+      "pertinence": 1,
+      "url": "https://collections.hampshireculture.org.uk/collections-search?identity_number=&keywords=&category=4"
+    },
+    "a718041925941c419b5efbea": {
+      "date": "2026-12-12T03:12:52.831985+00:00",
+      "module": "MANGA",
+      "origine": "https://actualitte.com/thematique/70/meilleures-ventes",
+      "pertinence": 4,
+      "url": "https://actualitte.com/article/135514/meilleures-ventes/la-bataille-au-sommet-melenchon-reprend-les-renes-des-ventes"
+    },
+    "b6d8170a7e8279fdc9847d02": {
+      "date": "2026-12-12T03:12:52.831985+00:00",
+      "module": "MANGA",
+      "origine": "https://actualitte.com/thematique/70/meilleures-ventes",
+      "pertinence": 1,
+      "url": "https://actualitte.com/article/135104/meilleures-ventes/gaston-lagaffe-reste-devant-sarah-knafo-neuf-bd-dans-le-top-20"
+    },
+    "cf35da67642f04752f3a763e": {
+      "date": "2026-12-12T03:12:52.831985+00:00",
+      "module": "ACTUS",
+      "origine": "https://www.manga-news.com/index.php/actus/",
+      "pertinence": 3,
+      "url": "https://www.manga-news.com/index.php/actus/2026/12/11/Le-manga-Captive-Hero-est-annonce-en-France-par-Vega"
+    },
+    "d1777a5131d3753fd08d104c": {
+      "date": "2026-12-12T03:12:52.831985+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://tezukaosamu.net/en/manga/656.html",
+      "pertinence": 3,
+      "url": "https://tezukaosamu.net/en/manga/398.html"
+    },
+    "d672730542d9f31b93bd9361": {
+      "date": "2026-12-12T03:12:52.831985+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://tezukaosamu.net/en/manga/656.html",
+      "pertinence": 3,
+      "url": "https://tezukaosamu.net/en/manga/400.html"
+    },
+    "e183b3aeab49a5eeffa04186": {
+      "date": "2026-12-12T03:12:52.831985+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://tezukaosamu.net/en/manga/656.html",
+      "pertinence": 3,
+      "url": "https://tezukaosamu.net/en/manga/402.html"
+    },
+    "e19dd0285512d159e15f3190": {
+      "date": "2026-12-12T03:12:52.831985+00:00",
+      "module": "MANGA",
+      "origine": "https://actualitte.com/thematique/70/meilleures-ventes",
+      "pertinence": 6,
+      "url": "https://actualitte.com/article/135831/meilleures-ventes/le-duel-des-francais-essais-politiques-ou-bande-dessinee"
+    },
+    "e3636c01d7700bb81f477f90": {
+      "date": "2026-12-12T03:12:52.831985+00:00",
+      "module": "ACTUS",
+      "origine": "https://www.comicsblog.fr/news",
+      "pertinence": 3,
+      "url": "https://www.comicsblog.fr/53187-DC_Comics_lance_une_seerie_sur_linfame_Crazy_Quilt_par_Gerry_Duggan_et_Jonathan_Case_en_mars_2027"
+    },
+    "f4edeab889bcc06ff8930219": {
+      "date": "2026-12-12T03:12:52.831985+00:00",
+      "module": "ACTUS",
+      "origine": "https://www.manga-news.com/index.php/actus/",
+      "pertinence": 3,
+      "url": "https://www.manga-news.com/index.php/actus/2026/12/10/Le-plein-dannonces-aux-editions-Kaze"
+    },
+    "ff4baf6ae1b1d2317f32603d": {
+      "date": "2026-12-12T03:12:52.831985+00:00",
+      "module": "ACTUS",
+      "origine": "https://www.comicsblog.fr/news",
+      "pertinence": 3,
+      "url": "https://www.comicsblog.fr/53189-une_Spiderverse_Collection_pour_publier_tout_Spiderverse_en_7_tomes_chez_Panini_Comics_au_printemps_2027"
+    }
+  },
+  "objectifs": {
+    "DOCUMENTS": {
+      "manquants": 30
+    },
+    "PHOTOS": {
+      "autonomes": 0,
+      "autonomes_illustres": 0,
+      "besoins_huit_jours": 4,
+      "faits": 22,
+      "manquants": 6,
+      "prets": 4
+    }
+  },
+  "sources": {
+    "ACTUS:www.actuabd.com": {
+      "date": "2026-12-12T03:12:52.831985+00:00",
+      "historique": "-"
+    },
+    "ACTUS:www.comicsblog.fr": {
+      "date": "2026-12-12T03:12:52.831985+00:00",
+      "historique": "+"
+    },
+    "ACTUS:www.lemonde.fr": {
+      "date": "2026-12-12T03:12:52.831985+00:00",
+      "historique": "+"
+    },
+    "ACTUS:www.manga-news.com": {
+      "date": "2026-12-12T03:12:52.831985+00:00",
+      "historique": "+"
+    },
+    "COMICS_MENSUEL:api.bdfugue.com": {
+      "date": "2026-12-12T03:12:52.831985+00:00",
+      "historique": "+"
+    },
+    "COMICS_MENSUEL:mdcu-comics.fr": {
+      "date": "2026-12-12T03:12:52.831985+00:00",
+      "historique": "0"
+    },
+    "COMICS_MENSUEL:mdcu.fr": {
+      "date": "2026-12-12T03:12:52.831985+00:00",
+      "historique": "0"
+    },
+    "COMICS_MENSUEL:www.bdfugue.com": {
+      "date": "2026-12-12T03:12:52.831985+00:00",
+      "historique": "-"
+    },
+    "DOCUMENTS:collections.hampshireculture.org.uk": {
+      "date": "2026-12-12T03:12:52.831985+00:00",
+      "historique": "+"
+    },
+    "DOCUMENTS:schulzmuseum.org": {
+      "date": "2026-12-12T03:12:52.831985+00:00",
+      "historique": "0"
+    },
+    "DOCUMENTS:tezukaosamu.net": {
+      "date": "2026-12-12T03:12:52.831985+00:00",
+      "historique": "0+"
+    },
+    "DOCUMENTS:www.bnf.fr": {
+      "date": "2026-12-12T03:12:52.831985+00:00",
+      "historique": "0"
+    },
+    "DOCUMENTS:www.cbbd.be": {
+      "date": "2026-12-12T03:12:52.831985+00:00",
+      "historique": "0"
+    },
+    "DOCUMENTS:www.citebd.org": {
+      "date": "2026-12-12T03:12:52.831985+00:00",
+      "historique": "0"
+    },
+    "DOCUMENTS:www.institut-goscinny.org": {
+      "date": "2026-12-12T03:12:52.831985+00:00",
+      "historique": "0"
+    },
+    "DOCUMENTS:www.loc.gov": {
+      "date": "2026-12-12T03:12:52.831985+00:00",
+      "historique": "-"
+    },
+    "DOCUMENTS:www.tintin.com": {
+      "date": "2026-12-12T03:12:52.831985+00:00",
+      "historique": "0"
+    },
+    "MANGA:actualitte.com": {
+      "date": "2026-12-12T03:12:52.831985+00:00",
+      "historique": "+"
+    },
+    "PHOTOS:api.openverse.org": {
+      "date": "2026-12-12T03:12:52.831985+00:00",
+      "historique": "00000"
+    },
+    "PHOTOS:commons.wikimedia.org": {
+      "date": "2026-12-12T03:12:52.831985+00:00",
+      "historique": "000--"
+    },
+    "PHOTOS:www.loc.gov": {
+      "date": "2026-12-12T03:12:52.831985+00:00",
+      "historique": "-0000"
+    }
+  }
+}
