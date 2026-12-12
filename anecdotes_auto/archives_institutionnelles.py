@@ -17,7 +17,7 @@ from .photos_reelles import PhotosIndisponibles,_phash
 
 CACHE=STATE/'photos_authentiques'/'archives_institutionnelles'
 UA='Illyadera/2.0 (public GitHub repository; archival research)'
-ALLOWED={'images-api.nasa.gov','images-assets.nasa.gov','images.metmuseum.org','collectionapi.metmuseum.org','www.metmuseum.org','api.nga.gov',
+ALLOWED={'tezukaosamu.net','images-api.nasa.gov','images-assets.nasa.gov','images.metmuseum.org','collectionapi.metmuseum.org','www.metmuseum.org','api.nga.gov',
          'tile.loc.gov','cdn.loc.gov','upload.wikimedia.org','www.loc.gov'}
 MET_CORPORA={
     'hogarth-gravures-incendie':('harlot',[(399540,1),(399542,2),(399545,3),(399547,4),(399551,6)]),
@@ -44,7 +44,7 @@ def request(session,url):
     if not safe(url):raise PhotosIndisponibles('Origine interdite')
     # Retry only short transient outages; no hammering a rate-limited provider.
     for i in range(2):
-        options={'allow_redirects':False} if urlparse(url).hostname.endswith('.nasa.gov') else {}
+        options={'allow_redirects':False} if (urlparse(url).hostname.endswith('.nasa.gov') or urlparse(url).hostname=='tezukaosamu.net') else {}
         r=session.get(url,headers={'User-Agent':UA},timeout=(8,22),stream=True,**options)
         if options and 300<=r.status_code<400:
             r.close()
@@ -175,12 +175,45 @@ def missions(fact,session):
         yield row[1:]
 
 
+def galerie(fact):
+    import re
+    from .catalogue import valid_fact
+    if not prive.active() or not valid_fact(fact):
+        return None
+    return re.fullmatch(r'https://tezukaosamu[.]net/en/manga/([0-9]{1,4})[.]html',fact['url_source'])
+
+
+def illustrations(fact,session):
+    from .decouverte import html_get
+    from urllib.parse import urljoin
+    from bs4 import BeautifulSoup
+    import re
+    page=fact['url_source']
+    code='m'+galerie(fact)[1].zfill(4)
+    html=html_get(page,session)
+    soup=BeautifulSoup(html,'html.parser')
+    if not soup.title:return
+    title=soup.title.get_text(strip=True).split('｜')[0].split('ï½')[0]
+    seen=set()
+    for tag in soup.select('.manga-area img[src]'):
+        image=urljoin(page,tag['src'])
+        if image in seen:continue
+        if not re.fullmatch(r'https://tezukaosamu[.]net/(?:en|jp)/manga/img/'+code+'/'+code+r'_(?:main[0-9]*|[0-9]{2})[.]jpg',image):continue
+        seen.add(image)
+        # L'URL du fichier identifie l'image, la fiche documente son rattachement à l'œuvre.
+        yield image,image,prive.INCONNU,'Crédit non renseigné',title+' — '+image.split('/')[-1]
+        if len(seen)>=8:return
+
+
 def resolve(fact,*,session=None,cache=None):
     spatial=prive.active() and (fact.get('preuve_structuree') or {}).get('propriete')=='BAPTEME'
-    if not spatial and fact['id'] not in FACTS:raise PhotosIndisponibles('Pas de corpus institutionnel pré-identifié')
+    album=galerie(fact)
+    if not spatial and not album and fact['id'] not in FACTS:raise PhotosIndisponibles('Pas de corpus institutionnel pré-identifié')
     session=session or requests.Session();cache=Path(cache or CACHE);cache.mkdir(parents=True,exist_ok=True)
     picked=[];proofs=[];hashes=[];origins=set();errors=[]
-    corpus=missions(fact,session) if spatial else sources(fact['id'],session)
+    if album:corpus=illustrations(fact,session)
+    elif spatial:corpus=missions(fact,session)
+    else:corpus=sources(fact['id'],session)
     for url,notice,licence,author,label in corpus:
         if notice in origins:continue
         try:
@@ -191,6 +224,9 @@ def resolve(fact,*,session=None,cache=None):
             picked.append(file);hashes.append(h);origins.add(notice)
             proofs.append({**meta,'page':page,'role':label[:29],'pertinence':'Archive de l’œuvre précisément citée dans le récit : '+label,
                            'epoque':'historique','famille_source':notice,'fact_id':fact['id'],'intention_editoriale':fact['hook']})
+            if album:
+                proofs[-1].update(page_source=fact['url_source'],epoque='non datée',
+                                  pertinence='Illustration de la fiche officielle du manga '+label)
             if len(picked)==3:return picked,proofs
         except Exception as exc:
             errors.append(type(exc).__name__+': '+str(exc)[:110])

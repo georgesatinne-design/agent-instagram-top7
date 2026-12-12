@@ -489,9 +489,9 @@ def resolve_avance(fact,*,session=None,cache=None,memory=None):
     if session is None:
         with requests.Session() as shared:
             return resolve_avance(fact,session=shared,cache=cache,memory=memory)
-    from .archives_institutionnelles import FACTS,resolve as resolve_institution
+    from .archives_institutionnelles import FACTS,galerie,resolve as resolve_institution
     archive_issue=''
-    if fact['id'] in FACTS or (prive.active() and (fact.get('preuve_structuree') or {}).get('propriete')=='BAPTEME'):
+    if fact['id'] in FACTS or galerie(fact) or (prive.active() and (fact.get('preuve_structuree') or {}).get('propriete')=='BAPTEME'):
         try:return resolve_institution(fact,session=session)
         except PhotosIndisponibles as exc:
             archive_issue=str(exc)[:350]

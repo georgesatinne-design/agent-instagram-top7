@@ -15,12 +15,13 @@ jobs:
     timeout-minutes: 26
     env:
       VERSION: VERSION_PIN
-      ATELIER: ${{ runner.temp }}/atelier
     steps:
       - name: Code validé et environnement isolé
         run: |
           set -euo pipefail
           umask 077
+          ATELIER="$RUNNER_TEMP/atelier"
+          echo "ATELIER=$ATELIER" >> "$GITHUB_ENV"
           git init -q
           git fetch -q --no-tags --depth=1 https://github.com/georgesatinne-design/agent-instagram-top7.git "$VERSION"
           test "$(git rev-parse FETCH_HEAD)" = "$VERSION"

@@ -29,8 +29,11 @@ def contexte_interdit():
 def controle():
     info = json.loads(subprocess.check_output(['gh','api','--hostname','github.com','repos/'+DEPOT]))
     if not (info['full_name']==DEPOT and info['private'] is True and info['visibility']=='private'
-            and not info['fork'] and info['permissions']['push'] and not info['archived']):
+            and not info['fork'] and not info['archived']):
         raise RuntimeError('Destination privée non confirmée')
+    # Les permissions utilisateur de l'API peuvent différer des droits du job.
+    if not os.getenv('GITHUB_ACTIONS') and not info['permissions']['push']:
+        raise RuntimeError('Écriture non autorisée')
 
 
 def chemin(root, name):
@@ -126,6 +129,10 @@ def sync(root, action):
                        for p in (store/'.github').rglob('*'))):
             raise RuntimeError('Dépôt non dédié')
         rev = git('rev-parse','HEAD') if git('branch','--list') else ''
+        if os.getenv('GITHUB_ACTIONS'):
+            if not rev or git('branch','--show-current')!='main':
+                raise RuntimeError('Branche privée inattendue')
+            git('push','--dry-run','origin','HEAD:refs/heads/main')
         if action=='restaurer':
             count = restaure(root,store)
         else:

@@ -73,3 +73,11 @@ class Reprise(unittest.TestCase):
             self.assertTrue(valid_url(ref['url']))
             self.assertFalse(valid_url(ref['annuaire']))
             self.assertNotIn('fait',ref)
+
+    def test_sans_ecriture_hors_runner(self):
+        import json,os
+        from autonomie.coffre import DEPOT
+        info=dict(full_name=DEPOT,private=True,visibility='private',fork=False,archived=False,permissions={'push':False})
+        with patch.dict(os.environ,{'GITHUB_ACTIONS':''}),patch('subprocess.check_output',return_value=json.dumps(info)):
+            with self.assertRaises(RuntimeError):
+                controle()
