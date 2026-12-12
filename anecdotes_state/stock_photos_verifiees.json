@@ -137,10 +137,80 @@
     "scenario_sha256": null
   },
   "little-nemo-reves-journal": {
-    "statut": "INDISPONIBLE",
-    "date_controle": "2026-12-12T03:12:52.831985+00:00",
-    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour little-nemo-reves-journal (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour little-nemo-reves-journal: 0/3 photographies distinctes ; commons p1: PhotosIndisponibles Statut de réutilisation non établi : public domain | commons p1: PhotosIndisponibles Statut de réutilisation non établi : pu",
-    "echecs": 2,
+    "statut": "PRET",
+    "date_controle": "2026-12-12T14:22:36.332882+00:00",
+    "photos": 3,
+    "pages_illustrees": [
+      1,
+      3,
+      4
+    ],
+    "empreinte_fait": "6091f19f405d154558",
+    "medias": [
+      {
+        "fichier": "photos_authentiques/archives_institutionnelles/4a8de4ba1743236a2f826044.jpg",
+        "preuve": {
+          "original_sha256": "16586b20d7940cee3123f2dcb81b1efa10edcf4bbbbf5352e492fff157d56a2d",
+          "titre_commons": "Little Nemo — 1905-11-05",
+          "url_commons": "https://commons.wikimedia.org/wiki/File:Little_Nemo_1905-11-05.jpg",
+          "image_url": "https://upload.wikimedia.org/wikipedia/commons/e/ed/Little_Nemo_1905-11-05.jpg",
+          "licence": "Domaine public — planche publiée en 1905, auteur mort en 1934",
+          "auteur": "Winsor McCay (1867–1934)",
+          "description": "Little Nemo — 1905-11-05",
+          "sha256": "f3febec889f18e81d553ad1e4a29c9a90816e52abdcc762a3e56937edc99e55c",
+          "illustration_IA": false,
+          "page": 1,
+          "role": "Little Nemo — 1905-11-05",
+          "pertinence": "Archive de l’œuvre précisément citée dans le récit : Little Nemo — 1905-11-05",
+          "epoque": "historique",
+          "famille_source": "https://commons.wikimedia.org/wiki/File:Little_Nemo_1905-11-05.jpg",
+          "fact_id": "little-nemo-reves-journal",
+          "intention_editoriale": "Et si une page de journal entière devenait un rêve ?"
+        }
+      },
+      {
+        "fichier": "photos_authentiques/archives_institutionnelles/ecc0aa89a87214ce7b82f0b5.jpg",
+        "preuve": {
+          "original_sha256": "8eae9b9e60c695ce5da0bd136231b6a9e9a8abe52dd82d7e6bee379cfe37d20a",
+          "titre_commons": "Little Nemo — 1905-11-12",
+          "url_commons": "https://commons.wikimedia.org/wiki/File:Little_Nemo_1905-11-12.jpg",
+          "image_url": "https://upload.wikimedia.org/wikipedia/commons/c/ca/Little_Nemo_1905-11-12.jpg",
+          "licence": "Domaine public — planche publiée en 1905, auteur mort en 1934",
+          "auteur": "Winsor McCay (1867–1934)",
+          "description": "Little Nemo — 1905-11-12",
+          "sha256": "18757d0420b0d10cbd6d6349b600a5402a2c82a72fcb664f9881e4e07b042b62",
+          "illustration_IA": false,
+          "page": 3,
+          "role": "Little Nemo — 1905-11-12",
+          "pertinence": "Archive de l’œuvre précisément citée dans le récit : Little Nemo — 1905-11-12",
+          "epoque": "historique",
+          "famille_source": "https://commons.wikimedia.org/wiki/File:Little_Nemo_1905-11-12.jpg",
+          "fact_id": "little-nemo-reves-journal",
+          "intention_editoriale": "Et si une page de journal entière devenait un rêve ?"
+        }
+      },
+      {
+        "fichier": "photos_authentiques/archives_institutionnelles/a3d687b4803da6ef6aaf7946.jpg",
+        "preuve": {
+          "original_sha256": "a7bcdb160c5730c766c7ffab577dd994453b42fbc90b0e714a30b90a00aa7c6b",
+          "titre_commons": "Little Nemo — 1905-12-10",
+          "url_commons": "https://commons.wikimedia.org/wiki/File:Little_Nemo_1905-12-10.jpg",
+          "image_url": "https://upload.wikimedia.org/wikipedia/commons/8/82/Little_Nemo_1905-12-10.jpg",
+          "licence": "Domaine public — planche publiée en 1905, auteur mort en 1934",
+          "auteur": "Winsor McCay (1867–1934)",
+          "description": "Little Nemo — 1905-12-10",
+          "sha256": "1ef1eeabd42d0518488b137bab4c364f5e084504b93b625e0c92b9baf9f30345",
+          "illustration_IA": false,
+          "page": 4,
+          "role": "Little Nemo — 1905-12-10",
+          "pertinence": "Archive de l’œuvre précisément citée dans le récit : Little Nemo — 1905-12-10",
+          "epoque": "historique",
+          "famille_source": "https://commons.wikimedia.org/wiki/File:Little_Nemo_1905-12-10.jpg",
+          "fact_id": "little-nemo-reves-journal",
+          "intention_editoriale": "Et si une page de journal entière devenait un rêve ?"
+        }
+      }
+    ],
     "scenario_sha256": null
   },
   "peanuts-nom-refuse": {

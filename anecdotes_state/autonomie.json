@@ -100,6 +100,20 @@
       "priorite": 85,
       "reprise": false
     },
+    "REPRISE_ARCHIVES": {
+      "date": "2026-12-12T14:22:36.332882+00:00",
+      "details": {
+        "autonomes": 0,
+        "autonomes_illustres": 0,
+        "faits": 22,
+        "prets": 5
+      },
+      "echecs": 0,
+      "etat": "PREPARATION_VERIFIEE",
+      "limite": 1,
+      "priorite": 135,
+      "reprise": false
+    },
     "STORY": {
       "date": "2026-12-12T13:52:21.073953+00:00",
       "details": {
@@ -177,10 +191,41 @@
     },
     "VALIDATION@2026-12-14": {
       "cause": "RuntimeError",
-      "date": "2026-12-12T13:54:24.277422+00:00",
+      "date": "2026-12-12T14:22:40.347089+00:00",
       "etat": "ECHEC",
       "module": "ACTUS",
-      "origine": "collecte.py:230",
+      "origine": "collecte.py:231",
+      "reprise": true,
+      "stock": null,
+      "tentatives": 2
+    },
+    "VALIDATION@2026-12-15": {
+      "date": "2026-12-12T14:22:40.347089+00:00",
+      "details": {
+        "date": "2026-12-15",
+        "dossier": "sorties/manga_production/MANGA_2026-12-06/MANGA",
+        "empreintes": [
+          "d303b8c33bf020a51122809674b0f259f02cea75bcda2948a665de95bada6b4f",
+          "09f1424528eea44c5035387b8f483112b0bd3fe844207cd500c67d70eb7c0eb5",
+          "60843713f0504e38ccd939656966805f0495d1ae83588f76f4ed710b043065c1",
+          "b90c81021ec3f77ffc185b05b73f0891835360bb253258cf2bb92f64183bbb40",
+          "0593a224358ab80955aac04837082e19ec5a9c29731a25b06d836b01bed96b8b",
+          "23dcca193bd5dd5bbff7217305934b28e2d2cb62d6d687dfc36536d442e26290",
+          "328bd0a309272245c8c717bf2f2252cb06689a596bc449ebd82582f69bff2413",
+          "af1ab943f913725e152f6f757404e730c24c70ec5f7b4371ef22e350ff6d7159"
+        ],
+        "genres_incertains": 74,
+        "mode": "RECONSTITUE",
+        "module": "MANGA",
+        "pages": 8,
+        "periode": "DU 30/11 AU 06/12/2026",
+        "story": {
+          "parent_sha256": "d303b8c33bf020a51122809674b0f259f02cea75bcda2948a665de95bada6b4f",
+          "story_sha256": "efa01e6c1fcd773a64c30d8f78974f4440729001f09d3aabe7173027039744db"
+        }
+      },
+      "etat": "REVUE_REQUISE",
+      "module": "MANGA",
       "reprise": false,
       "stock": null,
       "tentatives": 1
@@ -441,16 +486,331 @@
     }
   },
   "objectifs": {
+    "ACTUS@2026-12-14": "A_PREPARER",
+    "ANECDOTE@2026-12-12": "A_PREPARER",
+    "ANECDOTE@2026-12-16": "A_PREPARER",
+    "ANECDOTE@2026-12-19": "A_PREPARER",
+    "ANECDOTE@2026-12-20": "A_PREPARER",
+    "BD@2026-12-11": "ECHEANCE_SANS_RECU",
+    "BD@2026-12-18": "A_PREPARER",
+    "COMICS_HEBDO@2026-12-17": "A_PREPARER",
+    "COMICS_MENSUEL@2026-12-13": "A_PREPARER",
     "DOCUMENTS": {
       "manquants": 30
     },
+    "MANGA@2026-12-15": "A_PREPARER",
+    "MARKETING": "MESURES_ABSENTES_OU_ANCIENNES",
     "PHOTOS": {
       "autonomes": 0,
       "autonomes_illustres": 0,
       "besoins_huit_jours": 4,
       "faits": 22,
-      "manquants": 6,
-      "prets": 4
+      "manquants": 5,
+      "prets": 5
+    },
+    "REEL@2026-12-16": "A_PREPARER",
+    "STORY@2026-12-11": "ECHEANCE_SANS_RECU",
+    "STORY@2026-12-12": "A_PREPARER",
+    "STORY@2026-12-13": "A_PREPARER",
+    "STORY@2026-12-14": "A_PREPARER",
+    "STORY@2026-12-15": "A_PREPARER",
+    "STORY@2026-12-16": "A_PREPARER",
+    "STORY@2026-12-17": "A_PREPARER",
+    "STORY@2026-12-18": "A_PREPARER",
+    "STORY@2026-12-19": "A_PREPARER",
+    "STORY@2026-12-20": "A_PREPARER",
+    "supervision": {
+      "ACTUS@2026-11-30": {
+        "calendrier": "RECU_LOCAL",
+        "controle": "RECONCILIATION_REQUISE_SANS_RENVOI",
+        "indicateur": "share",
+        "parent": "ACTUS"
+      },
+      "ACTUS@2026-12-07": {
+        "calendrier": "CONFLIT",
+        "controle": "RECONCILIATION_REQUISE_SANS_RENVOI",
+        "indicateur": "share",
+        "parent": "ACTUS"
+      },
+      "ACTUS@2026-12-14": {
+        "calendrier": "A_PREPARER",
+        "controle": "ECHEC",
+        "indicateur": "share",
+        "parent": "ACTUS"
+      },
+      "ANECDOTE@2026-11-28": {
+        "calendrier": "RECU_LOCAL",
+        "controle": "RECONCILIATION_REQUISE_SANS_RENVOI",
+        "indicateur": "share",
+        "parent": "ANECDOTE"
+      },
+      "ANECDOTE@2026-11-29": {
+        "calendrier": "RECU_LOCAL",
+        "controle": "RECONCILIATION_REQUISE_SANS_RENVOI",
+        "indicateur": "share",
+        "parent": "ANECDOTE"
+      },
+      "ANECDOTE@2026-12-02": {
+        "calendrier": "RECU_LOCAL",
+        "controle": "RECONCILIATION_REQUISE_SANS_RENVOI",
+        "indicateur": "share",
+        "parent": "ANECDOTE"
+      },
+      "ANECDOTE@2026-12-05": {
+        "calendrier": "RECU_LOCAL",
+        "controle": "RECONCILIATION_REQUISE_SANS_RENVOI",
+        "indicateur": "share",
+        "parent": "ANECDOTE"
+      },
+      "ANECDOTE@2026-12-06": {
+        "calendrier": "RECU_LOCAL",
+        "controle": "RECONCILIATION_REQUISE_SANS_RENVOI",
+        "indicateur": "share",
+        "parent": "ANECDOTE"
+      },
+      "ANECDOTE@2026-12-09": {
+        "calendrier": "ECHEANCE_SANS_RECU",
+        "indicateur": "share",
+        "parent": "ANECDOTE"
+      },
+      "ANECDOTE@2026-12-12": {
+        "calendrier": "A_PREPARER",
+        "controle": "DOSSIER_VERIFIE",
+        "indicateur": "share",
+        "parent": "ANECDOTE",
+        "revue": [],
+        "simulation": true
+      },
+      "ANECDOTE@2026-12-16": {
+        "calendrier": "A_PREPARER",
+        "indicateur": "share",
+        "parent": "ANECDOTE"
+      },
+      "ANECDOTE@2026-12-19": {
+        "calendrier": "A_PREPARER",
+        "indicateur": "share",
+        "parent": "ANECDOTE"
+      },
+      "ANECDOTE@2026-12-20": {
+        "calendrier": "A_PREPARER",
+        "indicateur": "share",
+        "parent": "ANECDOTE"
+      },
+      "BD@2026-12-04": {
+        "calendrier": "CONFLIT",
+        "controle": "RECONCILIATION_REQUISE_SANS_RENVOI",
+        "indicateur": "save",
+        "parent": "BD"
+      },
+      "BD@2026-12-11": {
+        "calendrier": "ECHEANCE_SANS_RECU",
+        "indicateur": "save",
+        "parent": "BD"
+      },
+      "BD@2026-12-18": {
+        "calendrier": "A_PREPARER",
+        "indicateur": "save",
+        "parent": "BD"
+      },
+      "COMICS_HEBDO@2026-12-03": {
+        "calendrier": "RECU_LOCAL",
+        "controle": "RECONCILIATION_REQUISE_SANS_RENVOI",
+        "indicateur": "save",
+        "parent": "COMICS_HEBDO"
+      },
+      "COMICS_HEBDO@2026-12-10": {
+        "calendrier": "ECHEANCE_SANS_RECU",
+        "indicateur": "save",
+        "parent": "COMICS_HEBDO"
+      },
+      "COMICS_HEBDO@2026-12-17": {
+        "calendrier": "A_PREPARER",
+        "indicateur": "save",
+        "parent": "COMICS_HEBDO"
+      },
+      "COMICS_MENSUEL@2026-12-13": {
+        "calendrier": "A_PREPARER",
+        "controle": "REVUE_REQUISE",
+        "indicateur": "save",
+        "parent": "COMICS_MENSUEL",
+        "revue": [
+          "glissant"
+        ],
+        "simulation": true
+      },
+      "MANGA@2026-12-01": {
+        "calendrier": "RECU_LOCAL",
+        "controle": "RECONCILIATION_REQUISE_SANS_RENVOI",
+        "indicateur": "save",
+        "parent": "MANGA"
+      },
+      "MANGA@2026-12-08": {
+        "calendrier": "ECHEANCE_SANS_RECU",
+        "indicateur": "save",
+        "parent": "MANGA"
+      },
+      "MANGA@2026-12-15": {
+        "calendrier": "A_PREPARER",
+        "controle": "REVUE_REQUISE",
+        "indicateur": "save",
+        "parent": "MANGA",
+        "revue": [
+          "genres_incertains"
+        ],
+        "simulation": true
+      },
+      "REEL@2026-12-02": {
+        "calendrier": "RECU_LOCAL",
+        "controle": "RECONCILIATION_REQUISE_SANS_RENVOI",
+        "indicateur": "share",
+        "parent": "ANECDOTE"
+      },
+      "REEL@2026-12-09": {
+        "calendrier": "ECHEANCE_SANS_RECU",
+        "indicateur": "share",
+        "parent": "ANECDOTE"
+      },
+      "REEL@2026-12-16": {
+        "calendrier": "A_PREPARER",
+        "indicateur": "share",
+        "parent": "ANECDOTE"
+      },
+      "STORY@2026-11-28": {
+        "calendrier": "RECU_LOCAL",
+        "controle": "RECONCILIATION_REQUISE_SANS_RENVOI",
+        "indicateur": "reach",
+        "parent": "ANECDOTE"
+      },
+      "STORY@2026-11-29": {
+        "calendrier": "RECU_LOCAL",
+        "controle": "RECONCILIATION_REQUISE_SANS_RENVOI",
+        "indicateur": "reach",
+        "parent": "ANECDOTE"
+      },
+      "STORY@2026-11-30": {
+        "calendrier": "RECU_LOCAL",
+        "controle": "RECONCILIATION_REQUISE_SANS_RENVOI",
+        "indicateur": "reach",
+        "parent": "ACTUS"
+      },
+      "STORY@2026-12-01": {
+        "calendrier": "RECU_LOCAL",
+        "controle": "RECONCILIATION_REQUISE_SANS_RENVOI",
+        "indicateur": "reach",
+        "parent": "MANGA"
+      },
+      "STORY@2026-12-02": {
+        "calendrier": "RECU_LOCAL",
+        "controle": "RECONCILIATION_REQUISE_SANS_RENVOI",
+        "indicateur": "reach",
+        "parent": "ANECDOTE"
+      },
+      "STORY@2026-12-03": {
+        "calendrier": "RECU_LOCAL",
+        "controle": "RECONCILIATION_REQUISE_SANS_RENVOI",
+        "indicateur": "reach",
+        "parent": "COMICS_HEBDO"
+      },
+      "STORY@2026-12-04": {
+        "calendrier": "CONFLIT",
+        "controle": "RECONCILIATION_REQUISE_SANS_RENVOI",
+        "indicateur": "reach",
+        "parent": "BD"
+      },
+      "STORY@2026-12-05": {
+        "calendrier": "ECHEANCE_SANS_RECU",
+        "indicateur": "reach",
+        "parent": "ANECDOTE"
+      },
+      "STORY@2026-12-06": {
+        "calendrier": "ECHEANCE_SANS_RECU",
+        "indicateur": "reach",
+        "parent": "ANECDOTE"
+      },
+      "STORY@2026-12-07": {
+        "calendrier": "ECHEANCE_SANS_RECU",
+        "indicateur": "reach",
+        "parent": "ACTUS"
+      },
+      "STORY@2026-12-08": {
+        "calendrier": "ECHEANCE_SANS_RECU",
+        "indicateur": "reach",
+        "parent": "MANGA"
+      },
+      "STORY@2026-12-09": {
+        "calendrier": "ECHEANCE_SANS_RECU",
+        "indicateur": "reach",
+        "parent": "ANECDOTE"
+      },
+      "STORY@2026-12-10": {
+        "calendrier": "ECHEANCE_SANS_RECU",
+        "indicateur": "reach",
+        "parent": "COMICS_HEBDO"
+      },
+      "STORY@2026-12-11": {
+        "calendrier": "ECHEANCE_SANS_RECU",
+        "indicateur": "reach",
+        "parent": "BD"
+      },
+      "STORY@2026-12-12": {
+        "calendrier": "A_PREPARER",
+        "controle": "DOSSIER_VERIFIE",
+        "indicateur": "reach",
+        "parent": "ANECDOTE",
+        "revue": [],
+        "simulation": true
+      },
+      "STORY@2026-12-13": {
+        "calendrier": "A_PREPARER",
+        "controle": "REVUE_REQUISE",
+        "indicateur": "reach",
+        "parent": "COMICS_MENSUEL",
+        "revue": [
+          "glissant"
+        ],
+        "simulation": true
+      },
+      "STORY@2026-12-14": {
+        "calendrier": "A_PREPARER",
+        "controle": "ECHEC",
+        "indicateur": "reach",
+        "parent": "ACTUS"
+      },
+      "STORY@2026-12-15": {
+        "calendrier": "A_PREPARER",
+        "controle": "REVUE_REQUISE",
+        "indicateur": "reach",
+        "parent": "MANGA",
+        "revue": [
+          "genres_incertains"
+        ],
+        "simulation": true
+      },
+      "STORY@2026-12-16": {
+        "calendrier": "A_PREPARER",
+        "indicateur": "reach",
+        "parent": "ANECDOTE"
+      },
+      "STORY@2026-12-17": {
+        "calendrier": "A_PREPARER",
+        "indicateur": "reach",
+        "parent": "COMICS_HEBDO"
+      },
+      "STORY@2026-12-18": {
+        "calendrier": "A_PREPARER",
+        "indicateur": "reach",
+        "parent": "BD"
+      },
+      "STORY@2026-12-19": {
+        "calendrier": "A_PREPARER",
+        "indicateur": "reach",
+        "parent": "ANECDOTE"
+      },
+      "STORY@2026-12-20": {
+        "calendrier": "A_PREPARER",
+        "indicateur": "reach",
+        "parent": "ANECDOTE"
+      }
     }
   },
   "sources": {
