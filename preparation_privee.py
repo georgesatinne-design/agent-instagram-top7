@@ -56,6 +56,47 @@ def conserver(data,url,**meta):
     return digest
 
 
+def relier(memory):
+    """Réutiliser les liens éditoriaux des pages archivées, sans les ériger en preuves."""
+    import re
+    from bs4 import BeautifulSoup
+    from anecdotes_auto.catalogue import normalized
+    from autonomie.memoire import valid,age,safe
+    from anecdotes_auto.decouverte import documentary_link,editorial_priority
+    if not active():raise RuntimeError('Atelier privé requis')
+    visited=set(memory.ranked_leads('DOCUMENTS',168))
+    dossier=ROOT/'anecdotes_state'/'collecte_directe_etat.json'
+    if dossier.exists():visited.update(json.loads(dossier.read_bytes()).get('visites',{}))
+    found={}
+    for path in sorted((ROOT/'originaux').glob('*/*.json'),key=lambda p:p.stat().st_mtime,reverse=True)[:150]:
+        row=json.loads(path.read_bytes())
+        if row.get('nature') not in ('source_documentaire','source_actualites'):continue
+        origin=row.get('url')
+        if not safe(origin) or age(memory.now,row.get('collecte_utc'))>168:continue
+        key=row.get('sha256','')
+        if len(key)!=64 or not all(c in '0123456789abcdef' for c in key):continue
+        file=path.parent/(key+'.bin')
+        if not file.is_file() or file.stat().st_size>3_000_000:continue
+        raw=file.read_bytes()
+        if hashlib.sha256(raw).hexdigest()!=key:continue
+        if b'<html' not in raw.lower():continue
+        soup=BeautifulSoup(raw,'html.parser')
+        for a in soup.select('article a[href], main a[href], .single_page_content a[href], .actu-content a[href], p a[href]')[:80]:
+            url=documentary_link(origin,a['href'])
+            if url in visited or not valid('DOCUMENTS',url) or url==origin or urlparse(url).path in ('','/'):continue
+            label=(a.parent if a.parent.name=='p' else a).get_text(' ',strip=True)[:400]
+            if len(urlparse(url).path)<12 or len(label)<10:continue
+            text=normalized(label+' '+urlparse(url).path.replace('-',' '))
+            if not re.search(r'\b(bd|bande dessinee|comics?|mangas?|cartoonist|comic strip|mangaka|dessinateur)\b',text):continue
+            if re.search(r'\b(noel|atelier jeunesse|inscriptions?|tarifs?|boutique)\b',text):continue
+            score=editorial_priority(label,url)
+            if score<2:continue
+            if url not in found or found[url][0]<score:found[url]=(score,origin)
+    for url,(score,origin) in sorted(found.items(),key=lambda x:-x[1][0])[:16]:
+        memory.remember('DOCUMENTS',url,origin,score)
+    return min(len(found),16)
+
+
 def main():
     import argparse
     parser=argparse.ArgumentParser()
@@ -67,6 +108,8 @@ def main():
     from autonomie.controle import agenda
     from autonomie.pilote import perform
     m=Memory()
+    if args.mission in ('CYCLE','DOCUMENTS'):
+        if relier(m):m.save()
     if args.mission=='CYCLE':
         from autonomie.pilote import cycle
         from autonomie.validation import cycle as dossiers

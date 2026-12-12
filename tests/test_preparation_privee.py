@@ -39,3 +39,19 @@ class PreparationPrivee(unittest.TestCase):
             with self.assertRaises(requests.RequestException):
                 graphql_request(post,'https://api.buffer.com',query='query Posts { posts }')
             post.assert_not_called()
+
+    def test_liens_archives_sans_promotion_ni_lecture_reseau(self):
+        from autonomie.memoire import Memory
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as td,patch.object(prive,'ROOT',Path(td)),patch.object(prive,'_active',True):
+            source='https://www.bnf.fr/fr/recherche'
+            url='https://www.citebd.org/actualites/archives-de-la-bande-dessinee'
+            text='<html><main><p><a href="'+url+'">Les archives de la bande dessinée</a></p></main></html>'
+            prive.conserver(text.encode(),source,nature='source_actualites')
+            m=Memory(Path(td)/'autonomie.json')
+            with patch('requests.sessions.Session.send') as send:
+                self.assertEqual(prive.relier(m),1)
+                self.assertEqual(prive.relier(m),0)
+                send.assert_not_called()
+            self.assertEqual(m.leads('DOCUMENTS'),[url])
+            self.assertFalse(m.data['actions'])
