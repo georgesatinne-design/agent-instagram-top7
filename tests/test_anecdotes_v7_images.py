@@ -259,3 +259,10 @@ class MemoirePhotos(unittest.TestCase):
                 return [(p,q) for p,_,q in provider_plan(restored,'original',['auteur'],['portrait'])]
             self.assertEqual(plan(1),[('commons','original'),('loc','auteur portrait'),('commons','auteur portrait')])
             self.assertIn(('openverse','auteur portrait'),plan(4))
+
+    def test_attribution_commons_non_identifiee(self):
+        from image_policy import open_credit_license
+        url='https://creativecommons.org/licenses/by/2.0/'
+        for author in ['Unknown authorUnknown author','Auteur inconnu','  ',None]:
+            self.assertFalse(open_credit_license('CC BY 2.0',url,author))
+        self.assertTrue(open_credit_license('CC BY 2.0',url,'Dg-505'))

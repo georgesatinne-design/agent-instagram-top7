@@ -21,7 +21,9 @@ def editorial_image_host(image_url,article_url):
 def open_credit_license(label,url,artist):
     label=str(label).strip()
     match=re.fullmatch(r'CC BY(?:-SA)? (?:2\.0|2\.5|3\.0|4\.0)',label,re.I)
-    if not match or not artist:return False
+    if not match or not isinstance(artist,str) or not artist.strip() or not isinstance(url,str):return False
+    if re.fullmatch(r'(?:(?:unknown(?: author| photographer)?|auteur inconnu|photographe inconnu|inconnu|n/a)[ .,/;-]*)+',artist.strip(),re.I):
+        return False
     family='by-sa' if '-sa' in label.lower() else 'by'
     return url.rstrip('/')=='https://creativecommons.org/licenses/'+family+'/'+label.split()[-1]
 def credits_for(proofs):

@@ -206,16 +206,19 @@ def perform(memory,kind,n):
         evidence={'faits_verifies_supplementaires':delta,'autonomes':after['autonomes']}
         if delta>0:return 'PREPARATION_VERIFIEE',evidence
         # Nouveaux chemins après absence de corroboration, jamais promotion d'une piste.
-        from .recherche import seek_confirmation
+        from .recherche import seek_confirmation,seek_relations
         from actus_9e_art.web_images import search_pages
         import requests
         from anecdotes_auto.preuves_persistantes import load_pending
         pending={}
         for filename in ('preuves_directes_candidates.json','preuves_candidates.json'):
             pending.update(load_pending(load(STATE/filename),now))
-        if pending and n>=2:
+        cold=not pending and n>=3 and report.get('decouverte_directe',{}).get('candidats')==0
+        if (pending and n>=2) or cold:
             with requests.Session() as session:
-                evidence['pistes_ciblees']=seek_confirmation(memory,pending,lambda q:search_pages(session,q))
+                def search(query):return search_pages(session,query)
+                evidence['pistes_ciblees']=(seek_confirmation(memory,pending,search) if pending
+                                             else seek_relations(memory,search))
             n-=2
         evidence.update(explore(memory,kind,min(n,3)))
         evidence['pistes']+=evidence.get('pistes_ciblees',0)

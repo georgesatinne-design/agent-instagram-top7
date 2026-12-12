@@ -103,12 +103,19 @@ class Memory:
         self.data['liens'][key] = dict(module=kind, url=url, origine=origin,
                                        pertinence=min(10,max(1,int(score))), date=self.now.isoformat())
 
-    def leads(self, kind, hours=72):
+    def ranked_leads(self, kind, hours=72):
         rows = [r for r in self.data['liens'].values() if r.get('module') == kind
                 and age(self.now,r.get('date')) < hours and valid(kind,r.get('url'))
                 and type(r.get('pertinence')) is int and 1 <= r['pertinence'] <= 10]
         rows.sort(key=lambda r: (age(self.now,r['date'])//12, -r['pertinence'], -self.score(kind,r['url']),r['url']))
-        return list(dict.fromkeys(r['url'] for r in rows))[:60]
+        ranked={}
+        for row in rows:
+            ranked.setdefault(row['url'],row['pertinence'])
+            if len(ranked)==60:break
+        return ranked
+
+    def leads(self, kind, hours=72):
+        return list(self.ranked_leads(kind,hours))
 
 
 def provider_plan(memory, query, must, secondary):

@@ -160,3 +160,28 @@ def seek_confirmation(memory, pending, search):
         memory.remember('DOCUMENTS',url,proof['url_source'],10)
         retained.add(url)
     return len(retained)
+
+
+def seek_relations(memory, search):
+    """Sans premier candidat, rechercher une formulation exploitable sur un portail autorisé."""
+    from anecdotes_auto.decouverte import documentary_link, editorial_priority
+    roots={}
+    for url in indexes('DOCUMENTS'):
+        if safe(url):
+            roots.setdefault(urlparse(url).hostname,url)
+    if not roots:return 0
+    turn=int(memory.now.timestamp()//21600)
+    host=list(roots)[turn%len(roots)]
+    english=host.endswith(('.gov','.org','.net','.uk')) and not host.endswith(('goscinny.org','citebd.org'))
+    terms=('comic "was named after"','manga "adapted from"') if english else (
+        'personnage "tire son nom de"','"bande dessinée" "adaptation de"')
+    query='site:'+host+' '+terms[(turn//len(roots))%len(terms)]
+    found=set()
+    for url,title in search(query)[:8]:
+        if not isinstance(title,str) or not valid('DOCUMENTS',url):continue
+        url=documentary_link(roots[host],url)
+        if not valid('DOCUMENTS',url) or urlparse(url).hostname!=host or url in roots.values():continue
+        if editorial_priority(title,url)<3:continue
+        memory.remember('DOCUMENTS',url,roots[host],9)
+        found.add(url)
+    return len(found)

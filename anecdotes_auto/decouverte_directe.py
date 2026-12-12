@@ -155,7 +155,10 @@ def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8):
     from autonomie.memoire import Memory
     memory=Memory(state/'autonomie.json',now)
     known={x['url'] for x in links}
-    links.extend({'url':u,'priorite':2} for u in memory.leads('DOCUMENTS',168) if u not in known)
+    ranked=memory.ranked_leads('DOCUMENTS',168)
+    for link in links:
+        link['priorite']=max(link['priorite'],ranked.get(link['url'],0))
+    links.extend({'url':u,'priorite':weight} for u,weight in ranked.items() if u not in known)
     # Une piste en attente oriente la recherche vers un autre organisme.
     for link in links:
         text=fold(str(link.get('titre',''))+' '+link['url'].replace('-',' '))

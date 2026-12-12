@@ -45,8 +45,15 @@ def documentary_link(base,href):
 def saved_leads(data):
     rows=data.get('pistes') if isinstance(data,dict) else None
     if not isinstance(rows,list):return []
-    return [dict(r,priorite=r.get('priorite') if type(r.get('priorite')) is int else 0)
-            for r in rows if isinstance(r,dict) and documentary_url(r.get('url'))]
+    leads=[]
+    for row in rows:
+        if not isinstance(row,dict) or not documentary_url(row.get('url')):continue
+        priority=row.get('priorite') if type(row.get('priorite')) is int else 0
+        if isinstance(row.get('titre'),str) and row['titre'].strip():
+            priority=editorial_priority(row['titre'],row['url'])
+            if not priority:continue
+        leads.append(dict(row,priorite=priority))
+    return leads
 
 
 def candidate_links(soup,base):
@@ -154,9 +161,23 @@ def documentary_url(url):
     path=normalized(p.path)
     if re.search(r'(?:^|[/_-])(?:concours|gagnants|gagner|boutique|panier|checkout|newsletter)(?:[/_-]|$)',path):
         return False
-    if p.hostname in PUBLISHERS and ('/bd/' in path or '/seriebd/' in path or '/catalogue/' in path):
+    if p.hostname in PUBLISHERS and ('/bd/' in path or '/seriebd/' in path or '/series/' in path or '/catalogue/' in path):
         return False
     return True
+
+
+def editorial_priority(title,url):
+    """Privilégier les sujets et les relations exploitables, jamais les valider ici."""
+    label=normalized(title).strip()
+    if label.startswith(('click to open the search','aller au contenu','skip to content','rss -')):
+        return 0
+    text=label+' '+normalized(urlparse(url).path).replace('-',' ').replace('_',' ')
+    subject=bool(re.search(r'\b(?:bd|bande dessinee|comics?|comic strips?|mangas?|cartoonists?|mangakas?|dessinateurs?|scenaristes?|personnages?|characters?)\b',text))
+    relation=bool(re.search(r'\b(?:adaptations?|adapte de|adaptee de|adapted from|named after|tire son nom|doit son nom|premiere apparition|first appearance|first appeared|first published|premiere publication)\b',text))
+    weight=sum(token in text for token in SIGNALS)
+    if not subject and not relation and re.search(r'archives institutionnelles|histoire de la bnf|depot legal|collections? sonores?|studio de creation audiovisuelle',text):
+        return 0
+    return min(10,weight+3*subject+4*relation)
 
 
 def editorial_links(html, base):
@@ -168,8 +189,7 @@ def editorial_links(html, base):
         if not documentary_url(url) or urlparse(url).hostname!=urlparse(base).hostname:continue
         title=' '.join(a.stripped_strings)
         if not 15<=len(title)<=160:continue
-        raw=normalized(title+' '+urlparse(url).path)
-        weight=sum(token in raw for token in SIGNALS)
+        weight=editorial_priority(title,url)
         if not weight:continue
         if url not in out or weight>out[url]['priorite']:
             out[url]={'url':url,'titre':title,'priorite':weight,'statut':'A_VERIFIER'}

@@ -42,3 +42,10 @@ Objectif à coût nul : semaine complète, recherche autonome et reprise sûre. 
 - Pause de quatre heures après quatre erreurs consécutives du fournisseur photo. Une variante ciblée utilise le budget libéré. Essai sur six dossiers au maximum, toujours 5/10. 87 tests anecdotes réussis.
 - Blocage des redirections entre organismes et pagination avant récupération des libellés Wikidata. Six tests de découverte structurée réussis. Essai public de l’index encore en dépassement de délai, aucun gain établi.
 - Suite immédiate : relire les actions persistées par le pilote isolé, vérifier le rendement après reprise et les validations de cette tête. Aucun déploiement.
+
+### Après 58a2534
+
+- Deux validations GitHub réussies sur 58a2534. Le pilote isolé a mémorisé huit tâches, 21 sources et 24 pistes. Aucun des huit travaux ne repart immédiatement à la relecture. Semaine simulée réussie. Sur les pistes Actus du pilote, quatre articles analysés, sélection de cinq refusée. Les lectures Buffer réelles restent à qualifier.
+- Classement documentaire recalculé au chargement, priorité transmise au lecteur. 30 pistes conservées sur 40. Huit pages lues sans erreur, zéro candidat. Nouvelle recherche par relation sur domaine autorisé en l’absence de premier candidat, dans le budget existant. Essai Dupuis sans résultat, DDG en erreur. Aucune anecdote nouvelle corroborée.
+- Suite locale avec Siwis : 599 tests réussis. Ensuite, rejet des mentions d’auteur inconnu pour CC BY y compris en cache. Cinq tests d’intégrité et deux tests d’attribution réussis. Le contrôle a ramené le stock de six à cinq. Le moteur a remplacé le portrait non attribué du dossier peanuts-woodstock-festival par une photo créditée Orange County Archives. Relecture réelle des preuves du dossier, stock isolé 6/10. Les médias d’essai ne sont pas déployés.
+- Prochaine action : vérifier les deux validations de tête, puis reprendre la collecte sur le prochain lot de sources autorisées et vérifier les périodes Comics. Garde-fous inchangés. Aucun accord de déploiement demandé.

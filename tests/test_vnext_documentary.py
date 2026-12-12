@@ -37,3 +37,35 @@ class DirectLanguageTests(unittest.TestCase):
         self.assertEqual(len(extract(html,url,now)),1)
         self.assertEqual(extract(html.replace('was adapted from','was based on'),url,now),[])
         self.assertEqual(extract(html.replace('was adapted from','was not adapted from'),url,now),[])
+
+class PrioriteDocumentaire(unittest.TestCase):
+    def test_tri_identique_apres_reprise_et_navigation_ecartee(self):
+        from anecdotes_auto.decouverte import saved_leads
+        html="""<a href="/archives">BnF Archives et manuscrits</a>
+        <a href="/histoire">Aller au contenu principal</a>
+        <a href="/dossier">La première apparition du personnage</a>
+        <a href="/archives-institutionnelles">Les archives institutionnelles de la BnF</a>"""
+        leads=editorial_links(html,'https://www.bnf.fr/')
+        self.assertEqual(len(leads),2)
+        self.assertEqual(leads[0]['url'],'https://www.bnf.fr/dossier')
+        self.assertEqual(saved_leads({'pistes':leads}),leads)
+        self.assertTrue(all(x['statut']=='A_VERIFIER' for x in leads))
+
+    def test_sans_candidat_ciblage_sans_promotion(self):
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        from autonomie.memoire import Memory
+        from autonomie.recherche import seek_relations
+        with tempfile.TemporaryDirectory() as tmp:
+            m=Memory(Path(tmp)/'memoire.json')
+            url='https://www.bnf.fr/fr/personnage'
+            def search(query):
+                self.assertIn('site:www.bnf.fr',query)
+                return [(url,'Le personnage tire son nom de son auteur'),
+                        ('https://www.citebd.org/autre','Première apparition du personnage'),
+                        ('https://www.bnf.fr/fr/galerie','Aller au contenu principal')]
+            with patch('autonomie.recherche.indexes',return_value=['https://www.bnf.fr/']):
+                self.assertEqual(seek_relations(m,search),1)
+            m.save()
+            self.assertEqual(Memory(m.path).ranked_leads('DOCUMENTS'),{url:9})
