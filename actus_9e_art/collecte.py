@@ -88,6 +88,7 @@ def links(html,base):
     selector='article a[href], main h2 a[href], main h3 a[href], h2 a[href], h3 a[href]'
     if host=='www.comicsblog.fr':selector+=', main a[href], aside a[href]'
     if host=='www.actuabd.com':selector+=', a.text-dark[href]'
+    if host=='www.manga-news.com':selector+=', a[href*="/index.php/actus/20"]'
     for a in soup.select(selector):
         url=urldefrag(urljoin(base,a['href']))[0]
         if host=='www.comicsblog.fr' and not re.match(r'^/[0-9]+-',urlparse(url).path):continue
@@ -267,11 +268,20 @@ def collect(day,*,used=(),session=None,eligible=None):
         except (requests.RequestException,ValueError):pass
         for u in leads:
             if urlparse(u).hostname==host:candidates.setdefault(u,None)
+        # Les liens des index complémentaires ne dispensent jamais de lire l'article.
+        if len(candidates)<12 and host in ('www.comicsblog.fr','www.manga-news.com','www.actuabd.com'):
+            alternative='https://'+host+'/' if host!='www.actuabd.com' else 'https://www.actuabd.com/-Actualite-'
+            try:
+                for url in links(fetch(alternative,session),alternative):candidates.setdefault(url,None)
+            except (requests.RequestException,ValueError):pass
+        before=len(items)
+        failures=0
         for url,day_hint in list(candidates.items())[:24]:
             if url in used or (day_hint and not 0<=(day-day_hint).days<=14):continue
             try:
                 item=article(fetch(url,session),url,day_hint)
                 if item:items.append(item)
-            except (requests.RequestException,ValueError,KeyError):continue
+            except (requests.RequestException,ValueError,KeyError):failures+=1
+        print('ACTUS_SOURCE',host,'pistes',len(candidates),'erreurs',failures,'articles',len(items)-before,flush=True)
     if eligible is not None:return choose_illustrated(items,day,used,eligible)
     return select(items,day,used)

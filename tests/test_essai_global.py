@@ -55,3 +55,24 @@ class Verrous(unittest.TestCase):
                 self.assertTrue(result['glissant'])
                 with self.assertRaisesRegex(ValueError,'hors de la copie'):
                     v.inspect_parent('COMICS_MENSUEL',dt.date(2026,12,13),Path('../ailleurs'))
+
+    def test_supervision_sans_recu_et_sans_perte_du_calendrier(self):
+        import datetime as dt
+        import tempfile
+        from autonomie.memoire import Memory
+        from autonomie.controle import coordonner
+        now=dt.datetime(2026,12,12,9,tzinfo=dt.timezone.utc)
+        with tempfile.TemporaryDirectory() as tmp:
+            m=Memory(Path(tmp)/'memoire.json',now)
+            m.data['objectifs']['MARKETING']='MESURES_ABSENTES_OU_ANCIENNES'
+            details=dict(date='2026-12-12',pages=5,empreintes=[str(i)*64 for i in range(5)],
+                         story=dict(parent_sha256='0'*64,story_sha256='b'*64))
+            m.data['actions']['VALIDATION@2026-12-12']=dict(module='ANECDOTE',date=now.isoformat(),etat='DOSSIER_VERIFIE',details=details)
+            key='STORY@2026-12-12'
+            row=coordonner(m,tmp)[key]
+            self.assertEqual(row['calendrier'],'A_PREPARER')
+            self.assertTrue(row['simulation'])
+            m.save()
+            self.assertEqual(m.data,Memory(m.path,now).data)
+            details['story']['parent_sha256']='a'*64
+            self.assertEqual(coordonner(m,tmp)[key]['controle'],'PREUVE_INCOMPLETE')

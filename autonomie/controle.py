@@ -140,3 +140,53 @@ def reserve(now):
     return dict(prets=len(ready), faits=len(facts),
                 autonomes=sum(independent_proofs(f) for f in facts),
                 autonomes_illustres=sum(independent_proofs(f) for f in ready))
+
+
+def coordonner(memory, root):
+    """Rapproche les preuves de préparation du calendrier sans fabriquer de reçu."""
+    from .memoire import age
+    import re
+    objectifs=memory.data['objectifs']
+    actions=memory.data['actions']
+    from marketing_croissance import FORMATS
+    plans=FORMATS
+    def digest(value):
+        return isinstance(value,str) and bool(re.fullmatch('[0-9a-f]{64}',value))
+    supervision={}
+    for kind,due,state,_ in agenda(root,memory.now,past=1,future=8):
+        day=due.date().isoformat()
+        key=kind+'@'+day
+        parent=reserved_kind(due.date()) or 'ANECDOTE'
+        record=actions.get('VALIDATION@'+day,{})
+        row={'calendrier':state,'parent':parent,'indicateur':plans[kind][0]}
+        supervision[key]=row
+        if state in ('CONFLIT','RECU_LOCAL'):
+            row['controle']='RECONCILIATION_REQUISE_SANS_RENVOI'
+            continue
+        if record.get('module')!=parent or age(memory.now,record.get('date'))>168:continue
+        d=record.get('details',{})
+        row['controle']=record.get('etat')
+        if row['controle'] not in ('DOSSIER_VERIFIE','REVUE_REQUISE'):continue
+        if not isinstance(d,dict):
+            row['controle']='PREUVE_INCOMPLETE'
+            continue
+        hashes=d.get('empreintes',[])
+        if (d.get('date')!=day or not isinstance(hashes,list) or len(hashes)!=d.get('pages')
+            or not hashes or not all(map(digest,hashes)) or len(set(hashes))!=len(hashes)):
+            row['controle']='PREUVE_INCOMPLETE'
+            continue
+        if kind=='STORY':
+            story=d.get('story',{})
+            if not isinstance(story,dict) or story.get('parent_sha256')!=hashes[0] or not digest(story.get('story_sha256')):
+                row['controle']='PREUVE_INCOMPLETE'
+                continue
+        if kind=='REEL' and (not isinstance(d.get('reel'),dict) or not digest(d['reel'].get('sha256'))):
+            row['controle']='PREUVE_INCOMPLETE'
+            continue
+        row['simulation']=True
+        row['revue']=[k for k in ('glissant','droits_a_revoir','genres_incertains','periode_a_confirmer') if d.get(k)]
+        if kind=='REEL' and d['reel'].get('mots_alignes')!=d['reel'].get('mots'):
+            row['revue'].append('sous_titres')
+            row['controle']='REVUE_REQUISE'
+    objectifs['supervision']=supervision
+    return supervision

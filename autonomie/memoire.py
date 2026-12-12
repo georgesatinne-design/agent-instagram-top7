@@ -65,7 +65,7 @@ class Memory:
         self.data = {}
         for field in ('sources', 'liens', 'actions', 'objectifs'):
             entries = raw.get(field)
-            self.data[field] = {k:v for k,v in entries.items() if isinstance(v, dict)} if isinstance(entries, dict) else {}
+            self.data[field] = {k:v for k,v in entries.items() if isinstance(v, dict) or (field=='objectifs' and isinstance(v,str))} if isinstance(entries, dict) else {}
 
     def save(self):
         for field, cap in [('liens', 350), ('sources', 180), ('actions', 100)]:

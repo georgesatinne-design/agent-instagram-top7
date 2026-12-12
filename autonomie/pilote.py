@@ -272,8 +272,16 @@ def cycle():
     # Garder une part pour les modules secondaires en cas de réserve épuisée.
     tasks=[(kind,priority,min(limit,3) if kind in ('BD','MANGA') else limit)
            for kind,priority,limit in tasks]
-    execute(mem,tasks,lambda kind,n:perform(mem,kind,n),budget=28)
+    from .controle import coordonner
+    supervision=coordonner(mem,ROOT)
+    # Réaffecter le budget des parents déjà contrôlés, sans changer les reçus.
+    def utile(kind):
+        if kind not in (*RANKINGS,'ACTUS','STORY','REEL'):return True
+        rows=[v for k,v in supervision.items() if k.startswith(kind+'@') and v['calendrier']=='A_PREPARER']
+        return not rows or not rows[0].get('simulation')
+    execute(mem,[t for t in tasks if utile(t[0])],lambda kind,n:perform(mem,kind,n),budget=28)
     mem.data['objectifs']=inspect()[0]
+    coordonner(mem,ROOT)
     mem.save()
     print('AUTONOMIE',json.dumps(mem.data['objectifs'],ensure_ascii=False))
     if mem.data['objectifs']['PHOTOS']=='REGISTRE_INVERIFIABLE' or any(
