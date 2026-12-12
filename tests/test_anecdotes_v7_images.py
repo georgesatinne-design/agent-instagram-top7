@@ -244,3 +244,18 @@ class MemoirePhotos(unittest.TestCase):
             self.assertEqual(search.call_count,3)
             memory.save()
             self.assertEqual(len(Memory(memory.path).data['sources']),3)
+
+    def test_panne_persistante_et_retour_du_fournisseur(self):
+        from autonomie.memoire import Memory,provider_plan
+        with tempfile.TemporaryDirectory() as tmp:
+            now=dt.datetime.now(dt.timezone.utc)
+            m=Memory(Path(tmp)/'memoire.json',now)
+            for _ in range(4):
+                m.observe('PHOTOS','https://api.openverse.org/','-')
+                m.observe('PHOTOS','https://www.loc.gov/','0')
+            m.save()
+            def plan(hours):
+                restored=Memory(m.path,now+dt.timedelta(hours=hours))
+                return [(p,q) for p,_,q in provider_plan(restored,'original',['auteur'],['portrait'])]
+            self.assertEqual(plan(1),[('commons','original'),('loc','auteur portrait'),('commons','auteur portrait')])
+            self.assertIn(('openverse','auteur portrait'),plan(4))

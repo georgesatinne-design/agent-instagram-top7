@@ -115,9 +115,26 @@ def provider_plan(memory, query, must, secondary):
     """Changer les termes après échec sans changer les critères de contrôle."""
     endpoints={'commons':'https://commons.wikimedia.org/', 'openverse':'https://api.openverse.org/',
                'loc':'https://www.loc.gov/'}
+    available=[]
     for provider,url in sorted(endpoints.items(), key=lambda item:-memory.score('PHOTOS',item[1])):
+        rec=memory.data['sources'].get('PHOTOS:'+urlparse(url).hostname,{})
+        history=rec.get('historique')
+        if isinstance(history,str) and history.endswith('----') and age(memory.now,rec.get('date'))<4:
+            continue
+        available.append((provider,url))
+    issued=set()
+    for provider,url in available:
         phrase=query
         if memory.score('PHOTOS',url)<0 and must and secondary:
             alternative=' '.join(dict.fromkeys((must[0],secondary[0])))
             if len(alternative.split())>=2:phrase=alternative
+        issued.add((provider,phrase.casefold()))
         yield provider,url,phrase
+    # Réaffecter une seule lecture à une variante ciblée, sans augmenter le budget.
+    if len(available)<len(endpoints) and must and secondary:
+        for provider,url in available:
+            for term in secondary:
+                phrase=' '.join(dict.fromkeys((must[0],term)))
+                if len(phrase.split())>=2 and (provider,phrase.casefold()) not in issued:
+                    yield provider,url,phrase
+                    return

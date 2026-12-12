@@ -20,6 +20,7 @@ MAX_FACTS=3
 MAX_PAGES=8
 
 QUERY="""SELECT DISTINCT ?item ?itemLabel ?target ?targetLabel ?creator ?creatorLabel ?ref ?prop WHERE {
+  { SELECT DISTINCT ?item ?target ?creator ?ref ?prop WHERE {
   {
     ?item wdt:P31 wd:Q1114461; wdt:P170 ?creator; p:P138 ?claim.
     ?claim ps:P138 ?target; prov:wasDerivedFrom/pr:P854 ?ref.
@@ -34,8 +35,9 @@ QUERY="""SELECT DISTINCT ?item ?itemLabel ?target ?targetLabel ?creator ?creator
   ?creator wdt:P31 wd:Q5.
   FILTER NOT EXISTS { ?claim wikibase:rank wikibase:DeprecatedRank }
   FILTER(REGEX(STR(?ref), "^https://(www[.])?(citebd[.]org|cbbd[.]be|bnf[.]fr|catalogue[.]bnf[.]fr|loc[.]gov|schulzmuseum[.]org|tezukaosamu[.]net|tintin[.]com|institut-goscinny[.]org|dargaud[.]com|dupuis[.]com|urban-comics[.]com|editions-delcourt[.]fr|si[.]edu)/"))
+  } ORDER BY ?item ?target ?ref ?creator ?prop LIMIT 60 OFFSET %d }
   SERVICE wikibase:label { bd:serviceParam wikibase:language "fr,en". }
-} ORDER BY ?item ?target ?ref ?creator LIMIT 60 OFFSET %d"""
+} ORDER BY ?item ?target ?ref ?creator ?prop"""
 
 def label(value):
     if not isinstance(value,str):return ''

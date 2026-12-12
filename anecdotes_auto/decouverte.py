@@ -18,8 +18,11 @@ def html_get(url,session,timeout=12):
     response=session.get(url,headers={'User-Agent':UA},timeout=timeout,allow_redirects=False)
     if response.status_code in (301,302,303,307,308):
         dest=urljoin(url,response.headers.get('Location',''))
-        if not valid_url(dest):raise ValueError('Redirection hors source primaire')
+        from .catalogue import source_organization
+        if not valid_url(dest) or source_organization(url)!=source_organization(dest):
+            raise ValueError('Redirection hors source primaire')
         response=session.get(dest,headers={'User-Agent':UA},timeout=timeout,allow_redirects=False)
+    if 300<=response.status_code<400:raise ValueError('Redirection non résolue')
     response.raise_for_status()
     if 'text/html' not in response.headers.get('Content-Type','').lower():raise ValueError('Pas HTML')
     if len(response.content)>2_000_000:raise ValueError('Page trop volumineuse')

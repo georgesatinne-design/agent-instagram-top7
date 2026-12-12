@@ -62,3 +62,14 @@ class DiscoveryTests(unittest.TestCase):
             enrich(root=root,state=state,now=NOW,session=Session(),fetch_html=get_html)
             self.assertEqual(calls,['index','archive'])
 if __name__=='__main__':unittest.main()
+
+class OrigineDesPreuves(unittest.TestCase):
+    def test_redirection_entre_institutions_refusee(self):
+        from unittest.mock import Mock
+        from anecdotes_auto.decouverte import html_get
+        session=Mock()
+        session.get.return_value.status_code=302
+        session.get.return_value.headers={'Location':'https://www.bnf.fr/exemple'}
+        with self.assertRaises(ValueError):
+            html_get('https://www.citebd.org/exemple',session)
+        self.assertEqual(session.get.call_count,1)

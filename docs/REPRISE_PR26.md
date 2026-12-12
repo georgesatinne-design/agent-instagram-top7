@@ -34,3 +34,11 @@ Objectif à coût nul : semaine complète, recherche autonome et reprise sûre. 
 - Réconciliation : diagnostic par catégories fermées sans corps HTTP ou GraphQL. Aucune connexion Buffer réelle. Compilation réussie et suite locale de 595 tests, 594 réussis, un ignoré.
 - Les deux articles du journal manga donnent désormais 200 fiches chacun. Collecte manga au 6 décembre recoupée avec Bédé.fr. BDZoom au 29 novembre. Comics : seulement une fenêtre glissante de 30 jours. Actus : 15 pistes. Story et Reel en attente de parent, marketing sans mesures confirmées.
 - Suite immédiate : reprendre le rendu manga avec les gabarits dans la copie isolée puis traiter le rendement documentaire. Semaine simulée uniquement.
+
+### Qualification après f029846
+
+- Validations GitHub 48918663094 et 48918667649 réussies. Voix réelle Siwis avec Piper 1.3.0 : test isolé réussi après installation temporaire du modèle épinglé.
+- Copie sans programmation : BD au 29 novembre, 7 couvertures et 8 pages. Manga au 6 décembre, 6 couvertures sans les fournisseurs supplémentaires puis 7 et 8 pages avec les options du workflow. Romance Dawn retrouvé par ISBN exact sur ActuaLitté. Score 77,11/100, 74 genres incertains, Top reconstitué uniquement.
+- Pause de quatre heures après quatre erreurs consécutives du fournisseur photo. Une variante ciblée utilise le budget libéré. Essai sur six dossiers au maximum, toujours 5/10. 87 tests anecdotes réussis.
+- Blocage des redirections entre organismes et pagination avant récupération des libellés Wikidata. Six tests de découverte structurée réussis. Essai public de l’index encore en dépassement de délai, aucun gain établi.
+- Suite immédiate : relire les actions persistées par le pilote isolé, vérifier le rendement après reprise et les validations de cette tête. Aucun déploiement.
