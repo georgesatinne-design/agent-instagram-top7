@@ -42,7 +42,18 @@ def valid_fact(a):
     if a.get('type_preuve') not in ('SOURCE_PRIMAIRE_OFFICIELLE','METADONNEES_EDITEUR_OFFICIEL','SOURCE_INSTITUTIONNELLE_CORROBOREE'):return False
     if a.get('type_preuve')=='SOURCE_INSTITUTIONNELLE_CORROBOREE':
         meta=a.get('preuve_structuree') or {}
-        if not isinstance(meta,dict) or meta.get('propriete') not in ('P138','P144'):return False
+        if not isinstance(meta,dict):return False
+        if meta.get('mode')=='EVENEMENT':
+            from .evenements import REGLES,sha,key
+            names=[meta.get(k) for k in ('subject_label','target_label','complement')]
+            if not all(isinstance(n,str) and 4<=len(n)<=65 for n in names):return False
+            if type(meta.get('annee')) is not int or not 1800<=meta['annee']<=2100:return False
+            if not isinstance(meta.get('extrait'),str) or meta['extrait']!=a['preuve_courte']:return False
+            prop=meta.get('propriete')
+            if not isinstance(prop,str) or prop not in REGLES:return False
+            if a['id']!='evt-'+sha('|'.join(map(key,(prop,*names[:2]))))[:24]:return False
+            return meta.get('empreinte_assertions')==sha(key(meta['extrait']))
+        if meta.get('propriete') not in ('P138','P144'):return False
         if meta.get('mode')=='DIRECT':
             if not all(re.fullmatch(r'L[0-9a-f]{24}',str(meta.get(k,''))) for k in ('item','target','creator')):return False
             if not all(isinstance(meta.get(k),str) and 4<=len(meta[k])<=65 for k in ('subject_label','target_label','creator_label')):return False
@@ -74,14 +85,19 @@ def independent_proofs(fact):
     proofs=fact.get('preuves_independantes')
     if not isinstance(proofs,list) or len(proofs)<2:return False
     hosts=set()
+    event=(fact.get('preuve_structuree') or {}).get('mode')=='EVENEMENT'
     for p in proofs:
         if not isinstance(p,dict) or not valid_url(p.get('url')):return False
         if not all(re.fullmatch(r'[0-9a-f]{64}',str(p.get(k,''))) for k in ('page_sha256','assertions_sha256')):return False
+        if event:
+            from .evenements import sha,key
+            if not isinstance(p.get('extrait'),str) or sha(key(p['extrait']))!=p['assertions_sha256']:return False
         hosts.add(source_organization(p['url']))
     # Une preuve doit former une paire indépendante avec la source principale.
     primary=[p for p in proofs if p['url']==fact.get('url_source')]
     return any(source_organization(a['url'])!=source_organization(b['url'])
                and a['page_sha256']!=b['page_sha256']
+               and (not event or a['assertions_sha256']!=b['assertions_sha256'])
                for a in primary for b in proofs)
 
 def verified_relations(facts,used=()):
@@ -93,6 +109,9 @@ def verified_relations(facts,used=()):
             yield fact
             continue
         meta=fact['preuve_structuree']
+        if meta.get('mode')=='EVENEMENT':
+            yield fact
+            continue
         def name(key):
             return ' '.join(normalized(meta.get(key+'_label','')).replace('’',"'").split())
         key=(meta['propriete'],name('subject'),name('target'))

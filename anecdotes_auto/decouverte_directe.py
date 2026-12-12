@@ -32,7 +32,7 @@ def sentences(html):
     if not blocks:blocks=soup.select('p')
     out=[]
     for p in blocks[:250]:
-        for sentence in re.split(r'(?<=[.!?])\s+(?=[A-ZÀ-ÖØ-Þ])',p.get_text(' ',strip=True)):
+        for sentence in re.split(r'(?<!\b[A-ZÀ-ÖØ-Þ]\.)(?<=[.!?])\s+(?=[A-ZÀ-ÖØ-Þ])',p.get_text(' ',strip=True)):
             sentence=' '.join(sentence.split()).rstrip('.!')
             if 12<=len(sentence)<=300:out.append(sentence)
     return out
@@ -186,15 +186,35 @@ def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8):
     while any(groups.values()):
         for values in groups.values():
             if values:ordered.append(values.pop(0))
+    from collections import Counter
+    from .evenements import scan
+    failures=Counter()
+    events=set()
+    report.update(accessibles=0,pages_avec_signaux=0,phrases=0,recoupements=0,
+                  candidats_evenements=0,organismes_consultes=0)
+    organisms=set()
     new_links=[]
     signatures={(fold(f.get('fait','')),fold(f.get('contexte',''))) for f in [*seed,*existing.values()] if f.get('fait')}
     for u in ordered[:max(0,min(12,limit))]:
         if report['nouveaux']>=3 or automatic+report['nouveaux']>=30:break
         report['pages']+=1
+        organisms.add(organization(u))
         try:html=fetch_html(u,session,12)
         except (requests.RequestException,ValueError,KeyError,TypeError) as exc:
-            visited[u]={'date':now.isoformat(),'erreur':True};report['erreurs'].append(organization(u)+': '+type(exc).__name__);continue
-        visited[u]={'date':now.isoformat(),'erreur':False}
+            cause=type(exc).__name__
+            code=getattr(getattr(exc,'response',None),'status_code',None)
+            if code:cause+='_'+str(code)
+            failures[cause]+=1
+            visited[u]={'date':now.isoformat(),'erreur':True,'motif':cause}
+            report['erreurs'].append(organization(u)+': '+cause)
+            continue
+        lines=sentences(html)
+        extra,trace=scan(lines,u,html,now)
+        report['accessibles']+=1
+        report['phrases']+=len(lines)
+        report['pages_avec_signaux']+=bool(trace['signaux'])
+        report['candidats_evenements']+=len(extra)
+        visited[u]={'date':now.isoformat(),'erreur':False,'phrases':len(lines),**trace}
         children=editorial_links(html,u)[:8]
         new_links.extend(x['url'] for x in children)
         visited[u]['pistes']=len(children)
@@ -213,12 +233,25 @@ def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8):
                 indexed.pop(key)
                 report['nouveaux']+=1
                 visited[u]['candidat']=True
-        for f in extract(html,u,now):
+        direct=extract(html,u,now)
+        if not (direct or extra or visited[u].get('candidat')):
+            reason='sans_texte' if not lines else ('signal_incomplet' if trace['signaux'] else 'sans_signal')
+            visited[u]['motif']=reason
+            failures[reason]+=1
+        for f in direct+extra:
             if report['nouveaux']>=3 or automatic+report['nouveaux']>=30:break
             report['candidats']+=1
             visited[u]['candidat']=True
-            if f['id'] in existing or (fold(f['fait']),fold(f['contexte'])) in signatures:continue
+            if not valid_fact(f):
+                failures['format_invalide']+=1
+                continue
+            if f['id'] in existing or (fold(f['fait']),fold(f['contexte'])) in signatures:
+                failures['deja_connu']+=1
+                continue
             remember(pending,f)
+            if f['preuve_structuree'].get('mode')=='EVENEMENT':
+                events.add(f['id'])
+                continue
             rows=pending[f['id']]
             # All assertions must agree, including the additional narrative detail.
             if len({(fold(x['fait']),fold(x['contexte']),fold(x['detail'])) for x in rows})!=1:continue
@@ -231,6 +264,25 @@ def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8):
             existing[f['id']]=confirmed
             signatures.add((fold(f['fait']),fold(f['contexte'])))
             pending.pop(f['id'],None);report['nouveaux']+=1
+    # Examiner tout le lot avant promotion, y compris les contradictions tardives.
+    for event_id in sorted(events):
+        if report['nouveaux']>=3 or automatic+report['nouveaux']>=30:break
+        rows=pending[event_id]
+        confirmed=corroborate(rows,now)
+        if not confirmed:continue
+        signature=(fold(confirmed['fait']),fold(confirmed['contexte']))
+        if signature in signatures:continue
+        existing[event_id]=confirmed
+        signatures.add(signature)
+        pending.pop(event_id)
+        report['nouveaux']+=1
+    for rows in pending.values():
+        if len({(f['fait'],f['contexte'],f['detail']) for f in rows})>1:
+            failures['contradiction']+=1
+        elif len({organization(f['url_source']) for f in rows})<2:
+            failures['seconde_source_absente']+=1
+        else:failures['preuves_non_independantes_ou_plafond']+=1
+    report.update(organismes_consultes=len(organisms),recoupements=report['nouveaux'],rejets=dict(failures))
     write(pendpath,pending)
     write(state/'collecte_directe_etat.json',{'visites':dict(list(visited.items())[-500:]),'liens':list(dict.fromkeys([ *new_links,*(u for u in tracker.get('liens',[]) if documentary_url(u))]))[:250]})
     if report['nouveaux']:

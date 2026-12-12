@@ -149,14 +149,24 @@ def seek_confirmation(memory, pending, search):
     if not all(isinstance(s,str) and re.fullmatch(r"[\w ’'.-]{4,65}",s) for s in names):
         return 0
     institutions={source_organization(r['url_source']) for r in rows[key]}
-    query=' '.join('"'+s+'"' for s in names)+' comics OR "bande dessinée"'
+    if meta.get('mode')=='EVENEMENT':
+        # Les noms et la date proviennent de la notice, jamais une liste de faits prédéfinis.
+        suffix={'LETTRE':'letters','CORRESPONDANCE':'correspondence',
+                'REFUS':'rejected','COLLABORATION':'collaboration'}.get(meta['propriete'],'')
+        if int(memory.now.timestamp()//21600)%2:
+            suffix=str(meta['annee'])
+            names=[re.sub(r'\b[A-Z]\. ', '',n) for n in names]
+        query=' '.join(['"'+s+'"' for s in names]+[suffix]).strip()
+    else:
+        query=' '.join('"'+s+'"' for s in names)+' comics OR "bande dessinée"'
     retained=set()
     for url,title in search(query)[:8]:
         if not isinstance(title,str) or not valid('DOCUMENTS',url):continue
         url=documentary_link(proof['url_source'],url)
         if not valid('DOCUMENTS',url) or source_organization(url) in institutions:continue
         text=normalized(title+' '+urlparse(url).path.replace('-',' '))
-        if normalized(names[0]) not in text:continue
+        if normalized(names[0]) not in text:
+            if meta.get('mode')!='EVENEMENT' or normalized(names[1]) not in text:continue
         memory.remember('DOCUMENTS',url,proof['url_source'],10)
         retained.add(url)
     return len(retained)

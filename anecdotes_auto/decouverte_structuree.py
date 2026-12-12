@@ -131,6 +131,17 @@ def fact_from_row(row,html,now):
 def scenes_for(fact):
     """Trois recherches distinctes, exclusivement ancrées dans les noms prouvés."""
     meta=fact.get('preuve_structuree') or {}
+    if meta.get('mode')=='EVENEMENT':
+        if not valid_fact(fact):return None
+        if meta['propriete']=='LETTRE':
+            a,b=meta['subject_label'],meta['target_label']
+            return [(1,'EXPÉDITEUR',a+' cartoonist portrait',(a,),('portrait','cartoonist')),
+                    (3,'DESTINATAIRE',b+' cartoonist portrait',(b,),('portrait','cartoonist')),
+                    (4,'CORRESPONDANCE',a+' '+b+' letter',(a,),(b,))]
+        return [(page,role,name+' '+term,(name,),('comic','manga','bande dessinee','illustration','portrait','cartoonist','dessinateur'))
+                for page,role,name,term in [(1,'LE SUJET',meta['subject_label'],'comics'),
+                    (3,'LE CONTEXTE',meta['target_label'],'illustration'),
+                    (4,'LE DÉTAIL',meta['complement'],'comics')]]
     a,b,c=map(label,(meta.get('subject_label'),meta.get('target_label'),meta.get('creator_label')))
     if not all((a,b,c)) or fact.get('type_preuve')!='SOURCE_INSTITUTIONNELLE_CORROBOREE':return None
     # Les recherches restent soumises aux contrôles de licence et de pertinence.

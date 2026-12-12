@@ -36,5 +36,8 @@ def corroborate(rows,now):
         result={**a,'controle_editorial':'DEUX_SOURCES_INDEPENDANTES',
             'preuves_independantes':[{'url':f['url_source'],'page_sha256':f['empreinte_page_sha256'],
                 'assertions_sha256':f['preuve_structuree']['empreinte_assertions'],'date_utc':f['controle_date_utc']} for f in (a,b)]}
+        if a['preuve_structuree'].get('mode')=='EVENEMENT':
+            for proof,source in zip(result['preuves_independantes'],(a,b)):
+                proof['extrait']=source['preuve_structuree']['extrait']
         if independent_proofs(result):return result
     return None
