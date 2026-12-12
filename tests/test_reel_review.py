@@ -18,6 +18,9 @@ class ReviewTests(unittest.TestCase):
         from reel_review import sous_titres
         with tempfile.TemporaryDirectory() as dossier:
             info=sous_titres(self.timeline(),Path(dossier))
+            self.assertTrue(info['texte_complet'])
+            self.assertEqual(info['surlignage'],'PARTIEL')
+            self.assertTrue(info['fichier'].endswith('.srt'))
             self.assertIn('00:00:00,000 --> 00:00:01,900\nUne brique',(Path(dossier)/info['fichier']).read_text())
     def test_completer_sans_interpolation(self):
         from reel_alignment import combiner_mesures

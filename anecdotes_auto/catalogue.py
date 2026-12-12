@@ -68,7 +68,8 @@ def valid_fact(a):
 def source_organization(url):
     """Regroupe les différents portails d'une même institution."""
     host=(urlparse(url).hostname or '').removeprefix('www.')
-    for domain in ('bnf.fr','loc.gov'):
+    if host=='mnopedia.org':return 'mnhs.org'
+    for domain in ('bnf.fr','loc.gov','mnhs.org'):
         if host==domain or host.endswith('.'+domain):
             return domain
     return host

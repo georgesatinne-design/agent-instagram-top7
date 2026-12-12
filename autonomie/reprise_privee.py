@@ -1,6 +1,7 @@
 """Reconstituer la supervision des médias effectivement restaurés."""
 import datetime as dt
 import json
+from reel_review import surlignage_incomplet
 from .validation import ROOT, digest, load_json
 from .controle import coordonner, reserve
 from calendrier_editorial import reserved_kind
@@ -50,7 +51,7 @@ def reprendre(m):
         if result!=load_json(path):
             atomic_bytes(path,json.dumps(result,ensure_ascii=False,indent=2).encode())
         review = any(result.get(k) for k in ('glissant','genres_incertains','periode_a_confirmer'))
-        if reel and reel['mots_alignes']!=reel['mots']:
+        if reel and surlignage_incomplet(reel):
             review = True
         key = 'VALIDATION@'+day.isoformat()
         history = actions.get(key,{})
@@ -59,6 +60,8 @@ def reprendre(m):
             actions[key] = dict(module=module,details=result,date=m.now.isoformat(),
                                 etat='REVUE_REQUISE' if review else 'DOSSIER_VERIFIE',
                                 tentatives=history.get('tentatives',0))
+    from anecdotes_auto.reserve_privee import reprendre as restaurer_creations
+    m.data['objectifs']['creations_restaurees']=dict(ids=restaurer_creations(m.now))
     inventory = reserve(m.now)
     m.data['objectifs']['PHOTOS'] = dict(inventory,manquants=max(0,10-inventory['prets']))
     m.data['objectifs']['DOCUMENTS'] = dict(manquants=max(0,30-inventory['autonomes']))

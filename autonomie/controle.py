@@ -1,6 +1,7 @@
 """Lecture indépendante des reçus. Une réservation n'est pas une diffusion."""
 import datetime as dt
 import json
+from reel_review import surlignage_incomplet
 from pathlib import Path
 from calendrier_editorial import aware, parse_due, reserved_kind, slot_on, PARIS
 from historique_editions import edition_key
@@ -200,11 +201,12 @@ def coordonner(memory, root):
         row['diffusion']=False
         row['alertes_protection']=d.get('protection',{}).get(kind.lower() if kind in ('REEL','STORY') else 'parent',[])
         row['revue']=[k for k in ('glissant','droits_a_revoir','genres_incertains','periode_a_confirmer') if d.get(k)]
-        if row['alertes_protection']:
+        if set(row['alertes_protection'])-{'TRANSPARENCE_A_VERIFIER'}:
             row['revue'].append('protection_instagram')
             row['controle']='REVUE_REQUISE'
         if kind=='REEL' and d['reel'].get('mots_alignes')!=d['reel'].get('mots'):
-            row['revue'].append('sous_titres')
+            track=d['reel'].get('sous_titres',{})
+            row['revue'].append('surlignage' if track.get('texte_complet') else 'sous_titres')
             row['controle']='REVUE_REQUISE'
     objectifs['supervision']=supervision
     return supervision

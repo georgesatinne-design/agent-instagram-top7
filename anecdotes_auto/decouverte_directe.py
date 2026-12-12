@@ -254,6 +254,15 @@ def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8):
                     links.append({'url':url,'priorite':30})
                     if url not in queue:queue.append(url)
     queue=[u for u in queue if not recent(u)]
+    import preparation_privee as prive
+    if prive.active() and session is not None:
+        from .parcours import archives
+        # Une relecture par version de l'extracteur, puis délai ordinaire.
+        for url in dict.fromkeys(archives(state.parent)):
+            if visited.get(url,{}).get('parcours') and recent(url):continue
+            if visited.get(url,{}).get('erreur') and recent(url):continue
+            if url not in queue:queue.append(url)
+            links.append({'url':url,'priorite':50})
     # Les pistes qualifiées passent avant les portails génériques au sein de chaque organisme.
     weights={}
     for link in links:
@@ -302,6 +311,9 @@ def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8):
         extra,trace=scan(lines,u,html,now)
         from .recoupement import paragraphes
         extra.extend(paragraphes(html,u,now))
+        from .parcours import analyser
+        extra.extend(analyser(html,u,now))
+        trace['parcours']=1
         report['accessibles']+=1
         report['phrases']+=len(lines)
         report['pages_avec_signaux']+=bool(trace['signaux'])

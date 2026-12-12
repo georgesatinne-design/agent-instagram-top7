@@ -6,6 +6,7 @@ from .catalogue import normalized
 
 # action explicite, lien au troisième nom, formulation publique, indice de recherche
 REGLES = {
+    'RETOUR_ECOLE': (None,None,'{a} a étudié à distance.', 'Enseignement par {c}.','correspondence school|correspondence course'),
     'BAPTEME': (None,None,'Le module de commande de la mission {a} portait le nom de {b}.',
                 'Le module lunaire, lui, s’appelait {c}.','command module|module de commande'),
     'LETTRE': (None,None,'{a} a écrit à {b}.','Les deux correspondants exercent le métier de dessinateur.','letters?|lettres?'),
@@ -151,6 +152,12 @@ def supports(fact,excerpt,context=None):
         lines.append(context)
     try:stamp=dt.datetime.fromisoformat(fact['controle_date_utc'])
     except (TypeError,KeyError,ValueError):return False
+    if fact.get('preuve_structuree',{}).get('propriete')=='RETOUR_ECOLE':
+        from .parcours import episodes
+        return any(all(row[k]==fact.get(k) for k in ('id','hook','fait','contexte','detail','question'))
+                   and all(row['preuve_structuree'][k]==fact['preuve_structuree'].get(k)
+                           for k in ('subject_label','target_label','annee','complement'))
+                   for row in episodes(excerpt,context,fact['url_source'],stamp))
     if fact.get('preuve_structuree',{}).get('propriete')=='BAPTEME':
         from .recoupement import parse
         row=parse(excerpt,context,fact['url_source'],stamp)
