@@ -23,6 +23,7 @@ def limiter_cache_images(directory=None,*,max_photos=180,max_total_mb=130,protec
     sont jamais effacés ici. Les fichiers perdus peuvent être re-téléchargés.
     """
     from .recherche_images import CACHE
+    import preparation_privee as prive
     root=Path(directory or CACHE)
     protected={Path(p).resolve() for p in protected}
     imgs=sorted(root.glob('*.jpg'),key=lambda p:(p.resolve() in protected,p.stat().st_mtime if p.exists() else 0))
@@ -31,6 +32,7 @@ def limiter_cache_images(directory=None,*,max_photos=180,max_total_mb=130,protec
     count=0
     while imgs and (len(imgs)>max_photos or total>limit):
         older=imgs.pop(0)
+        if prive.active() and older.resolve() in protected:break
         size=older.stat().st_size
         proof=older.with_suffix('.json')
         older.unlink(missing_ok=True);proof.unlink(missing_ok=True)
@@ -69,7 +71,7 @@ def reprises_archives(now):
     return result
 
 
-def preparer_stock(*,limit=5,now=None,resolver=resolve_avance,reprises=None):
+def preparer_stock(*,limit=5,now=None,resolver=resolve_avance,reprises=None,autonomes=False):
     now=now or dt.datetime.now(dt.timezone.utc)
     from .recherche_images import reinitialiser_quota
     from .catalogue import CONFIG,independent_proofs
@@ -148,8 +150,13 @@ def preparer_stock(*,limit=5,now=None,resolver=resolve_avance,reprises=None):
     pending=first+rest
     attempts=[]
     target=CONFIG.get('stock_cible',10)
+    creations=[]
+    if autonomes:
+        import preparation_privee as prive
+        if not prive.active():raise ValueError('Atelier privé requis')
+        pending=[f for f in pending if independent_proofs(f)]
     for f in pending[:max(0,int(limit))]:
-        if ready_count>=target:break
+        if ready_count>=target and not autonomes:break
         try:
             files,proofs=resolver(f)
             if len(files)<3 or not all(isinstance(p,dict) and type(p.get('page')) is int for p in proofs) or len({p['page'] for p in proofs})<3:
@@ -163,6 +170,10 @@ def preparer_stock(*,limit=5,now=None,resolver=resolve_avance,reprises=None):
             with tempfile.TemporaryDirectory() as td:
                 pages=render(f,td,photos=files,scenes=proofs)
                 verify_pages(td,pages,count=5)
+                if independent_proofs(f):
+                    from .reserve_privee import conserver
+                    record=dict(packed,statut='PRET',date_controle=now.isoformat())
+                    if conserver(f,td,pages,record,STATE,now):creations.append(f['id'])
             book[f['id']]={'statut':'PRET','date_controle':now.isoformat(),
                            'photos':len(proofs),'pages_illustrees':[p.get('page') for p in proofs],**packed}
             ready_count+=1
@@ -215,7 +226,7 @@ def preparer_stock(*,limit=5,now=None,resolver=resolve_avance,reprises=None):
         failures[reason_code]+=1
     ready_count=sum(book.get(f['id'],{}).get('statut')=='PRET' for f in eligible)
     from .catalogue import curated_proofs
-    report={'parcours':{'dossiers_differes':dict(deferred),'echecs_tentatives':dict(failures),
+    report={'creations_inedites':creations,'parcours':{'dossiers_differes':dict(deferred),'echecs_tentatives':dict(failures),
               'images_utilisables_en_stock':usable,'dossiers_restaures':len(ready),
               'dossiers_du_dernier_lot':sorted(initial_ids & set(ready)),
               'images_du_dernier_lot':sum(len(ready[k].get('medias',[])) for k in initial_ids & set(ready))},

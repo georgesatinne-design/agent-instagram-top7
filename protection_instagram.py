@@ -221,9 +221,13 @@ def surveiller(operation,cle,*,path=None):
     return response
 
 
-def historique(root,day):
+def historique(root,day,subject=None):
     archive=ROOT/'protection_empreintes.json'
     rows=json.loads(archive.read_text())
+    for saved in (root/'sorties/anecdotes_bd/reserve').glob('*/creation.json'):
+        if subject and saved.parent.name==subject:continue
+        fingerprint=json.loads(saved.read_text())['controle'].get('empreinte')
+        if fingerprint:rows.append(fingerprint)
     for path in (root/'sorties/validation').glob('*/protection.json'):
         if path.parent.name==day:continue
         previous=json.loads(path.read_text())
@@ -235,7 +239,7 @@ def auditer(root,result,pages,caption):
     from media_integrite import atomic_bytes
     day=result['date']
     directory=root/'sorties/validation'/day
-    history=historique(root,day)
+    history=historique(root,day,result.get('sujet'))
     kind=result.get('module','ANECDOTE')
     topic=''
     if result.get('sujet'):
@@ -247,7 +251,9 @@ def auditer(root,result,pages,caption):
     if result.get('reel'):
         reel=result['reel']
         alerts=['TRANSPARENCE_VOIX_SYNTHETIQUE']
-        if reel['mots_alignes']!=reel['mots']:alerts.append('SOUS_TITRES_A_REVOIR')
+        track=reel.get('sous_titres',{})
+        if not track.get('texte_complet'):alerts.append('SOUS_TITRES_A_REVOIR')
+        if track.get('surlignage')!='COMPLET':alerts.append('SURLIGNAGE_INCOMPLET')
         if not 3<=reel['secondes']<=900 or (directory/'reel.mp4').stat().st_size>1_000_000_000:
             alerts.append('FORMAT_VIDEO')
         if any(reel['sha256'] in item['medias'] for item in history):alerts.append('VIDEO_REUTILISEE')

@@ -14,7 +14,7 @@ MARQUE = '.preparation-privee'
 RACINES = ('originaux','anecdotes_state','sorties/validation','sorties/actus_9e_art',
            'sorties/anecdotes_bd','sorties/hebdomadaire','sorties/manga_production',
            'sorties/comics_periodique','public_media')
-EXT = {'.bin','.json','.png','.mp4','.jpg','.jpeg','.webp','.txt','.wav','.md'}
+EXT = {'.bin','.json','.png','.mp4','.jpg','.jpeg','.webp','.txt','.srt','.wav','.md'}
 
 
 def contexte_interdit():

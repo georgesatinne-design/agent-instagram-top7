@@ -68,6 +68,7 @@ def article_urls(html,base=MDCU_INDEX,mode='HEBDO'):
         if mode=='HEBDO' and 'semaine' not in combined:continue
         if mode=='MENSUEL' and ('semaine' in combined or not re.search(r'(?:janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre)\W*20\d{2}',combined)):
             continue
+        url=url.split('#',1)[0]
         if url not in found:found.append(url)
     return found
 
@@ -256,8 +257,18 @@ def collect_one(cadence,*,now=None,fetcher=fetch):
     objective='COMICS_'+cadence
     for listing in sorted(MDCU_LISTINGS,key=lambda u:-memory.score(objective,u)):
         try:
-            for candidate in article_urls(fetcher(listing),listing,cadence):
+            html=fetcher(listing)
+            for candidate in article_urls(html,listing,cadence):
                 if candidate not in urls:urls.append(candidate)
+            if listing==MDCU_NEWS:
+                # Quatre pages couvrent la rotation des articles après la fin du mois.
+                anchors={urljoin(listing,a['href']) for a in BeautifulSoup(html,'html.parser').select('a[href]')}
+                for page in range(2,5 if cadence=='MENSUEL' else 4):
+                    link=f'{listing}?page={page}'
+                    if link not in anchors:break
+                    more=article_urls(fetcher(link),link,cadence)
+                    urls.extend(u for u in more if u not in urls)
+                    if more:break
         except (requests.RequestException,SourceError) as exc:errors.append(f'Index MDCU: {str(exc)[:110]}')
     urls.extend(u for u in memory.leads(objective,48) if u not in urls)
     if cadence=='HEBDO':

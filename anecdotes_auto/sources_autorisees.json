@@ -111,6 +111,21 @@
     },
     {
       "nom": "Minnesota Historical Society",
+      "domaine": "www.mnopedia.org",
+      "usage": "Annuaire historique du Minnesota",
+      "decouverte": false
+    },
+    {
+      "domaine": "www3.mnhs.org",
+      "usage": "Redirection officielle MNopedia",
+      "decouverte": false
+    },
+    {
+      "domaine": "www.mnhs.org",
+      "usage": "Biographies de la Minnesota Historical Society",
+      "decouverte": false
+    },
+    {
       "domaine": "libguides.mnhs.org",
       "usage": "recoupement documentaire ciblé, aucune déduction automatique de licence image",
       "decouverte": false

@@ -17,7 +17,7 @@ from .photos_reelles import PhotosIndisponibles,_phash
 
 CACHE=STATE/'photos_authentiques'/'archives_institutionnelles'
 UA='Illyadera/2.0 (public GitHub repository; archival research)'
-ALLOWED={'tezukaosamu.net','images-api.nasa.gov','images-assets.nasa.gov','images.metmuseum.org','collectionapi.metmuseum.org','www.metmuseum.org','api.nga.gov',
+ALLOWED={'schulzmuseum.org','tezukaosamu.net','images-api.nasa.gov','images-assets.nasa.gov','images.metmuseum.org','collectionapi.metmuseum.org','www.metmuseum.org','api.nga.gov',
          'tile.loc.gov','cdn.loc.gov','upload.wikimedia.org','www.loc.gov'}
 MET_CORPORA={
     'hogarth-gravures-incendie':('harlot',[(399540,1),(399542,2),(399545,3),(399547,4),(399551,6)]),
@@ -44,7 +44,7 @@ def request(session,url):
     if not safe(url):raise PhotosIndisponibles('Origine interdite')
     # Retry only short transient outages; no hammering a rate-limited provider.
     for i in range(2):
-        options={'allow_redirects':False} if (urlparse(url).hostname.endswith('.nasa.gov') or urlparse(url).hostname=='tezukaosamu.net') else {}
+        options={'allow_redirects':False} if (urlparse(url).hostname.endswith('.nasa.gov') or urlparse(url).hostname in ('tezukaosamu.net','schulzmuseum.org')) else {}
         r=session.get(url,headers={'User-Agent':UA},timeout=(8,22),stream=True,**options)
         if options and 300<=r.status_code<400:
             r.close()
@@ -208,10 +208,12 @@ def illustrations(fact,session):
 def resolve(fact,*,session=None,cache=None):
     spatial=prive.active() and (fact.get('preuve_structuree') or {}).get('propriete')=='BAPTEME'
     album=galerie(fact)
-    if not spatial and not album and fact['id'] not in FACTS:raise PhotosIndisponibles('Pas de corpus institutionnel pré-identifié')
+    school=prive.active() and (fact.get('preuve_structuree') or {}).get('propriete')=='RETOUR_ECOLE'
+    if not spatial and not school and not album and fact['id'] not in FACTS:raise PhotosIndisponibles('Pas de corpus institutionnel pré-identifié')
     session=session or requests.Session();cache=Path(cache or CACHE);cache.mkdir(parents=True,exist_ok=True)
     picked=[];proofs=[];hashes=[];origins=set();errors=[]
     if album:corpus=illustrations(fact,session)
+    elif school:corpus=parcours_scolaire(fact,session)
     elif spatial:corpus=missions(fact,session)
     else:corpus=sources(fact['id'],session)
     for url,notice,licence,author,label in corpus:
@@ -224,6 +226,10 @@ def resolve(fact,*,session=None,cache=None):
             picked.append(file);hashes.append(h);origins.add(notice)
             proofs.append({**meta,'page':page,'role':label[:29],'pertinence':'Archive de l’œuvre précisément citée dans le récit : '+label,
                            'epoque':'historique','famille_source':notice,'fact_id':fact['id'],'intention_editoriale':fact['hook']})
+            if school:
+                proofs[-1].update(page_source=next(p['url'] for p in fact['preuves_independantes']
+                                     if urlparse(p['url']).hostname=='schulzmuseum.org'),
+                                  pertinence='Document du parcours de formation de '+fact['preuve_structuree']['subject_label']+' — '+label)
             if album:
                 proofs[-1].update(page_source=fact['url_source'],epoque='non datée',
                                   pertinence='Illustration de la fiche officielle du manga '+label)
@@ -232,3 +238,29 @@ def resolve(fact,*,session=None,cache=None):
             errors.append(type(exc).__name__+': '+str(exc)[:110])
             print('ARCHIVE_REPLI',label,type(exc).__name__,str(exc)[:130],flush=True)
     raise PhotosIndisponibles('Corpus institutionnel '+fact['id']+' : '+str(len(picked))+'/3 ; '+'; '.join(errors[-5:]))
+
+
+def parcours_scolaire(fact,session):
+    """Sélectionner les notices illustrées du musée par légende et rôle."""
+    from bs4 import BeautifulSoup
+    from urllib.parse import urljoin
+    from .catalogue import independent_proofs
+    if not prive.active() or not independent_proofs(fact):return
+    meta=fact['preuve_structuree']
+    for proof in fact['preuves_independantes']:
+        url=proof['url']
+        if urlparse(url).hostname!='schulzmuseum.org':continue
+        from .decouverte import html_get
+        page=html_get(url,session)
+        items={}
+        for image in BeautifulSoup(page,'html.parser').select('a.colorbox[href] img[alt]'):
+            label=image['alt'].strip()
+            src=urljoin(url,image.parent.get('href',''))
+            if not src.startswith('https://schulzmuseum.org/wp-content/uploads/'):continue
+            if 'Advertisement for ' in label and 'Art Instruction' in label:role=1
+            elif meta['subject_label'] in label and 'offices of the '+meta['target_label'].rstrip('s') in label:role=2
+            elif meta['subject_label'] in label and str(meta['annee']) in label and 'yearbook' in label:role=0
+            else:continue
+            items[role]=(src,src,prive.INCONNU,'Charles M. Schulz Museum',label)
+        if len(items)==3:
+            yield from (items[n] for n in range(3))

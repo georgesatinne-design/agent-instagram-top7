@@ -210,9 +210,11 @@ def perform(memory,kind,n):
                 if isinstance(row,dict) and row.get('date')==now.isoformat():
                     outcome='-' if row.get('erreur') else ('+' if row.get('candidat') else '0')
                     memory.observe(kind,url,outcome)
+        from anecdotes_auto.reserve_privee import completer
+        creations=completer(now)
         after=reserve(now)
         delta=after['autonomes']-before['autonomes']
-        evidence={'faits_verifies_supplementaires':delta,'autonomes':after['autonomes']}
+        evidence={'creations_inedites':creations,'faits_verifies_supplementaires':delta,'autonomes':after['autonomes']}
         if delta>0:return 'PREPARATION_VERIFIEE',evidence
         # Nouveaux chemins après absence de corroboration, jamais promotion d'une piste.
         from .recherche import seek_confirmation,seek_relations

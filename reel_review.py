@@ -71,8 +71,22 @@ def sous_titres(timeline, dossier):
             if any(len(line)>42 for line in lines.splitlines()):
                 lines = textwrap.fill(text, 42, break_long_words=False, break_on_hyphens=False)
         cues.append(f'{index}\n{stamp(start)} --> {stamp(end)}\n{lines}\n')
+    expected=' '.join(' '.join(b['text'].split()) for b in timeline['beats'])
+    transcript=' '.join(' '.join(' '.join(c.splitlines()[2:]).split()) for c in cues)
+    if transcript!=expected:raise ValueError('Sous-titres incomplets')
+    from reel_alignment import normalized
+    lexical=[w for b in timeline['beats'] for t,w in zip(b['text'].split(),b['word_times']) if normalized(t)]
     data = '\n'.join(cues).encode()
-    target = dossier / 'sous_titres.srt.txt'
+    target = dossier / 'sous_titres.srt'
     atomic_bytes(target, data)
     return dict(fichier=target.name, format='SRT', repliques=len(cues),
-                sha256=hashlib.sha256(data).hexdigest(), precision='REPLIQUE')
+                sha256=hashlib.sha256(data).hexdigest(), precision='REPLIQUE', texte_complet=True,
+                surlignage='COMPLET' if all(lexical) else 'PARTIEL' if any(lexical) else 'ABSENT',
+                mots_prononces=len(lexical),mots_horodates=sum(bool(w) for w in lexical))
+
+
+def surlignage_incomplet(reel):
+    track=reel.get('sous_titres',{})
+    if track.get('texte_complet'):
+        return track.get('surlignage')!='COMPLET'
+    return reel.get('mots_alignes')!=reel.get('mots')

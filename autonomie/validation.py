@@ -2,6 +2,7 @@
 import preparation_privee as prive
 import hashlib
 import json
+from reel_review import surlignage_incomplet
 from pathlib import Path
 from PIL import Image,ImageOps
 from .memoire import ROOT
@@ -119,6 +120,7 @@ def inspect_parent(kind,day,folder):
         if kind.startswith('COMICS'):
             data=load_json(folder.parent/'classement_comics.json')
             result['periode']=data.get('periode_label') or data['edition']
+            result['edition_source']=data['edition']
             result['date_releve']=data.get('date_releve') or data.get('date_article')
             result['glissant']=data.get('mode_interne') in ('BDFUGUE_30J','BDFUGUE_HEBDO_30J')
         if kind=='BD':
@@ -151,7 +153,7 @@ def produce(kind,day,now,exclude=(),expected=None):
         if expected:dest=dest/day.isoformat()
         snapshot=(dest if expected else output)/'snapshot_bd_verifie.json'
         observation=probe(output=snapshot,now=now)
-        if expected and observation['periode']!=expected:raise ValueError('Période BD indisponible')
+        if expected and [observation['debut_ventes'],observation['fin_ventes']]!=expected:raise ValueError('Période BD indisponible')
         if not observation['nouveau']:raise ValueError('Édition BD déjà traitée')
         summary=run(dest,snapshot,verified_snapshot=True)
         if not summary['dossiers']:raise ValueError('Aucun rendu BD')
@@ -244,9 +246,9 @@ def cycle(memory,limit=2,seconds=540):
                 memory.data.setdefault('historique_atelier',{}).setdefault(key,[]).append(prior)
                 records[key]=entry
             if result.get('sujet'):used.add(result['sujet'])
-            review=any(result.get(k) for k in ('droits_a_revoir','glissant','genres_incertains','periode_a_confirmer'))
+            review=any(result.get(k) for k in ('glissant','genres_incertains','periode_a_confirmer'))
             reel=result.get('reel')
-            if reel and reel['mots_alignes']<reel['mots']:
+            if reel and surlignage_incomplet(reel):
                 review=True
             entry.update(etat='REVUE_REQUISE' if review else 'DOSSIER_VERIFIE',details=result)
             if kind=='ACTUS':
@@ -296,6 +298,7 @@ def qualifier_periode(result, day):
         except ValueError:
             pass
     if kind.startswith('COMICS') and not result.get('glissant'):
+        label=result.get('edition_source') or label
         try:
             if kind=='COMICS_HEBDO':
                 year,week = re.fullmatch(r'COMICS_HEBDO_(\d{4})_W(\d{2})',label).groups()
