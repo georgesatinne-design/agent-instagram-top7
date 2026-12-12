@@ -4,11 +4,11 @@
   "nouveaux_faits": 0,
   "parcours": {
     "portails_tentes": 4,
-    "portails_accessibles": 4,
-    "index_reutilise": false,
+    "portails_accessibles": 3,
+    "index_reutilise": true,
     "pages_tentees": 8,
-    "pages_accessibles": 7,
-    "pages_avec_signaux_directs": 3,
+    "pages_accessibles": 8,
+    "pages_avec_signaux_directs": 4,
     "candidats": 0,
     "recoupements": 0,
     "nouveaux_verifies": 0,
@@ -21,20 +21,17 @@
     "pages": 8,
     "candidats": 0,
     "reserve_initiale": 11,
-    "erreurs": [
-      "loc.gov: HTTPError_403"
-    ],
+    "erreurs": [],
     "automatiques_initiaux": 0,
-    "accessibles": 7,
-    "pages_avec_signaux": 3,
-    "phrases": 175,
+    "accessibles": 8,
+    "pages_avec_signaux": 4,
+    "phrases": 231,
     "recoupements": 0,
     "candidats_evenements": 0,
     "organismes_consultes": 8,
     "rejets": {
-      "signal_incomplet": 3,
-      "sans_signal": 4,
-      "HTTPError_403": 1
+      "signal_incomplet": 4,
+      "sans_signal": 4
     },
     "pistes_a_recouper": 0
   },
@@ -55,9 +52,11 @@
     "pistes_en_attente": 0,
     "statut": "TERMINE"
   },
-  "nouvelles_pistes": 8,
-  "total_pistes": 15,
-  "portail_suivant": 4,
-  "erreurs": [],
-  "controle_date_utc": "2026-12-12T03:12:52.831985+00:00"
+  "nouvelles_pistes": 22,
+  "total_pistes": 37,
+  "portail_suivant": 8,
+  "erreurs": [
+    "www.loc.gov: HTTPError"
+  ],
+  "controle_date_utc": "2026-12-12T13:52:21.073953+00:00"
 }
