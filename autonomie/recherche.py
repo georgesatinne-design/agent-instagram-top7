@@ -1,0 +1,114 @@
+"""Exploration bornée de liens publics. Le module destinataire relit et valide la page."""
+import datetime as dt
+import re
+from urllib.parse import urljoin, urlparse, urldefrag
+
+import requests
+from bs4 import BeautifulSoup
+from .memoire import safe, valid
+
+
+def indexes(kind):
+    if kind == 'BD':
+        from sources.collecte import BDZOOM
+        return [BDZOOM]
+    if kind == 'MANGA':
+        from manga_sources_hebdo import ACTUALITTE_INDEX
+        return [ACTUALITTE_INDEX]
+    if kind.startswith('COMICS_'):
+        from comics_sources_periodiques import MDCU_LISTINGS
+        return list(MDCU_LISTINGS)
+    if kind == 'ACTUS':
+        from actus_9e_art.collecte import SOURCES
+        return [s[2] for s in SOURCES.values()]
+    if kind == 'DOCUMENTS':
+        from anecdotes_auto.catalogue import SOURCES
+        return list(SOURCES['points_entree_editoriaux'])
+    raise ValueError('Objectif de recherche inconnu')
+
+
+def read_public(url):
+    from actus_9e_art.collecte import UA
+    with requests.get(url, headers={'User-Agent':UA}, timeout=(4,8),
+                      allow_redirects=False, stream=True) as response:
+        response.raise_for_status()
+        if response.status_code != 200:
+            raise ValueError('Aucune redirection de prospection')
+        data = bytearray()
+        for block in response.iter_content(65536):
+            data.extend(block)
+            if len(data)>2_000_000:
+                raise ValueError('Page trop volumineuse')
+        return data.decode('utf8', errors='replace')
+
+
+def extract(kind, html, url, now):
+    if kind == 'BD':
+        from sources.collecte import latest_bdzoom_url
+        return [(latest_bdzoom_url(html), 6)]
+    if kind == 'MANGA':
+        from manga_sources_hebdo import latest_article_urls
+        return [(u,6-i) for i,u in enumerate(latest_article_urls(html))]
+    if kind.startswith('COMICS_'):
+        from comics_sources_periodiques import article_urls
+        return [(u,5) for u in article_urls(html,url,kind.split('_')[1])]
+    if kind == 'DOCUMENTS':
+        from anecdotes_auto.decouverte import editorial_links
+        return [(r['url'],r['priorite']) for r in editorial_links(html,url)]
+    from actus_9e_art.collecte import links,rss
+    fresh = [(u,8) for u,d in rss(html,url) if 0 <= (now.date()-d).days <= 7]
+    return fresh or [(u,3) for u in links(html,url)]
+
+
+def routes(kind, html, base):
+    """Les rubriques liées restent sur le même domaine et ne confèrent aucune confiance."""
+    soup = BeautifulSoup(html,'html.parser')
+    for tag in soup.select('link[rel~=alternate][href], nav a[href], main a[href]')[:120]:
+        try:
+            url = urldefrag(urljoin(base,tag['href']))[0]
+            p = urlparse(url)
+        except ValueError:
+            continue
+        if not safe(url) or p.hostname != urlparse(base).hostname or p.query or url == base:
+            continue
+        if kind == 'ACTUS' and tag.get('type') in ('application/rss+xml','application/atom+xml'):
+            yield url
+        elif re.search(r'(?:actualites|meilleures-ventes|bande-dessinee|patrimoine|archives|histoire|comics|manga)(?:/|$)',p.path,re.I):
+            yield url
+
+
+def explore(memory, kind, budget, fetch=read_public):
+    from sources.collecte import SourceError
+    from actus_9e_art.collecte import SOURCES
+    roots = indexes(kind)
+    offset = int(memory.now.timestamp()//21600) % len(roots)
+    queue = roots[offset:]+roots[:offset]
+    # Une place pour l'exploration, les autres pour les itinéraires utiles.
+    queue[1:] = sorted(queue[1:],key=lambda u:-memory.score(kind,u))
+    seen, blocked, found = set(), set(), set()
+    while queue and len(seen)<min(8,budget):
+        url = queue.pop(0)
+        if not safe(url) or url in seen or urlparse(url).hostname in blocked:
+            continue
+        seen.add(url)
+        try:
+            html = fetch(url)
+            try:
+                rows = extract(kind,html,url,memory.now)
+            except SourceError:
+                rows = []
+            useful = [(u,weight) for u,weight in rows if valid(kind,u)]
+            for u,weight in useful[:12]:
+                memory.remember(kind,u,url,weight)
+                found.add(u)
+            memory.observe(kind,url,'+' if useful else '0')
+            if not useful and url in roots:
+                alternatives = list(dict.fromkeys(routes(kind,html,url)))[:2]
+                if kind == 'ACTUS':
+                    feed = SOURCES[urlparse(url).hostname][3]
+                    if feed: alternatives.append(feed)
+                queue[0:0] = alternatives
+        except (requests.RequestException,ValueError,TypeError,KeyError,SourceError):
+            blocked.add(urlparse(url).hostname)
+            memory.observe(kind,url,'-')
+    return {'lectures':len(seen),'pistes':len(found),'indisponibles':len(blocked)}

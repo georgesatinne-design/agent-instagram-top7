@@ -235,5 +235,13 @@ def top_par_genre_bede(index, *, fetcher=fetch, limite=110, maximum=10):
 
 
 def collect_bd(*,fetcher=fetch):
-    url=latest_bdzoom_url(fetcher(BDZOOM))
+    from autonomie.memoire import Memory
+    try:
+        url=latest_bdzoom_url(fetcher(BDZOOM))
+    except (SourceError, requests.RequestException) as exc:
+        # L'index peut changer de forme. Relire le classement, jamais les anciens rangs.
+        if getattr(getattr(exc,'response',None),'status_code',0) in (401,402,403,429):raise
+        leads=Memory().leads('BD',36)
+        if not leads:raise
+        url=leads[0]
     return parse_bdzoom(fetcher(url),url)

@@ -114,6 +114,19 @@ def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8):
     visited=tracker.get('visites',{})
     if not isinstance(visited,dict):visited={}
     links=saved_leads(read(state/'pistes_editoriales.json',{}))
+    from autonomie.memoire import Memory
+    memory=Memory(state/'autonomie.json',now)
+    known={x['url'] for x in links}
+    links.extend({'url':u,'priorite':2} for u in memory.leads('DOCUMENTS',168) if u not in known)
+    # Une piste en attente oriente la recherche vers un autre organisme.
+    for link in links:
+        text=fold(str(link.get('titre',''))+' '+link['url'].replace('-',' '))
+        for rows in pending.values():
+            proof=rows[-1]
+            subject=proof.get('preuve_structuree',{}).get('subject_label')
+            if subject and fold(subject) in text and organization(link['url'])!=organization(proof['url_source']):
+                link['priorite']+=10
+                break
     queue=list(dict.fromkeys([*SOURCES.get('points_entree_editoriaux',[]),*(x.get('url') for x in links if isinstance(x,dict)),*(u for u in tracker['liens'] if documentary_url(u))]))
     queue=[u for u in queue if isinstance(u,str) and documentary_url(u)]
     def recent(u):
@@ -124,7 +137,7 @@ def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8):
     queue=[u for u in queue if not recent(u)]
     # Les pistes qualifiées passent avant les portails génériques au sein de chaque organisme.
     weights={x.get('url'):x.get('priorite',0) for x in links if isinstance(x,dict) and isinstance(x.get('priorite'),(int,float))}
-    queue.sort(key=lambda u:-weights.get(u,0))
+    queue.sort(key=lambda u:-(weights.get(u,0)+memory.score('DOCUMENTS',u)))
     # Domain round robin, not a long run of generic links from the same site.
     groups={}
     for u in queue:groups.setdefault(organization(u),[]).append(u)
@@ -141,7 +154,9 @@ def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8):
         except (requests.RequestException,ValueError,KeyError,TypeError) as exc:
             visited[u]={'date':now.isoformat(),'erreur':True};report['erreurs'].append(organization(u)+': '+type(exc).__name__);continue
         visited[u]={'date':now.isoformat(),'erreur':False}
-        new_links.extend(x['url'] for x in editorial_links(html,u)[:8])
+        children=editorial_links(html,u)[:8]
+        new_links.extend(x['url'] for x in children)
+        visited[u]['pistes']=len(children)
         # Links between authorized institutions are leads only, never evidence.
         for link in BeautifulSoup(html,'html.parser').select('article a[href], main a[href]')[:100]:
             target=documentary_link(u,link['href'])
@@ -149,6 +164,7 @@ def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8):
         for f in extract(html,u,now):
             if report['nouveaux']>=3 or reserve+report['nouveaux']>=30:break
             report['candidats']+=1
+            visited[u]['candidat']=True
             if f['id'] in existing or (fold(f['fait']),fold(f['contexte'])) in signatures:continue
             remember(pending,f)
             rows=pending[f['id']]

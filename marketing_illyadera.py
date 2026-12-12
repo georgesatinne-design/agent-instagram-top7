@@ -151,6 +151,8 @@ def main():
     try:
         sent=collect(Buffer());result=summarize(sent,now)
         result['diffusion_tops']=audit_sent_tops(ROOT,sent,now)
+        from autonomie.controle import check_sent
+        result['controle_missions']=check_sent(ROOT,sent,now)
         from reel_learning import sample,evaluate
         try:previous=json.loads(STATE.read_text(encoding='utf8')).get('experience_reels',{}).get('observations',[])
         except (OSError,ValueError,TypeError,AttributeError):previous=[]
@@ -168,6 +170,9 @@ def main():
     result['veille']=collect_watch()
     result['production']=health()
     result['production']['documentation']=documentary_health(ROOT,now)
+    from autonomie.memoire import Memory
+    memory=Memory(ROOT/'anecdotes_state'/'autonomie.json',now)
+    result['production']['reprises']=memory.data['actions']
     result['continuite_tops']=ranking_health(ROOT,now)
     result['production']['classements']=result['continuite_tops']
     from marketing_decisions import priorities

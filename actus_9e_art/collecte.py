@@ -254,7 +254,10 @@ def collect(day,*,used=(),session=None,eligible=None):
             print('ACTUS : vivier initial insuffisant, élargissement aux sources de la semaine')
             items.extend(seed['items'])
     errors=[]
-    for host,(source,official,index,feed) in SOURCES.items():
+    from autonomie.memoire import Memory
+    memory=Memory()
+    leads=memory.leads('ACTUS',72)
+    for host,(source,official,index,feed) in sorted(SOURCES.items(),key=lambda x:-memory.score('ACTUS',x[1][2])):
         candidates={}
         if feed:
             try:candidates.update(rss(fetch(feed,session),feed))
@@ -262,6 +265,8 @@ def collect(day,*,used=(),session=None,eligible=None):
         try:
             for url in links(fetch(index,session),index):candidates.setdefault(url,None)
         except (requests.RequestException,ValueError):pass
+        for u in leads:
+            if urlparse(u).hostname==host:candidates.setdefault(u,None)
         for url,day_hint in list(candidates.items())[:24]:
             if url in used or (day_hint and not 0<=(day-day_hint).days<=14):continue
             try:

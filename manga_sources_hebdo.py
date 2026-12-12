@@ -373,7 +373,12 @@ def collect(root, dest, *, article_url=None, actualitte_html=None,bede_html=None
     if bede_html is None:bede_html=get_html(BEDE)
     if article_url is None:
         expected_date=parse_bede_current(bede_html)['date_palmares']
-        urls=latest_article_urls(get_html(ACTUALITTE_INDEX))
+        from autonomie.memoire import Memory
+        try:urls=latest_article_urls(get_html(ACTUALITTE_INDEX))
+        except (requests.RequestException,EvidenceError) as exc:
+            if getattr(getattr(exc,'response',None),'status_code',0) in (401,402,403,429):raise
+            urls=[]
+        urls=list(dict.fromkeys(urls+Memory().leads('MANGA',48)))[:6]
         if not urls:raise EvidenceError('Aucun nouvel article de classement identifié')
         errors=[]
         for url in urls:

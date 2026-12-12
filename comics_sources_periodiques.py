@@ -251,11 +251,15 @@ def collect_one(cadence,*,now=None,fetcher=fetch):
         from cadence_collecte import monthly_open
         if not monthly_open(now):raise SourceError('Mensuel: fenêtre du deuxième dimanche terminée')
     urls=[]
-    for listing in MDCU_LISTINGS:
+    from autonomie.memoire import Memory
+    memory=Memory(now=now)
+    objective='COMICS_'+cadence
+    for listing in sorted(MDCU_LISTINGS,key=lambda u:-memory.score(objective,u)):
         try:
             for candidate in article_urls(fetcher(listing),listing,cadence):
                 if candidate not in urls:urls.append(candidate)
         except (requests.RequestException,SourceError) as exc:errors.append(f'Index MDCU: {str(exc)[:110]}')
+    urls.extend(u for u in memory.leads(objective,48) if u not in urls)
     if cadence=='HEBDO':
         urls.extend(u for u in VERIFIED_ARTICLES if u not in urls)
     valid=[]

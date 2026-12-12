@@ -393,7 +393,7 @@ def _cached_search(provider,query,session,cache):
     return out
 
 
-def discover(fact,*,session=None,cache=None,existing_proofs=(),min_required=3,budget=12):
+def discover(fact,*,session=None,cache=None,existing_proofs=(),min_required=3,budget=12,memory=None):
     """A new image is never added merely to fill space.
 
     Queries search the described real subject, record page-specific relevance,
@@ -407,15 +407,18 @@ def discover(fact,*,session=None,cache=None,existing_proofs=(),min_required=3,bu
         from .decouverte_structuree import scenes_for
         scenes=scenes_for(fact)
     if not scenes:raise PhotosIndisponibles('Sujet sans plan de recherche photographique précis: '+prefix)
+    from autonomie.memoire import Memory,provider_plan
+    memory=memory or Memory()
     selected=[];proofs=[];hashes=[];origins=set();logs=[]
     for page,role,query,must,secondary in scenes:
         ok=False
         # independent source paths; Openverse and LoC may return no results or 403
-        for provider in ('commons','openverse','loc'):
+        for provider,endpoint,phrase in provider_plan(memory,query,must,secondary):
             if budget<=0:break
             budget-=1
-            try:results=_cached_search(provider,query,session,cache)
+            try:results=_cached_search(provider,phrase,session,cache)
             except (requests.RequestException,ValueError,KeyError) as exc:
+                memory.observe('PHOTOS',endpoint,'-')
                 logs.append(f'{provider} p{page}: {type(exc).__name__}');continue
             # Favor title, specific place and enough detail (without search-engine inventing proof).
             candidates=[x for x in results if _match_candidate(x,(page,role,query,must,secondary))]
@@ -436,6 +439,7 @@ def discover(fact,*,session=None,cache=None,existing_proofs=(),min_required=3,bu
                     origins.add(origin);ok=True;break
                 except (PhotosIndisponibles,requests.RequestException,OSError,ValueError,KeyError) as exc:
                     logs.append(f'{provider} p{page}: {type(exc).__name__} {str(exc)[:65]}')
+            memory.observe('PHOTOS',endpoint,'+' if ok else '0')
             if ok:break
         if not ok and budget>0:
             budget-=1
@@ -462,7 +466,7 @@ def discover(fact,*,session=None,cache=None,existing_proofs=(),min_required=3,bu
     return selected,proofs
 
 
-def resolve_avance(fact,*,session=None,cache=None):
+def resolve_avance(fact,*,session=None,cache=None,memory=None):
     """Conserve les scènes vérifiées puis active une recherche multi-sources.
 
     If a curated scenario is incomplete, the system does not publish it; an
@@ -482,6 +486,6 @@ def resolve_avance(fact,*,session=None,cache=None):
     except PhotosIndisponibles as exc:
         old_problem=str(exc)
     try:
-        return discover(fact,session=session,cache=cache)
+        return discover(fact,session=session,cache=cache,memory=memory)
     except PhotosIndisponibles as exc:
         raise PhotosIndisponibles('Scènes approuvées: '+old_problem[:180]+' ; recherche 3 sources: '+str(exc)[:450]) from exc
