@@ -36,8 +36,10 @@ def normal(text):
 
 def classer(status=None, message='', *, erreur=None, recu=False):
     """Un HTTP 200 ne confirme ni l'acceptation d'une mutation ni la publication."""
+    if isinstance(status,str) and status.isdecimal():status=int(status)
     text=normal(str(message))
     if re.search(r'\b(spam|antispam|indesirable)\b|alter the (copy|text).*re name the video',text):return 'SPAM'
+    if re.search(r'(might|may|could|peut etre).{0,35}(restrict|suspend|blocked|limite)',text):return 'AMBIGU'
     if re.search(r'(account|compte).{0,55}(restrict|suspend|disabled|blocked|desactiv|limite)|action blocked|not allowed to post|checkpoint required',text):return 'RESTRICTION'
     if isinstance(erreur,(TimeoutError,ConnectionError,OSError)):return 'CONNEXION'
     if status==429 or re.search('rate limit|quota exceeded|too many requests',text):return 'QUOTA'
@@ -134,7 +136,7 @@ def verifier(caption,paths,history,*,kind,subject='',location=None,topics=(),
     reasons=set()
     if subject==REFUS:reasons.add('REFUS_SPAM_DEFINITIF')
     if not caption.strip() and kind!='STORY':reasons.add('LEGENDE_ABSENTE')
-    tags=re.findall(r'(?<!\w)#([^\W\d_]\w*)',caption)
+    tags=re.findall(r'#(\w+)',unicodedata.normalize('NFKC',caption))
     if len(caption)>2200 or len(tags)>5:reasons.add('LIMITE_LEGENDE')
     if len({normal(t) for t in tags})!=len(tags):reasons.add('HASHTAGS_REPETES')
     from marketing_illyadera import TAGS
@@ -155,6 +157,10 @@ def verifier(caption,paths,history,*,kind,subject='',location=None,topics=(),
         return {'alertes':['MEDIA_ILLISIBLE',*sorted(reasons)],'diffusion':False}
     media=signature['medias']
     if len(set(media))!=len(media):reasons.add('PAGE_DOUBLE')
+    centres=[int(x,16) for x in signature['centres']]
+    if any(15<x.bit_count()<241 and (x^y).bit_count()<=12
+           for i,x in enumerate(centres) for y in centres[:i]):
+        reasons.add('PAGES_TROP_PROCHES')
     for old in history:
         if signature['texte'] and signature['texte']==old['texte']:reasons.add('LEGENDE_IDENTIQUE')
         a,b=set(signature['groupes']),set(old['groupes'])
@@ -176,7 +182,8 @@ def analyser_reponse(status,body):
     def visit(value):
         if isinstance(value,dict):
             for k,v in value.items():
-                if k in ('message','error','reason','errorMessage','code') and isinstance(v,str):messages.append(v)
+                if k=='errors' and isinstance(v,list):messages.extend(x for x in v if isinstance(x,str))
+                if k in ('message','error','reason','errorMessage','code','error_description','failureReason') and isinstance(v,str):messages.append(v)
                 if isinstance(v,(dict,list)):visit(v)
         elif isinstance(value,list):
             for row in value:visit(row)
@@ -192,6 +199,8 @@ def analyser_reponse(status,body):
 
 def surveiller(operation,cle,*,path=None):
     """Une seule tentative, jamais de nouvelle mutation sur réponse incertaine."""
+    if path is None or Path(path).resolve()==JOURNAL.resolve():
+        raise RuntimeError('Compte en suspension locale')
     if any(r['cause'] in SUSPENSIONS or r['cle']==sha(cle.encode()) for r in lire(path)):
         raise RuntimeError('Nouvelle tentative interdite')
     try:
@@ -237,7 +246,9 @@ def auditer(root,result,pages,caption):
         if reel['mots_alignes']!=reel['mots']:alerts.append('SOUS_TITRES_A_REVOIR')
         if not 3<=reel['secondes']<=900 or (directory/'reel.mp4').stat().st_size>1_000_000_000:
             alerts.append('FORMAT_VIDEO')
-        analyses['reel']={'diffusion':False,'alertes':alerts}
+        if any(reel['sha256'] in item['medias'] for item in history):alerts.append('VIDEO_REUTILISEE')
+        analyses['reel']={'diffusion':False,'alertes':alerts,
+                          'empreinte':dict(texte='',groupes=[],centres=[],medias=[reel['sha256']])}
     directory.mkdir(parents=True,exist_ok=True)
     atomic_bytes(directory/'protection.json',json.dumps(analyses,ensure_ascii=False).encode())
     result['protection']={k:v['alertes'] for k,v in analyses.items()}
@@ -267,7 +278,7 @@ def rapprocher(posts,*,path=None):
     """Importer uniquement des résultats observés, jamais une absence de la file."""
     for row in posts:
         if not isinstance(row,dict) or not row.get('id'):continue
-        if refus_id(row['id']):continue
+        if refus_id(row['id']) and row.get('status')!='restricted':continue
         status=str(row.get('status','')).lower()
         if status not in ('failed','error','rejected','restricted'):continue
         reason=row.get('errorMessage') or row.get('error') or row.get('reason') or 'refus'
@@ -281,3 +292,11 @@ def verification_humaine():
             'Comparer le refus Buffer au contenu et au créneau dans le journal.',
             'Vérifier attribution, droits, mentions et obligations de transparence.',
             'Consigner la décision du propriétaire. Ne pas réessayer la publication refusée.']
+
+
+if __name__=='__main__':
+    # Import local d'un export de refus, sans interrogation du compte.
+    import sys
+    rows=json.load(sys.stdin)
+    if not isinstance(rows,list):raise ValueError('Liste de reçus requise')
+    print(json.dumps(dict(protection=rapprocher(rows),verification=verification_humaine()),ensure_ascii=False))

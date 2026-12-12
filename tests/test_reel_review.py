@@ -12,3 +12,10 @@ class ReviewTests(unittest.TestCase):
     def test_pronunciation(self):
         a=align_words('Krazy Kat',[('Krézi',.1,.4,.9),('Kat',.4,.8,.9)],1,'Krézi Kat')
         self.assertEqual(a[0]['word'],'Krazy')
+    def test_srt(self):
+        import tempfile
+        from pathlib import Path
+        from reel_review import sous_titres
+        with tempfile.TemporaryDirectory() as dossier:
+            info=sous_titres(self.timeline(),Path(dossier))
+            self.assertIn('00:00:00,000 --> 00:00:01,900\nUne brique',(Path(dossier)/info['fichier']).read_text())

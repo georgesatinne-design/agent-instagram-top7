@@ -129,7 +129,8 @@ def summarize(posts,now):
         formats[k]={'cohortes_age':age_groups,'cta':DEFAULT[k],'echantillon':len(rows),'preuve':'REGLE_EDITORIALE',
                     'mesures_comparables':counts,'medianes_par_portee':rates,
                     'mediane_portee':round(statistics.median([m['reach'] for m in rows if 'reach' in m])) if counts['reach']>=4 else None}
-    return {'date':now.date().isoformat(),'statut_decision':'OBSERVATION_SANS_CHANGEMENT','status':'MESURES_DISPONIBLES' if any(groups.values()) else 'AUCUNE_MESURE_EXPLOITABLE',
+    from protection_instagram import etat
+    return {'protection_instagram':etat(),'date':now.date().isoformat(),'statut_decision':'OBSERVATION_SANS_CHANGEMENT','status':'MESURES_DISPONIBLES' if any(groups.values()) else 'AUCUNE_MESURE_EXPLOITABLE',
             'formats':formats,'experience_anecdotes':evaluate(experiment),'experience_anecdotes_maturite_14_28j':evaluate(mature_experiment),'calendrier':'INCHANGE',
             'notes':'Réels, stories et carrousels séparés. Mesures absentes non assimilées à zéro. Aucun chiffre individuel publié.'}
 def collect(buffer):

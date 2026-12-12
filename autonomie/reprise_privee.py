@@ -31,6 +31,12 @@ def reprendre(m):
             raise ValueError('Reel altéré')
         if day.weekday()==2 and module=='ANECDOTE' and not reel:
             raise ValueError('Reel manquant')
+        from .validation import qualifier_periode
+        from media_integrite import atomic_bytes
+        qualifier_periode(result,day)
+        if reel and (path.parent/'montage.json').is_file():
+            from reel_review import sous_titres
+            reel['sous_titres']=sous_titres(load_json(path.parent/'montage.json'),path.parent)
         if not (path.parent/'protection.json').exists():
             from protection_instagram import auditer
             from media_integrite import atomic_bytes
@@ -41,6 +47,7 @@ def reprendre(m):
                 plan=load_json(ROOT/'sorties/actus_9e_art/plan.json')
                 if plan.get('date')==result['date']:text=plan['text']
             auditer(ROOT,result,[files[h] for h in hashes],text)
+        if result!=load_json(path):
             atomic_bytes(path,json.dumps(result,ensure_ascii=False,indent=2).encode())
         review = any(result.get(k) for k in ('glissant','genres_incertains','periode_a_confirmer'))
         if reel and reel['mots_alignes']!=reel['mots']:

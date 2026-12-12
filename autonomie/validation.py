@@ -78,6 +78,8 @@ def anecdote(now,day,video=False,exclude=()):
         result['reel']=dict(secondes=inspect_video(target),sha256=digest(target),
                             mots_alignes=timeline['aligned_words'],mots=timeline['total_words'],
                             plans=timeline['shots'],archives=timeline['archive_used_count'])
+        from reel_review import sous_titres
+        result['reel']['sous_titres']=sous_titres(timeline,out)
     from protection_instagram import auditer
     auditer(ROOT,result,files,plan['texte_public'])
     atomic_bytes(out/'validation.json',json.dumps(result,ensure_ascii=False,indent=2).encode())
@@ -117,6 +119,7 @@ def inspect_parent(kind,day,folder):
         if kind.startswith('COMICS'):
             data=load_json(folder.parent/'classement_comics.json')
             result['periode']=data.get('periode_label') or data['edition']
+            result['date_releve']=data.get('date_releve') or data.get('date_article')
             result['glissant']=data.get('mode_interne') in ('BDFUGUE_30J','BDFUGUE_HEBDO_30J')
         if kind=='BD':
             result['periode_a_confirmer']=True
@@ -127,6 +130,7 @@ def inspect_parent(kind,day,folder):
     if prive.active():result.update(diffusion=False,decision='RESERVEE_AU_PROPRIETAIRE')
     result.update(pages=len(pages),dossier=str(folder.relative_to(ROOT)),
                   empreintes=[digest(p) for p in pages],story=story(pages[0],out))
+    qualifier_periode(result,day)
     from protection_instagram import auditer
     caption=folder/'legende_instagram.txt'
     text=plan.get('text','') if kind=='ACTUS' else (caption.read_text() if caption.is_file() else '')
@@ -236,3 +240,45 @@ def cycle(memory,limit=2,seconds=540):
     from .controle import coordonner
     coordonner(memory,ROOT)
     memory.save()
+
+
+def qualifier_periode(result, day):
+    """Comparer la période affichée au créneau sans convertir un relevé glissant."""
+    import re
+    from datetime import date, timedelta
+    kind = result.get('module')
+    if kind not in ('BD','MANGA','COMICS_HEBDO','COMICS_MENSUEL'):
+        return
+    if kind=='COMICS_MENSUEL':
+        end = day.replace(day=1) - timedelta(days=1)
+        start = end.replace(day=1)
+    else:
+        end = day - timedelta(days=day.weekday()+1)
+        start = end - timedelta(days=6)
+    result['periode_attendue'] = [start.isoformat(),end.isoformat()]
+    label = result.get('periode') or ''
+    match = re.fullmatch(r'DU (\d\d)/(\d\d) AU (\d\d)/(\d\d)/(\d{4})',label.upper())
+    source = None
+    if match and not result.get('glissant'):
+        d,m,j,n,y = map(int,match.groups())
+        try:
+            source = [date(y-int(m>n),m,d).isoformat(),date(y,n,j).isoformat()]
+        except ValueError:
+            pass
+    if kind.startswith('COMICS') and not result.get('glissant'):
+        try:
+            if kind=='COMICS_HEBDO':
+                year,week = re.fullmatch(r'COMICS_HEBDO_(\d{4})_W(\d{2})',label).groups()
+                first = date.fromisocalendar(int(year),int(week),1)
+                last = first + timedelta(days=6)
+            else:
+                year,month = re.fullmatch(r'COMICS_MENSUEL_(\d{4})_(\d{2})',label).groups()
+                first = date(int(year),int(month),1)
+                last = (first+timedelta(days=31)).replace(day=1)-timedelta(days=1)
+            source = [first.isoformat(),last.isoformat()]
+        except (AttributeError,ValueError):
+            pass
+    result['periode_source'] = source
+    result['periode_a_confirmer'] = source != result['periode_attendue']
+    result['controle_periode'] = ('GLISSANTE' if result.get('glissant') else
+        'NON_DOCUMENTEE' if not source else 'DECALAGE' if result['periode_a_confirmer'] else 'CONFORME')

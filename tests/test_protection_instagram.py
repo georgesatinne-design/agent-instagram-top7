@@ -97,3 +97,24 @@ class Protection(unittest.TestCase):
                                 json={'variables':{'input':{'text':'test'}}},journal_incidents=self.path)
         self.assertEqual(post.call_count,1)
         self.assertEqual(guard.lire(self.path)[0]['cause'],'TEMPORAIRE')
+
+    def test_import_persistant_sans_message(self):
+        rows=[dict(status='failed',id='identifiant',errorMessage='potential spam')]
+        for _ in range(2):guard.rapprocher(rows,path=self.path)
+        self.assertEqual(len(guard.lire(self.path)),1)
+        self.assertNotIn('identifiant',self.path.read_text())
+        self.assertEqual(guard.analyser_reponse(200,{'errors':['potential spam']}),'SPAM')
+        self.assertEqual(guard.classer('429'),'QUOTA')
+        self.assertEqual(guard.classer(403,'Account may be restricted'),'AMBIGU')
+
+    def test_periodes(self):
+        from autonomie.validation import qualifier_periode
+        for kind,label,rolling,expected in [
+                ('BD','DU 28/12 AU 03/01/2027',False,'CONFORME'),
+                ('MANGA','DU 21/12 AU 27/12/2026',False,'DECALAGE'),
+                ('COMICS_HEBDO','COMICS_HEBDO_2026_W53',False,'CONFORME'),
+                ('COMICS_MENSUEL','COMICS_MENSUEL_2026_12',False,'CONFORME'),
+                ('COMICS_HEBDO','COMICS_HEBDO_2026_W53',True,'GLISSANTE')]:
+            result=dict(module=kind,periode=label,glissant=rolling)
+            qualifier_periode(result,datetime(2027,1,7).date())
+            self.assertEqual(result['controle_periode'],expected)

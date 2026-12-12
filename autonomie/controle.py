@@ -200,6 +200,9 @@ def coordonner(memory, root):
         row['diffusion']=False
         row['alertes_protection']=d.get('protection',{}).get(kind.lower() if kind in ('REEL','STORY') else 'parent',[])
         row['revue']=[k for k in ('glissant','droits_a_revoir','genres_incertains','periode_a_confirmer') if d.get(k)]
+        if row['alertes_protection']:
+            row['revue'].append('protection_instagram')
+            row['controle']='REVUE_REQUISE'
         if kind=='REEL' and d['reel'].get('mots_alignes')!=d['reel'].get('mots'):
             row['revue'].append('sous_titres')
             row['controle']='REVUE_REQUISE'

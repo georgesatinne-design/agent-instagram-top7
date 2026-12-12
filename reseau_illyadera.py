@@ -74,7 +74,11 @@ def graphql_request(post,url,*,query,**kwargs):
     journal=kwargs.pop('journal_incidents',None)
     if mutation and payload and journal is not None:
         from protection_instagram import surveiller
-        response=surveiller(lambda:post(url,**kwargs),json.dumps(payload,sort_keys=True),path=journal)
+        variables=payload.get('variables') or {}
+        item=variables.get('input') or variables
+        # Changer la légende ne crée pas un nouveau créneau.
+        key=[item.get('channelId'),item.get('dueAt') or item.get('id')]
+        response=surveiller(lambda:post(url,**kwargs),json.dumps(key),path=journal)
     else:
         response=_request_once_or_read(post,url,query=query,**kwargs)
     if live and response.status_code==429 and os.getenv('ILLYADERA_DURABLE_JOURNAL')=='1':
