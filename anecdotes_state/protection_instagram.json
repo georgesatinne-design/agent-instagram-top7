@@ -1,0 +1,12 @@
+[
+  {
+    "cle": "9881656618fda3545bd24875210ebd8ff878a7eeee4549639803ffcd16c044a8",
+    "cause": "SPAM",
+    "origine": "SIGNALEMENT_PROPRIETAIRE",
+    "creneau": "2026-12-07T17:00:00.000Z",
+    "fait": "dore-cinq-cents-gravures",
+    "action": "Isoler définitivement le contenu. Vérifier Statut du compte et la notification Instagram.",
+    "renvoi": false,
+    "controle": "STATUT_DU_COMPTE_A_VERIFIER"
+  }
+]

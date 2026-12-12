@@ -55,6 +55,7 @@ def cta(kind,question=None,policy=None):
     return CTA[kind].get(a,question or 'Tu connaissais cette histoire ?')
 def tags(kind,topic=None):
     out=list(TAGS[kind])
+    if kind in ('ANECDOTE','REEL'):out=['BandeDessinee','9eArt']
     if topic:
         tag=re.sub(r'[^\w]','',str(topic),flags=re.UNICODE)
         if 3<=len(tag)<=28 and tag.lower() not in {x.lower() for x in out}:out=out[:4]+[tag]
@@ -91,6 +92,9 @@ def summarize(posts,now):
     cohorts=defaultdict(lambda: defaultdict(list))
     for post in posts:
         if not isinstance(post,dict) or not isinstance(post.get('id'),str) or not post['id'] or post['id'] in seen:continue
+        if post.get('status') and post['status']!='sent':continue
+        from protection_instagram import refus_id
+        if refus_id(post['id']):continue
         seen.add(post['id']);k=classify(post)
         if k not in KINDS:continue
         try:

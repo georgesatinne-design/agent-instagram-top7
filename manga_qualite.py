@@ -145,6 +145,10 @@ def catalog_status(row: dict, *, google=google_isbn,
     # Vérifier les contradictions entre les trois catalogues indépendants.
     b=bnf(ean)
     c=openlibrary(ean)
+    if all(x['statut']=='INCERTAIN' for x in (a,b,c)) and (google,openlibrary,bnf)==(google_isbn,openlibrary_isbn,bnf_isbn):
+        from manga_rayons import chercher
+        extra=chercher(ean)
+        if extra:return merger(ean,[a,b,c,extra])
     return merger(ean,[a,b,c])
 
 
@@ -227,8 +231,13 @@ def auditer(classement: dict, preuves: dict, *, cache: dict | None=None,
         # Correction automatique des oublis; aucune renumérotation fictive.
         combined=list(classement['titres'])
         for item in missed:
+            titre=item['titre_article']
+            for source in item.get('sources',[]):
+                if (source.get('source')=='Librairie Dialogues' and source.get('isbn')==item['ean']
+                        and source.get('statut')=='MANGA' and 4<=len(source.get('titre_fiche',''))<=85):
+                    titre=source['titre_fiche']
             combined.append({'rang_general_livres':item['rang_general_livres'],
-                 'titre':item['titre_article'], 'ean':item['ean'],
+                 'titre':titre, 'ean':item['ean'],
                  'editeur':item.get('editeur',''),
                  'preuve_genre':'isbn_manga_confirme', 'mouvement':'NON DOCUMENTÉ'})
         combined=sorted(combined,key=lambda x:x['rang_general_livres'])

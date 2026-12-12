@@ -1,5 +1,6 @@
 """Reconstituer la supervision des médias effectivement restaurés."""
 import datetime as dt
+import json
 from .validation import ROOT, digest, load_json
 from .controle import coordonner, reserve
 from calendrier_editorial import reserved_kind
@@ -30,6 +31,17 @@ def reprendre(m):
             raise ValueError('Reel altéré')
         if day.weekday()==2 and module=='ANECDOTE' and not reel:
             raise ValueError('Reel manquant')
+        if not (path.parent/'protection.json').exists():
+            from protection_instagram import auditer
+            from media_integrite import atomic_bytes
+            files={digest(f):f for f in folder.glob('*.png') if not f.is_symlink()}
+            caption=folder/'legende_instagram.txt'
+            text=caption.read_text() if caption.is_file() else ''
+            if module=='ACTUS':
+                plan=load_json(ROOT/'sorties/actus_9e_art/plan.json')
+                if plan.get('date')==result['date']:text=plan['text']
+            auditer(ROOT,result,[files[h] for h in hashes],text)
+            atomic_bytes(path,json.dumps(result,ensure_ascii=False,indent=2).encode())
         review = any(result.get(k) for k in ('glissant','genres_incertains','periode_a_confirmer'))
         if reel and reel['mots_alignes']!=reel['mots']:
             review = True

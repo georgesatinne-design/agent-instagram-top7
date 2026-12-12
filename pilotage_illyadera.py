@@ -69,6 +69,11 @@ def inspect_runs(runs,limit,now):
     return result
 
 def health():
+    from protection_instagram import etat
+    return dict(_health(),protection_instagram=etat())
+
+
+def _health():
     repo=os.environ.get('GITHUB_REPOSITORY');token=os.environ.get('GH_TOKEN')
     if not repo or not token:return {'etat':'ACCES_NON_CONFIGURE'}
     now=dt.datetime.now(dt.timezone.utc);report={}

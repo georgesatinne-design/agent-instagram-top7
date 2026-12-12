@@ -75,10 +75,15 @@ def agenda(root,now,past=1,future=8):
                 parent_id = evidence.get('id_post_principal' if kind=='STORY' else 'id_buffer')
                 if len(parent)!=1 or parent[0]['id_buffer']!=parent_id:
                     state='CONFLIT'
+            if day.isoformat()=='2026-12-07' and kind in ('ANECDOTE','STORY') and (kind=='ANECDOTE' or not evidence):
+                state='REFUS_SPAM_PARENT'
             yield kind,due,state,evidence
 
 
 def check_sent(root,sent,now):
+    from protection_instagram import rapprocher
+    sent=list(sent)
+    rapprocher(sent,path=Path(root)/'anecdotes_state/protection_instagram.json')
     """Entrée issue exclusivement de la requête marketing filtrée sur sent."""
     by_id = {}
     by_slot = {}
@@ -155,6 +160,8 @@ def coordonner(memory, root):
     plans=FORMATS
     def digest(value):
         return isinstance(value,str) and bool(re.fullmatch('[0-9a-f]{64}',value))
+    from protection_instagram import etat
+    objectifs['protection_instagram']=etat()
     supervision={}
     for kind,due,state,_ in agenda(root,memory.now,past=14,future=8):
         day=due.date().isoformat()
@@ -163,6 +170,9 @@ def coordonner(memory, root):
         record=actions.get('VALIDATION@'+day,{})
         row={'calendrier':state,'parent':parent,'indicateur':plans[kind][0]}
         supervision[key]=row
+        if state=='REFUS_SPAM_PARENT':
+            row.update(controle='REFUS_SPAM_PARENT',diffusion=False)
+            continue
         if state in ('CONFLIT','RECU_LOCAL'):
             row['controle']='RECONCILIATION_REQUISE_SANS_RENVOI'
             continue
@@ -187,6 +197,8 @@ def coordonner(memory, root):
             row['controle']='PREUVE_INCOMPLETE'
             continue
         row['simulation']=True
+        row['diffusion']=False
+        row['alertes_protection']=d.get('protection',{}).get(kind.lower() if kind in ('REEL','STORY') else 'parent',[])
         row['revue']=[k for k in ('glissant','droits_a_revoir','genres_incertains','periode_a_confirmer') if d.get(k)]
         if kind=='REEL' and d['reel'].get('mots_alignes')!=d['reel'].get('mots'):
             row['revue'].append('sous_titres')

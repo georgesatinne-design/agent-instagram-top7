@@ -52,6 +52,11 @@ def anecdote(now,day,video=False,exclude=()):
     if (ROOT/'.git').exists():raise RuntimeError('Copie isolée requise')
     if reserved_kind(day):raise ValueError('Créneau réservé à un autre format')
     choices=subjects(now,video)
+    if prive.active():
+        exclude=set(exclude)
+        for previous in (ROOT/'sorties/validation').glob('*/validation.json'):
+            if previous.parent.name!=day.isoformat():
+                exclude.add(load_json(previous).get('sujet'))
     fact=next((x for x in choices if x['id'] not in exclude),None)
     if not fact:raise ValueError('Aucun dossier compatible disponible')
     plan=stage_fact(fact,day,'georgesatinne-design/agent-instagram-top7',now)
@@ -73,6 +78,8 @@ def anecdote(now,day,video=False,exclude=()):
         result['reel']=dict(secondes=inspect_video(target),sha256=digest(target),
                             mots_alignes=timeline['aligned_words'],mots=timeline['total_words'],
                             plans=timeline['shots'],archives=timeline['archive_used_count'])
+    from protection_instagram import auditer
+    auditer(ROOT,result,files,plan['texte_public'])
     atomic_bytes(out/'validation.json',json.dumps(result,ensure_ascii=False,indent=2).encode())
     return result
 
@@ -120,6 +127,10 @@ def inspect_parent(kind,day,folder):
     if prive.active():result.update(diffusion=False,decision='RESERVEE_AU_PROPRIETAIRE')
     result.update(pages=len(pages),dossier=str(folder.relative_to(ROOT)),
                   empreintes=[digest(p) for p in pages],story=story(pages[0],out))
+    from protection_instagram import auditer
+    caption=folder/'legende_instagram.txt'
+    text=plan.get('text','') if kind=='ACTUS' else (caption.read_text() if caption.is_file() else '')
+    auditer(ROOT,result,pages,text)
     atomic_bytes(out/'validation.json',json.dumps(result,ensure_ascii=False,indent=2).encode())
     return result
 
@@ -157,11 +168,13 @@ def upcoming(memory):
     from .memoire import age
     from calendrier_editorial import aware
     records=memory.data['actions']
-    for kind,due,status,_ in agenda(ROOT,memory.now,past=0,future=5):
+    for kind,due,status,_ in agenda(ROOT,memory.now,past=0,future=8 if prive.active() else 5):
         if kind in ('REEL','STORY') or status!='A_PREPARER':continue
         day=due.date()
         hours=(due-aware(memory.now)).total_seconds()/3600
-        if not 0<hours<=(120 if kind=='ANECDOTE' and day.weekday()==2 else 96):continue
+        lead=120 if kind=='ANECDOTE' and day.weekday()==2 else 96
+        if prive.active() and kind=='ANECDOTE' and day.weekday()!=2:lead=192
+        if not 0<hours<=lead:continue
         key='VALIDATION@'+day.isoformat()
         prior=records.get(key,{})
         if prior.get('etat') in ('DOSSIER_VERIFIE','REVUE_REQUISE'):continue
