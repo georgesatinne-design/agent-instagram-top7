@@ -154,3 +154,20 @@ class CycleTests(unittest.TestCase):
             get.assert_not_called()
             self.assertTrue(covers.resolve_cover(dict(book,fiche_classement=card),td,get=get)['ok'])
             self.assertFalse(get.call_args.kwargs['allow_redirects'])
+
+    def test_comics_grille_et_interruption(self):
+        from comics_sources_hebdo import parse_bdfugue,CollectError
+        from comics_sources_periodiques import parse_monthly_bdfugue
+        cards=['<div><h3><a href="/livre-%d">Livre %d</a></h3>'
+               '<img class="product-image-photo" alt="Livre %d" src="https://www.bdfugue.com/%d.jpg"></div>'
+               % (i,i,i,i) for i in range(1,9)]
+        html=('<main><h1>Meilleures ventes Comics</h1>30 derniers jours'
+              '<section class="products-grid"><div class="grid">'+
+              '<div>Promotion</div>'.join(cards)+'</div></section></main>')
+        rows=parse_bdfugue(html)
+        self.assertEqual([x['titre'] for x in rows],['Livre '+str(i) for i in range(1,9)])
+        data=parse_monthly_bdfugue(html,as_of=dt.date(2026,12,11))
+        self.assertEqual(data['periode_label'].upper(),'30 DERNIERS JOURS • RELEVÉ LE 11/12/2026')
+        for broken in (html.replace('alt="Livre 2"','alt="Livre 4"'),
+                       html.replace('/livre-3','/livre-2'),html.replace('30 derniers jours','7 jours')):
+            with self.assertRaises(CollectError):parse_bdfugue(broken)
