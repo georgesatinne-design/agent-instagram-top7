@@ -45,7 +45,31 @@ def limiter_cache_images(directory=None,*,max_photos=180,max_total_mb=130,protec
     return count
 
 
-def preparer_stock(*,limit=5,now=None,resolver=resolve_avance):
+def reprises_archives(now):
+    """Ancien repli ayant perdu la panne temporaire. Reprendre uniquement les séries épinglées partielles."""
+    from .archives_institutionnelles import CACHE,NEMO_ORIGINALS,commons
+    from media_integrite import read_photo_cache
+    book=read(STOCK,{})
+    result=set()
+    if not isinstance(book,dict):return result
+    for key,record in book.items():
+        if not isinstance(record,dict) or record.get('statut')!='INDISPONIBLE':continue
+        if not str(record.get('raison','')).startswith('Scènes approuvées:'):continue
+        if key!='little-nemo-reves-journal':continue
+        try:elapsed=now-dt.datetime.fromisoformat(record['date_controle'])
+        except (KeyError,ValueError,TypeError):continue
+        if not dt.timedelta(hours=4)<=elapsed<dt.timedelta(days=7):continue
+        found=set()
+        for title,sha in NEMO_ORIGINALS.items():
+            url=commons(title)
+            path=CACHE/(hashlib.sha256(url.encode()).hexdigest()[:24]+'.jpg')
+            meta=read_photo_cache(path,path.with_suffix('.json'),expected_notice='https://commons.wikimedia.org/wiki/File:'+title.replace(' ','_'))
+            if meta and meta.get('original_sha256')==sha and meta.get('image_url')==url:found.add(sha)
+        if len(found)==2:result.add(key)
+    return result
+
+
+def preparer_stock(*,limit=5,now=None,resolver=resolve_avance,reprises=None):
     now=now or dt.datetime.now(dt.timezone.utc)
     from .recherche_images import reinitialiser_quota
     from .catalogue import CONFIG,independent_proofs
@@ -84,6 +108,10 @@ def preparer_stock(*,limit=5,now=None,resolver=resolve_avance):
         # A successful set lives in the shared image-cache; refresh on new week.
         if rec.get('statut')=='PRET' and dt.timedelta(0)<=age<dt.timedelta(days=CONFIG.get('stock_validite_jours',21)) and restore(f,STATE,rec,now=now):
             ready_count+=1;continue
+        if reprises is not None:
+            if f['id'] in reprises:pending.append(f)
+            else:deferred['hors_reprise']+=1
+            continue
         if rec.get('statut')=='INDISPONIBLE' and dt.timedelta(0)<=age<dt.timedelta(days=min(7,2**min(int(rec.get('echecs',0)),3))):
             deferred['apres_echec']+=1
             continue

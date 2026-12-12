@@ -154,17 +154,19 @@ def upcoming(memory):
     from .memoire import age
     from calendrier_editorial import aware
     records=memory.data['actions']
-    for kind,due,status,_ in agenda(ROOT,memory.now,past=0,future=4):
+    for kind,due,status,_ in agenda(ROOT,memory.now,past=0,future=5):
         if kind in ('REEL','STORY') or status!='A_PREPARER':continue
         day=due.date()
         hours=(due-aware(memory.now)).total_seconds()/3600
-        if not 0<hours<=96:continue
+        if not 0<hours<=(120 if kind=='ANECDOTE' and day.weekday()==2 else 96):continue
         key='VALIDATION@'+day.isoformat()
         prior=records.get(key,{})
         if prior.get('etat') in ('DOSSIER_VERIFIE','REVUE_REQUISE'):continue
         if prior.get('etat')=='ECHEC' and prior.get('tentatives',0)>=2:
             if kind!='ANECDOTE' or prior.get('stock')==memory.data['objectifs'].get('PHOTOS',{}):continue
-        if age(memory.now,prior.get('date'))<6:continue
+        corrected=(kind=='ACTUS' and prior.get('etat')=='ECHEC' and
+                   prior.get('origine')=='collecte.py:230' and prior.get('tentatives')==1)
+        if age(memory.now,prior.get('date'))<6 and not corrected:continue
         yield key,kind,day
 
 
@@ -191,6 +193,9 @@ def cycle(memory,limit=2,seconds=540):
             result=bounded(lambda k,n:produce(k,day,memory.now,used),kind,1,remaining,max_seconds=360)
             if result.get('sujet'):used.add(result['sujet'])
             review=any(result.get(k) for k in ('droits_a_revoir','glissant','genres_incertains','periode_a_confirmer'))
+            reel=result.get('reel')
+            if reel and reel['mots_alignes']<reel['mots']:
+                review=True
             entry.update(etat='REVUE_REQUISE' if review else 'DOSSIER_VERIFIE',details=result)
             if kind=='ACTUS':
                 from .memoire import valid
@@ -207,3 +212,7 @@ def cycle(memory,limit=2,seconds=540):
                          origine=f'{Path(frame.filename).name}:{frame.lineno}')
         memory.save()
         print('VALIDATION',key,kind,entry['etat'],entry.get('cause',''),flush=True)
+
+    from .controle import coordonner
+    coordonner(memory,ROOT)
+    memory.save()
