@@ -26,8 +26,8 @@ def controle():
 
 def chemin(root, name):
     p = Path(name)
-    if (p.is_absolute() or str(p)!=name or not name.startswith(tuple(r+'/' for r in RACINES))
-            or p.suffix.lower() not in EXT or any(x.startswith('.') for x in p.parts)):
+    if (p.is_absolute() or str(p)!=name or not (name.startswith(tuple(r+'/' for r in RACINES)) or name=='sorties/snapshot_bd_verifie.json')
+            or (p.suffix.lower() not in EXT and p.name not in {'REVUE.html','DOSSIER_A_VALIDER.zip'}) or any(x.startswith('.') for x in p.parts)):
         raise ValueError('Chemin non admis')
     dest = root/p
     if dest.resolve()!=dest or dest.is_symlink():
@@ -68,6 +68,12 @@ def sauvegarde(root, store):
             if obj.read_bytes()!=data:
                 raise ValueError('Objet corrompu')
             manifest[name] = sha
+    snapshot='sorties/snapshot_bd_verifie.json'
+    if (root/snapshot).exists():
+        data=fichier(root,snapshot)
+        sha=hashlib.sha256(data).hexdigest()
+        (store/'objets'/sha).write_bytes(data)
+        manifest[snapshot]=sha
     if not any(k.startswith('originaux/') for k in manifest):
         raise ValueError('Aucun original')
     (store/'index.json').write_text(json.dumps(manifest,sort_keys=True,indent=2))
