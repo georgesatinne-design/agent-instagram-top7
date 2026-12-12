@@ -189,3 +189,14 @@ class CycleTests(unittest.TestCase):
         index='https://www.comicsblog.fr/news'
         page='<aside><a href="/12345-actu">DC Comics lance une nouvelle série</a></aside>'
         self.assertEqual(links(page,index),['https://www.comicsblog.fr/12345-actu'])
+
+    def test_sous_titre_absent_exige_serie_tome_et_editeur(self):
+        from sources.couvertures import match_catalog
+        book={'rang':7,'titre':'Le Grimoire d’Elfie T7 : La Rivière aux étoiles','editeur':'DRAKOO'}
+        ref="Le Grimoire d'Elfie - Tome 7 - Drakoo"
+        card={'alt':ref,'url':'https://cdn.bede.fr/box/208x285/media/albums/71086.jpg'}
+        self.assertIn(7,match_catalog([book],[card]))
+        for bad in (ref.replace('7','8'),ref.replace('Drakoo','Autre'),ref.replace('Elfie','Autre')):
+            self.assertFalse(match_catalog([book],[dict(card,alt=bad)]))
+        self.assertFalse(match_catalog([book],[card,dict(card,url=card['url']+'2')]))
+        self.assertFalse(match_catalog([book],[dict(card,url='https://example.com/image.jpg')]))

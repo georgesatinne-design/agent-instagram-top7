@@ -74,6 +74,20 @@ def title_score(title,reference):
 def meme_livre(titre,alt):
     return title_score(titre,alt)>=0.78
 
+def score_catalogue(book,reference,url):
+    """Chez Bédé.fr, une fiche peut omettre le sous-titre après le tome."""
+    title=book['titre']
+    score=title_score(title,reference)
+    if score:return score
+    if not url.startswith('https://cdn.bede.fr/') or not book.get('editeur'):return 0.0
+    series=re.fullmatch(r'(.+?)\s+(?:tome|t)\s*0*(\d{1,3})\s*:\s*.+',norm(title))
+    entry=re.fullmatch(r'(.+?)\s+-\s+tome\s+0*(\d{1,3})\s+-\s+(.+)',norm(reference))
+    if not series or not entry or len(key_tokens(series[1]))<2:return 0.0
+    if (core_title(series[1])==core_title(entry[1]) and int(series[2])==int(entry[2])
+            and core_title(entry[3])==core_title(book['editeur'])):
+        return 1.05
+    return 0.0
+
 def lookup_bede(titres,index):
     """Compatible avec la collecte Bédé.fr déjà effectuée et ses 52+ entrées."""
     return match_catalog(titres,index.get('classement_general',[]))
@@ -87,7 +101,7 @@ def match_catalog(titres,candidates):
             url=cand.get('couverture_url') or cand.get('url') or ''
             if not url or not ref or (ref,url) in seen:continue
             seen.add((ref,url))
-            score=title_score(book['titre'],ref)
+            score=score_catalogue(book,ref,url)
             if score>=0.78:ranked.append((score,ref,url))
         ranked.sort(key=lambda x:x[0],reverse=True)
         if not ranked:continue
@@ -160,7 +174,7 @@ def download_cover(book,found,directory,*,getter=requests.get):
     url=item['url'];parsed=urlparse(url)
     if parsed.scheme!='https' or parsed.hostname not in ALLOWED_IMAGE_HOSTS:
         return False,'Domaine image non autorisé'
-    if not meme_livre(book['titre'],item['reference']):
+    if score_catalogue(book,item['reference'],url)<0.78:
         return False,'Correspondance titre/tome rejetée'
     path=cover_path(directory,book['titre'])
     if valid_cover(path,max_pixels=15_000_000):return True,'Cache local vérifié'
