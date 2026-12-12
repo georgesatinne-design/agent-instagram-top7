@@ -143,6 +143,7 @@ def enrich(*,session=None,now=None,root=None,state=None,fetch_html=None):
     fetch_html=fetch_html or html_get
     path=state/'decouvertes.json';cursor_path=state/'decouverte_structuree_rapport.json'
     previous=read(cursor_path,{}) or {}
+    if not isinstance(previous,dict):previous={}
     if previous.get('jour')==now.date().isoformat() and previous.get('objectif_nouveaux')==30:
         if previous.get('statut')!='INDEX_INDISPONIBLE':return previous
         try:
@@ -158,7 +159,8 @@ def enrich(*,session=None,now=None,root=None,state=None,fetch_html=None):
     unused=sum(editorial_eligible(f) and f['id'] not in used for f in [*seed,*[f for f in existing.values() if independent_proofs(f)]])
     new_unused=sum(editorial_eligible(f) and f['id'] not in used and independent_proofs(f) for f in existing.values())
     curated_unused=sum(editorial_eligible(f) and f['id'] not in used and valid_fact(f) and curated_proofs(f) for f in seed)
-    offset=max(0,int(previous.get('offset_suivant',0)))%600
+    cursor=previous.get('offset_suivant',0)
+    offset=max(0,cursor)%600 if type(cursor) is int else 0
     result={'jour':now.date().isoformat(),'tentative_utc':now.isoformat(),'nouveaux':0,'pages':0,'offset_suivant':offset,'faits_inutilises':unused,'nouveaux_doublement_confirmes_inutilises':new_unused,'objectif_nouveaux':30,'nouveaux_recoupes_editorialement_inutilises':curated_unused}
     # Ne pas stocker de milliers de textes. La recherche reprend sous le seuil.
     if new_unused+curated_unused>=30:

@@ -1,11 +1,12 @@
 """Conserve les pistes documentaires entre les cycles, sans les rendre publiables."""
 import datetime as dt
+import re
 from .catalogue import valid_fact, independent_proofs, source_organization
 
 def fresh(f,now):
     try:
         age=now-dt.datetime.fromisoformat(f['controle_date_utc'])
-        return valid_fact(f) and dt.timedelta(0)<=age<=dt.timedelta(days=30)
+        return bool(re.fullmatch(r"[a-f0-9]{64}",f.get("empreinte_page_sha256",""))) and valid_fact(f) and dt.timedelta(0)<=age<=dt.timedelta(days=30)
     except (ValueError,TypeError,KeyError,AttributeError):return False
 
 def load_pending(raw,now):

@@ -5,6 +5,8 @@ carrousels déjà présents dans Buffer et les secrets des TOP ne sont pas modif
 """
 from __future__ import annotations
 import argparse
+import hashlib
+import json
 import datetime as dt
 from pathlib import Path
 
@@ -65,9 +67,15 @@ def preparer_stock(*,limit=5,now=None,resolver=resolve_avance):
     eligible=[f for f in bank() if editorial_eligible(f) and f['id'] not in used]
     valid_ids={f['id'] for f in eligible}
     book={k:v for k,v in book.items() if k in valid_ids}
+    from .catalogue import ROOT
+    scenarios=(read(ROOT/'photos_scenes.json',{}) or {}).get('scenarios',{})
+    fingerprints={k:hashlib.sha256(json.dumps(v,sort_keys=True).encode()).hexdigest()
+                  for k,v in scenarios.items()}
     pending=[];ready_count=0
     for f in eligible:
         rec=book.get(f['id'],{})
+        if rec.get('scenario_sha256')!=fingerprints.get(f['id']):
+            book[f['id']]=rec={'statut':'A_REVALIDER'}
         try:
             age=now-dt.datetime.fromisoformat(rec['date_controle'])
         except (ValueError,KeyError,TypeError):age=dt.timedelta(days=1000)
@@ -78,8 +86,6 @@ def preparer_stock(*,limit=5,now=None,resolver=resolve_avance):
         if rec.get('statut')=='A_REPORTER' and dt.timedelta(0)<=age<dt.timedelta(hours=4):continue
         pending.append(f)
     # Priority to facts already scenarized / and those with broad public-domain corpus.
-    from .catalogue import ROOT
-    scenarios=(read(ROOT/'photos_scenes.json',{}) or {}).get('scenarios',{})
     from .qualite_editoriale import score
     from .catalogue import topic
     from .archives_institutionnelles import FACTS as archive_ids
@@ -129,6 +135,7 @@ def preparer_stock(*,limit=5,now=None,resolver=resolve_avance):
                            'date_controle':now.isoformat(),'raison':str(exc)[:400],
                            'echecs':0 if waiting else min(4,int(book.get(f['id'],{}).get('echecs',0))+1)}
             attempts.append({'fait':f['id'],'statut':book[f['id']]['statut'],'raison':str(exc)[:700]})
+        book[f['id']]['scenario_sha256']=fingerprints.get(f['id'])
         # Persistence after each attempt, even if a subsequent API times out.
         write(STOCK,book)
     write(STOCK,book)

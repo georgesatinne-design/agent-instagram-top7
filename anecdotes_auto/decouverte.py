@@ -25,11 +25,32 @@ def html_get(url,session,timeout=12):
     if len(response.content)>2_000_000:raise ValueError('Page trop volumineuse')
     return response.text
 
+def documentary_link(base,href):
+    """Conserver les identifiants de notices, même encodés, sans le suivi."""
+    if not isinstance(href,str) or not href.strip() or href.strip().startswith('#'):
+        return ''
+    try:
+        p=urlparse(urldefrag(urljoin(base,href.strip()))[0])
+        query='&'.join(part for part in p.query.split('&') if part and
+                       not re.match(r'^(?:utm_[^=]*|fbclid|gclid)=',part,re.I))
+        url=p._replace(query=query).geturl()
+        return url if valid_url(url) else ''
+    except ValueError:
+        return ''
+
+
+def saved_leads(data):
+    rows=data.get('pistes') if isinstance(data,dict) else None
+    if not isinstance(rows,list):return []
+    return [dict(r,priorite=r.get('priorite') if type(r.get('priorite')) is int else 0)
+            for r in rows if isinstance(r,dict) and documentary_url(r.get('url'))]
+
+
 def candidate_links(soup,base):
     host=urlparse(base).hostname
     out=[]
     for a in soup.select('a[href]'):
-        href=urldefrag(urljoin(base,a['href']))[0].split('?')[0]
+        href=documentary_link(base,a['href'])
         p=urlparse(href)
         if p.hostname!=host or not valid_url(href):continue
         path=p.path.lower()
@@ -140,7 +161,7 @@ def editorial_links(html, base):
     soup=BeautifulSoup(html,'html.parser')
     out={}
     for a in soup.select('a[href]'):
-        url=urldefrag(urljoin(base,a['href']))[0].split('?')[0]
+        url=documentary_link(base,a['href'])
         if not documentary_url(url) or urlparse(url).hostname!=urlparse(base).hostname:continue
         title=' '.join(a.stripped_strings)
         if not 15<=len(title)<=160:continue
@@ -164,7 +185,7 @@ def discover(session=None,*,limit=None,now=None):
     cfg=CONFIG['collecte']
     max_pages=max(0,min(18,int(limit if limit is not None else cfg['max_pages_par_execution'])))
     old=read(STATE/'pistes_editoriales.json',{}) or {}
-    candidates={r['url']:r for r in old.get('pistes',[]) if isinstance(r,dict) and documentary_url(r.get('url'))}
+    candidates={r['url']:r for r in saved_leads(old)}
     before=set(candidates);errors=[];pages=0
     portals=list(dict.fromkeys(SOURCES.get('points_entree_editoriaux',[])))
     try:offset=int(last.get('portail_suivant',0))%max(1,len(portals))

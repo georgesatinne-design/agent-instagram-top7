@@ -7,7 +7,6 @@ alimenter une narration française déterministe. Aucun texte libre n'est publi�
 import datetime as dt
 import hashlib
 import re
-from urllib.parse import urlparse,urljoin,urldefrag
 from bs4 import BeautifulSoup
 import requests
 from .catalogue import ROOT,STATE,SOURCES,read,write,valid_url,valid_fact,normalized,independent_proofs,source_organization
@@ -89,7 +88,7 @@ def extract(html,url,now):
     return list(found.values())
 
 def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8):
-    from .decouverte import html_get,editorial_links,documentary_url
+    from .decouverte import html_get,editorial_links,documentary_url,documentary_link,saved_leads
     from .storytelling import editorial_eligible
     from .politique_editoriale import accepte
     fetch_html=fetch_html or html_get
@@ -108,10 +107,12 @@ def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8):
     pendpath=state/'preuves_directes_candidates.json'
     pending=load_pending(read(pendpath,{}) or {},now)
     tracker=read(state/'collecte_directe_etat.json',{}) or {}
+    if not isinstance(tracker,dict):tracker={}
+    if not isinstance(tracker.get('liens'),list):tracker['liens']=[]
     visited=tracker.get('visites',{})
     if not isinstance(visited,dict):visited={}
-    links=(read(state/'pistes_editoriales.json',{}) or {}).get('pistes',[])
-    queue=list(dict.fromkeys([*SOURCES.get('points_entree_editoriaux',[]),*(x.get('url') for x in links if isinstance(x,dict)),*tracker.get('liens',[])]))
+    links=saved_leads(read(state/'pistes_editoriales.json',{}))
+    queue=list(dict.fromkeys([*SOURCES.get('points_entree_editoriaux',[]),*(x.get('url') for x in links if isinstance(x,dict)),*(u for u in tracker['liens'] if documentary_url(u))]))
     queue=[u for u in queue if isinstance(u,str) and documentary_url(u)]
     def recent(u):
         try:
@@ -141,7 +142,7 @@ def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8):
         new_links.extend(x['url'] for x in editorial_links(html,u)[:8])
         # Links between authorized institutions are leads only, never evidence.
         for link in BeautifulSoup(html,'html.parser').select('article a[href], main a[href]')[:100]:
-            target=urldefrag(urljoin(u,link['href']))[0].split('?')[0]
+            target=documentary_link(u,link['href'])
             if documentary_url(target) and organization(target)!=organization(u):new_links.append(target)
         for f in extract(html,u,now):
             if report['nouveaux']>=3 or reserve+report['nouveaux']>=30:break
