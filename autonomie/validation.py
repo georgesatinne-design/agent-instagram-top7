@@ -162,11 +162,14 @@ def upcoming(memory):
         key='VALIDATION@'+day.isoformat()
         prior=records.get(key,{})
         if prior.get('etat') in ('DOSSIER_VERIFIE','REVUE_REQUISE'):continue
-        if prior.get('etat')=='ECHEC' and prior.get('tentatives',0)>=2:
+        # Une seule reprise après ajout d'index, sans réinitialiser le compteur.
+        corrected=(kind=='ACTUS' and prior.get('module')=='ACTUS' and
+                   prior.get('etat')=='ECHEC' and prior.get('cause')=='RuntimeError' and
+                   prior.get('origine') in ('collecte.py:230','collecte.py:231') and
+                   prior.get('tentatives') in (1,2) and not prior.get('index_complementaires'))
+        if prior.get('etat')=='ECHEC' and prior.get('tentatives',0)>=2 and not corrected:
             if kind!='ANECDOTE' or prior.get('stock')==memory.data['objectifs'].get('PHOTOS',{}):continue
-        corrected=(kind=='ACTUS' and prior.get('etat')=='ECHEC' and
-                   prior.get('origine')=='collecte.py:230' and prior.get('tentatives')==1)
-        if age(memory.now,prior.get('date'))<6 and not corrected:continue
+        if age(memory.now,prior.get('date'))<6:continue
         yield key,kind,day
 
 
@@ -187,6 +190,7 @@ def cycle(memory,limit=2,seconds=540):
                'tentatives':prior.get('tentatives',0)+1,
                'stock':memory.data['objectifs'].get('PHOTOS',{}) if kind=='ANECDOTE' else None,
                'reprise':prior.get('etat') in ('EN_COURS','ECHEC')}
+        if kind=='ACTUS':entry['index_complementaires']=True
         records[key]=entry
         memory.save()
         try:

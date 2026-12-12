@@ -87,7 +87,9 @@ def links(html,base):
     host=urlparse(base).hostname
     selector='article a[href], main h2 a[href], main h3 a[href], h2 a[href], h3 a[href]'
     if host=='www.comicsblog.fr':selector+=', main a[href], aside a[href]'
-    if host=='www.actuabd.com':selector+=', a.text-dark[href]'
+    if host=='www.actuabd.com':
+        selector+=', a.text-dark[href]'
+        if urlparse(base).query=='page=listebreves':selector+=', a[href^="+"]'
     if host=='www.manga-news.com':selector+=', a[href*="/index.php/actus/20"]'
     for a in soup.select(selector):
         url=urldefrag(urljoin(base,a['href']))[0]
@@ -258,6 +260,7 @@ def collect(day,*,used=(),session=None,eligible=None):
     from autonomie.memoire import Memory
     memory=Memory()
     leads=memory.leads('ACTUS',72)
+    attempted=set()
     for host,(source,official,index,feed) in sorted(SOURCES.items(),key=lambda x:-memory.score('ACTUS',x[1][2])):
         candidates={}
         if feed:
@@ -279,9 +282,37 @@ def collect(day,*,used=(),session=None,eligible=None):
         for url,day_hint in list(candidates.items())[:24]:
             if url in used or (day_hint and not 0<=(day-day_hint).days<=14):continue
             try:
+                attempted.add(url)
                 item=article(fetch(url,session),url,day_hint)
                 if item:items.append(item)
             except (requests.RequestException,ValueError,KeyError):failures+=1
         print('ACTUS_SOURCE',host,'pistes',len(candidates),'erreurs',failures,'articles',len(items)-before,flush=True)
+    try:
+        if eligible is not None:return choose_illustrated(items,day,used,eligible)
+        return select(items,day,used)
+    except RuntimeError:
+        pass
+    # Une seule extension de la fenêtre de navigation, jamais de la date éditoriale.
+    seen=attempted|set(used)
+    remaining=20
+    for index in ('https://www.actuabd.com/spip.php?page=listebreves',
+                  'https://www.manga-news.com/index.php/actus/?page=3',
+                  'https://www.manga-news.com/index.php/actus/?page=2',
+                  'https://www.citebd.org/actualites'):
+        if not allowed(index):continue
+        if not remaining:break
+        try:urls=links(fetch(index,session),index)
+        except (requests.RequestException,ValueError):continue
+        print('ACTUS_REPLI',index,'pistes',len(urls),flush=True)
+        for url in [u for u in urls if u not in seen][:min(6,remaining)]:
+            seen.add(url)
+            remaining-=1
+            try:item=article(fetch(url,session),url)
+            except (requests.RequestException,ValueError,KeyError):continue
+            if item:items.append(item)
+        try:
+            if eligible is not None:return choose_illustrated(items,day,used,eligible)
+            return select(items,day,used)
+        except RuntimeError:continue
     if eligible is not None:return choose_illustrated(items,day,used,eligible)
     return select(items,day,used)
