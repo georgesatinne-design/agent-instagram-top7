@@ -82,8 +82,14 @@ def explicit_relation(html,subject,target,creator,prop):
     if not evidence or not creators:return None
     return hashlib.sha256((evidence[0]+'|'+creators[0]).encode()).hexdigest()
 
+def binding(row,key):
+    field=row.get(key) if isinstance(row,dict) else None
+    value=field.get('value') if isinstance(field,dict) else None
+    return value if isinstance(value,str) else ''
+
+
 def fact_from_row(row,html,now):
-    def value(k):return (row.get(k) or {}).get('value','')
+    def value(k):return binding(row,k)
     subject,target,creator=map(label,(value('itemLabel'),value('targetLabel'),value('creatorLabel')))
     ids=[entity_id(value(k)) for k in ('item','target','creator')]
     url=value('ref');prop=value('prop')
@@ -183,7 +189,7 @@ def enrich(*,session=None,now=None,root=None,state=None,fetch_html=None):
         if result['nouveaux']>=MAX_FACTS:break
         consumed+=1
         if not isinstance(row,dict):continue
-        url=(row.get('ref') or {}).get('value','')
+        url=binding(row,'ref')
         if not valid_url(url):continue
         if url not in cache:
             if result['pages']>=MAX_PAGES:

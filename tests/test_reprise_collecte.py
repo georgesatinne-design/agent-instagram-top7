@@ -85,3 +85,25 @@ class Collecte(unittest.TestCase):
         self.assertEqual(retry_at('50',10),61)
         for value in (None,'abc','-8','Thu, 01 Jan 1970 00:00:01 GMT'):
             self.assertIsNone(retry_at(value,10))
+
+    def test_index_incomplet(self):
+        for key in ('ref','creator','itemLabel','prop'):
+            for corrupt in ('texte',{'value':[]},None):
+                self.assertIsNone(fact_from_row(dict(row(),**{key:corrupt}),HTML,NOW))
+
+    def test_dedoublonner_origines(self):
+        from anecdotes_auto.catalogue import verified_relations
+        a=fact_from_row(row(),HTML,NOW)
+        b=dict(a,id='direct-test',preuve_structuree=dict(a['preuve_structuree'],premiere_annee=1950))
+        self.assertEqual(list(verified_relations([a,b])),[b])
+        self.assertEqual(list(verified_relations([b,a])),[b])
+        self.assertEqual(list(verified_relations([b,a],{a['id']})),[a])
+        b['preuve_structuree']['creator_label']='Autre Auteur'
+        self.assertEqual(list(verified_relations([a,b])),[])
+
+    def test_recadrage_portrait(self):
+        from anecdotes_auto.visuels import _crop
+        from PIL import Image
+        im=Image.new('RGB',(100,200),'black')
+        im.paste('white',(0,0,100,30))
+        self.assertEqual(_crop(im,100,60,centering=(.5,0)).getpixel((50,15)),(255,255,255))

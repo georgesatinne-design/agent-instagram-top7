@@ -84,6 +84,32 @@ def independent_proofs(fact):
                and a['page_sha256']!=b['page_sha256']
                for a in primary for b in proofs)
 
+def verified_relations(facts,used=()):
+    """Une même origine peut être découverte par lecture directe et via un index."""
+    selected={}
+    conflicts=set()
+    for fact in facts:
+        if fact.get('type_preuve')!='SOURCE_INSTITUTIONNELLE_CORROBOREE':
+            yield fact
+            continue
+        meta=fact['preuve_structuree']
+        def name(key):
+            return ' '.join(normalized(meta.get(key+'_label','')).replace('’',"'").split())
+        key=(meta['propriete'],name('subject'),name('target'))
+        if not all(key) or not name('creator'):
+            continue
+        previous=selected.get(key)
+        if previous:
+            creator,year,prior=previous
+            if (creator!=name('creator') or
+                (year and meta.get('premiere_annee') and year!=meta['premiere_annee'])):
+                conflicts.add(key)
+            if prior['id'] in used or (year and fact['id'] not in used):continue
+        selected[key]=(name('creator'),meta.get('premiere_annee'),fact)
+    for key,(_,_,fact) in selected.items():
+        if key not in conflicts:yield fact
+
+
 def bank():
     data=(read(ROOT/'banque_initiale.json',{}) or {}).get('faits',[])
     discovered=(read(STATE/'decouvertes.json',{}) or {}).get('faits',[])
@@ -92,7 +118,11 @@ def bank():
         if valid_fact(a):
             if a.get('type_preuve')=='SOURCE_INSTITUTIONNELLE_CORROBOREE' and not independent_proofs(a):continue
             out[a['id']]=a
-    return sorted(out.values(),key=lambda x:x['id'])
+    registry=read(STATE/'programmes.json',{})
+    used={r['fact_id'] for r in registry.values() if isinstance(r,dict)
+          and isinstance(r.get('fact_id'),str)
+          and r.get('etat') in ('PROGRAMME','EN_ATTENTE','EN_ATTENTE_MAJ','EXPIRE_INCERTAIN')} if isinstance(registry,dict) else set()
+    return sorted(verified_relations(out.values(),used),key=lambda x:x['id'])
 
 def topic(a):
     # Aucune source ne devient publique; groupe éditorial pour la diversité.
