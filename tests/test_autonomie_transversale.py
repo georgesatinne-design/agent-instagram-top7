@@ -151,3 +151,106 @@ class Autonomie(unittest.TestCase):
         self.assertEqual(self.mem.leads('ACTUS'),[u])
         watch['date']='2026-01-01'
         self.assertEqual(watch_leads(self.mem,{'veille':watch}),0)
+
+    def test_reel_interrompu_lecture_seule(self):
+        import hashlib
+        import reels_illyadera as reel
+        day=dt.date(2026,12,16)
+        due=utc(slot_on(day))
+        text='📚 ANECDOTE DU 9e ART — Exemple'
+        record=dict(etat='PROGRAMME',revision='rev',fact_id='fait-test',id_buffer='id',
+                    due_at=due,texte_public=text)
+        filename='public_media/reels_illyadera/2026-12-16/ver/reel.mp4'
+        video=self.root/filename
+        video.parent.mkdir(parents=True)
+        video.write_bytes(b'empreinte-test')
+        url='https://raw.githubusercontent.com/a/b/main/'+filename
+        intent=dict(etat='EN_COURS',id_buffer='id',text=text,record_revision='rev',fact_id='fait-test',
+                    due=due,url=url,file=filename,sources_avant=[],sha256=hashlib.sha256(video.read_bytes()).hexdigest())
+        post=dict(id='id',metadata={'type':'reel'},dueAt=due,status='scheduled',text=text,channelId='c')
+        client=Mock(channel_id='c')
+        client.list_scheduled.return_value=[post]
+        node=dict(post,assets=[dict(source=url,mimeType='video/mp4')])
+        client.call.return_value={'posts':{'pageInfo':{'hasNextPage':False},'edges':[{'node':node}]}}
+        state=self.root/'reels_state'
+        receipt=state/(day.isoformat()+'.json')
+        plan=self.root/'plan.json'
+        with patch.multiple(reel,ROOT=self.root,STATE=state,REG=self.root/'reg.json',PLAN=plan),patch.object(reel,'checkpoint'):
+            reel.write(reel.REG,{day.isoformat():record})
+            reel.write(receipt,intent)
+            reel.prepare('a/b',client,NOW)
+            self.assertEqual(reel.read(receipt)['etat'],'PROGRAMME')
+            self.assertTrue(reel.read(plan)['skip'])
+            reel.write(receipt,intent)
+            node['assets'][0]['source']='https://example.org/different.mp4'
+            with self.assertRaises(RuntimeError):reel.prepare('a/b',client,NOW)
+            self.assertEqual(reel.read(receipt)['etat'],'EN_COURS')
+        self.assertEqual(client.call.call_count,2)
+        for call in client.call.call_args_list:
+            self.assertTrue(call.args[0].startswith('query '))
+
+    def test_visuel_ancien_ne_valide_pas_retouche(self):
+        from autonomie.reprise import verify_assets
+        post=dict(id='abc',channelId='c',text='Identique',dueAt=NOW.isoformat(),
+                  status='scheduled',metadata={'type':'story'})
+        client=Mock(channel_id='c')
+        old=dict(post,assets=[dict(source='https://example.org/1',mimeType='image/png')])
+        client.call.return_value={'posts':{'pageInfo':{'hasNextPage':False},'edges':[{'node':old}]}}
+        with self.assertRaises(RuntimeError):verify_assets(client,post,['https://example.org/2'],'story')
+        self.assertTrue(verify_assets(client,post,['https://example.org/1'],'story'))
+        client.call.return_value['posts']['pageInfo']['hasNextPage']=True
+        with self.assertRaises(RuntimeError):verify_assets(client,post,['https://example.org/1'],'story')
+
+    def test_piste_par_nom_autre_institution(self):
+        from anecdotes_auto.decouverte_directe import extract
+        from autonomie.recherche import seek_confirmation
+        page="""<main><p>The comic character Hero Example was named after Model Example.</p>
+        <p>Hero Example, created by Writer Example, first appeared in 1938.</p></main>"""
+        f=extract(page,URL,NOW)[0]
+        other='https://www.citebd.org/hero-example'
+        search=Mock(return_value=[(URL,'Hero Example'),(other,'Hero Example'),
+            ('https://example.com/hero','Hero Example'),('https://www.citebd.org/autre','Autre')])
+        self.assertEqual(seek_confirmation(self.mem,{f['id']:[f]},search),1)
+        self.assertEqual(self.mem.leads('DOCUMENTS'),[other])
+        search.assert_called_once()
+        contradictory=page.replace('</main>','<p>Hero Example first appeared in 1940.</p></main>')
+        self.assertEqual(extract(contradictory,URL,NOW),[])
+
+    def test_pas_de_confusion_releve_et_mois(self):
+        from autonomie.pilote import perform
+        result={'statut':'RELEVE_LU','fenetre':'30_JOURS_GLISSANTS','periode_calendaire_confirmee':False}
+        with patch('autonomie.pilote.explore',return_value={'pistes':0}),patch('autonomie.recherche.fallback_comics',return_value=result):
+            status,details=perform(self.mem,'COMICS_MENSUEL',4)
+        self.assertEqual(status,'RELEVE_GLISSANT')
+        self.assertFalse(details['secours']['periode_calendaire_confirmee'])
+
+    def test_declencheurs_et_dependance_mercredi(self):
+        from autonomie.dependances import inspect,reel_needed
+        from pilotage_illyadera import EXPECTED
+        workflow=inspect(Path(__file__).resolve().parents[1])
+        self.assertTrue(all(workflow[k]['declenchement']=='PLANIFIE' for k in EXPECTED))
+        self.assertEqual(inspect(self.root)['stories_illyadera.yml']['declenchement'],'DECLENCHEUR_MANQUANT')
+        path=self.root/'anecdotes_state'/'programmes.json'
+        path.parent.mkdir()
+        with self.assertRaises(ValueError):reel_needed(self.root,NOW)
+        path.write_text('{"2026-12-16":{"etat":"EN_ATTENTE"}}')
+        self.assertFalse(reel_needed(self.root,NOW))
+        path.write_text('{"2026-12-16":{"etat":"PROGRAMME"}}')
+        self.assertTrue(reel_needed(self.root,NOW))
+
+    def test_apprentissage_et_cadence(self):
+        from autonomie.pilote import plan
+        inventory=dict(prets=12,faits=40,autonomes=35)
+        _,baseline=plan(self.root,NOW,inventory)
+        strategy=self.root/'marketing_state'/'strategie.json'
+        strategy.parent.mkdir()
+        strategy.write_text(json.dumps({'controle_missions':{'MANGA@2026-12-08':'DISCORDANCE',
+                            'MANGA@2026-12-01':'ABSENT','ACTUS@2025-01-01':'ABSENT'}}))
+        goals,adjusted=plan(self.root,NOW,inventory)
+        self.assertIn('suivi_MANGA',goals)
+        self.assertNotIn('suivi_ACTUS',goals)
+        prior={k:p for k,p,n in baseline}
+        current={k:p for k,p,n in adjusted}
+        self.assertEqual(current['MANGA']-prior['MANGA'],4)
+        self.assertNotIn('PHOTOS',current)
+        self.assertNotIn('DOCUMENTS',current)

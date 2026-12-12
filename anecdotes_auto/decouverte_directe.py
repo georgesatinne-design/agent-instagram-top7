@@ -58,6 +58,14 @@ def extract(html,url,now):
             active=re.compile(r"^(?P<creator>"+NAME+r") (?:created|a créé) "+anchor+r"$")
             creators.extend((m['creator'],x) for x in relevant if (m:=active.fullmatch(x)))
             years=[(int(m['year']),x) for x in relevant if (m:=year_pattern.fullmatch(x))]
+            # Deux assertions explicites dans une même phrase, sans confondre
+            # date de création et date de première publication.
+            combined=re.compile(r'^'+anchor+r', (?:created by|créé par|créée par) (?P<creator>'+NAME+r'), (?:first appeared in|was first published in|a fait sa première apparition en|a été publiée pour la première fois en|a été publié pour la première fois en) (?P<year>(?:18|19|20)\d{2})$')
+            for x in relevant:
+                m=combined.fullmatch(x)
+                if m:
+                    creators.append((m['creator'],x))
+                    years.append((int(m['year']),x))
             if len({fold(x[0]) for x in creators})!=1 or len({x[0] for x in years})!=1:continue
             creator,cs=creators[0];year,ys=years[0]
             if len(creator)>65 or year>now.year or len({fold(a),fold(b),fold(creator)})!=3:continue

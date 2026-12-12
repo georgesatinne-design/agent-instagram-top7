@@ -175,7 +175,9 @@ def send(*,buffer=None,now=None):
     # Real story metadata is mandatory; no duplicates even if text is stripped.
     if prior.get('etat')=='EN_COURS':
         exact=[p for p in stories if parse(p['dueAt'])==parse(due) and p['text']==plan['text']]
-        if len(exact)==1 and (not plan.get('previous') or exact[0]['id']==plan['previous']['id_buffer']):
+        if len(stories)==len(exact)==1 and (not plan.get('previous') or exact[0]['id']==plan['previous']['id_buffer']):
+            from autonomie.reprise import verify_assets
+            verify_assets(buffer,exact[0],[plan['url']],'story')
             plan.update(etat='PROGRAMME',id_buffer=exact[0]['id']);write(path,plan);checkpoint(path);print('STORY_PROGRAMMEE_RECONCILIEE',day);return
         raise RuntimeError('Mutation incertaine : aucun doublon')
     assets=[{'image':{'url':plan['url']}}]

@@ -173,6 +173,8 @@ def main():
     from autonomie.memoire import Memory
     memory=Memory(ROOT/'anecdotes_state'/'autonomie.json',now)
     result['production']['reprises']=memory.data['actions']
+    from autonomie.dependances import inspect
+    result['production']['dependances']=inspect(ROOT)
     result['continuite_tops']=ranking_health(ROOT,now)
     result['production']['classements']=result['continuite_tops']
     from marketing_decisions import priorities

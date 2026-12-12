@@ -51,8 +51,12 @@ def plan(root, now, inventory, target=10, goal=30):
     feedback=strategy.get('controle_missions')
     if isinstance(feedback,dict):
         for key,value in feedback.items():
+            try:observed=dt.date.fromisoformat(key.split('@',1)[1])
+            except (IndexError,ValueError):continue
+            if not 0<=(aware(now).date()-observed).days<=14:continue
             kind=key.split('@')[0]
             if kind in tasks and value in ('ABSENT','DISCORDANCE','AMBIGU'):
+                if 'suivi_'+kind in goals:continue
                 priority,limit=tasks[kind]
                 tasks[kind]=(priority+4,limit)
                 goals['suivi_'+kind]='RECONTROLER_SANS_RENVOI'
@@ -108,7 +112,7 @@ def execute(memory,tasks,worker,*,budget=20,seconds=1100,clock=time.monotonic):
         memory.save()
         try:
             status,details=bounded(worker,kind,n,deadline-clock())
-            if status not in ('PISTES','PREPARATION_VERIFIEE','INSUFFISANT','ATTENTE_SOURCE'):
+            if status not in ('PISTES','PREPARATION_VERIFIEE','INSUFFISANT','ATTENTE_SOURCE','RELEVE_GLISSANT'):
                 raise ValueError('Résultat non vérifiable')
             current.update(etat=status,details=details,echecs=0)
         except (TaskTimeout,Exception) as exc:
@@ -163,9 +167,17 @@ def perform(memory,kind,n):
         from marketing_croissance import plan_growth
         strategy=load(ROOT/'marketing_state'/'strategie.json')
         plans=plan_growth(strategy)
-        # Exploiter les rubriques découvertes pendant la veille, sans inventer des mesures.
-        return 'ATTENTE_SOURCE',{'indicateurs':len(plans['par_format']),
-                                 'liens_partages':watch_leads(memory,strategy)}
+        # La veille publique ne remplace jamais les métriques du compte.
+        from marketing_veille import SOURCES,observe
+        import requests
+        rows=list(SOURCES.items())
+        name,(url,domain)=rows[now.date().toordinal()%len(rows)]
+        shared=watch_leads(memory,strategy)
+        if not shared:
+            with requests.Session() as session:
+                row=observe(session,name,url,domain)
+            shared=watch_leads(memory,{'veille':{'date':now.date().isoformat(),'sources':[row]}})
+        return 'ATTENTE_SOURCE',{'indicateurs':len(plans['par_format']),'liens_partages':shared}
     if kind=='PHOTOS':
         from anecdotes_auto.stock_images import preparer_stock
         from anecdotes_auto.recherche_images import resolve_avance
@@ -190,9 +202,26 @@ def perform(memory,kind,n):
         evidence={'faits_verifies_supplementaires':delta,'autonomes':after['autonomes']}
         if delta>0:return 'PREPARATION_VERIFIEE',evidence
         # Nouveaux chemins après absence de corroboration, jamais promotion d'une piste.
+        from .recherche import seek_confirmation
+        from actus_9e_art.web_images import search_pages
+        import requests
+        pending=load(STATE/'preuves_directes_candidates.json')
+        if pending and n>=2:
+            with requests.Session() as session:
+                evidence['pistes_ciblees']=seek_confirmation(memory,pending,lambda q:search_pages(session,q))
+            n-=2
         evidence.update(explore(memory,kind,min(n,3)))
+        evidence['pistes']+=evidence.get('pistes_ciblees',0)
     else:
-        evidence=explore(memory,kind,n)
+        if kind.startswith('COMICS_') and n>=3:
+            from .recherche import fallback_comics
+            evidence=explore(memory,kind,n-2)
+            if not evidence['pistes']:
+                evidence['secours']=fallback_comics(memory,kind)
+                if evidence['secours']['statut']=='RELEVE_LU':
+                    return 'RELEVE_GLISSANT',evidence
+        else:
+            evidence=explore(memory,kind,n)
     return ('PISTES' if evidence['pistes'] else 'INSUFFISANT'),evidence
 
 
@@ -227,7 +256,7 @@ def cycle():
     goals,tasks=inspect()
     mem.data['objectifs']=goals
     # Garder une part pour les modules secondaires en cas de réserve épuisée.
-    tasks=[(kind,priority,min(limit,3) if kind in RANKINGS else limit)
+    tasks=[(kind,priority,min(limit,3) if kind in ('BD','MANGA') else limit)
            for kind,priority,limit in tasks]
     execute(mem,tasks,lambda kind,n:perform(mem,kind,n),budget=28)
     mem.data['objectifs']=inspect()[0]

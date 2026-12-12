@@ -112,3 +112,51 @@ def explore(memory, kind, budget, fetch=read_public):
             blocked.add(urlparse(url).hostname)
             memory.observe(kind,url,'-')
     return {'lectures':len(seen),'pistes':len(found),'indisponibles':len(blocked)}
+
+
+def fallback_comics(memory,kind,fetch=None):
+    """Réserver au maximum deux lectures aux relevés glissants, jamais à une semaine fictive."""
+    from comics_sources_periodiques import rolling_chart,parse_monthly_bdfugue,SourceError
+    from comics_sources_periodiques import fetch as standard
+    count=7 if kind=='COMICS_MENSUEL' else 5
+    def observed(url):
+        try:return (fetch or standard)(url)
+        except (ValueError,SourceError,requests.RequestException):
+            memory.observe(kind,url,'-')
+            raise
+    try:
+        html,rows,url=rolling_chart(observed,count=count)
+        if count==7:
+            parse_monthly_bdfugue(html,as_of=memory.now.date())
+    except (ValueError,SourceError,requests.RequestException):
+        return {'statut':'RELEVE_INDISPONIBLE'}
+    memory.observe(kind,url,'+')
+    return {'statut':'RELEVE_LU','fenetre':'30_JOURS_GLISSANTS','source':url,
+            'titres':len(rows),'periode_calendaire_confirmee':False}
+
+
+def seek_confirmation(memory, pending, search):
+    """Une seule requête nominale. Les résultats restent des pistes à relire."""
+    from anecdotes_auto.catalogue import source_organization,normalized
+    from anecdotes_auto.decouverte import documentary_link
+    from anecdotes_auto.preuves_persistantes import load_pending
+    rows=load_pending(pending,memory.now)
+    if not rows:return 0
+    key=sorted(rows)[int(memory.now.timestamp()//21600)%len(rows)]
+    proof=rows[key][-1]
+    meta=proof.get('preuve_structuree',{})
+    names=[meta.get(k) for k in ('subject_label','target_label')]
+    if not all(isinstance(s,str) and re.fullmatch(r"[\w ’'.-]{4,65}",s) for s in names):
+        return 0
+    institutions={source_organization(r['url_source']) for r in rows[key]}
+    query=' '.join('"'+s+'"' for s in names)+' comics OR "bande dessinée"'
+    retained=set()
+    for url,title in search(query)[:8]:
+        if not isinstance(title,str) or not valid('DOCUMENTS',url):continue
+        url=documentary_link(proof['url_source'],url)
+        if not valid('DOCUMENTS',url) or source_organization(url) in institutions:continue
+        text=normalized(title+' '+urlparse(url).path.replace('-',' '))
+        if normalized(names[0]) not in text:continue
+        memory.remember('DOCUMENTS',url,proof['url_source'],10)
+        retained.add(url)
+    return len(retained)

@@ -97,15 +97,18 @@ def check_sent(root,sent,now):
             text=p['text'].strip()
             media=(p.get('metadata') or {}).get('type')
             match=(p.get('status','sent')=='sent' and parse_due(p['dueAt'])==due
-                   and isinstance(media,str) and bool(text))
+                   and media in ('post','reel','reels','story') and bool(text))
             if kind=='STORY':
                 match=match and is_story(p) and text==record['text'].strip()
             elif kind=='REEL':
                 match=match and media in ('reel','reels') and text==record['text'].strip()
             else:
                 expected=record.get('texte_public') or record.get('text')
-                match=match and not is_story(p) and category(text)==kind and (
-                    not expected or text==expected.strip())
+                match=match and category(text)==kind and (not expected or text==expected.strip())
+                if media in ('reel','reels'):
+                    reel=load(Path(root)/'reels_state'/(due.date().isoformat()+'.json'))
+                    match=match and kind=='ANECDOTE' and reel.get('etat')=='PROGRAMME' and reel.get('id_buffer')==p['id']
+                else:match=match and media=='post'
             results[key]='ENVOI_BUFFER_CONFIRME' if match else 'DISCORDANCE'
         except (ValueError,TypeError,AttributeError,KeyError):
             results[key]='INVERIFIABLE'

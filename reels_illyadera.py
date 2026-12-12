@@ -125,15 +125,20 @@ def prepare(repo,buffer=None,now=None):
         write(PLAN,{'skip':'Aucune anecdote du mercredi validée','date':key});return
     post=exact_post(buffer.list_scheduled(),record,day)
     if not post:write(PLAN,{'skip':'Carrousel du mercredi non identifié','date':key});return
+    if old.get('etat')=='EN_COURS':
+        from autonomie.reprise import recover_reel
+        source=recover_reel(buffer,post,record,old,ROOT)
+        path=STATE/(key+'.json')
+        old.update(etat='PROGRAMME',confirmation_utc=now.isoformat(),source_buffer=source)
+        write(path,old);checkpoint(path)
+        write(PLAN,{'skip':'Réel rapproché sans renvoi','date':key})
+        return
     if kind(post) in ('reel','reels'):
         if old.get('id_buffer')!=post['id'] or old.get('etat') not in ('PROGRAMME','REFUSE_REEL_CONSERVE'):
             raise RuntimeError('Réel existant non confirmé par notre reçu')
         if old.get('version')==VERSION and old.get('etat')=='PROGRAMME':
             write(PLAN,{'skip':'Réel neuronal déjà présent','date':key});return
         # Révision autorisée du Réel exact déjà programmé, même identifiant et date.
-    if old.get('etat')=='EN_COURS':
-        # An unresolved request can only be reconciled, not repeated blindly.
-        raise RuntimeError('Édition précédente incertaine, carrousel préservé')
     fact=next((x for x in bank() if x['id']==record.get('fact_id')),None)
     if not fact or not editorial_eligible(fact) or fingerprint(fact)!=record.get('empreinte_fait'):raise RuntimeError('Fait non éligible ou modifié')
     files=source_files(record)
