@@ -481,9 +481,12 @@ def resolve_avance(fact,*,session=None,cache=None,memory=None):
         with requests.Session() as shared:
             return resolve_avance(fact,session=shared,cache=cache,memory=memory)
     from .archives_institutionnelles import FACTS,resolve as resolve_institution
+    archive_issue=''
     if fact['id'] in FACTS:
         try:return resolve_institution(fact,session=session)
-        except PhotosIndisponibles as exc:print('ARCHIVES_INSTITUTIONNELLES',str(exc)[:350],flush=True)
+        except PhotosIndisponibles as exc:
+            archive_issue=str(exc)[:350]
+            print('ARCHIVES_INSTITUTIONNELLES',archive_issue,flush=True)
     from .photos_reelles import resolve as resolve_curated
     old_problem=''
     try:
@@ -493,4 +496,4 @@ def resolve_avance(fact,*,session=None,cache=None,memory=None):
     try:
         return discover(fact,session=session,cache=cache,memory=memory)
     except PhotosIndisponibles as exc:
-        raise PhotosIndisponibles('Scènes approuvées: '+old_problem[:180]+' ; recherche 3 sources: '+str(exc)[:450]) from exc
+        raise PhotosIndisponibles((archive_issue+' ; ' if archive_issue else '')+'Scènes approuvées: '+old_problem[:180]+' ; recherche 3 sources: '+str(exc)[:450]) from exc
