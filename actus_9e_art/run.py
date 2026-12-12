@@ -133,7 +133,13 @@ def send(*,buffer=None,now=None):
     exact=[p for p in same if p['text'].strip()==plan['text'].strip() and parse(p['dueAt'])==parse(due)]
     previous=plan.get('previous') or {}
     visual_only=bool(previous and previous.get('text','').strip()==plan['text'].strip())
-    if len(exact)==1 and len(same)==1 and not visual_only and (not previous or exact[0]['id']==previous.get('id_buffer')):
+    if len(exact)==1 and len(same)==1 and (not previous or exact[0]['id']==previous.get('id_buffer')) and (not visual_only or prior.get('etat')=='EN_COURS'):
+        if prior.get('etat')=='EN_COURS':
+            from autonomie.reprise import verify_assets
+            media=(exact[0].get('metadata') or {}).get('type')
+            if media!='post':raise RuntimeError('Format ACTUS non confirmé')
+            verify_pages(ROOT/plan['folder'],plan['names'],count=6)
+            verify_assets(buffer,exact[0],[plan['base_url']+n for n in plan['names']],media)
         plan.update(etat='PROGRAMME',id_buffer=exact[0]['id']);write(path,plan)
         registry=read_registry();target=registry.get(date,{})
         if target.get('id_buffer')==exact[0]['id'] and target.get('etat')=='PROGRAMME':

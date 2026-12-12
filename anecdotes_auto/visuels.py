@@ -205,7 +205,8 @@ def page(fact,number,photos=None,*,allocation=None,scene_labels=None):
         d.text((35,83),'ANECDOTE DU 9e ART',font=font(68),fill=NIGHT,anchor='lm')
         d.rectangle((0,190,W,220),fill=NIGHT)
         # Photo unique d'ouverture : jamais visible ailleurs dans ce carrousel.
-        _photo_panel(im,ph,(0,220,1080,690))
+        haut=(scene_labels or {}).get(1,{}).get('cadrage_haut') is True
+        _photo_panel(im,ph,(0,220,1080,690),centering=(.5,0 if haut else .5))
         im=_gradient_overlay(im,0,660,W,260,top=(36,21,46,0),bottom=(36,21,46,190))
         d=ImageDraw.Draw(im)
         _starburst(im,943,810,106,fill=YELLOW)

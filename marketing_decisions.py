@@ -5,6 +5,7 @@ def priorities(result,path,now):
     try:
         report=json.loads(path.read_text(encoding='utf8'))
         stamp=dt.datetime.fromisoformat(report['date_utc'])
+        if not isinstance(report.get('coherence'),dict):raise ValueError('audit incomplet')
         if not 0<=(now-stamp).total_seconds()<=18*3600:raise ValueError('rapport périmé')
     except (OSError,KeyError,ValueError,TypeError,AttributeError):report=None
     actions=[]

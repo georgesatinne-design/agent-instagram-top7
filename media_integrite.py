@@ -34,6 +34,9 @@ def read_photo_cache(path,proof,*,expected_title=None,expected_notice=None):
     try:
         meta=json.loads(Path(proof).read_text(encoding='utf8'))
         if not isinstance(meta,dict) or not meta.get('licence') or meta.get('illustration_IA') is True:return None
+        if str(meta['licence']).strip().upper().startswith('CC BY'):
+            from image_policy import open_credit_license
+            if not open_credit_license(meta['licence'],meta.get('licence_url'),meta.get('auteur')):return None
         if expected_title is not None and meta.get('titre_commons')!=expected_title:return None
         if expected_notice is not None and meta.get('url_commons')!=expected_notice:return None
         if Path(path).stat().st_size>12_000_000:return None

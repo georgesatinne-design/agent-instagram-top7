@@ -5,19 +5,22 @@ from collections import Counter
 def read(path):
     try:return json.loads(path.read_text(encoding='utf8'))
     except (OSError,ValueError):return None
+def rows_of(value):
+    return [x for x in value if isinstance(x,dict)] if isinstance(value,list) else []
+
 def news_quality(record):
-    proofs=record.get('preuves_images') or []
-    valid=[p for p in proofs if p.get('image_url') and p.get('sha256') and p.get('etat')!='SANS_VISUEL']
+    proofs=rows_of(record.get('preuves_images'))
+    valid=[p for p in proofs if isinstance(p.get('image_url'),str) and p['image_url'] and isinstance(p.get('sha256'),str) and p['sha256'] and p.get('etat')!='SANS_VISUEL']
     unique=len({p['sha256'] for p in valid})
-    subjects=record.get('sujets') or []
+    subjects=rows_of(record.get('sujets'))
     return {'sujets':len(subjects),'visuels_valides':len(valid),'visuels_distincts':unique,
-            'sources':len({s.get('source') for s in subjects if s.get('source')}),
+            'sources':len({s.get('source') for s in subjects if isinstance(s.get('source'),str) and s['source']}),
             'redaction_tracee':sum(bool(s.get('redaction')) for s in subjects),
             'da':record.get('design_version'),'etat':'COMPLET' if len(subjects)==len(valid)==unique==5 else 'A_CORRIGER'}
 def quality_snapshot(root):
     root=Path(root);result={}
     rows=[]
-    for p in sorted((root/'actus_state').glob('*.json'))[-8:]:
+    for p in sorted((root/'actus_state').glob('[0-9][0-9][0-9][0-9]-??-??.json'))[-8:]:
         rec=read(p)
         if isinstance(rec,dict):rows.append({'edition':p.stem,**news_quality(rec)})
     result['ACTUS']=rows
@@ -31,8 +34,8 @@ def quality_snapshot(root):
     for p in sorted((root/'anecdotes_state'/'preuves_photos').glob('*.json'),key=lambda x:x.stat().st_mtime)[-12:]:
         r=read(p)
         if not isinstance(r,dict):continue
-        records=r.get('photos') or []
-        hashes={x.get('sha256') for x in records if x.get('sha256') and x.get('pertinence')}
+        records=rows_of(r.get('photos'))
+        hashes={x.get('sha256') for x in records if isinstance(x.get('sha256'),str) and x['sha256'] and x.get('pertinence')}
         photos.append({'anecdote':p.stem,'visuels_distincts':len(hashes),'etat':'COMPLET' if len(hashes)>=3 else 'A_CORRIGER'})
     result['ANECDOTES']=photos
     return result

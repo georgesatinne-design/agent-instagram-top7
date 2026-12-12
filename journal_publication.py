@@ -41,7 +41,7 @@ def checkpoint(path):
         raise RuntimeError('Journal durable interdit hors de main')
     path=Path(path).resolve()
     relative=path.relative_to(ROOT).as_posix()
-    if path not in (REGISTRY.resolve(),TOP_INTENTS.resolve()) and not re.fullmatch(
+    if path not in (REGISTRY.resolve(),TOP_INTENTS.resolve(),ROOT/'marketing_state'/'quota_buffer.json') and not re.fullmatch(
             r'(stories_state|reels_state|actus_state)/\d{4}-\d{2}-\d{2}\.json',relative):
         raise RuntimeError('Fichier de journal non autorisé')
     _git('add','--',relative)

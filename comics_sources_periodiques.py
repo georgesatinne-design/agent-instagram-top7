@@ -230,7 +230,18 @@ def probe_rolling_chart(fetcher=fetch):
     try:
         _,rows,url=rolling_chart(fetcher,count=7)
         return {'etat':'SOURCE_ACCESSIBLE','source':url,'titres_reconnus':len(rows),'fenetre':'30 jours glissants'}
-    except SourceError as exc:return {'etat':'SOURCE_INDISPONIBLE','cause':str(exc)}
+    except SourceError as exc:
+        # Cinq titres suffisent pour l'hebdomadaire, pas pour le mensuel.
+        # Ne pas confondre une source partielle avec une panne totale.
+        try:
+            _,rows,url=rolling_chart(fetcher,count=5)
+            return {'etat':'SOURCE_PARTIELLE','source':url,'titres_reconnus':len(rows),
+                    'fenetre':'30 jours glissants','releve_30_jours_possible':True,
+                    'hebdomadaire_possible':True, # cadence de préparation uniquement
+                    'ventes_sur_7_jours':False,
+                    'mensuel_confirme':False,'cause':str(exc)}
+        except SourceError:
+            return {'etat':'SOURCE_INDISPONIBLE','cause':str(exc)}
 
 def collect_one(cadence,*,now=None,fetcher=fetch):
     if cadence not in ('HEBDO','MENSUEL'):raise ValueError('cadence inconnue')
@@ -240,11 +251,15 @@ def collect_one(cadence,*,now=None,fetcher=fetch):
         from cadence_collecte import monthly_open
         if not monthly_open(now):raise SourceError('Mensuel: fenêtre du deuxième dimanche terminée')
     urls=[]
-    for listing in MDCU_LISTINGS:
+    from autonomie.memoire import Memory
+    memory=Memory(now=now)
+    objective='COMICS_'+cadence
+    for listing in sorted(MDCU_LISTINGS,key=lambda u:-memory.score(objective,u)):
         try:
             for candidate in article_urls(fetcher(listing),listing,cadence):
                 if candidate not in urls:urls.append(candidate)
         except (requests.RequestException,SourceError) as exc:errors.append(f'Index MDCU: {str(exc)[:110]}')
+    urls.extend(u for u in memory.leads(objective,48) if u not in urls)
     if cadence=='HEBDO':
         urls.extend(u for u in VERIFIED_ARTICLES if u not in urls)
     valid=[]
@@ -273,9 +288,9 @@ def collect_one(cadence,*,now=None,fetcher=fetch):
         return data,{'source_principale':url,'echelle':'ventes dune enseigne francaise','mode_interne':data['mode_interne'],'erreurs_sources':errors}
     if not valid:errors.append('Aucun article ne couvre la dernière période attendue')
     if not urls:errors.append('Aucun lien de palmarès trouvé dans les index autorisés')
-    # Relevé hebdomadaire de secours le jeudi seulement, lorsque le Top 7 jours manque.
+    # Relevé de secours à chaque exécution, lorsque le Top 7 jours manque.
     # La fenêtre réelle de 30 jours est affichée, jamais renommée en ventes sur 7 jours.
-    if cadence=='HEBDO' and today.weekday()==3:
+    if cadence=='HEBDO':
         try:
             from comics_sources_hebdo import parse_bdfugue,CollectError
             _,rows,chart_url=rolling_chart(fetcher,count=5)

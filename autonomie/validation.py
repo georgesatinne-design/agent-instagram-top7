@@ -1,0 +1,204 @@
+"""Préparation de dossiers hors diffusion, dans une copie de travail isolée."""
+import hashlib
+import json
+from pathlib import Path
+from PIL import Image,ImageOps
+from .memoire import ROOT
+from media_integrite import verify_pages,atomic_bytes
+
+
+def digest(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def story(source,folder):
+    from stories_illyadera import safe_canvas
+    folder.mkdir(parents=True,exist_ok=True)
+    target=folder/'story.png'
+    with Image.open(source) as im:
+        safe_canvas(ImageOps.exif_transpose(im)).save(target)
+    verify_pages(folder,[target.name],count=1,size=(1080,1920))
+    return {'parent_sha256':digest(source),'story_sha256':digest(target)}
+
+
+def subjects(now,video=False):
+    from anecdotes_auto.catalogue import STATE,bank,read,independent_proofs
+    from anecdotes_auto.run import editorial_eligible
+    from anecdotes_auto.stock_reutilisable import restore
+    from anecdotes_auto.qualite_editoriale import score
+    registry=read(STATE/'programmes.json',{})
+    used={r.get('fact_id') for r in registry.values() if r.get('etat') in
+          ('PROGRAMME','EN_ATTENTE','EN_ATTENTE_MAJ','EXPIRE_INCERTAIN')}
+    stock=read(STATE/'stock_photos_verifiees.json',{})
+    rows=[]
+    for f in bank():
+        if not editorial_eligible(f) or f['id'] in used:continue
+        assets=restore(f,STATE,stock.get(f['id'],{}),now=now)
+        if not assets:continue
+        licenses=[p['licence'].lower() for p in assets[1]]
+        if video and not all(s.startswith(('domaine public','public domain','cc0')) for s in licenses):continue
+        archive=all(s.startswith(('domaine public','public domain')) for s in licenses)
+        rows.append((not independent_proofs(f),video and not archive,f['id'],f))
+    return [r[-1] for r in sorted(rows,key=lambda r:(r[0],r[1],r[2] if video else -score(r[3])))]
+
+
+def anecdote(now,day,video=False,exclude=()):
+    from anecdotes_auto.run import stage_fact
+    from reels_illyadera import render,inspect_video
+    from reel_review import verify_timeline
+    from reel_learning import select_profile
+    from calendrier_editorial import reserved_kind
+    if (ROOT/'.git').exists():raise RuntimeError('Copie isolée requise')
+    if reserved_kind(day):raise ValueError('Créneau réservé à un autre format')
+    choices=subjects(now,video)
+    fact=next((x for x in choices if x['id'] not in exclude),None)
+    if not fact:raise ValueError('Aucun dossier compatible disponible')
+    plan=stage_fact(fact,day,'georgesatinne-design/agent-instagram-top7',now)
+    folder=ROOT/plan['dossier']
+    verify_pages(folder,plan['images'],count=5)
+    files=[folder/name for name in plan['images']]
+    out=ROOT/'sorties'/'validation'/day.isoformat()
+    result={'date':day.isoformat(),'sujet':fact['id'],'pages':len(files),'source':fact['url_source'],
+            'empreintes':[digest(p) for p in files],
+            'dossier':plan['dossier'],'story':story(files[0],out)}
+    if video:
+        target=out/'reel.mp4'
+        render(files,fact,target,select_profile(day,ROOT))
+        timeline=json.loads((out/'montage.json').read_text())
+        verify_timeline(timeline)
+        if digest(out/'cover.png')!=timeline['cover_sha256'] or digest(out/'review.jpg')!=timeline['review']['contact_sheet_sha256']:
+            raise ValueError('Médias du montage modifiés')
+        result['reel']=dict(secondes=inspect_video(target),sha256=digest(target),
+                            mots_alignes=timeline['aligned_words'],mots=timeline['total_words'],
+                            plans=timeline['shots'],archives=timeline['archive_used_count'])
+    atomic_bytes(out/'validation.json',json.dumps(result,ensure_ascii=False,indent=2).encode())
+    return result
+
+
+def load_json(path):
+    return json.loads(path.read_text(encoding='utf8'))
+
+
+def inspect_parent(kind,day,folder):
+    """Les médias sont vérifiés sur disque, indépendamment du code de sortie."""
+    out=ROOT/'sorties'/'validation'/day.isoformat()
+    result={'date':day.isoformat(),'module':kind}
+    if kind=='ACTUS':
+        plan=load_json(folder/'plan.json')
+        if plan.get('etat')!='PRET' or plan['date']!=day.isoformat():
+            raise ValueError('Édition Actus indisponible')
+        if len(set(plan['urls']))!=5 or len(plan['preuves_images'])!=5:
+            raise ValueError('Sujets ou preuves images incomplets')
+        result['droits_a_revoir']=sum(not p.get('licence') or p['licence']=='Droits non renseignés'
+                                      for p in plan['preuves_images'])
+        folder=(ROOT/plan['folder']).resolve()
+        if not folder.is_relative_to(ROOT/'public_media'/'actus_9e_art'):raise ValueError('Chemin Actus invalide')
+        pages=verify_pages(folder,plan['names'],count=6)
+    else:
+        manifest=load_json(folder/'post_manifest.json')
+        if manifest.get('ready_to_stage') is not True or manifest.get('source_validated') is not True:
+            raise ValueError('Contrôles du classement non satisfaits')
+        module=manifest['category']
+        if module=='COMICS':module+='_'+manifest['cadence']
+        if module!=kind:raise ValueError('Classement incohérent')
+        pages=verify_pages(folder,manifest['pages'],count=6 if kind=='COMICS_HEBDO' else 8)
+        result['periode']=manifest.get('period')
+        if kind.startswith('COMICS'):
+            data=load_json(folder.parent/'classement_comics.json')
+            result['periode']=data.get('periode_label') or data['edition']
+            result['glissant']=data.get('mode_interne') in ('BDFUGUE_30J','BDFUGUE_HEBDO_30J')
+        if kind=='BD':
+            result['periode_a_confirmer']=True
+        if kind=='MANGA':
+            state=load_json(folder.parent/'ETAT.json')
+            result['genres_incertains']=state['genres_incertains']
+            result['mode']=state['mode_publication']
+    result.update(pages=len(pages),dossier=str(folder.relative_to(ROOT)),
+                  empreintes=[digest(p) for p in pages],story=story(pages[0],out))
+    atomic_bytes(out/'validation.json',json.dumps(result,ensure_ascii=False,indent=2).encode())
+    return result
+
+
+def produce(kind,day,now,exclude=()):
+    if (ROOT/'.git').exists():raise RuntimeError('Copie isolée requise pour la préparation')
+    output=ROOT/'sorties'
+    if kind=='ANECDOTE':
+        return anecdote(now,day,video=day.weekday()==2,exclude=exclude)
+    if kind=='BD':
+        from surveillance_bd import probe
+        from agent import run
+        snapshot=output/'snapshot_bd_verifie.json'
+        if not probe(output=snapshot,now=now)['nouveau']:raise ValueError('Édition BD déjà traitée')
+        summary=run(output/'hebdomadaire',snapshot,verified_snapshot=True)
+        if not summary['dossiers']:raise ValueError('Aucun rendu BD')
+        folder=output/'hebdomadaire'/'BD'
+    elif kind=='MANGA':
+        from manga_pipeline_auto import produire
+        folder=produire(skip_finalized=True)/'MANGA'
+    elif kind.startswith('COMICS_'):
+        from comics_pipeline_periodique import run_one
+        folder=run_one(kind.split('_')[1],now=now,skip_finalized=True)/'COMICS'
+    elif kind=='ACTUS':
+        from actus_9e_art.run import prepare,OUT
+        prepare('georgesatinne-design/agent-instagram-top7',now=now)
+        folder=OUT
+    else:raise ValueError('Mission non reconnue')
+    return inspect_parent(kind,day,folder)
+
+
+def upcoming(memory):
+    """Le parent fournit aussi le visuel Story et, le mercredi, la vidéo."""
+    from .controle import agenda
+    from .memoire import age
+    from calendrier_editorial import aware
+    records=memory.data['actions']
+    for kind,due,status,_ in agenda(ROOT,memory.now,past=0,future=4):
+        if kind in ('REEL','STORY') or status!='A_PREPARER':continue
+        day=due.date()
+        hours=(due-aware(memory.now)).total_seconds()/3600
+        if not 0<hours<=96:continue
+        key='VALIDATION@'+day.isoformat()
+        prior=records.get(key,{})
+        if prior.get('etat') in ('DOSSIER_VERIFIE','REVUE_REQUISE'):continue
+        if prior.get('etat')=='ECHEC' and prior.get('tentatives',0)>=2:
+            if kind!='ANECDOTE' or prior.get('stock')==memory.data['objectifs'].get('PHOTOS',{}):continue
+        if age(memory.now,prior.get('date'))<6:continue
+        yield key,kind,day
+
+
+def cycle(memory,limit=2,seconds=540):
+    import time
+    from .pilote import bounded,TaskTimeout
+    from .memoire import age
+    if (ROOT/'.git').exists():raise RuntimeError('Exécution dans une copie sans dépôt uniquement')
+    records=memory.data['actions']
+    deadline=time.monotonic()+seconds
+    used={r.get('details',{}).get('sujet') for k,r in records.items()
+          if k.startswith('VALIDATION@') and isinstance(r.get('details'),dict) and age(memory.now,r.get('date'))<168}
+    for key,kind,day in list(upcoming(memory))[:limit]:
+        remaining=deadline-time.monotonic()
+        if remaining<30:break
+        prior=records.get(key,{})
+        entry={'etat':'EN_COURS','module':kind,'date':memory.now.isoformat(),
+               'tentatives':prior.get('tentatives',0)+1,
+               'stock':memory.data['objectifs'].get('PHOTOS',{}) if kind=='ANECDOTE' else None,
+               'reprise':prior.get('etat') in ('EN_COURS','ECHEC')}
+        records[key]=entry
+        memory.save()
+        try:
+            result=bounded(lambda k,n:produce(k,day,memory.now,used),kind,1,remaining,max_seconds=360)
+            if result.get('sujet'):used.add(result['sujet'])
+            review=any(result.get(k) for k in ('droits_a_revoir','glissant','genres_incertains','periode_a_confirmer'))
+            entry.update(etat='REVUE_REQUISE' if review else 'DOSSIER_VERIFIE',details=result)
+            if kind=='ACTUS':
+                from .memoire import valid
+                from anecdotes_auto.decouverte import editorial_priority
+                for item in load_json(ROOT/'sorties/actus_9e_art/plan.json').get('sujets',[]):
+                    url=item.get('url')
+                    if valid('DOCUMENTS',url):
+                        weight=editorial_priority(item.get('title',''),url)
+                        if weight:memory.remember('DOCUMENTS',url,url,weight)
+        except (TaskTimeout,Exception) as exc:
+            entry.update(etat='ECHEC',cause=type(exc).__name__)
+        memory.save()
+        print('VALIDATION',key,kind,entry['etat'],entry.get('cause',''),flush=True)

@@ -15,7 +15,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   marketing:
-    if: github.ref == 'refs/heads/main'
+    # Verrou de l’essai. La diffusion nécessite une nouvelle modification approuvée.
+    if: false && github.ref == 'refs/heads/main' && vars.ILLYADERA_ESSAI_DOCUMENTAIRE != '1'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     env:

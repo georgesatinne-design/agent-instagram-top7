@@ -28,4 +28,7 @@ class PilotageTests(unittest.TestCase):
         self.assertEqual(result['etat'],'LECTURE_PARTIELLE')
         self.assertEqual(result['workflows']['stories_illyadera.yml']['etat'],'ACCES_NON_CONFIRME')
         self.assertEqual(result['workflows']['comics_top7_auto.yml']['etat'],'AUCUNE_EXECUTION_TERMINEE_VISIBLE')
-        self.assertEqual(get.call_count,len(EXPECTED)+len(MANUAL))
+        self.assertEqual(get.call_count,len(EXPECTED)+len(MANUAL)+1)
+        for workflow in (*EXPECTED,*MANUAL):
+            urls=[call.args[0] for call in get.call_args_list if '/'+workflow+'/' in call.args[0]]
+            self.assertEqual(len(urls),2 if workflow=='stories_illyadera.yml' else 1,workflow)

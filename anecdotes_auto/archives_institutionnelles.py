@@ -22,7 +22,16 @@ MET_CORPORA={
     'hogarth-gravures-incendie':('harlot',[(399540,1),(399542,2),(399545,3),(399547,4),(399551,6)]),
     'hogarth-heritage-huit-images':('rake',[(401576,1),(401573,2),(399561,8)]),
 }
-FACTS={'mccay-pseudonyme-silas','hokusai-manga-carnets','dore-cinq-cents-gravures'}|set(MET_CORPORA)
+# Notices Wikimedia Commons (recherche Little Nemo 1905, auteur Winsor McCay,
+# statut Public domain). Une autre numérisation impose une nouvelle vérification.
+NEMO_ORIGINALS={
+    "Little Nemo 1905-10-15.jpg": "339d7b1228ca24bbffa55afe46efb4203db484afb6875eaa5888684694fce9d6",
+    "Little Nemo 1905-10-29.jpg": "858c2158e678dceb4ab25feea7a9e67973c85bd13b6102fd0d5bd1d43679c7ab",
+    "Little Nemo 1905-11-05.jpg": "16586b20d7940cee3123f2dcb81b1efa10edcf4bbbbf5352e492fff157d56a2d",
+    "Little Nemo 1905-11-12.jpg": "8eae9b9e60c695ce5da0bd136231b6a9e9a8abe52dd82d7e6bee379cfe37d20a",
+    "Little Nemo 1905-12-10.jpg": "a7bcdb160c5730c766c7ffab577dd994453b42fbc90b0e714a30b90a00aa7c6b"
+}
+FACTS={'little-nemo-reves-journal','mccay-pseudonyme-silas','hokusai-manga-carnets','dore-cinq-cents-gravures'}|set(MET_CORPORA)
 def commons(title):
     # Standard Wikimedia original path, from the exact file title in the notice.
     name=title.replace(' ','_');key=hashlib.md5(name.encode('utf8')).hexdigest()
@@ -53,18 +62,27 @@ def file_for(session,url,notice,licence,author,label,cache):
     dest=cache/(key+'.jpg');proof=cache/(key+'.json')
     from media_integrite import read_photo_cache,atomic_bytes
     meta=read_photo_cache(dest,proof,expected_notice=notice)
-    if meta is not None and meta.get('licence')==licence:return dest,meta
+    original=next((digest for name,digest in NEMO_ORIGINALS.items() if url==commons(name)),None)
+    if (meta is not None and meta.get('licence')==licence and meta.get('image_url')==url
+            and (not original or meta.get('original_sha256')==original)):return dest,meta
     raw=request(session,url)
+    digest=hashlib.sha256(raw).hexdigest()
+    if original and digest!=original:raise PhotosIndisponibles('Numérisation différente de la notice vérifiée')
     with Image.open(io.BytesIO(raw)) as src:
         if min(src.size)<340 or src.width*src.height>85_000_000:raise PhotosIndisponibles('Résolution inadmissible')
         im=ImageOps.exif_transpose(src).convert('RGB');im.thumbnail((1800,1800),Image.Resampling.LANCZOS)
         out=io.BytesIO();im.save(out,'JPEG',quality=88,optimize=True)
     data=out.getvalue();atomic_bytes(dest,data)
-    meta={'titre_commons':label,'url_commons':notice,'image_url':url,'licence':licence,'auteur':author,
+    meta={'original_sha256':digest,'titre_commons':label,'url_commons':notice,'image_url':url,'licence':licence,'auteur':author,
           'description':label,'sha256':hashlib.sha256(data).hexdigest(),'illustration_IA':False}
     write(proof,meta);return dest,meta
 def sources(fact_id,session):
-    if fact_id in MET_CORPORA:
+    if fact_id=='little-nemo-reves-journal':
+        for title in NEMO_ORIGINALS:
+            notice='https://commons.wikimedia.org/wiki/File:'+title.replace(' ','_')
+            yield (commons(title),notice,'Domaine public — planche publiée en 1905, auteur mort en 1934',
+                   'Winsor McCay (1867–1934)','Little Nemo — '+title[12:-4])
+    elif fact_id in MET_CORPORA:
         import json,re
         series,objects=MET_CORPORA[fact_id]
         for oid,plate in objects:
@@ -131,7 +149,7 @@ def resolve(fact,*,session=None,cache=None):
         try:
             file,meta=file_for(session,url,notice,licence,author,label,cache)
             h=_phash(file)
-            if any((h-x).bit_count()<=6 for x in hashes):continue
+            if any((h^x).bit_count()<=6 for x in hashes):continue
             page=(1,3,4)[len(picked)]
             picked.append(file);hashes.append(h);origins.add(notice)
             proofs.append({**meta,'page':page,'role':label[:29],'pertinence':'Archive de l’œuvre précisément citée dans le récit : '+label,

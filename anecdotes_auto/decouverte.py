@@ -18,18 +18,49 @@ def html_get(url,session,timeout=12):
     response=session.get(url,headers={'User-Agent':UA},timeout=timeout,allow_redirects=False)
     if response.status_code in (301,302,303,307,308):
         dest=urljoin(url,response.headers.get('Location',''))
-        if not valid_url(dest):raise ValueError('Redirection hors source primaire')
+        from .catalogue import source_organization
+        if not valid_url(dest) or source_organization(url)!=source_organization(dest):
+            raise ValueError('Redirection hors source primaire')
         response=session.get(dest,headers={'User-Agent':UA},timeout=timeout,allow_redirects=False)
+    if 300<=response.status_code<400:raise ValueError('Redirection non résolue')
     response.raise_for_status()
     if 'text/html' not in response.headers.get('Content-Type','').lower():raise ValueError('Pas HTML')
     if len(response.content)>2_000_000:raise ValueError('Page trop volumineuse')
     return response.text
 
+def documentary_link(base,href):
+    """Conserver les identifiants de notices, même encodés, sans le suivi."""
+    if not isinstance(href,str) or not href.strip() or href.strip().startswith('#'):
+        return ''
+    try:
+        p=urlparse(urldefrag(urljoin(base,href.strip()))[0])
+        query='&'.join(part for part in p.query.split('&') if part and
+                       not re.match(r'^(?:utm_[^=]*|fbclid|gclid)=',part,re.I))
+        url=p._replace(query=query).geturl()
+        return url if valid_url(url) else ''
+    except ValueError:
+        return ''
+
+
+def saved_leads(data):
+    rows=data.get('pistes') if isinstance(data,dict) else None
+    if not isinstance(rows,list):return []
+    leads=[]
+    for row in rows:
+        if not isinstance(row,dict) or not documentary_url(row.get('url')):continue
+        priority=row.get('priorite') if type(row.get('priorite')) is int else 0
+        if isinstance(row.get('titre'),str) and row['titre'].strip():
+            priority=editorial_priority(row['titre'],row['url'])
+            if not priority:continue
+        leads.append(dict(row,priorite=priority))
+    return leads
+
+
 def candidate_links(soup,base):
     host=urlparse(base).hostname
     out=[]
     for a in soup.select('a[href]'):
-        href=urldefrag(urljoin(base,a['href']))[0].split('?')[0]
+        href=documentary_link(base,a['href'])
         p=urlparse(href)
         if p.hostname!=host or not valid_url(href):continue
         path=p.path.lower()
@@ -116,20 +147,53 @@ def structured_fact(url,html,stamp=None):
     return fact if valid_fact(fact) else None
 
 SIGNALS = ('coulisse','secret','origine','histoire','naissance','archive','anecdote',
-           'creation','personnage','concours','inspiration','portrait','chronologie',
-           'behind','history','origin','archive','inspiration','character','timeline')
+           'creation','personnage','inspiration','portrait','chronologie',
+           'premiere publication','premiere apparition','adaptation','traduction','exposition',
+           'gravure','planche originale','manuscrit','collection','behind','history','origin',
+           'character','timeline','first published','first appearance','translation',
+           'exhibition','original artwork','manuscript','printmaking')
+
+def documentary_url(url):
+    """Écarter les pistes manifestement commerciales, sans changer les preuves."""
+    if not isinstance(url,str) or not valid_url(url):
+        return False
+    p=urlparse(url)
+    path=normalized(p.path)
+    if re.search(r'(?:^|[/_-])(?:concours|gagnants|gagner|boutique|panier|checkout|newsletter)(?:[/_-]|$)',path):
+        return False
+    if re.search(r'/(?:terms-conditions|privacy-policy|mentions-legales|politique-de-confidentialite|contact|recrutement)(?:/|$)',path):
+        return False
+    if p.hostname in PUBLISHERS and ('/bd/' in path or '/seriebd/' in path or '/series/' in path or '/catalogue/' in path):
+        return False
+    return True
+
+
+def editorial_priority(title,url):
+    """Privilégier les sujets et les relations exploitables, jamais les valider ici."""
+    label=normalized(title).strip()
+    if label.startswith(('click to open the search','aller au contenu','skip to content','rss -')):
+        return 0
+    text=label+' '+normalized(urlparse(url).path).replace('-',' ').replace('_',' ')
+    subject=bool(re.search(r'\b(?:bd|bande dessinee|comics?|comic strips?|mangas?|cartoonists?|mangakas?|dessinateurs?|scenaristes?|personnages?|characters?)\b',text))
+    relation=bool(re.search(r'\b(?:adaptations?|adapte de|adaptee de|adapted from|named after|tire son nom|doit son nom|premiere apparition|first appearance|first appeared|first published|premiere publication)\b',text))
+    from .evenements import SIGNALS as events
+    event=any(pattern.search(text) for pattern in events.values())
+    weight=sum(token in text for token in SIGNALS)+3*event
+    if not subject and not relation and re.search(r'archives institutionnelles|histoire de la bnf|depot legal|collections? sonores?|studio de creation audiovisuelle',text):
+        return 0
+    return min(10,weight+3*subject+4*relation)
+
 
 def editorial_links(html, base):
     """Ne retourne que des pistes ; jamais des faits ou des textes publiables."""
     soup=BeautifulSoup(html,'html.parser')
     out={}
     for a in soup.select('a[href]'):
-        url=urldefrag(urljoin(base,a['href']))[0].split('?')[0]
-        if not valid_url(url) or urlparse(url).hostname!=urlparse(base).hostname:continue
+        url=documentary_link(base,a['href'])
+        if not documentary_url(url) or urlparse(url).hostname!=urlparse(base).hostname:continue
         title=' '.join(a.stripped_strings)
         if not 15<=len(title)<=160:continue
-        raw=normalized(title+' '+urlparse(url).path)
-        weight=sum(token in raw for token in SIGNALS)
+        weight=editorial_priority(title,url)
         if not weight:continue
         if url not in out or weight>out[url]['priorite']:
             out[url]={'url':url,'titre':title,'priorite':weight,'statut':'A_VERIFIER'}
@@ -139,19 +203,21 @@ def discover(session=None,*,limit=None,now=None):
     session=session or requests.Session()
     now=now or dt.datetime.now(dt.timezone.utc)
     last=read(STATE/'collecte_rapport.json',{}) or {}
+    if not isinstance(last,dict):last={}
     if last.get('controle_date_utc') and last.get('mode')=='PISTES_EDITORIALES' and not last.get('erreurs'):
         try:
             previous=dt.datetime.fromisoformat(last['controle_date_utc'])
             if previous.tzinfo and dt.timedelta(0)<=now-previous<dt.timedelta(hours=20) and (last.get('decouverte_structuree') or {}).get('objectif_nouveaux')==30 and (last.get('decouverte_structuree') or {}).get('statut')!='INDEX_INDISPONIBLE' and last.get('decouverte_directe') and (now-previous)<dt.timedelta(hours=6):
                 return {**last,'rapport_reutilise':True}
-        except (TypeError,ValueError):pass
+        except (TypeError,ValueError,AttributeError):pass
     cfg=CONFIG['collecte']
     max_pages=max(0,min(18,int(limit if limit is not None else cfg['max_pages_par_execution'])))
     old=read(STATE/'pistes_editoriales.json',{}) or {}
-    candidates={r['url']:r for r in old.get('pistes',[]) if isinstance(r,dict) and r.get('url')}
+    candidates={r['url']:r for r in saved_leads(old)}
     before=set(candidates);errors=[];pages=0
     portals=list(dict.fromkeys(SOURCES.get('points_entree_editoriaux',[])))
-    offset=int(last.get('portail_suivant',0))%max(1,len(portals))
+    try:offset=int(last.get('portail_suivant',0))%max(1,len(portals))
+    except (ValueError,TypeError):offset=0
     rotating=portals[offset:]+portals[:offset]
     for portal in rotating[:max_pages]:
         pages+=1
@@ -166,10 +232,28 @@ def discover(session=None,*,limit=None,now=None):
     ranked=sorted(candidates.values(),key=lambda r:(-r['priorite'],r['url']))[:250]
     write(STATE/'pistes_editoriales.json',{'note':'Pistes à lire et vérifier. Jamais publiées directement.', 'pistes':ranked})
     from .decouverte_structuree import enrich
+    def discovered():
+        return {f['id']:f for f in (read(STATE/'decouvertes.json',{}) or {}).get('faits',[]) if valid_fact(f)}
+    initial=set(discovered())
     structured=enrich(session=session,now=now,state=STATE)
     from .decouverte_directe import run as direct_discover
     direct=direct_discover(session=session,now=now,state=STATE,root=ROOT,fetch_html=html_get)
-    report={'mode':'PISTES_EDITORIALES','pages_consultees':pages,'nouveaux_faits':structured.get('nouveaux',0)+direct.get('nouveaux',0),
+    from .catalogue import independent_proofs
+    from .storytelling import editorial_eligible
+    from .politique_editoriale import accepte
+    new=[f for k,f in discovered().items() if k not in initial]
+    verified=[f for f in new if independent_proofs(f)]
+    selected=[f['id'] for f in verified if editorial_eligible(f) and accepte(f)]
+    current=structured if structured.get('tentative_utc')==now.isoformat() else {}
+    funnel={'portails_tentes':pages,'portails_accessibles':pages-len(errors),
+            'index_reutilise':not bool(current),'pages_tentees':direct.get('pages',0)+current.get('pages',0),
+            'pages_accessibles':direct.get('accessibles',0)+current.get('accessibles',0),
+            'pages_avec_signaux_directs':direct.get('pages_avec_signaux',0),
+            'candidats':direct.get('candidats',0)+current.get('candidats',0),
+            'recoupements':direct.get('recoupements',0)+current.get('nouveaux',0),
+            'nouveaux_verifies':len(verified),'rejets_editoriaux':len(verified)-len(selected),
+            'retenus':selected}
+    report={'mode':'PISTES_EDITORIALES','pages_consultees':pages,'nouveaux_faits':len(verified),'parcours':funnel,
             'decouverte_directe':direct,
             'decouverte_structuree':structured,
             'nouvelles_pistes':len(set(candidates)-before),'total_pistes':len(ranked),

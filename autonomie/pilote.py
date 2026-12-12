@@ -1,0 +1,290 @@
+"""Planification et reprise des travaux sans publication, deux fois par jour."""
+import datetime as dt
+import json
+import time
+import signal
+from pathlib import Path
+from .controle import agenda,load,reserve
+from .memoire import Memory,ROOT,age
+from .recherche import explore
+from calendrier_editorial import aware
+
+RANKINGS = ('BD','MANGA','COMICS_HEBDO','COMICS_MENSUEL')
+
+
+def plan(root, now, inventory, target=10, goal=30):
+    slots = list(agenda(root,now))
+    goals = {}
+    tasks = {}
+    def task(kind, priority, limit):
+        if kind not in tasks or priority>tasks[kind][0]:
+            tasks[kind]=(priority,limit)
+    needs=0
+    for kind,due,state,_ in slots:
+        key=kind+'@'+due.date().isoformat()
+        goals[key]=state
+        if state!='A_PREPARER':continue
+        hours=(due-now).total_seconds()/3600
+        if kind in RANKINGS or kind=='ACTUS':
+            if hours<=96:task(kind,100-int(hours/2),4)
+        if kind=='ANECDOTE':needs+=1
+        if kind=='REEL' and hours<=120:task('REEL',85,1)
+        if kind=='STORY' and hours<=24:task('STORY',98,1)
+    if inventory is not None:
+        gap=max(0,target-inventory['prets'])
+        goals['PHOTOS']={'manquants':gap,'besoins_huit_jours':needs,**inventory}
+        goals['DOCUMENTS']={'manquants':max(0,goal-inventory['autonomes'])}
+        if gap:task('PHOTOS',130 if inventory['prets']<needs else 80,min(8,gap+2))
+        if inventory['autonomes']<goal or inventory['faits']<target:
+            task('DOCUMENTS',120 if inventory['faits']<needs else 95,4)
+    else:
+        goals['PHOTOS']='REGISTRE_INVERIFIABLE'
+    strategy=load(Path(root)/'marketing_state'/'strategie.json')
+    try:
+        days=(aware(now).date()-dt.date.fromisoformat(strategy['date'])).days
+        formats=strategy.get('formats')
+        measured=(0<=days<=7 and strategy.get('status')=='MESURES_DISPONIBLES'
+                  and isinstance(formats,dict) and any(
+                      isinstance(row,dict) and type(row.get('echantillon')) is int
+                      and row['echantillon']>0 for row in formats.values()))
+    except (ValueError,TypeError,KeyError):
+        measured=False
+    goals['MARKETING']='MESURES_A_CONTROLER' if measured else 'MESURES_ABSENTES_OU_ANCIENNES'
+    if not measured:task('MARKETING',45,1)
+    # Observer les résultats de la dernière fenêtre complète, sans changer de créneau.
+    feedback=strategy.get('controle_missions')
+    if isinstance(feedback,dict):
+        for key,value in feedback.items():
+            try:observed=dt.date.fromisoformat(key.split('@',1)[1])
+            except (IndexError,ValueError):continue
+            if not 0<=(aware(now).date()-observed).days<=14:continue
+            kind=key.split('@')[0]
+            if kind in tasks and value in ('ABSENT','DISCORDANCE','AMBIGU'):
+                if 'suivi_'+kind in goals:continue
+                priority,limit=tasks[kind]
+                tasks[kind]=(priority+4,limit)
+                goals['suivi_'+kind]='RECONTROLER_SANS_RENVOI'
+    return goals,sorted(((k,*v) for k,v in tasks.items()),key=lambda row:(-row[1],row[0]))
+
+
+def eligible(record, now):
+    # Même cycle ou interruption récente : ne pas lancer une seconde copie.
+    status=record.get('etat')
+    hours=age(now,record.get('date'))
+    attempts=record.get('echecs')
+    if type(attempts) is not int:attempts=0
+    if status=='EN_COURS':return hours>=2
+    if status=='ECHEC':return hours>=min(24,2**min(max(attempts,1),5))
+    return hours>=6
+
+
+class TaskTimeout(BaseException):
+    # Ne pas laisser un adaptateur qui intercepte Exception avaler le délai.
+    pass
+
+
+def bounded(worker, kind, n, remaining, *, max_seconds=None):
+    def expired(signum,frame):
+        raise TaskTimeout()
+    # Point d'entrée Linux du job Actions, processus principal uniquement.
+    limit={'PHOTOS':480,'DOCUMENTS':270,'STORY':30,'REEL':30,'MARKETING':30}.get(kind,80)
+    if max_seconds is not None:limit=max_seconds
+    previous=signal.signal(signal.SIGALRM,expired)
+    try:
+        signal.setitimer(signal.ITIMER_REAL,max(0.01,min(limit,remaining)))
+        return worker(kind,n)
+    finally:
+        signal.setitimer(signal.ITIMER_REAL,0)
+        signal.signal(signal.SIGALRM,previous)
+
+
+def execute(memory,tasks,worker,*,budget=20,seconds=1100,clock=time.monotonic):
+    deadline=clock()+seconds
+    actions=memory.data['actions']
+    seen=set()
+    for kind,priority,limit in tasks:
+        if budget<=0 or clock()>=deadline:break
+        rec=actions.get(kind,{})
+        if kind in seen or not eligible(rec,memory.now):continue
+        seen.add(kind)
+        n=min(limit,budget)
+        budget-=n
+        failures=rec.get('echecs',0)
+        if type(failures) is not int:failures=0
+        current=dict(etat='EN_COURS',date=memory.now.isoformat(),priorite=priority,
+                     limite=n,reprise=rec.get('etat') in ('EN_COURS','ECHEC'))
+        actions[kind]=current
+        memory.save()
+        try:
+            status,details=bounded(worker,kind,n,deadline-clock())
+            if status not in ('PISTES','PREPARATION_VERIFIEE','INSUFFISANT','ATTENTE_SOURCE','RELEVE_GLISSANT'):
+                raise ValueError('Résultat non vérifiable')
+            current.update(etat=status,details=details,echecs=0)
+        except (TaskTimeout,Exception) as exc:
+            # Isolation des modules, sans journaliser de réponse, clé ou légende.
+            current.update(etat='ECHEC',cause=type(exc).__name__,echecs=min(6,failures+1))
+        memory.save()
+    return actions
+
+
+def media_inputs(kind,now):
+    """Contrôles préalables, en lecture seule. Pas de faux objet Buffer."""
+    from .controle import receipts
+    from PIL import Image,ImageOps
+    from calendrier_editorial import reserved_kind
+    from stories_illyadera import original_media,safe_canvas
+    day=aware(now).date()
+    if kind=='REEL':
+        from reels_illyadera import next_wednesday,source_files,scene_script
+        from anecdotes_auto.catalogue import bank,fingerprint
+        from anecdotes_auto.run import editorial_eligible
+        day=next_wednesday(now)
+    parent=reserved_kind(day) or 'ANECDOTE'
+    rows=[r for k,d,r in receipts(ROOT) if k==parent and d.date()==day and r.get('id_buffer')]
+    if len(rows)!=1:return 'ATTENTE_SOURCE',{'parent':parent,'date':day.isoformat()}
+    r=rows[0]
+    if kind=='REEL':
+        fact=next((x for x in bank() if x['id']==r.get('fact_id')),None)
+        if not fact or not editorial_eligible(fact) or fingerprint(fact)!=r.get('empreinte_fait'):
+            raise ValueError('Anecdote modifiée')
+        pages=source_files(r)
+        script=scene_script(fact)
+        if len(pages)!=5 or len(script)!=5 or not all(script):raise ValueError('Source incomplète')
+        return 'PREPARATION_VERIFIEE',{'pages':5,'phrases':5,'date':day.isoformat()}
+    if parent=='ANECDOTE':source=r['dossier'],r['images'][0]
+    elif parent=='ACTUS':source=r['folder'],r['names'][0]
+    else:
+        from stories_illyadera import source_record
+        # Un reçu sans texte exige une confirmation par le workflow habituel.
+        if not r.get('texte_public'):return 'ATTENTE_SOURCE',{'parent':parent}
+        source=source_record({'text':r['texte_public'],'id':r['id_buffer'],'dueAt':r['date_programmee_utc']},day)
+        if not source:return 'ATTENTE_SOURCE',{'parent':parent}
+    with Image.open(original_media(source)) as im:
+        canvas=safe_canvas(ImageOps.exif_transpose(im))
+        if canvas.size!=(1080,1920):raise ValueError('Format story')
+    return 'PREPARATION_VERIFIEE',{'format':'1080x1920','parent':parent,'date':day.isoformat()}
+
+
+def perform(memory,kind,n):
+    now=memory.now
+    if kind in ('STORY','REEL'):return media_inputs(kind,now)
+    if kind=='MARKETING':
+        from marketing_croissance import plan_growth
+        strategy=load(ROOT/'marketing_state'/'strategie.json')
+        plans=plan_growth(strategy)
+        # La veille publique ne remplace jamais les métriques du compte.
+        from marketing_veille import SOURCES,observe
+        import requests
+        rows=list(SOURCES.items())
+        name,(url,domain)=rows[now.date().toordinal()%len(rows)]
+        shared=watch_leads(memory,strategy)
+        if not shared:
+            with requests.Session() as session:
+                row=observe(session,name,url,domain)
+            shared=watch_leads(memory,{'veille':{'date':now.date().isoformat(),'sources':[row]}})
+        return 'ATTENTE_SOURCE',{'indicateurs':len(plans['par_format']),'liens_partages':shared}
+    if kind=='PHOTOS':
+        from anecdotes_auto.stock_images import preparer_stock
+        from anecdotes_auto.recherche_images import resolve_avance
+        report=preparer_stock(limit=n,now=now,resolver=lambda f:resolve_avance(f,memory=memory))
+        # Relecture des fichiers et empreintes après nettoyage, sans se fier au rapport.
+        checked=reserve(dt.datetime.now(dt.timezone.utc))
+        if checked['prets']!=report['prets_en_stock']:raise ValueError('Réserve incohérente')
+        return ('PREPARATION_VERIFIEE' if checked['prets']>=report['stock_cible'] else 'INSUFFISANT'),checked
+    if kind=='DOCUMENTS':
+        from anecdotes_auto.decouverte import discover
+        from anecdotes_auto.catalogue import STATE
+        before=reserve(now)
+        report=discover(limit=n,now=now)
+        if not report.get('rapport_reutilise'):
+            visits=load(STATE/'collecte_directe_etat.json').get('visites',{})
+            for url,row in visits.items():
+                if isinstance(row,dict) and row.get('date')==now.isoformat():
+                    outcome='-' if row.get('erreur') else ('+' if row.get('candidat') else '0')
+                    memory.observe(kind,url,outcome)
+        after=reserve(now)
+        delta=after['autonomes']-before['autonomes']
+        evidence={'faits_verifies_supplementaires':delta,'autonomes':after['autonomes']}
+        if delta>0:return 'PREPARATION_VERIFIEE',evidence
+        # Nouveaux chemins après absence de corroboration, jamais promotion d'une piste.
+        from .recherche import seek_confirmation,seek_relations
+        from actus_9e_art.web_images import search_pages
+        import requests
+        from anecdotes_auto.preuves_persistantes import load_pending
+        pending={}
+        for filename in ('preuves_directes_candidates.json','preuves_candidates.json'):
+            pending.update(load_pending(load(STATE/filename),now))
+        cold=not pending and n>=3 and report.get('decouverte_directe',{}).get('candidats')==0
+        if (pending and n>=2) or cold:
+            with requests.Session() as session:
+                def search(query):return search_pages(session,query)
+                if pending:
+                    evidence['recoupement']={}
+                    evidence['pistes_ciblees']=seek_confirmation(memory,pending,search,evidence['recoupement'])
+                else:
+                    evidence['pistes_ciblees']=seek_relations(memory,search)
+            n-=2
+        evidence.update(explore(memory,kind,min(n,3)))
+        evidence['pistes']+=evidence.get('pistes_ciblees',0)
+    else:
+        if kind.startswith('COMICS_') and n>=3:
+            from .recherche import fallback_comics
+            evidence=explore(memory,kind,n-2)
+            if not evidence['pistes']:
+                evidence['secours']=fallback_comics(memory,kind)
+                if evidence['secours']['statut']=='RELEVE_LU':
+                    return 'RELEVE_GLISSANT',evidence
+        else:
+            evidence=explore(memory,kind,n)
+    return ('PISTES' if evidence['pistes'] else 'INSUFFISANT'),evidence
+
+
+def watch_leads(memory,strategy):
+    watch=strategy.get('veille')
+    if not isinstance(watch,dict):return 0
+    try:day=dt.date.fromisoformat(watch['date'])
+    except (ValueError,TypeError,KeyError):return 0
+    if not 0<=(memory.now.date()-day).days<=2:return 0
+    count=0
+    from .memoire import valid
+    from urllib.parse import urlparse
+    for row in watch.get('sources',[]) if isinstance(watch.get('sources'),list) else []:
+        if not isinstance(row,dict) or row.get('etat')!='OBSERVE' or not valid('ACTUS',row.get('url')):continue
+        origin=row['url']
+        for u in row.get('liens',[])[:6] if isinstance(row.get('liens'),list) else []:
+            if valid('ACTUS',u) and urlparse(origin).hostname==urlparse(u).hostname:
+                memory.remember('ACTUS',u,origin,2)
+                count+=1
+    return count
+
+
+def cycle():
+    from anecdotes_auto.catalogue import CONFIG
+    now=dt.datetime.now(dt.timezone.utc)
+    mem=Memory(now=now)
+    watch_leads(mem,load(ROOT/'marketing_state'/'strategie.json'))
+    def inspect():
+        try:inventory=reserve(dt.datetime.now(dt.timezone.utc))
+        except (ValueError,OSError,KeyError,AttributeError,TypeError):inventory=None
+        return plan(ROOT,now,inventory,CONFIG.get('stock_cible',10))
+    goals,tasks=inspect()
+    mem.data['objectifs']=goals
+    # Garder une part pour les modules secondaires en cas de réserve épuisée.
+    tasks=[(kind,priority,min(limit,3) if kind in ('BD','MANGA') else limit)
+           for kind,priority,limit in tasks]
+    execute(mem,tasks,lambda kind,n:perform(mem,kind,n),budget=28)
+    mem.data['objectifs']=inspect()[0]
+    mem.save()
+    print('AUTONOMIE',json.dumps(mem.data['objectifs'],ensure_ascii=False))
+    if mem.data['objectifs']['PHOTOS']=='REGISTRE_INVERIFIABLE' or any(
+            r.get('etat')=='ECHEC' and r.get('date')==now.isoformat() for r in mem.data['actions'].values()):
+        raise SystemExit(1)
+
+
+if __name__=='__main__':
+    import sys
+    if sys.argv[1:]==['--dossiers']:
+        from .validation import cycle as prepare
+        prepare(Memory())
+    elif not sys.argv[1:]:cycle()
+    else:raise SystemExit('Option de pilotage inconnue')

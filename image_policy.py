@@ -21,7 +21,9 @@ def editorial_image_host(image_url,article_url):
 def open_credit_license(label,url,artist):
     label=str(label).strip()
     match=re.fullmatch(r'CC BY(?:-SA)? (?:2\.0|2\.5|3\.0|4\.0)',label,re.I)
-    if not match or not artist:return False
+    if not match or not isinstance(artist,str) or not artist.strip() or not isinstance(url,str):return False
+    if re.fullmatch(r'(?:(?:unknown(?: author| photographer)?|auteur inconnu|photographe inconnu|inconnu|n/a)[ .,/;-]*)+',artist.strip(),re.I):
+        return False
     family='by-sa' if '-sa' in label.lower() else 'by'
     return url.rstrip('/')=='https://creativecommons.org/licenses/'+family+'/'+label.split()[-1]
 def credits_for(proofs):
@@ -37,4 +39,17 @@ def caption_free(record):
     """Ne pas masquer une attribution explicitement exigée.
     Droits non renseignés reste un statut inconnu, pas une autorisation."""
     label=str(record.get('licence','')).lower()
-    return label.startswith(('cc0','domaine public','public domain')) or label=='droits non renseignés'
+    if label=='droits non renseignés':
+        # Exception éditoriale limitée au visuel principal de la source elle-même.
+        # Un résultat de recherche ou une couverture trouvée ailleurs ne suffit pas.
+        article=record.get('article')
+        try:
+            return bool(article and record.get('notice')==article
+                        and record.get('origine')=='image principale'
+                        and record.get('droits_verifies') is False and not record.get('licence_url')
+                        and record.get('correspondance') and record.get('credit')
+                        and urlparse(article).scheme=='https' and urlparse(article).hostname
+                        and editorial_image_host(record.get('image_url',''),article))
+        except (TypeError,ValueError,AttributeError):return False
+    if record.get('droits_verifies') is False:return False
+    return label in ('cc0 1.0','domaine public','public domain')

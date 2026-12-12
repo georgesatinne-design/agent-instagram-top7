@@ -7,27 +7,23 @@ alimenter une narration française déterministe. Aucun texte libre n'est publi�
 import datetime as dt
 import hashlib
 import re
-from urllib.parse import urlparse,urljoin,urldefrag
 from bs4 import BeautifulSoup
 import requests
-from .catalogue import ROOT,STATE,SOURCES,read,write,valid_url,valid_fact,normalized,independent_proofs
+from .catalogue import ROOT,STATE,SOURCES,read,write,valid_url,valid_fact,normalized,independent_proofs,source_organization
 from .preuves_persistantes import load_pending,remember,corroborate
 
 NAME=r"[A-ZÀ-ÖØ-Þ][\w'’.-]*(?: (?:[A-ZÀ-ÖØ-Þ][\w'’.-]*|de|du|des|la|le|of|the|van|von|and|et)){0,7}"
 KIND=r"(?i:comic(?: book| strip)? character|manga character|personnage de (?:manga|bande dessinée)|comic book|comic strip|manga|bande dessinée)"
 RULES=[
- ('P138',re.compile(r"^(?:(?i:the|le|la) )?(?P<kind>"+KIND+r") (?P<a>"+NAME+r") (?i:was named after|is named after|takes its name from|tire son nom de|doit son nom à) (?P<b>"+NAME+r")$")),
- ('P144',re.compile(r"^(?:(?i:the|le|la) )?(?P<kind>"+KIND+r") (?P<a>"+NAME+r") (?i:was based on|is based on|is an adaptation of|est une adaptation de|adapte) (?P<b>"+NAME+r")$"))
+ ('P138',re.compile(r"^(?:(?i:the|le|la) )?(?P<kind>"+KIND+r") (?P<a>"+NAME+r") (?i:was named after|is named after|takes its name from|tire son nom de|doit son nom à|a été nommé d'après|a été nommée d'après) (?P<b>"+NAME+r")$")),
+ ('P144',re.compile(r"^(?:(?i:the|le|la) )?(?P<kind>"+KIND+r") (?P<a>"+NAME+r") (?i:was adapted from|is an adaptation of|est une adaptation de|a été adapté de|a été adaptée de|adapte) (?P<b>"+NAME+r")$"))
 ]
 UNCERTAIN=re.compile(r"\b(?:not|never|perhaps|possibly|supposedly|allegedly|rumor|rumour|rumeur|probablement|hypoth[eè]se|jamais|aurait|serait|mythe|l[eé]gende|d[eé]menti|incorrect|faux|pas|ne)\b|\?",re.I)
 def fold(s):return ' '.join(normalized(s).replace('’',"'").split())
 def digest(s):return hashlib.sha256(s.encode('utf8')).hexdigest()
 def identity(s):return 'L'+digest(fold(s))[:24]
 def organization(url):
-    h=urlparse(url).hostname or ''
-    if h in ('www.bnf.fr','catalogue.bnf.fr','gallica.bnf.fr'):return 'bnf.fr'
-    if h in ('www.loc.gov','guides.loc.gov'):return 'loc.gov'
-    return h.removeprefix('www.')
+    return source_organization(url)
 
 def sentences(html):
     soup=BeautifulSoup(html,'html.parser')
@@ -36,7 +32,7 @@ def sentences(html):
     if not blocks:blocks=soup.select('p')
     out=[]
     for p in blocks[:250]:
-        for sentence in re.split(r'(?<=[.!?])\s+(?=[A-ZÀ-ÖØ-Þ])',p.get_text(' ',strip=True)):
+        for sentence in re.split(r'(?<!\b[A-ZÀ-ÖØ-Þ]\.)(?<=[.!?])\s+(?=[A-ZÀ-ÖØ-Þ])',p.get_text(' ',strip=True)):
             sentence=' '.join(sentence.split()).rstrip('.!')
             if 12<=len(sentence)<=300:out.append(sentence)
     return out
@@ -56,10 +52,20 @@ def extract(html,url,now):
             if any(UNCERTAIN.search(x) for x in relevant):continue
             # Two distinct additional assertions, with the same exact subject.
             anchor=re.escape(a)
-            creator_pattern=re.compile(r"^"+anchor+r" (?i:was created by|was written by|a été créé par|a été créée par|est signé par|est signée par) (?P<creator>"+NAME+r")$")
-            year_pattern=re.compile(r"^"+anchor+r" (?i:first appeared in|was first published in|a fait sa première apparition en|a été publié pour la première fois en|a été publiée pour la première fois en) (?P<year>(?:18|19|20)\d{2})$")
+            creator_pattern=re.compile(r"^"+anchor+r" (?i:was created by|was written by|a été créé par|a été créée par|a été écrit par|a été écrite par|est signé par|est signée par) (?P<creator>"+NAME+r")$")
+            year_pattern=re.compile(r"^"+anchor+r" (?i:first appeared in|was first published in|a fait sa première apparition en|est apparu pour la première fois en|est apparue pour la première fois en|a été publié pour la première fois en|a été publiée pour la première fois en) (?P<year>(?:18|19|20)\d{2})$")
             creators=[(m['creator'],x) for x in relevant if (m:=creator_pattern.fullmatch(x))]
+            active=re.compile(r"^(?P<creator>"+NAME+r") (?:created|a créé) "+anchor+r"$")
+            creators.extend((m['creator'],x) for x in relevant if (m:=active.fullmatch(x)))
             years=[(int(m['year']),x) for x in relevant if (m:=year_pattern.fullmatch(x))]
+            # Deux assertions explicites dans une même phrase, sans confondre
+            # date de création et date de première publication.
+            combined=re.compile(r'^'+anchor+r', (?:created by|créé par|créée par) (?P<creator>'+NAME+r'), (?:first appeared in|was first published in|a fait sa première apparition en|a été publiée pour la première fois en|a été publié pour la première fois en) (?P<year>(?:18|19|20)\d{2})$')
+            for x in relevant:
+                m=combined.fullmatch(x)
+                if m:
+                    creators.append((m['creator'],x))
+                    years.append((int(m['year']),x))
             if len({fold(x[0]) for x in creators})!=1 or len({x[0] for x in years})!=1:continue
             creator,cs=creators[0];year,ys=years[0]
             if len(creator)>65 or year>now.year or len({fold(a),fold(b),fold(creator)})!=3:continue
@@ -91,8 +97,30 @@ def extract(html,url,now):
             if valid_fact(fact):found[key]=fact
     return list(found.values())
 
+def recheck_indexed(pending, html, url, now):
+    """Relire les deux assertions dans une page déjà téléchargée."""
+    from .decouverte_structuree import fact_from_row
+    text=fold(BeautifulSoup(html,'html.parser').get_text(' ',strip=True))
+    for key,rows in list(pending.items()):
+        if any(organization(url)==organization(r['url_source']) for r in rows):
+            continue
+        meta=rows[-1].get('preuve_structuree') or {}
+        subject=meta.get('subject_label')
+        if not isinstance(subject,str) or not subject or fold(subject) not in text:
+            continue
+        fields={'ref':url,'prop':meta.get('propriete')}
+        for field in ('item','target','creator'):
+            fields[field]='https://www.wikidata.org/entity/'+str(meta.get(field,''))
+            fields[field+'Label']=meta.get(('subject' if field=='item' else field)+'_label')
+        proof=fact_from_row({k:{'value':v} for k,v in fields.items()},html,now)
+        if proof and proof['id']==key:
+            confirmed=corroborate([*rows,proof],now)
+            if confirmed:
+                yield confirmed
+
+
 def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8):
-    from .decouverte import html_get,editorial_links
+    from .decouverte import html_get,editorial_links,documentary_url,documentary_link,saved_leads
     from .storytelling import editorial_eligible
     from .politique_editoriale import accepte
     fetch_html=fetch_html or html_get
@@ -101,27 +129,72 @@ def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8):
     existing={f['id']:f for f in (read(path,{}) or {}).get('faits',[]) if valid_fact(f)}
     seed=(read(root/'banque_initiale.json',{}) or {}).get('faits',[])
     from .catalogue import curated_proofs
-    used={v.get('fact_id') for v in (read(state/'programmes.json',{}) or {}).values() if isinstance(v,dict)}
+    registry=read(state/'programmes.json',{})
+    if not isinstance(registry,dict) or not all(isinstance(v,dict) for v in registry.values()):
+        raise ValueError('Registre invalide')
+    used={v.get('fact_id') for v in registry.values() if v.get('etat') in
+          ('PROGRAMME','EN_ATTENTE','EN_ATTENTE_MAJ','EXPIRE_INCERTAIN')}
     available=lambda f: editorial_eligible(f) and accepte(f) and f['id'] not in used
     reserve=sum(available(f) and (independent_proofs(f) or curated_proofs(f)) for f in [*seed,*existing.values()])
     report={'etat':'TERMINE','nouveaux':0,'pages':0,'candidats':0,'reserve_initiale':reserve,'erreurs':[]}
-    if reserve>=30 or len(existing)>=250:
-        report['etat']='RESERVE_SUFFISANTE' if reserve>=30 else 'PLAFOND_ARCHIVE'
+    automatic=sum(available(f) and independent_proofs(f) for f in existing.values())
+    report['automatiques_initiaux']=automatic
+    if automatic>=30 or len(existing)>=250:
+        report['etat']='RESERVE_SUFFISANTE' if automatic>=30 else 'PLAFOND_ARCHIVE'
         return report
     pendpath=state/'preuves_directes_candidates.json'
     pending=load_pending(read(pendpath,{}) or {},now)
+    index_path=state/'preuves_candidates.json'
+    indexed=load_pending(read(index_path,{}),now)
     tracker=read(state/'collecte_directe_etat.json',{}) or {}
+    if not isinstance(tracker,dict):tracker={}
+    if not isinstance(tracker.get('liens'),list):tracker['liens']=[]
     visited=tracker.get('visites',{})
     if not isinstance(visited,dict):visited={}
-    links=(read(state/'pistes_editoriales.json',{}) or {}).get('pistes',[])
-    queue=list(dict.fromkeys([*SOURCES.get('points_entree_editoriaux',[]),*(x.get('url') for x in links if isinstance(x,dict)),*tracker.get('liens',[])]))
-    queue=[u for u in queue if isinstance(u,str) and valid_url(u)]
+    links=saved_leads(read(state/'pistes_editoriales.json',{}))
+    from autonomie.memoire import Memory
+    memory=Memory(state/'autonomie.json',now)
+    known={x['url'] for x in links}
+    ranked=memory.ranked_leads('DOCUMENTS',168)
+    for link in links:
+        link['priorite']=max(link['priorite'],ranked.get(link['url'],0))
+    links.extend({'url':u,'priorite':weight} for u,weight in ranked.items() if u not in known)
+    # Inclure les renvois inter-institutions déjà découverts avant toute nouvelle requête.
+    known.update(ranked)
+    links.extend({'url':u,'priorite':0} for u in tracker['liens']
+                 if documentary_url(u) and u not in known)
+    # Une piste en attente oriente la recherche vers un autre organisme.
+    for link in links:
+        text=fold(str(link.get('titre',''))+' '+link['url'].replace('-',' '))
+        for rows in (*pending.values(),*indexed.values()):
+            proof=rows[-1]
+            meta=proof.get('preuve_structuree') or {}
+            if organization(link['url']) in {organization(x['url_source']) for x in rows}:continue
+            names=[fold(meta.get(k) or '') for k in ('subject_label','target_label')]
+            hits=sum(len(n)>=4 and n in text for n in names)
+            if hits:
+                link['priorite']+=10*hits
+                break
+            if any(len(n.split())>1 and len(n.split()[-1])>=5 and
+                   re.search(r'(?<!\w)'+re.escape(n.split()[-1])+r'(?!\w)',text) for n in names):
+                link['priorite']+=4
+                break
+    queue=list(dict.fromkeys([*SOURCES.get('points_entree_editoriaux',[]),*(x.get('url') for x in links if isinstance(x,dict)),*(u for u in tracker['liens'] if documentary_url(u))]))
+    queue=[u for u in queue if isinstance(u,str) and documentary_url(u)]
     def recent(u):
         try:
             age=now-dt.datetime.fromisoformat(visited[u]['date'])
             return dt.timedelta(0)<=age<dt.timedelta(hours=6 if visited[u].get('erreur') else 24*7)
         except (KeyError,TypeError,ValueError):return False
     queue=[u for u in queue if not recent(u)]
+    # Les pistes qualifiées passent avant les portails génériques au sein de chaque organisme.
+    weights={x.get('url'):x.get('priorite',0) for x in links if isinstance(x,dict) and isinstance(x.get('priorite'),(int,float))}
+    def priority(u):
+        # Un portail sans résultat ne doit pas monopoliser chaque rotation.
+        record=visited.get(u)
+        penalty=2 if isinstance(record,dict) and record.get('motif') in ('sans_texte','sans_signal') else 0
+        return weights.get(u,0)+memory.score('DOCUMENTS',u)-penalty
+    queue.sort(key=lambda u:-priority(u))
     # Domain round robin, not a long run of generic links from the same site.
     groups={}
     for u in queue:groups.setdefault(organization(u),[]).append(u)
@@ -129,25 +202,72 @@ def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8):
     while any(groups.values()):
         for values in groups.values():
             if values:ordered.append(values.pop(0))
+    from collections import Counter
+    from .evenements import scan
+    failures=Counter()
+    events=set()
+    report.update(accessibles=0,pages_avec_signaux=0,phrases=0,recoupements=0,
+                  candidats_evenements=0,organismes_consultes=0)
+    organisms=set()
     new_links=[]
     signatures={(fold(f.get('fait','')),fold(f.get('contexte',''))) for f in [*seed,*existing.values()] if f.get('fait')}
     for u in ordered[:max(0,min(12,limit))]:
-        if report['nouveaux']>=3 or reserve+report['nouveaux']>=30:break
+        if report['nouveaux']>=3 or automatic+report['nouveaux']>=30:break
         report['pages']+=1
+        organisms.add(organization(u))
         try:html=fetch_html(u,session,12)
         except (requests.RequestException,ValueError,KeyError,TypeError) as exc:
-            visited[u]={'date':now.isoformat(),'erreur':True};report['erreurs'].append(organization(u)+': '+type(exc).__name__);continue
-        visited[u]={'date':now.isoformat(),'erreur':False}
-        new_links.extend(x['url'] for x in editorial_links(html,u)[:8])
+            cause=type(exc).__name__
+            code=getattr(getattr(exc,'response',None),'status_code',None)
+            if code:cause+='_'+str(code)
+            failures[cause]+=1
+            visited[u]={'date':now.isoformat(),'erreur':True,'motif':cause}
+            report['erreurs'].append(organization(u)+': '+cause)
+            continue
+        lines=sentences(html)
+        extra,trace=scan(lines,u,html,now)
+        report['accessibles']+=1
+        report['phrases']+=len(lines)
+        report['pages_avec_signaux']+=bool(trace['signaux'])
+        report['candidats_evenements']+=len(extra)
+        visited[u]={'date':now.isoformat(),'erreur':False,'phrases':len(lines),**trace}
+        children=editorial_links(html,u)[:8]
+        new_links.extend(x['url'] for x in children)
+        visited[u]['pistes']=len(children)
         # Links between authorized institutions are leads only, never evidence.
         for link in BeautifulSoup(html,'html.parser').select('article a[href], main a[href]')[:100]:
-            target=urldefrag(urljoin(u,link['href']))[0].split('?')[0]
-            if valid_url(target) and organization(target)!=organization(u):new_links.append(target)
-        for f in extract(html,u,now):
-            if report['nouveaux']>=3 or reserve+report['nouveaux']>=30:break
+            target=documentary_link(u,link['href'])
+            if documentary_url(target) and organization(target)!=organization(u):new_links.append(target)
+        if indexed:
+            for confirmed in recheck_indexed(indexed,html,u,now):
+                if report['nouveaux']>=3 or automatic+report['nouveaux']>=30:break
+                key=confirmed['id']
+                signature=(fold(confirmed['fait']),fold(confirmed['contexte']))
+                if key in existing or signature in signatures:continue
+                existing[key]=confirmed
+                signatures.add(signature)
+                indexed.pop(key)
+                report['nouveaux']+=1
+                visited[u]['candidat']=True
+        direct=extract(html,u,now)
+        if not (direct or extra or visited[u].get('candidat')):
+            reason='sans_texte' if not lines else ('signal_incomplet' if trace['signaux'] else 'sans_signal')
+            visited[u]['motif']=reason
+            failures[reason]+=1
+        for f in direct+extra:
+            if report['nouveaux']>=3 or automatic+report['nouveaux']>=30:break
             report['candidats']+=1
-            if f['id'] in existing or (fold(f['fait']),fold(f['contexte'])) in signatures:continue
+            visited[u]['candidat']=True
+            if not valid_fact(f):
+                failures['format_invalide']+=1
+                continue
+            if f['id'] in existing or (fold(f['fait']),fold(f['contexte'])) in signatures:
+                failures['deja_connu']+=1
+                continue
             remember(pending,f)
+            if f['preuve_structuree'].get('mode')=='EVENEMENT':
+                events.add(f['id'])
+                continue
             rows=pending[f['id']]
             # All assertions must agree, including the additional narrative detail.
             if len({(fold(x['fait']),fold(x['contexte']),fold(x['detail'])) for x in rows})!=1:continue
@@ -160,8 +280,29 @@ def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8):
             existing[f['id']]=confirmed
             signatures.add((fold(f['fait']),fold(f['contexte'])))
             pending.pop(f['id'],None);report['nouveaux']+=1
+    # Examiner tout le lot avant promotion, y compris les contradictions tardives.
+    for event_id in sorted(events):
+        if report['nouveaux']>=3 or automatic+report['nouveaux']>=30:break
+        rows=pending[event_id]
+        confirmed=corroborate(rows,now)
+        if not confirmed:continue
+        signature=(fold(confirmed['fait']),fold(confirmed['contexte']))
+        if signature in signatures:continue
+        existing[event_id]=confirmed
+        signatures.add(signature)
+        pending.pop(event_id)
+        report['nouveaux']+=1
+    for rows in pending.values():
+        if len({(f['fait'],f['contexte'],f['detail']) for f in rows})>1:
+            failures['contradiction']+=1
+        elif len({organization(f['url_source']) for f in rows})<2:
+            failures['seconde_source_absente']+=1
+        else:failures['preuves_non_independantes_ou_plafond']+=1
+    report.update(organismes_consultes=len(organisms),recoupements=report['nouveaux'],rejets=dict(failures))
     write(pendpath,pending)
-    write(state/'collecte_directe_etat.json',{'visites':dict(list(visited.items())[-500:]),'liens':list(dict.fromkeys([*new_links,*tracker.get('liens',[])]))[:250]})
-    if report['nouveaux']:write(path,{'faits':list(existing.values())})
+    write(state/'collecte_directe_etat.json',{'visites':dict(list(visited.items())[-500:]),'liens':list(dict.fromkeys([ *new_links,*(u for u in tracker.get('liens',[]) if documentary_url(u))]))[:250]})
+    if report['nouveaux']:
+        write(path,{'faits':list(existing.values())})
+        if index_path.exists():write(index_path,indexed)
     report['pistes_a_recouper']=len(pending)
     return report

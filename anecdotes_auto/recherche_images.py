@@ -216,7 +216,10 @@ def _commons_results(query,session,*,limit=18):
         if info.get('mime') not in ('image/jpeg','image/png','image/webp'):continue
         desc=_field(meta,'ImageDescription')
         lic=norm(_field(meta,'LicenseShortName')+' '+_field(meta,'UsageTerms'))
-        if not ('cc0' in lic or 'cc-zero' in lic or 'public domain' in lic or 'domaine public' in lic or 'cc by' in lic):continue
+        from image_policy import open_credit_license
+        if 'cc by' in lic or 'cc-by' in lic:
+            if not open_credit_license(_field(meta,'LicenseShortName'),_field(meta,'LicenseUrl'),_field(meta,'Artist')):continue
+        elif not any(tag in lic for tag in ('cc0','cc-zero','public domain','domaine public')):continue
         results.append({'provider':'commons','title':title[5:],'description':desc,
                         'meta_text':title+' '+desc,'license_label':lic.strip(),'creator':_field(meta,'Artist'),
                         'url':info.get('thumburl') or info.get('url'),
@@ -361,6 +364,9 @@ def _match_candidate(candidate,scene):
     page,role,query,must,secondary=scene
     blob=clean(candidate['meta_text'])
     if any(bad in norm(blob) for bad in BLOCKED_KEYS):return False
+    if 'peanuts' in norm(query) and re.search(
+            r'\b(?:trail mix|cranberries|peanut butter|salted peanuts|roasted peanuts|arachides|cacahuetes)\b',norm(blob)):
+        return False
     if not _anchor_match(blob,must):return False
     # Preserve relevance; query-ranked results cannot stand in for exact metadata.
     if not _anchor_match(blob,secondary):return False
@@ -390,7 +396,7 @@ def _cached_search(provider,query,session,cache):
     return out
 
 
-def discover(fact,*,session=None,cache=None,existing_proofs=(),min_required=3,budget=12):
+def discover(fact,*,session=None,cache=None,existing_proofs=(),min_required=3,budget=12,memory=None):
     """A new image is never added merely to fill space.
 
     Queries search the described real subject, record page-specific relevance,
@@ -404,15 +410,18 @@ def discover(fact,*,session=None,cache=None,existing_proofs=(),min_required=3,bu
         from .decouverte_structuree import scenes_for
         scenes=scenes_for(fact)
     if not scenes:raise PhotosIndisponibles('Sujet sans plan de recherche photographique précis: '+prefix)
+    from autonomie.memoire import Memory,provider_plan
+    memory=memory or Memory()
     selected=[];proofs=[];hashes=[];origins=set();logs=[]
     for page,role,query,must,secondary in scenes:
         ok=False
         # independent source paths; Openverse and LoC may return no results or 403
-        for provider in ('commons','openverse','loc'):
+        for provider,endpoint,phrase in provider_plan(memory,query,must,secondary):
             if budget<=0:break
             budget-=1
-            try:results=_cached_search(provider,query,session,cache)
+            try:results=_cached_search(provider,phrase,session,cache)
             except (requests.RequestException,ValueError,KeyError) as exc:
+                memory.observe('PHOTOS',endpoint,'-')
                 logs.append(f'{provider} p{page}: {type(exc).__name__}');continue
             # Favor title, specific place and enough detail (without search-engine inventing proof).
             candidates=[x for x in results if _match_candidate(x,(page,role,query,must,secondary))]
@@ -433,6 +442,7 @@ def discover(fact,*,session=None,cache=None,existing_proofs=(),min_required=3,bu
                     origins.add(origin);ok=True;break
                 except (PhotosIndisponibles,requests.RequestException,OSError,ValueError,KeyError) as exc:
                     logs.append(f'{provider} p{page}: {type(exc).__name__} {str(exc)[:65]}')
+            memory.observe('PHOTOS',endpoint,'+' if ok else '0')
             if ok:break
         if not ok and budget>0:
             budget-=1
@@ -452,14 +462,16 @@ def discover(fact,*,session=None,cache=None,existing_proofs=(),min_required=3,bu
                     write(dest.with_suffix('.json'),proof)
                     selected.append(dest);proofs.append(proof);hashes.append(fingerprint);origins.add(origin);ok=True;break
                 except (requests.RequestException,OSError,ValueError,KeyError):continue
-        if not ok:logs.append(f'p{page}: image pertinente introuvable')
+        if not ok:
+            logs.append(f'p{page}: image pertinente introuvable')
+            if page==1:break  # Couverture obligatoire, préserver le quota des autres dossiers.
     if len(selected)<min_required or 1 not in [p['page'] for p in proofs]:
         raise PhotosIndisponibles(f'Photothèque multi-sources insuffisante pour {fact["id"]}: '
            f'{len(selected)}/{min_required} photographies distinctes ; '+ ' | '.join(logs)[:420])
     return selected,proofs
 
 
-def resolve_avance(fact,*,session=None,cache=None):
+def resolve_avance(fact,*,session=None,cache=None,memory=None):
     """Conserve les scènes vérifiées puis active une recherche multi-sources.
 
     If a curated scenario is incomplete, the system does not publish it; an
@@ -467,7 +479,7 @@ def resolve_avance(fact,*,session=None,cache=None):
     """
     if session is None:
         with requests.Session() as shared:
-            return resolve_avance(fact,session=shared,cache=cache)
+            return resolve_avance(fact,session=shared,cache=cache,memory=memory)
     from .archives_institutionnelles import FACTS,resolve as resolve_institution
     if fact['id'] in FACTS:
         try:return resolve_institution(fact,session=session)
@@ -479,6 +491,6 @@ def resolve_avance(fact,*,session=None,cache=None):
     except PhotosIndisponibles as exc:
         old_problem=str(exc)
     try:
-        return discover(fact,session=session,cache=cache)
+        return discover(fact,session=session,cache=cache,memory=memory)
     except PhotosIndisponibles as exc:
         raise PhotosIndisponibles('Scènes approuvées: '+old_problem[:180]+' ; recherche 3 sources: '+str(exc)[:450]) from exc

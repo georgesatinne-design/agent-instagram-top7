@@ -3,11 +3,12 @@ import os,datetime as dt
 import statistics
 from pathlib import Path
 import requests
+from reseau_illyadera import read_request
 EXPECTED={'anecdotes_bd_auto.yml':36,'anecdotes_bd_phototheque.yml':40,'stories_illyadera.yml':30,
           'reels_illyadera.yml':48,'audit_buffer_lecture_seule.yml':18,'manga_top7_collecte.yml':96,
           'hebdomadaire.yml':96,'comics_top7_auto.yml':144,'actus_9e_art.yml':192,
           'audit_manga_sources.yml':96,'marketing_illyadera.yml':192}
-MANUAL=('exemple_anecdote_9_decembre.yml','renouvellement_anecdotes.yml','validation.yml')
+MANUAL=('exemple_anecdote_9_decembre.yml','renouvellement_anecdotes.yml','diagnostic_sources_classements.yml','validation.yml')
 
 def _age(run,now):
     return (now-dt.datetime.fromisoformat(run['created_at'].replace('Z','+00:00'))).total_seconds()/3600
@@ -31,17 +32,33 @@ def duration_summary(runs):
             'limite':'Durée observée du run, pas minutes facturées'}
 
 def inspect_runs(runs,limit,now):
+    def valid_run(r):
+        if not isinstance(r,dict) or not r.get('id'):return False
+        try:
+            if _age(r,now)<0:return False
+            return True
+        except (KeyError,ValueError,TypeError,AttributeError):return False
+    invalid=sum(not valid_run(r) for r in runs)
+    runs=[r for r in runs if valid_run(r)]
     completed=[r for r in runs if r.get('status')=='completed']
     active=[r for r in runs if r.get('status') in ('queued','in_progress','waiting','requested','pending')]
-    result={'en_cours':len(active),'performance':duration_summary(runs),
+    waiting=[r for r in active if r.get('status') in ('queued','waiting','requested','pending')]
+    ages=[]
+    for r in waiting:
+        try:
+            age=_age(r,now)
+            if age>=0:ages.append(age)
+        except (KeyError,ValueError,TypeError,AttributeError):continue
+    result={'enregistrements_invalides':invalid,'en_cours':len(active),'performance':duration_summary(runs),
+            'file_attente':len(waiting),'attente_active_max_s':round(max(ages)*3600,1) if ages else None,
             'annulations_recentes':sum(r.get('conclusion')=='cancelled' for r in completed),
             'effectif_termine':len(completed)}
     if not completed:
-        return dict(result,etat='AUCUNE_EXECUTION_TERMINEE_VISIBLE')
-    last=max(completed,key=lambda r:r['created_at'])
+        return dict(result,etat='AUCUNE_EXECUTION_TERMINEE_VISIBLE',succes_en_retard=limit is not None)
+    last=min(completed,key=lambda r:_age(r,now))
     age=_age(last,now)
     success=[r for r in completed if r.get('conclusion')=='success']
-    last_ok=max(success,key=lambda r:r['created_at']) if success else None
+    last_ok=min(success,key=lambda r:_age(r,now)) if success else None
     state='OK' if last.get('conclusion')=='success' else 'A_CONTROLER'
     if limit is not None and age>limit:state='RETARD_A_CONTROLER'
     result['succes_en_retard']=bool(limit is not None and (last_ok is None or _age(last_ok,now)>limit))
@@ -60,7 +77,7 @@ def health():
     for file,limit in {**EXPECTED,**dict.fromkeys(MANUAL)}.items():
         try:
             url='https://api.github.com/repos/'+repo+'/actions/workflows/'+file+'/runs'
-            r=requests.get(url,params={'per_page':10,**({} if file=='validation.yml' else {'branch':'main'})},headers={'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json'},timeout=(3,8))
+            r=read_request(requests.get,url,params={'per_page':10,**({} if file=='validation.yml' else {'branch':'main'})},headers={'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json'},timeout=(3,8))
             r.raise_for_status();runs=r.json()['workflow_runs']
             if not isinstance(runs,list):raise ValueError('Liste invalide')
             report[file]=inspect_runs(runs,limit,now)
@@ -71,4 +88,73 @@ def health():
     quality=quality_snapshot(Path('.'))
     readable=sum(r['etat']!='ACCES_NON_CONFIRME' for r in report.values())
     return {'etat':'LECTURE_DIRECTE' if readable==len(report) else ('LECTURE_PARTIELLE' if readable else 'ACCES_NON_CONFIRME'),
-            'workflows':report,'qualite_editoriale':quality,'corrections_documentaires':repair_advice(quality),'politique':'Un succès technique ne prouve pas une publication. Pas de relance après mutation incertaine sans réconciliation des reçus. Aucun secret ni log brut conservé.'}
+            'workflows':report,'qualite_editoriale':quality,'corrections_documentaires':repair_advice(quality),'coordination':coordination_health(report),'politique':'Un succès technique ne prouve pas une publication. Pas de relance après mutation incertaine sans réconciliation des reçus. Aucun secret ni log brut conservé.'}
+
+def documentary_health(root, now):
+    """Indicateurs locaux sans accès Buffer ni déclenchement de publication."""
+    import json
+    root=Path(root)
+    def load(name):
+        try:
+            value=json.loads((root/'anecdotes_state'/name).read_text(encoding='utf8'))
+            return value if isinstance(value,dict) else {}
+        except (OSError,ValueError):
+            return {}
+    def age(value):
+        try:
+            delta=(now-dt.datetime.fromisoformat(value.replace('Z','+00:00'))).total_seconds()/3600
+            return round(delta,1) if delta>=0 else None
+        except (AttributeError,TypeError,ValueError):
+            return None
+    stock=load('stock_photos_rapport.json')
+    collect=load('collecte_rapport.json')
+    ready,target=stock.get('prets_en_stock'),stock.get('stock_cible')
+    stock_age=age(stock.get('date'))
+    collect_age=age(collect.get('controle_date_utc'))
+    valid=type(ready) is int and type(target) is int and ready>=0 and target>0
+    status='INCONNU' if not valid or stock_age is None else (
+        'RAPPORT_ANCIEN' if stock_age>40 else ('RESERVE_INSUFFISANTE' if ready<target else 'OBJECTIF_ATTEINT'))
+    direct=collect.get('decouverte_directe')
+    structured=collect.get('decouverte_structuree')
+    direct=direct if isinstance(direct,dict) else {}
+    structured=structured if isinstance(structured,dict) else {}
+    return {'phototheque':{'etat':status,'prets':ready if valid else None,
+                           'cible':target if valid else None,'age_heures':stock_age},
+            'decouverte':{'age_heures':collect_age,
+                          'etat':'INCONNU' if collect_age is None else ('RAPPORT_ANCIEN' if collect_age>40 else 'RAPPORT_DISPONIBLE'),
+                          'nouveaux_directs':direct.get('nouveaux'),
+                          'nouveaux_structures':structured.get('nouveaux'),
+                          'index':structured.get('statut')},
+            'limite':'Rapports locaux historiques, aucune preuve de diffusion Instagram.'}
+
+
+def coordination_health(workflows, *, alert_seconds=900):
+    """Priorités de contrôle, jamais d'annulation ni de relance automatique."""
+    alerts=[]
+    for name,report in sorted(workflows.items()):
+        if name not in EXPECTED or not isinstance(report,dict):continue
+        state=report.get('etat')
+        if report.get('enregistrements_invalides'):
+            alerts.append({'workflow':name,'motif':'DONNEES_EXECUTION_INVALIDES'})
+        if state in ('ACCES_NON_CONFIRME','AUCUNE_EXECUTION_TERMINEE_VISIBLE'):
+            alerts.append({'workflow':name,'motif':'VISIBILITE_INSUFFISANTE'})
+        elif state=='RETARD_A_CONTROLER' or report.get('succes_en_retard'):
+            alerts.append({'workflow':name,'motif':'SUCCES_EN_RETARD'})
+        elif state=='A_CONTROLER':
+            alerts.append({'workflow':name,'motif':'DERNIERE_EXECUTION_A_CONTROLER'})
+        wait=report.get('attente_active_max_s')
+        if isinstance(wait,(int,float)) and wait>=alert_seconds:
+            alerts.append({'workflow':name,'motif':'ATTENTE_PROLONGEE','secondes':wait})
+    return {'alertes':alerts,'seuil_attente_s':alert_seconds,
+            'etat':'CONTROLE_REQUIS' if alerts else ('AUCUNE_ALERTE_VISIBLE' if workflows else 'INCONNU'),
+            'politique':'Lecture seule : vérifier les reçus et la file avant toute intervention.'}
+
+def ranking_health(root, now):
+    """Continuité des créneaux et reçus locaux, jamais preuve de diffusion."""
+    from continuite_editoriale import check_slots
+    try:
+        report=check_slots(root,now)
+    except (OSError,ValueError,TypeError,KeyError):
+        return {'etat':'CONTROLE_NON_CONFIRME','alertes':[],
+                'limite':'Lecture des reçus impossible; aucune relance automatique.'}
+    return {**report,'etat':'CONTROLE_REQUIS' if report['alertes'] else 'AUCUNE_ALERTE_VISIBLE'}

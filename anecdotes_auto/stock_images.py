@@ -5,6 +5,8 @@ carrousels déjà présents dans Buffer et les secrets des TOP ne sont pas modif
 """
 from __future__ import annotations
 import argparse
+import hashlib
+import json
 import datetime as dt
 from pathlib import Path
 
@@ -14,7 +16,7 @@ from .recherche_images import resolve_avance, PhotosIndisponibles
 
 STOCK = STATE/'stock_photos_verifiees.json'
 
-def limiter_cache_images(directory=None,*,max_photos=180,max_total_mb=130):
+def limiter_cache_images(directory=None,*,max_photos=180,max_total_mb=130,protected=()):
     """Empêche une croissance illimitée du cache media dans le dépôt.
 
     Les PNG publics déjà déposés pour Buffer sont complètement séparés et ne
@@ -22,7 +24,8 @@ def limiter_cache_images(directory=None,*,max_photos=180,max_total_mb=130):
     """
     from .recherche_images import CACHE
     root=Path(directory or CACHE)
-    imgs=sorted(root.glob('*.jpg'),key=lambda p:p.stat().st_mtime if p.exists() else 0)
+    protected={Path(p).resolve() for p in protected}
+    imgs=sorted(root.glob('*.jpg'),key=lambda p:(p.resolve() in protected,p.stat().st_mtime if p.exists() else 0))
     total=sum(p.stat().st_size for p in imgs)
     limit=max_total_mb*1024*1024
     count=0
@@ -48,34 +51,62 @@ def preparer_stock(*,limit=5,now=None,resolver=resolve_avance):
     from .catalogue import CONFIG,independent_proofs
     from .stock_reutilisable import pack,restore
     reinitialiser_quota(28)
-    book=read(STOCK,{}) or {}
-    registry=read(STATE/'programmes.json',{}) or {}
+    book=read(STOCK,{})
+    registry=read(STATE/'programmes.json',{})
+    if not isinstance(registry,dict) or not all(isinstance(r,dict) for r in registry.values()):
+        raise ValueError('Registre des anecdotes invalide, stock inchangé')
+    if not isinstance(book,dict):
+        raise ValueError('Manifeste photo invalide, stock inchangé')
+    invalid=[]
+    for key,record in book.items():
+        if not isinstance(record,dict) or type(record.get('echecs',0)) is not int or record.get('echecs',0)<0:
+            book[key]={'statut':'A_REVALIDER'}
+            invalid.append(key)
     used={r.get('fact_id') for r in registry.values() if isinstance(r,dict) and r.get('etat') in
         ('PROGRAMME','EN_ATTENTE','EN_ATTENTE_MAJ','EXPIRE_INCERTAIN')}
     eligible=[f for f in bank() if editorial_eligible(f) and f['id'] not in used]
     valid_ids={f['id'] for f in eligible}
     book={k:v for k,v in book.items() if k in valid_ids}
+    from .catalogue import ROOT
+    scenarios=(read(ROOT/'photos_scenes.json',{}) or {}).get('scenarios',{})
+    fingerprints={k:hashlib.sha256(json.dumps(v,sort_keys=True).encode()).hexdigest()
+                  for k,v in scenarios.items()}
+    from collections import Counter
+    deferred=Counter()
     pending=[];ready_count=0
     for f in eligible:
         rec=book.get(f['id'],{})
+        if rec.get('scenario_sha256')!=fingerprints.get(f['id']):
+            book[f['id']]=rec={'statut':'A_REVALIDER'}
         try:
             age=now-dt.datetime.fromisoformat(rec['date_controle'])
         except (ValueError,KeyError,TypeError):age=dt.timedelta(days=1000)
         # A successful set lives in the shared image-cache; refresh on new week.
-        if rec.get('statut')=='PRET' and dt.timedelta(0)<=age<dt.timedelta(days=CONFIG.get('stock_validite_jours',21)) and restore(f,STATE,rec):
+        if rec.get('statut')=='PRET' and dt.timedelta(0)<=age<dt.timedelta(days=CONFIG.get('stock_validite_jours',21)) and restore(f,STATE,rec,now=now):
             ready_count+=1;continue
-        if rec.get('statut')=='INDISPONIBLE' and age<dt.timedelta(days=min(7,2**min(int(rec.get('echecs',0)),3))):continue
-        if rec.get('statut')=='A_REPORTER' and age<dt.timedelta(hours=4):continue
+        if rec.get('statut')=='INDISPONIBLE' and dt.timedelta(0)<=age<dt.timedelta(days=min(7,2**min(int(rec.get('echecs',0)),3))):
+            deferred['apres_echec']+=1
+            continue
+        if rec.get('statut')=='A_REPORTER' and dt.timedelta(0)<=age<dt.timedelta(hours=4):
+            deferred['budget_ou_service']+=1
+            continue
         pending.append(f)
     # Priority to facts already scenarized / and those with broad public-domain corpus.
-    from .catalogue import ROOT
-    scenarios=(read(ROOT/'photos_scenes.json',{}) or {}).get('scenarios',{})
     from .qualite_editoriale import score
     from .catalogue import topic
     from .archives_institutionnelles import FACTS as archive_ids
     # La qualité reste un filtre d'éligibilité ; essayer d'abord les corpus
     # documentaires identifiés plutôt que des photos hypothétiques.
-    pending.sort(key=lambda f:(f['id'] not in archive_ids,-score(f), f['id'] not in scenarios, f['id']))
+    # Le quota doit servir aux dossiers réalisables avant les recherches générales.
+    # Les tentatives précédemment échouées repassent après les sujets inexplorés.
+    def priority(f):
+        key=f['id']
+        record=book.get(key,{})
+        failed=record.get('statut') in ('INDISPONIBLE','A_REPORTER')
+        scenario=scenarios.get(key)
+        planned=isinstance(scenario,dict) and len(scenario.get('visuels') or [])>=3
+        return (failed, not (planned or key in archive_ids), not planned, -score(f),key)
+    pending.sort(key=priority)
     # Un premier tour par univers avant de réessayer un deuxième sujet du même univers.
     first=[]; rest=[]; seen_topics=set()
     for f in pending:
@@ -89,7 +120,7 @@ def preparer_stock(*,limit=5,now=None,resolver=resolve_avance):
         if ready_count>=target:break
         try:
             files,proofs=resolver(f)
-            if len(files)<3 or len({p.get('page') for p in proofs})<3:
+            if len(files)<3 or not all(isinstance(p,dict) and type(p.get('page')) is int for p in proofs) or len({p['page'] for p in proofs})<3:
                 raise PhotosIndisponibles('Moins de 3 scènes photographiques')
             packed=pack(f,files,proofs,STATE)
             if packed is None:raise PhotosIndisponibles('Fichiers ou preuves du stock non vérifiables')
@@ -110,18 +141,53 @@ def preparer_stock(*,limit=5,now=None,resolver=resolve_avance):
                            'date_controle':now.isoformat(),'raison':str(exc)[:400],
                            'echecs':0 if waiting else min(4,int(book.get(f['id'],{}).get('echecs',0))+1)}
             attempts.append({'fait':f['id'],'statut':book[f['id']]['statut'],'raison':str(exc)[:700]})
+        book[f['id']]['scenario_sha256']=fingerprints.get(f['id'])
         # Persistence after each attempt, even if a subsequent API times out.
         write(STOCK,book)
     write(STOCK,book)
-    purges=limiter_cache_images()
+    protected=set()
+    for f in eligible:
+        rec=book.get(f['id'],{})
+        if rec.get('statut')!='PRET':continue
+        try:
+            age=now-dt.datetime.fromisoformat(rec['date_controle'])
+        except (ValueError,KeyError,TypeError):continue
+        if not dt.timedelta(0)<=age<dt.timedelta(days=CONFIG.get('stock_validite_jours',21)):continue
+        restored=restore(f,STATE,rec,now=now)
+        if restored:
+            protected.update(restored[0])
+    purges=limiter_cache_images(protected=protected)
     # Le nettoyage ne doit pas laisser de faux stock prêt.
     for f in eligible:
         rec=book.get(f['id'],{})
-        if rec.get('statut')=='PRET' and not restore(f,STATE,rec):rec['statut']='A_REVALIDER'
+        if rec.get('statut')=='PRET':
+            try:age=now-dt.datetime.fromisoformat(rec['date_controle'])
+            except (ValueError,KeyError,TypeError):age=None
+            if age is None or not dt.timedelta(0)<=age<dt.timedelta(days=CONFIG.get('stock_validite_jours',21)) or not restore(f,STATE,rec,now=now):
+                rec['statut']='A_REVALIDER'
     write(STOCK,book)
+    last=read(STATE/'collecte_rapport.json',{})
+    funnel=last.get('parcours') if isinstance(last,dict) else None
+    ids=funnel.get('retenus') if isinstance(funnel,dict) else None
+    initial_ids={k for k in ids if isinstance(k,str)} if isinstance(ids,list) else set()
+    ready={k:r for k,r in book.items() if r.get('statut')=='PRET'}
+    usable=sum(len(r.get('medias',[])) for r in ready.values())
+    failures=Counter()
+    for attempt in attempts:
+        if attempt['statut']=='PRET':continue
+        reason=attempt.get('raison','').lower()
+        reason_code=next((label for token,label in (
+            ('budget de recherches','budget'),('réutilisation','droits'),('licence','droits'),
+            ('timeout','delai'),('httperror','http'),('introuvable','pertinence'),
+            ('non vérifiables','integrite'),('sans plan','scenario')) if token in reason),'autre')
+        failures[reason_code]+=1
     ready_count=sum(book.get(f['id'],{}).get('statut')=='PRET' for f in eligible)
     from .catalogue import curated_proofs
-    report={'date':now.isoformat(),'fichiers_cache_purges':purges,
+    report={'parcours':{'dossiers_differes':dict(deferred),'echecs_tentatives':dict(failures),
+              'images_utilisables_en_stock':usable,'dossiers_restaures':len(ready),
+              'dossiers_du_dernier_lot':sorted(initial_ids & set(ready)),
+              'images_du_dernier_lot':sum(len(ready[k].get('medias',[])) for k in initial_ids & set(ready))},
+      'entrees_invalides':invalid,'date':now.isoformat(),'fichiers_cache_purges':purges,
       'nouveaux_recoupes_editorialement':sum(curated_proofs(f) for f in eligible),
       'nouveaux_decouverts_automatiquement':sum(independent_proofs(f) for f in eligible),
       'nouveaux_automatiques_prets':sum(independent_proofs(f) and book.get(f['id'],{}).get('statut')=='PRET' for f in eligible),

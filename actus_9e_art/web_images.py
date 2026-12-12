@@ -2,7 +2,7 @@
 pas des preuves : la page doit confirmer l'entité recherchée.
 """
 import ipaddress,socket,re
-from urllib.parse import urlparse,urljoin,parse_qs
+from urllib.parse import urlparse,urljoin,parse_qs,unquote,urldefrag
 from bs4 import BeautifulSoup
 from .collecte import fold
 from .page_images import discover
@@ -31,12 +31,16 @@ def search_pages(session,query):
     from urllib.parse import urlencode
     from .recherche_memoire import get,put
     cached=get('web',query)
-    if cached is not None:return [tuple(x) for x in cached['data']]
+    if cached is not None and all(isinstance(x,list) and len(x)==2 and
+                                  all(isinstance(field,str) for field in x) for x in cached['data']):
+        return [tuple(x) for x in cached['data']]
     out=[]
+    completed=0
     try:
         url='https://www.bing.com/search?'+urlencode({'q':query,'format':'rss'})
         root=ET.fromstring(fetch_public(session,url))
         out.extend((x.findtext('link') or '',x.findtext('title') or '') for x in root.findall('.//item'))
+        completed+=1
     except Exception as exc:print('ACTUS_WEB_BING',type(exc).__name__)
     try:
         url='https://html.duckduckgo.com/html/?'+urlencode({'q':query})
@@ -45,9 +49,10 @@ def search_pages(session,query):
             u=urljoin(url,a.get('href',''))
             u=parse_qs(urlparse(u).query).get('uddg',[u])[0]
             out.append((u,a.get_text(' ',strip=True)))
+        completed+=1
     except Exception as exc:print('ACTUS_WEB_DDG',type(exc).__name__)
     result=list(dict.fromkeys(out))[:8]
-    put('web',query,bool(result),result)
+    if result or completed==2:put('web',query,bool(result),result)
     return result
 
 def phrase(s):
@@ -66,7 +71,12 @@ def web_candidates(item,session,queries,*,query_suffix=None):
             yield from search_pages(session,'"'+anchor+'" '+(query_suffix or ('manga couverture éditeur' if item.get('theme')=='MANGA' else 'bande dessinée illustration')))
     from itertools import islice
     seen=set()
-    for url,result_title in islice(page_stream(),30):
+    for url,result_title in islice(page_stream(),42):
+        if not isinstance(url,str):continue
+        try:url=urldefrag(url)[0]
+        except ValueError:continue
+        if result_title and not any(confirms(result_title+' '+unquote(url),a) for a in anchors):continue
+        if len(seen)>=10:break
         if url in seen or url==item['url']:continue
         seen.add(url)
         try:html=fetch_public(session,url)

@@ -20,6 +20,7 @@ MAX_FACTS=3
 MAX_PAGES=8
 
 QUERY="""SELECT DISTINCT ?item ?itemLabel ?target ?targetLabel ?creator ?creatorLabel ?ref ?prop WHERE {
+  { SELECT DISTINCT ?item ?target ?creator ?ref ?prop WHERE {
   {
     ?item wdt:P31 wd:Q1114461; wdt:P170 ?creator; p:P138 ?claim.
     ?claim ps:P138 ?target; prov:wasDerivedFrom/pr:P854 ?ref.
@@ -34,8 +35,19 @@ QUERY="""SELECT DISTINCT ?item ?itemLabel ?target ?targetLabel ?creator ?creator
   ?creator wdt:P31 wd:Q5.
   FILTER NOT EXISTS { ?claim wikibase:rank wikibase:DeprecatedRank }
   FILTER(REGEX(STR(?ref), "^https://(www[.])?(citebd[.]org|cbbd[.]be|bnf[.]fr|catalogue[.]bnf[.]fr|loc[.]gov|schulzmuseum[.]org|tezukaosamu[.]net|tintin[.]com|institut-goscinny[.]org|dargaud[.]com|dupuis[.]com|urban-comics[.]com|editions-delcourt[.]fr|si[.]edu)/"))
+  } ORDER BY ?item ?target ?ref ?creator ?prop LIMIT 60 OFFSET %d }
   SERVICE wikibase:label { bd:serviceParam wikibase:language "fr,en". }
-} ORDER BY ?item ?target ?ref ?creator LIMIT 60 OFFSET %d"""
+} ORDER BY ?item ?target ?ref ?creator ?prop"""
+
+def focused_query(prop):
+    """Réduire le coût après un délai dépassé sans ajouter une requête."""
+    if prop not in ('P138','P144'):return QUERY
+    prefix,branches=QUERY.split('  {\n    ?item',1)
+    first,rest=branches.split('  } UNION {',1)
+    second,suffix=rest.split('  }\n  ?creator',1)
+    branch='\n    ?item'+first if prop=='P138' else second
+    return prefix+'  {'+branch+'  }\n  ?creator'+suffix
+
 
 def label(value):
     if not isinstance(value,str):return ''
@@ -82,8 +94,14 @@ def explicit_relation(html,subject,target,creator,prop):
     if not evidence or not creators:return None
     return hashlib.sha256((evidence[0]+'|'+creators[0]).encode()).hexdigest()
 
+def binding(row,key):
+    field=row.get(key) if isinstance(row,dict) else None
+    value=field.get('value') if isinstance(field,dict) else None
+    return value if isinstance(value,str) else ''
+
+
 def fact_from_row(row,html,now):
-    def value(k):return (row.get(k) or {}).get('value','')
+    def value(k):return binding(row,k)
     subject,target,creator=map(label,(value('itemLabel'),value('targetLabel'),value('creatorLabel')))
     ids=[entity_id(value(k)) for k in ('item','target','creator')]
     url=value('ref');prop=value('prop')
@@ -123,6 +141,17 @@ def fact_from_row(row,html,now):
 def scenes_for(fact):
     """Trois recherches distinctes, exclusivement ancrées dans les noms prouvés."""
     meta=fact.get('preuve_structuree') or {}
+    if meta.get('mode')=='EVENEMENT':
+        if not valid_fact(fact):return None
+        if meta['propriete']=='LETTRE':
+            a,b=meta['subject_label'],meta['target_label']
+            return [(1,'EXPÉDITEUR',a+' cartoonist portrait',(a,),('portrait','cartoonist')),
+                    (3,'DESTINATAIRE',b+' cartoonist portrait',(b,),('portrait','cartoonist')),
+                    (4,'CORRESPONDANCE',a+' '+b+' letter',(a,),(b,))]
+        return [(page,role,name+' '+term,(name,),('comic','manga','bande dessinee','illustration','portrait','cartoonist','dessinateur'))
+                for page,role,name,term in [(1,'LE SUJET',meta['subject_label'],'comics'),
+                    (3,'LE CONTEXTE',meta['target_label'],'illustration'),
+                    (4,'LE DÉTAIL',meta['complement'],'comics')]]
     a,b,c=map(label,(meta.get('subject_label'),meta.get('target_label'),meta.get('creator_label')))
     if not all((a,b,c)) or fact.get('type_preuve')!='SOURCE_INSTITUTIONNELLE_CORROBOREE':return None
     # Les recherches restent soumises aux contrôles de licence et de pertinence.
@@ -143,6 +172,7 @@ def enrich(*,session=None,now=None,root=None,state=None,fetch_html=None):
     fetch_html=fetch_html or html_get
     path=state/'decouvertes.json';cursor_path=state/'decouverte_structuree_rapport.json'
     previous=read(cursor_path,{}) or {}
+    if not isinstance(previous,dict):previous={}
     if previous.get('jour')==now.date().isoformat() and previous.get('objectif_nouveaux')==30:
         if previous.get('statut')!='INDEX_INDISPONIBLE':return previous
         try:
@@ -158,15 +188,22 @@ def enrich(*,session=None,now=None,root=None,state=None,fetch_html=None):
     unused=sum(editorial_eligible(f) and f['id'] not in used for f in [*seed,*[f for f in existing.values() if independent_proofs(f)]])
     new_unused=sum(editorial_eligible(f) and f['id'] not in used and independent_proofs(f) for f in existing.values())
     curated_unused=sum(editorial_eligible(f) and f['id'] not in used and valid_fact(f) and curated_proofs(f) for f in seed)
-    offset=max(0,int(previous.get('offset_suivant',0)))%600
+    prop='ENSEMBLE'
+    if previous.get('cause_index') in ('ReadTimeout','Timeout'):
+        prop='P144' if previous.get('requete')=='P138' else 'P138'
+    cursor=previous.get('offset_suivant',0) if previous.get('requete','ENSEMBLE')==prop else 0
+    offset=max(0,cursor)%600 if type(cursor) is int else 0
     result={'jour':now.date().isoformat(),'tentative_utc':now.isoformat(),'nouveaux':0,'pages':0,'offset_suivant':offset,'faits_inutilises':unused,'nouveaux_doublement_confirmes_inutilises':new_unused,'objectif_nouveaux':30,'nouveaux_recoupes_editorialement_inutilises':curated_unused}
+    result.update(requete=prop,accessibles=0,candidats=0,rejets={})
+    def reject(cause):
+        result['rejets'][cause]=result['rejets'].get(cause,0)+1
     # Ne pas stocker de milliers de textes. La recherche reprend sous le seuil.
     if new_unused+curated_unused>=30:
         result['statut']='RESERVE_SUFFISANTE';write(cursor_path,result);return result
     if len(existing)>=250:
         result['statut']='PLAFOND_ARCHIVE_A_CONTROLER';write(cursor_path,result);return result
     try:
-        response=session.get(ENDPOINT,params={'query':QUERY%offset,'format':'json'},headers={'User-Agent':UA,'Accept':'application/sparql-results+json'},timeout=22)
+        response=session.get(ENDPOINT,params={'query':focused_query(prop)%offset,'format':'json'},headers={'User-Agent':UA,'Accept':'application/sparql-results+json'},timeout=22)
         response.raise_for_status()
         rows=response.json()['results']['bindings']
         if not isinstance(rows,list):raise ValueError('Résultat non structuré')
@@ -181,17 +218,28 @@ def enrich(*,session=None,now=None,root=None,state=None,fetch_html=None):
         if result['nouveaux']>=MAX_FACTS:break
         consumed+=1
         if not isinstance(row,dict):continue
-        url=(row.get('ref') or {}).get('value','')
-        if not valid_url(url):continue
+        url=binding(row,'ref')
+        if not valid_url(url):
+            reject('source_non_autorisee')
+            continue
         if url not in cache:
             if result['pages']>=MAX_PAGES:
                 consumed-=1;break
             result['pages']+=1
             try:cache[url]=fetch_html(url,session,12)
-            except (requests.RequestException,ValueError,KeyError):cache[url]=''
+            except (requests.RequestException,ValueError,KeyError) as exc:
+                reject(type(exc).__name__)
+                cache[url]=''
+            if cache[url]:result['accessibles']+=1
         if not cache[url]:continue
         fact=fact_from_row(row,cache[url],now)
-        if not fact or (fact['id'] in existing and independent_proofs(existing[fact['id']])):continue
+        if not fact:
+            reject('assertions_non_confirmees')
+            continue
+        result['candidats']+=1
+        if fact['id'] in existing and independent_proofs(existing[fact['id']]):
+            reject('deja_connu')
+            continue
         key=(fold(fact['fait']),fold(fact['contexte']))
         if key in seen:continue
         remember(pending,fact)

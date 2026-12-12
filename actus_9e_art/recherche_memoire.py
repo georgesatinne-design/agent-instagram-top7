@@ -2,12 +2,14 @@
 Les résultats positifs servent de pistes et sont toujours revalidés."""
 import datetime as dt,json,hashlib
 from pathlib import Path
-ROOT=Path(__file__).resolve().parent/'actus_state'/'recherche_memoire.json'
+ROOT=Path(__file__).resolve().parents[1]/'actus_state'/'recherche_memoire.json'
 def now():return dt.datetime.now(dt.timezone.utc)
 def read(path=ROOT):
     try:
         obj=json.loads(Path(path).read_text(encoding='utf8'))
-        return obj if isinstance(obj,dict) else {}
+        if not isinstance(obj,dict):return {}
+        return {k:v for k,v in obj.items() if isinstance(v,dict) and isinstance(v.get('date'),str)
+                and type(v.get('ok')) is bool and isinstance(v.get('data'),dict if k.startswith('image:') else list)}
     except (OSError,ValueError):return {}
 def key(value):return hashlib.sha256(value.encode()).hexdigest()
 def get(kind,value,*,path=ROOT):

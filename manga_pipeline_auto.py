@@ -178,6 +178,10 @@ def produire(*,root=ROOT, sortie=Path('sorties/manga_production'),
     # L'audit conserve ses incertitudes : il n'est JAMAIS converti en « certifié ».
     write_json(dest/'preuves_manga.json',proofs)
     write_json(dest/'cache_genre_a_conserver.json',new_cache)
+    # Après le reclassement ISBN, y compris les mangas rattrapés en cours d’audit.
+    for row in data['titres']:
+        card=proofs.get('couvertures_fiches',{}).get(row.get('ean'))
+        if card:row['fiche_classement']=card
     results=covers(data,dest/'MANGA'/'couvertures') if covers else verifier_couvertures(data,dest/'MANGA'/'couvertures',archive=root/'manga_history'/'couvertures_isbn')
     score=evaluer(data,proofs,results)
     data['qualite_editoriale']=score
@@ -199,6 +203,8 @@ def produire(*,root=ROOT, sortie=Path('sorties/manga_production'),
         if previous and full_ranks(previous.get('rangs_generaux')) is not None:
             write_json(dest/'historique_precedent_enrichi.json',previous)
     write_json(dest/'classement_manga.json',data)
+    from manga_sources_hebdo import write_bilan
+    write_bilan(dest,data)
     # Le filigrane « PAS POUR PUBLICATION » ne peut jamais être diffusé vers Buffer.
     visual=render_top7(data,dest/'MANGA',dest/'MANGA'/'couvertures',
                          use_watermark=not score['autorise_publication'])

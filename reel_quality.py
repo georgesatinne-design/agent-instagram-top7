@@ -26,6 +26,10 @@ def inspect(path,expected):
     n,d=map(int,v['avg_frame_rate'].split('/'))
     if d<=0 or abs(n/d-30)>.05:raise ValueError('Cadence vidéo invalide')
     vd=float(v['duration']);ad=float(a['duration'])
+    if not all(math.isfinite(x) and x>0 for x in (vd,ad,expected)):raise ValueError('Durées invalides')
+    starts=[float(stream.get('start_time',0)) for stream in (v,a)]
+    if not all(map(math.isfinite,starts)) or abs(starts[0]-starts[1])>.20:
+        raise ValueError('Départ audio et vidéo désynchronisé')
     if abs(vd-ad)>.20 or abs(vd-expected)>.20:raise ValueError('Durées désynchronisées')
     scan=subprocess.run(['ffmpeg','-hide_banner','-nostats','-v','info','-xerror','-i',str(path),'-vf','blackdetect=d=0.5:pix_th=0.10','-af','silencedetect=n=-42dB:d=1.5,volumedetect','-f','null','-'],capture_output=True,timeout=120)
     if scan.returncode:raise ValueError('Décodage intégral échoué')

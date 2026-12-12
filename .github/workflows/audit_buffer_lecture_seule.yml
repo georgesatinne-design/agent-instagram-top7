@@ -23,7 +23,8 @@ concurrency:
   queue: max
 jobs:
   audit:
-    if: github.ref == 'refs/heads/main'
+    # Verrou de l’essai. La diffusion nécessite une nouvelle modification approuvée.
+    if: false && github.ref == 'refs/heads/main' && vars.ILLYADERA_ESSAI_DOCUMENTAIRE != '1'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -38,7 +39,10 @@ jobs:
           cache-dependency-path: requirements.txt
       - run: python -m pip install -r requirements.txt
       - name: Réconcilier les reçus depuis la file en lecture seule
+        id: audit
+        continue-on-error: true
         env:
+          ILLYADERA_DURABLE_JOURNAL: '1'
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           BUFFER_CHANNEL_ID: ${{ secrets.BUFFER_CHANNEL_ID }}
           BUFFER_ORGANIZATION_ID: ${{ secrets.BUFFER_ORGANIZATION_ID }}
@@ -57,10 +61,18 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          for p in anecdotes_state/programmes.json anecdotes_state/intentions_tops.json buffer_receipts manga_buffer_receipts comics_buffer_receipts marketing_state/coherence_buffer.json marketing_state/corrections_documentaires.json anecdotes_state/stock_photos_verifiees.json anecdotes_state/stock_photos_rapport.json anecdotes_state/images_recherche_v7 anecdotes_state/photos_authentiques; do
+          receipts=()
+          if [ "${{ steps.audit.outcome }}" = success ]; then
+            receipts=(anecdotes_state/programmes.json anecdotes_state/intentions_tops.json buffer_receipts manga_buffer_receipts comics_buffer_receipts marketing_state/coherence_buffer.json)
+          fi
+          for p in "${receipts[@]}" marketing_state/corrections_documentaires.json anecdotes_state/stock_photos_verifiees.json anecdotes_state/stock_photos_rapport.json anecdotes_state/images_recherche_v7 anecdotes_state/photos_authentiques; do
             if [ -e "$p" ]; then git add -- "$p"; fi
           done
           if ! git diff --cached --quiet; then
             git commit -m 'Réconciliation automatique Buffer (lecture seule)'
             python -m journal_publication
           fi
+
+      - name: Signaler une réconciliation impossible après la reprise documentaire
+        if: always() && steps.audit.outcome == 'failure'
+        run: exit 1

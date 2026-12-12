@@ -32,7 +32,11 @@ class TestsSources(unittest.TestCase):
         self.assertIn(2, result['rangs_manquants_jusqu_au_max'])
     def test_sources_web_simulees_et_pas_de_publication(self):
         report = audit(session=Session(), timestamp=dt.datetime(2026,11,23,tzinfo=dt.timezone.utc))
-        self.assertEqual(len(report['sources']), 4)
+        self.assertEqual({item['source'] for item in report['sources']},
+                         {'edistat_top200','bede_bd_manga','actualitte_edistat','bdzoom_manga','livreshebdo_niq'})
+        lh=next(item for item in report['sources'] if item['source']=='livreshebdo_niq')
+        self.assertTrue(lh['inspection']['presence_palmares'])
+        self.assertNotIn('rangs',lh['inspection'])
         self.assertTrue(all(item['accessible'] for item in report['sources']))
         self.assertFalse(report['top7_national_certifie'])
         self.assertEqual(report['queue_buffer'], 'NON_MODIFIEE')

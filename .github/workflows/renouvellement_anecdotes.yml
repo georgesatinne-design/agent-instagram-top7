@@ -1,9 +1,5 @@
 name: Renouvellement des sujets anecdotes - Buffer
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'anecdotes_auto/renouvellement.py'
   workflow_dispatch:
 permissions:
   contents: write
@@ -13,7 +9,8 @@ concurrency:
   queue: max
 jobs:
   renouvellement:
-    if: github.ref == 'refs/heads/main' && vars.ILLYADERA_PAUSE_PUBLICATION != '1'
+    # Verrou de l’essai. La diffusion nécessite une nouvelle modification approuvée.
+    if: false && github.ref == 'refs/heads/main' && vars.ILLYADERA_ESSAI_DOCUMENTAIRE != '1' && vars.ILLYADERA_PAUSE_PUBLICATION != '1' && github.event_name != 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:

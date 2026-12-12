@@ -180,6 +180,32 @@ def parse_bdfugue(html:str,*,min_count=7)->list[dict]:
     if not re.search(r'30\s+derniers?\s+jours',text,re.I):
         raise CollectError('BDFugue : fenêtre de ventes (30 jours) non attestée')
 
+    # Grille récente. Les bandeaux promotionnels n'ont ni h3 ni image produit.
+    # Une fiche ambiguë interrompt la série, sans décaler les ventes suivantes.
+    grid=soup.select_one('main .products-grid > .grid')
+    if grid and grid.select_one('img.product-image-photo'):
+        rows=[];seen=set()
+        for card in grid.find_all(recursive=False):
+            if card.name in ('script','style','template'):continue
+            links=card.select('h3 a[href]')
+            images=card.select('img.product-image-photo')
+            if not links and not images and not card.select_one('h3'):continue
+            if len(links)!=1 or len(images)!=1:break
+            title=links[0].get_text(' ',strip=True)
+            cover=_img_src(images[0])
+            url=urljoin(BDFUGUE,links[0]['href']).split('?',1)[0].split('#',1)[0]
+            parsed=urlparse(url)
+            if (not title or len(title)>240 or norm(title)!=norm(images[0].get('alt','').strip())
+                    or not cover or parsed.scheme!='https' or parsed.netloc not in ('www.bdfugue.com','bdfugue.com')
+                    or parsed.path in ('','/') or parsed.path.startswith('/meilleures-ventes') or url in seen):break
+            seen.add(url)
+            rows.append({'rang_enseigne':len(rows)+1,'titre':title,'editeur':'','url_produit':url,
+                         'couverture_candidate_url':cover,'couverture_reference':title,
+                         'preuve_genre':'bdfugue_rubrique_comics','origine_classement':'BDFUGUE'})
+            if len(rows)==30:break
+        if len(rows)<min_count:raise CollectError(f'BDFugue : seulement {len(rows)} fiches consécutives vérifiables')
+        return rows
+
     # Les templates Magento utilisent des cartes product-item dans une grille.
     selectors=(
         'ol.products.list.items.product-items > li.product-item',

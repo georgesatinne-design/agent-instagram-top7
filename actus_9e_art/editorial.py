@@ -2,11 +2,11 @@
 import re,unicodedata
 def normal(s):
     return ''.join(c for c in unicodedata.normalize('NFKD',s.lower()) if not unicodedata.combining(c))
-MAJOR=re.compile(r'\b(laureat[e]?s?|remporte|recompens\w*|decerne|couronne|finalistes?|selection finale|grand prix|crossover|s.acheve|prend fin|se termine|c.est fini|dernier chapitre|nouvelle serie|annonce|devoile|revele|lance|publiera|ouvre|ouverture|exposition|entre au musee|acquisition|adaptation annoncee|record|fermeture|disparition|deces)\b')
+MAJOR=re.compile(r'\b(laureat[e]?s?|remporte|vient de recevoir le prix|recompens\w*|decerne|couronne|finalistes?|selection finale|grand prix|crossover|s.acheve|prend fin|se termine|c.est fini|dernier chapitre|nouvelle serie|annonce|devoile|revele|lance|publiera|ouvre|ouverture|exposition|entre au musee|acquisition|adaptation annoncee|record|fermeture|disparition|deces)\b')
 REJECT=re.compile(r'\b(interview|entretien|portrait|reportage|le defi de|rencontre avec|president du jury|notre avis|chronique|critique de|selection de lectures|a lire|bon plan|dedicace)\b')
 def important(title):
     t=normal(title)
-    return bool(MAJOR.search(t) and not REJECT.search(t) and '?' not in t and '«' not in t)
+    return bool(MAJOR.search(t) and not REJECT.search(t) and '?' not in t and ('«' not in t or re.fullmatch(r'[^«»]+presente l[’\x27]exposition «[^«»]+»',t)))
 def score(item):
     t=normal(item['title'])
     return (4 if re.search(r'laureat|remporte|recompens|decerne|s.acheve|prend fin|se termine|c.est fini|crossover|record|deces',t) else 3 if re.search(r'finaliste|selection finale|grand prix|annonce|devoile|nouvelle serie',t) else 2)
@@ -19,7 +19,7 @@ def brief(title,description,paragraphs):
             if not 55<=len(sentence)<=230 or not 9<=len(sentence.split())<=38:continue
             if sentence[-1] not in '.!?':continue
             if sentence.endswith('...') or sentence.endswith('…') or sentence==title or '?' in sentence:continue
-            if not re.search(r'\b(a|ont|est|sont|sera|seront|ouvre|annonce|devoile|remporte|publie|parait|sort|termine|acheve|reunit|presente|accueille|se tiendra)\b',normal(sentence)):continue
+            if not re.search(r'\b(a|ont|est|sont|sera|seront|ouvre|retrace|vient de recevoir|annonce|devoile|remporte|publie|parait|sort|termine|acheve|reunit|presente|accueille|se tiendra)\b',normal(sentence)):continue
             return sentence
     return None
 
@@ -59,11 +59,12 @@ def compose_brief(title,description,paragraphs):
         if re.search(r'cookie|newsletter|abonnez|javascript|cliquez|notre site|lire la suite',normal(block)):continue
         for raw in re.split(r'(?<=[.!?])\s+',block):
             sentence=raw.strip()
+            if '…' in sentence or '...' in sentence:continue
             if sentence and sentence[-1] not in '.!?…' and 55<=len(sentence)<=220:sentence+='.'
             if not 55<=len(sentence)<=230 or not 9<=len(sentence.split())<=38:continue
             if sentence[-1]!='.' or sentence.endswith('...') or sentence==title:continue
             if re.match(r'^(il|elle|ils|elles|ce dernier|cette derniere|celui-ci|celle-ci|en effet|par ailleurs|pour rappel)\b',normal(sentence)):continue
-            if not re.search(r'\b(a|ont|est|sont|sera|seront|ouvre|annonce|devoile|remporte|publie|parait|sort|termine|acheve|reunit|presente|accueille|se tiendra|figurent|compte|succede|devient|distingu\w*|reten\w*)\b',normal(sentence)):continue
+            if not re.search(r'\b(a|ont|est|sont|sera|seront|ouvre|retrace|vient de recevoir|annonce|devoile|remporte|publie|parait|sort|termine|acheve|reunit|presente|accueille|se tiendra|figurent|compte|succede|devient|distingu\w*|reten\w*)\b',normal(sentence)):continue
             if re.search(r'\b(incroyable|incontournable|ne manquez pas|decouvrez|on vous|nous vous|immanquable)\b',normal(sentence)):continue
             overlap=len(keywords(title)&keywords(sentence))
             if not overlap:continue

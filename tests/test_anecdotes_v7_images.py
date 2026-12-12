@@ -230,3 +230,39 @@ class ImageDiscoveryV7(unittest.TestCase):
         self.assertIn('preparer',Path(__file__).resolve().parents[1].joinpath('anecdotes_auto/stock_images.py').read_text())
 
 if __name__=='__main__':unittest.main()
+
+class MemoirePhotos(unittest.TestCase):
+    def test_session_interne_conserve_memoire_et_arrete_si_couverture_absente(self):
+        from autonomie.memoire import Memory
+        with tempfile.TemporaryDirectory() as tmp:
+            memory=Memory(Path(tmp)/'memoire.json')
+            with patch.object(ri,'_cached_search',return_value=[]) as search, \
+                 patch('illyadera_image_search.anecdote_web_candidates',return_value=[]), \
+                 patch.object(photos_reelles,'resolve',side_effect=ri.PhotosIndisponibles('aucune')):
+                with self.assertRaises(ri.PhotosIndisponibles):
+                    ri.resolve_avance({'id':'astro-figurant-vedette'},cache=tmp,memory=memory)
+            self.assertEqual(search.call_count,3)
+            memory.save()
+            self.assertEqual(len(Memory(memory.path).data['sources']),3)
+
+    def test_panne_persistante_et_retour_du_fournisseur(self):
+        from autonomie.memoire import Memory,provider_plan
+        with tempfile.TemporaryDirectory() as tmp:
+            now=dt.datetime.now(dt.timezone.utc)
+            m=Memory(Path(tmp)/'memoire.json',now)
+            for _ in range(4):
+                m.observe('PHOTOS','https://api.openverse.org/','-')
+                m.observe('PHOTOS','https://www.loc.gov/','0')
+            m.save()
+            def plan(hours):
+                restored=Memory(m.path,now+dt.timedelta(hours=hours))
+                return [(p,q) for p,_,q in provider_plan(restored,'original',['auteur'],['portrait'])]
+            self.assertEqual(plan(1),[('commons','original'),('loc','auteur portrait'),('commons','auteur portrait')])
+            self.assertIn(('openverse','auteur portrait'),plan(4))
+
+    def test_attribution_commons_non_identifiee(self):
+        from image_policy import open_credit_license
+        url='https://creativecommons.org/licenses/by/2.0/'
+        for author in ['Unknown authorUnknown author','Auteur inconnu','  ',None]:
+            self.assertFalse(open_credit_license('CC BY 2.0',url,author))
+        self.assertTrue(open_credit_license('CC BY 2.0',url,'Dg-505'))

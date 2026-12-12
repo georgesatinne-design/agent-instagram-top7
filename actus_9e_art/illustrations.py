@@ -31,7 +31,7 @@ def queries(item):
     # Noms d’œuvres et créateurs indépendamment de la casse des titres de presse.
     subject=item['title']+' '+item.get('body','')
     extra=[]
-    for pattern in (r'(?i)\b(?:manga|roman graphique|serie|série|comics|festival) (?:de |du |d[’\x27])?([A-ZÀ-ÖØ-Þ][\w’-]+(?: [A-ZÀ-ÖØ-Þ][\w’-]+){0,3})',):
+    for pattern in (r'(?i:\b(?:manga|roman graphique|serie|série|comics|festival)) (?:de |du |d[’\x27])?([A-ZÀ-ÖØ-Þ][\w’-]+(?: [A-ZÀ-ÖØ-Þ][\w’-]+){0,3})',):
         extra.extend(m.group(1) for m in re.finditer(pattern,subject))
     return list(dict.fromkeys(q for q in anchors+quoted+names+context+places+extra if specific(q)))[:14]
 
@@ -127,9 +127,33 @@ def source_candidates(html,item):
             'correspondance':match or 'Image principale de l’article','titre':row['description'] or item['title'],'droits_verifies':bool(licence)}))
     for _,record in sorted(ranked,key=lambda x:-x[0]):yield record
 
+def verified_archive(item,seen):
+    """Portrait des deux auteurs cités, jamais une photo de l'événement."""
+    from anecdotes_auto.photos_reelles import CACHE
+    from media_integrite import read_photo_cache
+    text=fold(item['title']+' '+item.get('body',''))
+    if not all(re.search(r'\b'+term+r'\b',text) for term in ('lucky luke','morris','goscinny')):
+        return None
+    title='Morris y Goscinny 1 - Amsterdam - 27051971.jpg'
+    path=CACHE/(hashlib.sha256(title.encode()).hexdigest()[:22]+'.jpg')
+    notice='https://commons.wikimedia.org/wiki/File:'+title.replace(' ','_')
+    meta=read_photo_cache(path,path.with_suffix('.json'),expected_title=title,expected_notice=notice)
+    if not meta or meta['licence']!='CC0 1.0' or meta['sha256']!='046bc71dbffbe3a0e15a4b1b793a0b68627d7dd118223f166c699ad2273a6790':
+        return None
+    url=meta.get('image_url','')
+    if not _valid_image_url(url) or seen.intersection((url,meta['sha256'],notice)):return None
+    seen.update((url,meta['sha256'],notice))
+    return path,{'article':item['url'],'notice':notice,'image_url':url,'sha256':meta['sha256'],
+                 'licence':'CC0 1.0','licence_url':'https://creativecommons.org/publicdomain/zero/1.0/',
+                 'credit':meta['auteur'],'titre':title,'droits_verifies':True,
+                 'correspondance':'Morris et René Goscinny, Amsterdam, 1971 (archive)'}
+
+
 def resolve(item,folder,session,seen):
     from image_policy import caption_free
     from .recherche_memoire import get,put
+    archive=verified_archive(item,seen)
+    if archive:return archive
     path=folder/(hashlib.sha256(item['url'].encode()).hexdigest()[:20]+'.jpg')
     try:
         html=fetch(item['url'],session)
@@ -152,10 +176,8 @@ def resolve(item,folder,session,seen):
             return path,record
     except (requests.RequestException,ValueError,TypeError,KeyError):pass
     from .web_images import web_candidates,public_url
-    from .book_images import book_candidates,discover_books
-    from illyadera_image_search import exact_book_candidates
-    from itertools import chain
-    for record in chain(book_candidates(item,session),discover_books(item,session,queries(item)),exact_book_candidates(item,session),web_candidates(item,session,queries(item))):
+    # Les catalogues ISBN ne fournissent aucune licence de réutilisation.
+    for record in web_candidates(item,session,queries(item)):
         if not caption_free(record) or record['image_url'] in seen or not public_url(record['image_url']):continue
         if BAD_SIGNS.search(record['titre']+' '+record['image_url']):continue
         try:download(session,record,path)
@@ -175,7 +197,6 @@ def resolve(item,folder,session,seen):
             for page in (r.json().get('query') or {}).get('pages',[]):
                 record=candidate(page,query,item)
                 if not record or not caption_free(record) or record['notice'] in seen:continue
-                path=folder/(hashlib.sha256(item['url'].encode()).hexdigest()[:20]+'.jpg')
                 try:download(session,record,path)
                 except (OSError,ValueError,requests.RequestException):continue
                 if record['sha256'] in seen:continue

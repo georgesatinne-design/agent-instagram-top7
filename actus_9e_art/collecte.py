@@ -43,10 +43,16 @@ def fetch(url,session):
             size+=len(b)
             if size>3_000_000:raise ValueError('Page trop volumineuse')
             chunks.append(b)
-        return b''.join(chunks).decode(r.encoding or 'utf8',errors='replace')
+        raw=b''.join(chunks)
+        # Requests applique Latin-1 par défaut à text/html sans charset.
+        encoding=r.encoding or 'utf8'
+        if encoding.lower() in ('iso-8859-1','latin-1'):
+            try:return raw.decode('utf8')
+            except UnicodeDecodeError:pass
+        return raw.decode(encoding,errors='replace')
     finally:r.close()
 def date_value(s):
-    if not s:return None
+    if not isinstance(s,str) or not s:return None
     try:return dt.date.fromisoformat(s[:10])
     except (ValueError,TypeError):pass
     try:return parsedate_to_datetime(s).date()
@@ -78,8 +84,13 @@ def theme(title,host):
 def links(html,base):
     soup=BeautifulSoup(html,'html.parser')
     out=[]
-    for a in soup.select('article a[href], main h2 a[href], main h3 a[href], h2 a[href], h3 a[href]'):
-        url=urldefrag(urljoin(base,a['href']))[0].split('?')[0]
+    host=urlparse(base).hostname
+    selector='article a[href], main h2 a[href], main h3 a[href], h2 a[href], h3 a[href]'
+    if host=='www.comicsblog.fr':selector+=', main a[href], aside a[href]'
+    if host=='www.actuabd.com':selector+=', a.text-dark[href]'
+    for a in soup.select(selector):
+        url=urldefrag(urljoin(base,a['href']))[0]
+        if host=='www.comicsblog.fr' and not re.match(r'^/[0-9]+-',urlparse(url).path):continue
         t=clean(a.get_text(' ',strip=True))
         if allowed(url) and urlparse(url).hostname==urlparse(base).hostname and url!=base and 20<=len(t)<=170 and theme(t,urlparse(url).hostname):
             if url not in out:out.append(url)
@@ -97,6 +108,17 @@ def rss(html,base):
         if allowed(url) and urlparse(url).hostname==urlparse(base).hostname and day and theme(t,urlparse(url).hostname):
             out.append((url,day))
     return out[:25]
+def actuabd_date(h):
+    if not h:return None
+    tag=h.parent.select_one('.post_commentbox > span')
+    if not tag:return None
+    parts=fold(tag.get_text(' ',strip=True)).split()
+    if len(parts)!=3:return None
+    months='janvier fevrier mars avril mai juin juillet aout septembre octobre novembre decembre'.split()
+    try:return dt.date(int(parts[2]),months.index(parts[1])+1,int(parts[0]))
+    except (ValueError,OverflowError):return None
+
+
 def article(html,url,fallback_date=None):
     soup=BeautifulSoup(html,'html.parser')
     def meta(key):
@@ -118,18 +140,63 @@ def article(html,url,fallback_date=None):
         for tag in soup.select('article time[datetime], main time[datetime]'):
             day=date_value(tag.get('datetime')); 
             if day:break
+    host=urlparse(url).hostname
+    if host=='www.actuabd.com':
+        stamp=actuabd_date(h)
+        if stamp and any(d and d!=stamp for d in (day,fallback_date)):return None
+        day=day or stamp
+        if h:title=clean(h.get_text(' ',strip=True))
+    if host=='www.comicsblog.fr' and h:
+        title=clean(h.get_text(' ',strip=True))
+    if host=='www.manga-news.com':
+        match=re.match(r'^/index[.]php/actus/(\d{4})/(\d{2})/(\d{2})/',urlparse(url).path)
+        if match:
+            try:stamp=dt.date(*map(int,match.groups()))
+            except ValueError:return None
+            if (day and day!=stamp) or (fallback_date and fallback_date!=stamp):return None
+            months='janvier fevrier mars avril mai juin juillet aout septembre octobre novembre decembre'.split()
+            suffix=f'{stamp.day} {months[stamp.month-1]} {stamp.year}'
+            before,_,date_text=title.rpartition(', ')
+            if before and re.fullmatch(r'\d{1,2} [a-z]+ \d{4}',fold(date_text)):
+                if fold(date_text).lstrip('0')!=suffix:return None
+                title=before
+                day=stamp
     day=day or fallback_date
-    host=urlparse(url).hostname;kind=theme(title,host)
+    kind=theme(title,host)
     if not kind or not day or not 18<=len(title)<=145 or len(title.split())>22:return None
-    if not important(title):return None
     description=clean(meta('og:description') or meta('description'))
-    paragraphs=[p.get_text(' ',strip=True) for p in soup.select('article p, main p')]
+    paragraphs=[re.sub(r'\s+([,.])',r'\1',p.get_text(' ',strip=True))
+                for p in soup.select('article p, main p, #actu .actu-content p'+(', .single_page_content p' if host=='www.actuabd.com' else ''))]
+    if host=='www.actuabd.com' and kind=='PRIX' and not important(title) and paragraphs:
+        # Citation exacte du résultat, avec le même lauréat et le même prix.
+        for sentence in re.split(r'(?<=[.!?])\s+',clean(paragraphs[0])):
+            winner,sep,award=sentence.partition(' vient de recevoir le prix ')
+            dated=re.match(r'(.{3,60} 20[0-9]{2}) de la meilleure? ',award)
+            if dated:sentence=winner+sep+dated.group(1)+'.'
+            if (sep and 3<=len(winner)<=45 and 18<=len(sentence)<=85 and sentence.endswith('.')
+                    and fold(winner) in fold(title) and fold(award.split(' 20')[0].rstrip('.')) in fold(title)):
+                title=sentence
+                break
+    if not important(title):return None
     rédaction=rewrite_brief(title,description,paragraphs)
     if not rédaction:return None
     body=rédaction['text']
+    if len(rédaction['evidence'])==2 and body.startswith(title.rstrip('.')):
+        detail=rédaction['evidence'][1]
+        if body.endswith(detail) and 55<=len(detail)<=230:
+            body=detail
+            rédaction={**rédaction,'text':body,'evidence':[detail]}
     if len(title)>85:
         short=re.split(r'\s+[–—|]\s+',title)[0]
-        if len(short)<=85 and important(short):title=short
+        if host=='www.comicsblog.fr' and len(short)>85:
+            credits=re.fullmatch(r"(.+ lance une série sur .+) par [A-ZÀ-Ü][\w’-]+ [A-ZÀ-Ü][\w’-]+ et [A-ZÀ-Ü][\w’-]+ [A-ZÀ-Ü][\w’-]+ en [a-zéû]+ [0-9]{4}",short)
+            if credits:
+                short=credits.group(1)
+                # Garder les noms et la date qui disparaissent du titre abrégé.
+                if 'le scénariste' in body:
+                    body='Série '+title[len(short)+1:]+'.'
+                    rédaction={'text':body,'evidence':[title],'method':'crédits et date du titre original'}
+        if 18<=len(short)<=85 and important(short) and theme(short,host)==kind:title=short
         else:return None
     return dict(title=title,body=body,theme=kind,source=SOURCES[host][0],url=url,date=day.isoformat(),official=SOURCES[host][1],quote=True,redaction=rédaction)
 
@@ -138,7 +205,16 @@ def select(items,day,used=(),seed_compat=False):
     def words(s):return set(re.findall(r'[a-z0-9]{4,}',fold(s)))-{'dans','pour','avec','bande','dessinee','manga','comics','nouvelle','prix','edition','2026','2027'}
     def rank(x):return (-editorial_score(x)[0],-dt.date.fromisoformat(x['date']).toordinal(),not x.get('official',False),x['url'])
     # Diversité des sources d'abord, puis la priorité éditoriale existante.
-    remaining=sorted(items,key=rank)
+    def valid(item):
+        if not isinstance(item,dict) or not all(isinstance(item.get(k),str) and item[k].strip()
+                for k in ('title','url','theme','date','source')):return False
+        if not isinstance(item.get('body',''),str):return False
+        try:
+            dt.date.fromisoformat(item['date'])
+            if item.get('event'):dt.date.fromisoformat(item['event'])
+            return allowed(item['url'])
+        except (ValueError,TypeError):return False
+    remaining=sorted(filter(valid,items),key=rank)
     while remaining:
         x=min(remaining,key=lambda item:(-editorial_score(item)[0]+5*themes.get(item['theme'],0)+3*counts.get(item['source'],0),rank(item)))
         remaining.remove(x)
@@ -154,7 +230,8 @@ def select(items,day,used=(),seed_compat=False):
     if len(chosen)!=5 or len(counts)<3:raise RuntimeError('Moins de cinq sujets fiables et diversifiés : aucune actualité inventée')
     return chosen
 def choose_illustrated(items,day,used,eligible,*,seed_compat=False):
-    pool=list({x['url']:x for x in items}.values())
+    pool=[x for x in items if isinstance(x,dict) and isinstance(x.get('url'),str)]
+    used=tuple(used)
     while True:
         chosen=select(pool,day,used,seed_compat=seed_compat)
         rejected={x['url'] for x in chosen if not eligible(x)}
@@ -177,7 +254,10 @@ def collect(day,*,used=(),session=None,eligible=None):
             print('ACTUS : vivier initial insuffisant, élargissement aux sources de la semaine')
             items.extend(seed['items'])
     errors=[]
-    for host,(source,official,index,feed) in SOURCES.items():
+    from autonomie.memoire import Memory
+    memory=Memory()
+    leads=memory.leads('ACTUS',72)
+    for host,(source,official,index,feed) in sorted(SOURCES.items(),key=lambda x:-memory.score('ACTUS',x[1][2])):
         candidates={}
         if feed:
             try:candidates.update(rss(fetch(feed,session),feed))
@@ -185,6 +265,8 @@ def collect(day,*,used=(),session=None,eligible=None):
         try:
             for url in links(fetch(index,session),index):candidates.setdefault(url,None)
         except (requests.RequestException,ValueError):pass
+        for u in leads:
+            if urlparse(u).hostname==host:candidates.setdefault(u,None)
         for url,day_hint in list(candidates.items())[:24]:
             if url in used or (day_hint and not 0<=(day-day_hint).days<=14):continue
             try:

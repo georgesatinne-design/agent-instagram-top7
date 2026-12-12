@@ -199,6 +199,7 @@ def resolve(fact,*,session=None,cache=None):
                     continue
                 proof={**meta,
                     'page':op['page'],'role':candidate['role'],
+                    'cadrage_haut':candidate.get('cadrage_haut') is True,
                     'pertinence':candidate['pertinence'],
                     'epoque':candidate.get('epoque','actuelle'),
                     'famille_source':family,'fact_id':fact['id'],

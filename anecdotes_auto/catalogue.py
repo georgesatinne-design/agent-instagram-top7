@@ -42,7 +42,19 @@ def valid_fact(a):
     if a.get('type_preuve') not in ('SOURCE_PRIMAIRE_OFFICIELLE','METADONNEES_EDITEUR_OFFICIEL','SOURCE_INSTITUTIONNELLE_CORROBOREE'):return False
     if a.get('type_preuve')=='SOURCE_INSTITUTIONNELLE_CORROBOREE':
         meta=a.get('preuve_structuree') or {}
-        if not isinstance(meta,dict) or meta.get('propriete') not in ('P138','P144'):return False
+        if not isinstance(meta,dict):return False
+        if meta.get('mode')=='EVENEMENT':
+            from .evenements import REGLES,sha,key,supports
+            names=[meta.get(k) for k in ('subject_label','target_label','complement')]
+            if not all(isinstance(n,str) and 4<=len(n)<=65 for n in names):return False
+            if type(meta.get('annee')) is not int or not 1800<=meta['annee']<=2100:return False
+            if not isinstance(meta.get('extrait'),str) or meta['extrait']!=a['preuve_courte']:return False
+            prop=meta.get('propriete')
+            if not isinstance(prop,str) or prop not in REGLES:return False
+            if a['id']!='evt-'+sha('|'.join(map(key,(prop,*names[:2]))))[:24]:return False
+            return (meta.get('empreinte_assertions')==sha(key(meta['extrait'])) and
+                    supports(a,meta['extrait'],meta.get('contexte_bd')))
+        if meta.get('propriete') not in ('P138','P144'):return False
         if meta.get('mode')=='DIRECT':
             if not all(re.fullmatch(r'L[0-9a-f]{24}',str(meta.get(k,''))) for k in ('item','target','creator')):return False
             if not all(isinstance(meta.get(k),str) and 4<=len(meta[k])<=65 for k in ('subject_label','target_label','creator_label')):return False
@@ -53,24 +65,71 @@ def valid_fact(a):
         if not curated_proofs(a):return False
     return True
 
+def source_organization(url):
+    """Regroupe les différents portails d'une même institution."""
+    host=(urlparse(url).hostname or '').removeprefix('www.')
+    for domain in ('bnf.fr','loc.gov'):
+        if host==domain or host.endswith('.'+domain):
+            return domain
+    return host
+
 def curated_proofs(fact):
     proofs=fact.get('preuves_documentaires')
     if not isinstance(proofs,list) or len(proofs)<2:return False
     hosts=set()
     for p in proofs:
         if not isinstance(p,dict) or not valid_url(p.get('url')) or not isinstance(p.get('assertions'),str) or len(p['assertions'].strip())<15:return False
-        hosts.add(urlparse(p['url']).hostname.removeprefix('www.'))
+        hosts.add(source_organization(p['url']))
     return len(hosts)>=2 and fact.get('url_source') in {p['url'] for p in proofs}
 
 def independent_proofs(fact):
     proofs=fact.get('preuves_independantes')
     if not isinstance(proofs,list) or len(proofs)<2:return False
     hosts=set()
+    event=isinstance(fact.get('preuve_structuree'),dict) and fact['preuve_structuree'].get('mode')=='EVENEMENT'
     for p in proofs:
         if not isinstance(p,dict) or not valid_url(p.get('url')):return False
         if not all(re.fullmatch(r'[0-9a-f]{64}',str(p.get(k,''))) for k in ('page_sha256','assertions_sha256')):return False
-        hosts.add(urlparse(p['url']).hostname.removeprefix('www.'))
-    return len(hosts)>=2 and fact.get('url_source') in {p['url'] for p in proofs}
+        if event:
+            from .evenements import sha,key,supports
+            if not supports(fact,p.get('extrait'),p.get('contexte_bd')):return False
+            if not isinstance(p.get('extrait'),str) or sha(key(p['extrait']))!=p['assertions_sha256']:return False
+        hosts.add(source_organization(p['url']))
+    # Une preuve doit former une paire indépendante avec la source principale.
+    primary=[p for p in proofs if p['url']==fact.get('url_source')]
+    return any(source_organization(a['url'])!=source_organization(b['url'])
+               and a['page_sha256']!=b['page_sha256']
+               and (not event or a['assertions_sha256']!=b['assertions_sha256'])
+               for a in primary for b in proofs)
+
+def verified_relations(facts,used=()):
+    """Une même origine peut être découverte par lecture directe et via un index."""
+    selected={}
+    conflicts=set()
+    for fact in facts:
+        if fact.get('type_preuve')!='SOURCE_INSTITUTIONNELLE_CORROBOREE':
+            yield fact
+            continue
+        meta=fact['preuve_structuree']
+        if meta.get('mode')=='EVENEMENT':
+            yield fact
+            continue
+        def name(key):
+            return ' '.join(normalized(meta.get(key+'_label','')).replace('’',"'").split())
+        key=(meta['propriete'],name('subject'),name('target'))
+        if not all(key) or not name('creator'):
+            continue
+        previous=selected.get(key)
+        if previous:
+            creator,year,prior=previous
+            if (creator!=name('creator') or
+                (year and meta.get('premiere_annee') and year!=meta['premiere_annee'])):
+                conflicts.add(key)
+            if prior['id'] in used or (year and fact['id'] not in used):continue
+        selected[key]=(name('creator'),meta.get('premiere_annee'),fact)
+    for key,(_,_,fact) in selected.items():
+        if key not in conflicts:yield fact
+
 
 def bank():
     data=(read(ROOT/'banque_initiale.json',{}) or {}).get('faits',[])
@@ -80,7 +139,11 @@ def bank():
         if valid_fact(a):
             if a.get('type_preuve')=='SOURCE_INSTITUTIONNELLE_CORROBOREE' and not independent_proofs(a):continue
             out[a['id']]=a
-    return sorted(out.values(),key=lambda x:x['id'])
+    registry=read(STATE/'programmes.json',{})
+    used={r['fact_id'] for r in registry.values() if isinstance(r,dict)
+          and isinstance(r.get('fact_id'),str)
+          and r.get('etat') in ('PROGRAMME','EN_ATTENTE','EN_ATTENTE_MAJ','EXPIRE_INCERTAIN')} if isinstance(registry,dict) else set()
+    return sorted(verified_relations(out.values(),used),key=lambda x:x['id'])
 
 def topic(a):
     # Aucune source ne devient publique; groupe éditorial pour la diversité.

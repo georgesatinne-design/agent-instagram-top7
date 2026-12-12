@@ -74,7 +74,13 @@ def source_record(post,day):
         return choices[0].relative_to(ROOT).as_posix(),images[-1 if recaps else 0].name
     return None
 def select(posts,day,now):
-    main=[p for p in posts if not is_story(p) and category(p.get('text',''))!='AUTRE' and parse(p['dueAt']).astimezone(PARIS)==slot_on(day)]
+    main=[]
+    for p in posts:
+        if not isinstance(p,dict) or not isinstance(p.get('text'),str):return None
+        try:
+            if is_story(p) or category(p['text'])=='AUTRE':continue
+            if parse(p['dueAt']).astimezone(PARIS)==slot_on(day):main.append(p)
+        except (KeyError,AttributeError,TypeError,ValueError):return None
     if len(main)!=1:return None
     p=main[0]
     if now>=slot_on(day)+dt.timedelta(minutes=30):
@@ -169,7 +175,9 @@ def send(*,buffer=None,now=None):
     # Real story metadata is mandatory; no duplicates even if text is stripped.
     if prior.get('etat')=='EN_COURS':
         exact=[p for p in stories if parse(p['dueAt'])==parse(due) and p['text']==plan['text']]
-        if len(exact)==1 and (not plan.get('previous') or exact[0]['id']==plan['previous']['id_buffer']):
+        if len(stories)==len(exact)==1 and (not plan.get('previous') or exact[0]['id']==plan['previous']['id_buffer']):
+            from autonomie.reprise import verify_assets
+            verify_assets(buffer,exact[0],[plan['url']],'story')
             plan.update(etat='PROGRAMME',id_buffer=exact[0]['id']);write(path,plan);checkpoint(path);print('STORY_PROGRAMMEE_RECONCILIEE',day);return
         raise RuntimeError('Mutation incertaine : aucun doublon')
     assets=[{'image':{'url':plan['url']}}]
@@ -196,6 +204,9 @@ def send(*,buffer=None,now=None):
     plan.update(etat='PROGRAMME',id_buffer=saved['id'],confirmation_utc=dt.datetime.now(dt.timezone.utc).isoformat());write(path,plan);checkpoint(path)
     print('STORY_PROGRAMMEE',day,'20h Paris','original',plan['file'],'type story vérifié dans Buffer')
 def main():
+    # Même une ancienne exécution qui recharge main ne peut préparer ou envoyer.
+    if os.getenv('GITHUB_ACTIONS')=='true':
+        raise SystemExit('Essai sans diffusion : commande Story désactivée')
     p=argparse.ArgumentParser();p.add_argument('action',choices=['prepare','send']);a=p.parse_args()
     if a.action=='prepare':prepare(os.environ['GITHUB_REPOSITORY'])
     else:send()
