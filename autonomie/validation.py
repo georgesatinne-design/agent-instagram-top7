@@ -164,7 +164,9 @@ def upcoming(memory):
         if prior.get('etat') in ('DOSSIER_VERIFIE','REVUE_REQUISE'):continue
         if prior.get('etat')=='ECHEC' and prior.get('tentatives',0)>=2:
             if kind!='ANECDOTE' or prior.get('stock')==memory.data['objectifs'].get('PHOTOS',{}):continue
-        if age(memory.now,prior.get('date'))<6:continue
+        corrected=(kind=='ACTUS' and prior.get('etat')=='ECHEC' and
+                   prior.get('origine')=='collecte.py:230' and prior.get('tentatives')==1)
+        if age(memory.now,prior.get('date'))<6 and not corrected:continue
         yield key,kind,day
 
 

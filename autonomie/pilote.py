@@ -183,6 +183,14 @@ def perform(memory,kind,n):
                 row=observe(session,name,url,domain)
             shared=watch_leads(memory,{'veille':{'date':now.date().isoformat(),'sources':[row]}})
         return 'ATTENTE_SOURCE',{'indicateurs':len(plans['par_format']),'liens_partages':shared}
+    if kind=='REPRISE_ARCHIVES':
+        from anecdotes_auto.stock_images import preparer_stock,reprises_archives
+        from anecdotes_auto.archives_institutionnelles import resolve
+        keys=reprises_archives(now)
+        before=reserve(now)
+        if keys:preparer_stock(limit=n,now=now,resolver=resolve,reprises=keys)
+        after=reserve(dt.datetime.now(dt.timezone.utc))
+        return ('PREPARATION_VERIFIEE' if after['prets']>before['prets'] else 'INSUFFISANT'),after
     if kind=='PHOTOS':
         from anecdotes_auto.stock_images import preparer_stock
         from anecdotes_auto.recherche_images import resolve_avance
@@ -274,6 +282,9 @@ def cycle():
            for kind,priority,limit in tasks]
     from .controle import coordonner
     supervision=coordonner(mem,ROOT)
+    from anecdotes_auto.stock_images import reprises_archives
+    if any(t[0]=='PHOTOS' for t in tasks) and reprises_archives(now):
+        tasks.insert(0,('REPRISE_ARCHIVES',135,1))
     # Réaffecter le budget des parents déjà contrôlés, sans changer les reçus.
     def utile(kind):
         if kind not in (*RANKINGS,'ACTUS','STORY','REEL'):return True
