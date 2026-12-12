@@ -1,0 +1,48 @@
+"""Reconstituer la supervision des médias effectivement restaurés."""
+import datetime as dt
+from .validation import ROOT, digest, load_json
+from .controle import coordonner, reserve
+from calendrier_editorial import reserved_kind
+import preparation_privee as prive
+
+
+def reprendre(m):
+    if not prive.active():
+        raise RuntimeError('Atelier privé requis')
+    actions = m.data['actions']
+    for path in (ROOT/'sorties/validation').glob('*/validation.json'):
+        result = load_json(path)
+        day = dt.date.fromisoformat(path.parent.name)
+        module = result.get('module','ANECDOTE')
+        folder = (ROOT/result['dossier']).resolve()
+        if (result.get('diffusion') is not False or result['date']!=day.isoformat()
+                or module!=(reserved_kind(day) or 'ANECDOTE') or not folder.is_relative_to(ROOT)):
+            raise ValueError('Dossier incohérent')
+        hashes = result['empreintes']
+        story = result['story']
+        if (not hashes or len(set(hashes))!=result['pages'] or len(hashes)!=result['pages']
+                or not set(hashes).issubset({digest(p) for p in folder.glob('*.png') if not p.is_symlink()})
+                or story['parent_sha256']!=hashes[0]
+                or digest(path.parent/'story.png')!=story['story_sha256']):
+            raise ValueError('Pages ou Story incomplètes')
+        reel = result.get('reel')
+        if reel and digest(path.parent/'reel.mp4')!=reel['sha256']:
+            raise ValueError('Reel altéré')
+        if day.weekday()==2 and module=='ANECDOTE' and not reel:
+            raise ValueError('Reel manquant')
+        review = any(result.get(k) for k in ('glissant','genres_incertains','periode_a_confirmer'))
+        if reel and reel['mots_alignes']!=reel['mots']:
+            review = True
+        key = 'VALIDATION@'+day.isoformat()
+        history = actions.get(key,{})
+        if history.get('details')!=result:
+            m.data.setdefault('historique_atelier',{}).setdefault(key,[]).append(history)
+            actions[key] = dict(module=module,details=result,date=m.now.isoformat(),
+                                etat='REVUE_REQUISE' if review else 'DOSSIER_VERIFIE',
+                                tentatives=history.get('tentatives',0))
+    inventory = reserve(m.now)
+    m.data['objectifs']['PHOTOS'] = dict(inventory,manquants=max(0,10-inventory['prets']))
+    m.data['objectifs']['DOCUMENTS'] = dict(manquants=max(0,30-inventory['autonomes']))
+    coordonner(m,ROOT)
+    m.save()
+    print('REPRISE_PRIVEE',inventory)

@@ -100,7 +100,7 @@ def relier(memory):
 def main():
     import argparse
     parser=argparse.ArgumentParser()
-    parser.add_argument('mission',choices=['CYCLE','ACTUS','PHOTOS','DOCUMENTS','MANGA','COMICS_HEBDO','COMICS_MENSUEL','BD','ANECDOTE','REEL'])
+    parser.add_argument('mission',choices=['REPRISE','CYCLE','ACTUS','PHOTOS','DOCUMENTS','MANGA','COMICS_HEBDO','COMICS_MENSUEL','BD','ANECDOTE','REEL'])
     args=parser.parse_args()
     ouvrir()
     from autonomie.memoire import Memory
@@ -108,13 +108,18 @@ def main():
     from autonomie.controle import agenda
     from autonomie.pilote import perform
     m=Memory()
+    from autonomie.reprise_privee import reprendre
+    reprendre(m)
+    if args.mission=='REPRISE':return
     if args.mission in ('CYCLE','DOCUMENTS'):
         if relier(m):m.save()
     if args.mission=='CYCLE':
         from autonomie.pilote import cycle
         from autonomie.validation import cycle as dossiers
-        cycle()
-        dossiers(Memory())
+        try:
+            cycle()
+        finally:
+            dossiers(Memory())
         return
     if args.mission in ('PHOTOS','DOCUMENTS'):
         result=perform(m,args.mission,8 if args.mission=='PHOTOS' else 4)
@@ -127,6 +132,7 @@ def main():
                if k==args.mission and s=='A_PREPARER']
         if not dates:raise SystemExit('Aucun créneau disponible')
         result=produce('ANECDOTE' if args.mission=='REEL' else args.mission,dates[0],m.now)
+    reprendre(Memory())
     print(json.dumps(result,ensure_ascii=False))
 
 

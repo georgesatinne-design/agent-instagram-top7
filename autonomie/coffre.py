@@ -11,8 +11,10 @@ DEPOT = 'georgesatinne-design/illyadera-atelier-prive'
 URL = f'https://github.com/{DEPOT}.git'
 BASE = '.revision-coffre'
 MARQUE = '.preparation-privee'
-RACINES = ('originaux','anecdotes_state','sorties/validation','sorties/actus_9e_art','public_media')
-EXT = {'.bin','.json','.png','.mp4','.jpg','.jpeg','.webp','.txt','.wav'}
+RACINES = ('originaux','anecdotes_state','sorties/validation','sorties/actus_9e_art',
+           'sorties/anecdotes_bd','sorties/hebdomadaire','sorties/manga_production',
+           'sorties/comics_periodique','public_media')
+EXT = {'.bin','.json','.png','.mp4','.jpg','.jpeg','.webp','.txt','.wav','.md'}
 
 
 def controle():

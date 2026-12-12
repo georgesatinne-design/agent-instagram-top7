@@ -17,7 +17,7 @@ from .photos_reelles import PhotosIndisponibles,_phash
 
 CACHE=STATE/'photos_authentiques'/'archives_institutionnelles'
 UA='Illyadera/2.0 (public GitHub repository; archival research)'
-ALLOWED={'images.metmuseum.org','collectionapi.metmuseum.org','www.metmuseum.org','api.nga.gov',
+ALLOWED={'images-api.nasa.gov','images-assets.nasa.gov','images.metmuseum.org','collectionapi.metmuseum.org','www.metmuseum.org','api.nga.gov',
          'tile.loc.gov','cdn.loc.gov','upload.wikimedia.org','www.loc.gov'}
 MET_CORPORA={
     'hogarth-gravures-incendie':('harlot',[(399540,1),(399542,2),(399545,3),(399547,4),(399551,6)]),
@@ -44,7 +44,11 @@ def request(session,url):
     if not safe(url):raise PhotosIndisponibles('Origine interdite')
     # Retry only short transient outages; no hammering a rate-limited provider.
     for i in range(2):
-        r=session.get(url,headers={'User-Agent':UA},timeout=(8,22),stream=True)
+        options={'allow_redirects':False} if urlparse(url).hostname.endswith('.nasa.gov') else {}
+        r=session.get(url,headers={'User-Agent':UA},timeout=(8,22),stream=True,**options)
+        if options and 300<=r.status_code<400:
+            r.close()
+            raise PhotosIndisponibles('Redirection interdite')
         if r.status_code not in (429,502,503,504):break
         delay=r.headers.get('Retry-After','2');r.close()
         if i or (delay.isdigit() and int(delay)>8):raise PhotosIndisponibles('Source temporairement indisponible')
@@ -142,11 +146,42 @@ def sources(fact_id,session):
         for number in ('2010645853','2010645854'):
             title='Histoire de la Sainte Russie LCCN'+number+'.jpg'
             yield commons(title),'https://www.loc.gov/item/'+number+'/','Domaine public — gravures de 1854; auteur mort en 1883','Gustave Doré (1832–1883)','Gravures de 1854 — exemplaire LOC '+number
+def missions(fact,session):
+    import json,re
+    from urllib.parse import urlencode
+    from .catalogue import independent_proofs
+    if not prive.active() or not independent_proofs(fact):
+        return
+    meta=fact['preuve_structuree']
+    mission=meta['subject_label']
+    people=(meta['target_label'],meta['complement'])
+    url='https://images-api.nasa.gov/search?'+urlencode({'q':mission+' '+people[1],'media_type':'image'})
+    raw=request(session,url)
+    prive.conserver(raw,url,nature='source_documentaire')
+    rows=[]
+    for item in json.loads(raw)['collection']['items'][:40]:
+        info=item['data'][0]
+        label=info.get('description','')
+        code=info.get('nasa_id','')
+        if not re.fullmatch(r'[A-Za-z0-9_-]+',code) or str(meta['annee']) not in label:continue
+        if not re.search(r'\b'+re.escape(mission)+r'\b',label,re.I):continue
+        names=sum(name in label for name in people)
+        if not names or 'artist' in label.lower() or 'concept' in label.lower():continue
+        for link in item.get('links',[]):
+            image=link.get('href','')
+            if image==f'https://images-assets.nasa.gov/image/{code}/{code}~orig.jpg':
+                rows.append((-names,image,'https://images.nasa.gov/details/'+code,prive.INCONNU,'NASA',label[:500]))
+    for row in sorted(rows):
+        yield row[1:]
+
+
 def resolve(fact,*,session=None,cache=None):
-    if fact['id'] not in FACTS:raise PhotosIndisponibles('Pas de corpus institutionnel pré-identifié')
+    spatial=prive.active() and (fact.get('preuve_structuree') or {}).get('propriete')=='BAPTEME'
+    if not spatial and fact['id'] not in FACTS:raise PhotosIndisponibles('Pas de corpus institutionnel pré-identifié')
     session=session or requests.Session();cache=Path(cache or CACHE);cache.mkdir(parents=True,exist_ok=True)
     picked=[];proofs=[];hashes=[];origins=set();errors=[]
-    for url,notice,licence,author,label in sources(fact['id'],session):
+    corpus=missions(fact,session) if spatial else sources(fact['id'],session)
+    for url,notice,licence,author,label in corpus:
         if notice in origins:continue
         try:
             file,meta=file_for(session,url,notice,licence,author,label,cache)

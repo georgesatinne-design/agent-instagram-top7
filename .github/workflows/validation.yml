@@ -34,3 +34,20 @@ jobs:
           git archive HEAD | tar -x -C "$sandbox"
           cd "$sandbox"
           python -m autonomie.essai_actus
+      - name: Qualifier un Reel sans export
+        if: github.event_name == 'push' && github.ref == 'refs/heads/illyadera/vnext-fiabilite' && github.event.repository.private == false && contains(github.event.head_commit.message, '[qualifier-reel]')
+        run: |
+          sandbox=$(mktemp -d)
+          git archive HEAD | tar -x -C "$sandbox"
+          cd "$sandbox"
+          bash autonomie/outils_reel.sh
+          python - <<'PY'
+          from autonomie.controle import agenda
+          from autonomie.memoire import Memory, ROOT
+          from autonomie.validation import produce
+          now = Memory().now
+          day = next(d.date() for k,d,s,_ in agenda(ROOT,now,past=0,future=14)
+                     if k=='REEL' and s=='A_PREPARER')
+          result = produce('ANECDOTE',day,now)
+          print('BILAN_REEL',day,result['pages'],result['reel'])
+          PY

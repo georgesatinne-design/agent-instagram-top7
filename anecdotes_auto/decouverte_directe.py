@@ -228,6 +228,20 @@ def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8):
             age=now-dt.datetime.fromisoformat(visited[u]['date'])
             return dt.timedelta(0)<=age<dt.timedelta(hours=6 if visited[u].get('erreur') else 24*7)
         except (KeyError,TypeError,ValueError):return False
+    # Les anciens sujets sont un répertoire de sources, jamais des preuves.
+    # Une piste en attente peut porter sur un personnage secondaire du récit.
+    for rows in pending.values():
+        for candidate in rows:
+            meta=candidate.get('preuve_structuree',{})
+            labels={fold(str(meta.get(k) or '')) for k in ('subject_label','target_label','complement','creator_label')}
+            for old in seed:
+                url=old.get('url_source')
+                if not documentary_url(url) or organization(url)==organization(candidate['url_source']):
+                    continue
+                text=fold(' '.join(str(old.get(k,'')) for k in ('fait','detail','contexte','hook')))
+                if any(len(label)>=5 and re.search(r'(?<!\w)'+re.escape(label)+r'(?!\w)',text) for label in labels):
+                    links.append({'url':url,'priorite':30})
+                    if url not in queue:queue.append(url)
     queue=[u for u in queue if not recent(u)]
     # Les pistes qualifiées passent avant les portails génériques au sein de chaque organisme.
     weights={x.get('url'):x.get('priorite',0) for x in links if isinstance(x,dict) and isinstance(x.get('priorite'),(int,float))}
@@ -271,6 +285,8 @@ def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8):
             continue
         lines=sentences(html)
         extra,trace=scan(lines,u,html,now)
+        from .recoupement import paragraphes
+        extra.extend(paragraphes(html,u,now))
         report['accessibles']+=1
         report['phrases']+=len(lines)
         report['pages_avec_signaux']+=bool(trace['signaux'])
