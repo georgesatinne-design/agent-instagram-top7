@@ -1,0 +1,55 @@
+name: Atelier quotidien sans diffusion
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: atelier-prive
+  cancel-in-progress: false
+jobs:
+  preparation:
+    if: github.repository == 'georgesatinne-design/illyadera-atelier-prive' && github.event.repository.private == true && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 26
+    env:
+      VERSION: VERSION_PIN
+      ATELIER: ${{ runner.temp }}/atelier
+    steps:
+      - name: Code validé et environnement isolé
+        run: |
+          set -euo pipefail
+          umask 077
+          git init -q
+          git fetch -q --no-tags --depth=1 https://github.com/georgesatinne-design/agent-instagram-top7.git "$VERSION"
+          test "$(git rev-parse FETCH_HEAD)" = "$VERSION"
+          git archive FETCH_HEAD -- . ':(exclude)public_media/**' | tar -x
+          mkdir -m700 "$ATELIER"
+          git archive FETCH_HEAD -- . ':(exclude)public_media/**' | tar -x -C "$ATELIER"
+          python3 -m pip install -q -r requirements.txt
+      - name: Restaurer les ressources du seul dépôt privé
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git
+          python3 -m autonomie.coffre restaurer "$ATELIER"
+      - name: Préparer sans identifiants
+        id: production
+        run: |
+          set -euo pipefail
+          cd "$ATELIER"
+          if python3 -c "from autonomie.validation import upcoming; from autonomie.memoire import Memory; import sys; sys.exit(not any(k=='ANECDOTE' and d.weekday()==2 for _,k,d in list(upcoming(Memory()))[:2]))"; then
+            bash autonomie/outils_reel.sh
+          fi
+          export ILLYADERA_MULTI_COVER_ON=1 ILLYADERA_ISBN_DYNAMIC=1
+          timeout 1080 python3 -m preparation_privee CYCLE
+      - name: Conserver la progression même après incident
+        if: always() && steps.production.outcome != 'skipped' && !cancelled()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test -f "$ATELIER/.revision-coffre"
+          git config --global user.name 'github-actions[bot]'
+          git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python3 -m autonomie.coffre sauvegarder "$ATELIER"

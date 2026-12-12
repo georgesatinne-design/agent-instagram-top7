@@ -12,10 +12,12 @@ ROOT = Path(__file__).resolve().parents[1]
 def main():
     if os.getenv('GITHUB_ACTIONS'):
         raise SystemExit('Exécution locale uniquement')
-    with tempfile.TemporaryDirectory() as work:
+    # Conserver l'atelier en cas de panne du transport après la préparation.
+    with tempfile.TemporaryDirectory(delete=False) as work:
+        import shutil
         root = Path(work)/'atelier'
         root.mkdir(mode=0o700)
-        with subprocess.Popen(['git','archive','HEAD'],cwd=ROOT,stdout=subprocess.PIPE) as archive:
+        with subprocess.Popen(['git','archive','HEAD','--','.',':(exclude)public_media/**'],cwd=ROOT,stdout=subprocess.PIPE) as archive:
             subprocess.run(['tar','-x','-C',str(root)],stdin=archive.stdout,check=True)
             if archive.wait():
                 raise RuntimeError('Extraction incomplète')
@@ -27,7 +29,13 @@ def main():
             subprocess.run([sys.executable,'-m','preparation_privee','CYCLE'],cwd=root,
                            env=env,timeout=2100,check=True)
         finally:
-            sync(root,'sauvegarder')
+            try:
+                sync(root,'sauvegarder')
+            except Exception:
+                print('Atelier à resynchroniser',root,file=sys.stderr)
+                raise
+            else:
+                shutil.rmtree(work)
 
 
 if __name__=='__main__':

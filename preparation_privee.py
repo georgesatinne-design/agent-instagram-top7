@@ -17,7 +17,8 @@ def active():
 
 def ouvrir():
     global _active
-    if (os.getenv('GITHUB_ACTIONS') or any((p/'.git').is_file() or (p/'.git'/'HEAD').exists() for p in (ROOT,*ROOT.parents))
+    from autonomie.coffre import contexte_interdit
+    if (contexte_interdit() or any((p/'.git').is_file() or (p/'.git'/'HEAD').exists() for p in (ROOT,*ROOT.parents))
             or ROOT.stat().st_mode & 0o077 or Path.cwd().resolve()!=ROOT):
         raise RuntimeError('Copie locale privée hors Git requise, permissions 0700')
     if any(k.startswith('BUFFER_') or k in ('GH_TOKEN','GITHUB_TOKEN') for k in os.environ):

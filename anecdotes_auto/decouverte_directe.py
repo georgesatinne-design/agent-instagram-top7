@@ -165,6 +165,7 @@ def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8):
     from .decouverte import html_get,editorial_links,documentary_url,documentary_link,saved_leads
     from .storytelling import editorial_eligible
     from .politique_editoriale import accepte
+    annuaire=fetch_html is None and session is not None and limit>=4
     fetch_html=fetch_html or html_get
     state=__import__('pathlib').Path(state)
     path=state/'decouvertes.json'
@@ -196,6 +197,15 @@ def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8):
     links=saved_leads(read(state/'pistes_editoriales.json',{}))
     from autonomie.memoire import Memory
     memory=Memory(state/'autonomie.json',now)
+    offset=tracker.get('position_annuaire',0)
+    if type(offset) is not int or offset<0:offset=0
+    if annuaire and not pending and not indexed:
+        from .renvois import explorer
+        from autonomie.recherche import read_public
+        refs,offset=explorer(seed,offset,read_public)
+        links.extend(refs)
+        report['renvois_institutionnels']=len(refs)
+        report['annuaires']=sorted({r['annuaire'] for r in refs})
     known={x['url'] for x in links}
     ranked=memory.ranked_leads('DOCUMENTS',168)
     for link in links:
@@ -244,7 +254,11 @@ def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8):
                     if url not in queue:queue.append(url)
     queue=[u for u in queue if not recent(u)]
     # Les pistes qualifiées passent avant les portails génériques au sein de chaque organisme.
-    weights={x.get('url'):x.get('priorite',0) for x in links if isinstance(x,dict) and isinstance(x.get('priorite'),(int,float))}
+    weights={}
+    for link in links:
+        if isinstance(link,dict) and isinstance(link.get('priorite'),(int,float)):
+            url=link.get('url')
+            weights[url]=max(weights.get(url,0),link['priorite'])
     matches=affinities(links,visited,state)
     def priority(u):
         # Un portail sans résultat ne doit pas monopoliser chaque rotation.
@@ -266,7 +280,7 @@ def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8):
     report.update(accessibles=0,pages_avec_signaux=0,phrases=0,recoupements=0,
                   candidats_evenements=0,organismes_consultes=0)
     organisms=set()
-    new_links=[]
+    new_links=[r['url'] for r in links if r.get('annuaire')]
     signatures={(fold(f.get('fait','')),fold(f.get('contexte',''))) for f in [*seed,*existing.values()] if f.get('fait')}
     report['pistes_croisees_lues']=0
     for u in ordered[:max(0,min(12,limit))]:
@@ -361,7 +375,7 @@ def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8):
         else:failures['preuves_non_independantes_ou_plafond']+=1
     report.update(organismes_consultes=len(organisms),recoupements=report['nouveaux'],rejets=dict(failures))
     write(pendpath,pending)
-    write(state/'collecte_directe_etat.json',{'visites':dict(list(visited.items())[-500:]),'liens':list(dict.fromkeys([ *new_links,*(u for u in tracker.get('liens',[]) if documentary_url(u))]))[:250]})
+    write(state/'collecte_directe_etat.json',{'position_annuaire':offset,'visites':dict(list(visited.items())[-500:]),'liens':list(dict.fromkeys([ *new_links,*(u for u in tracker.get('liens',[]) if documentary_url(u))]))[:250]})
     if report['nouveaux']:
         write(path,{'faits':list(existing.values())})
         if index_path.exists():write(index_path,indexed)

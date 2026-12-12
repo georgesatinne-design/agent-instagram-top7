@@ -48,3 +48,28 @@ class Reprise(unittest.TestCase):
         self.assertIsNone(corroborate(a+parse(right.replace('1969','1970'),'www.nasa.gov'),now))
         self.assertIsNone(corroborate(a+parse(right.replace('Alpha','Delta'),'www.nasa.gov'),now))
         self.assertFalse(parse(right.replace('led','never led'),'www.nasa.gov'))
+
+    def test_seul_le_workflow_prive_est_admis(self):
+        from autonomie.coffre import DEPOT,contexte_interdit
+        import os
+        with patch.dict(os.environ,dict(GITHUB_ACTIONS='true',GITHUB_REPOSITORY=DEPOT,
+                GITHUB_REF='refs/heads/main',GITHUB_EVENT_NAME='schedule',
+                GITHUB_WORKFLOW_REF=DEPOT+'/.github/workflows/atelier.yml@refs/heads/main')):
+            self.assertFalse(contexte_interdit())
+            os.environ['GITHUB_EVENT_NAME']='pull_request'
+            self.assertTrue(contexte_interdit())
+            os.environ['GITHUB_REPOSITORY']='georgesatinne-design/agent-instagram-top7'
+            os.environ['GITHUB_EVENT_NAME']='schedule'
+            self.assertTrue(contexte_interdit())
+
+    def test_annuaire_sans_preuve_libre(self):
+        from anecdotes_auto.renvois import explorer
+        from anecdotes_auto.catalogue import valid_url
+        seed=[dict(id=str(n),fait='Une aventure de Mystere',url_source='https://schulzmuseum.org/timeline/') for n in range(2)]
+        html='<li id="cite_note-1"><a href="https://www.nasa.gov/history/mystere/">Document</a><a href="https://invalide.test/">Copie</a></li>'
+        refs,_=explorer(seed,0,lambda url:html)
+        self.assertEqual(len(refs),2)
+        for ref in refs:
+            self.assertTrue(valid_url(ref['url']))
+            self.assertFalse(valid_url(ref['annuaire']))
+            self.assertNotIn('fait',ref)

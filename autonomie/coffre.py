@@ -17,6 +17,15 @@ RACINES = ('originaux','anecdotes_state','sorties/validation','sorties/actus_9e_
 EXT = {'.bin','.json','.png','.mp4','.jpg','.jpeg','.webp','.txt','.wav','.md'}
 
 
+def contexte_interdit():
+    if not os.getenv('GITHUB_ACTIONS'):
+        return False
+    return not (os.getenv('GITHUB_REPOSITORY')==DEPOT
+                and os.getenv('GITHUB_REF')=='refs/heads/main'
+                and os.getenv('GITHUB_EVENT_NAME') in ('schedule','workflow_dispatch')
+                and os.getenv('GITHUB_WORKFLOW_REF')==DEPOT+'/.github/workflows/atelier.yml@refs/heads/main')
+
+
 def controle():
     info = json.loads(subprocess.check_output(['gh','api','--hostname','github.com','repos/'+DEPOT]))
     if not (info['full_name']==DEPOT and info['private'] is True and info['visibility']=='private'
@@ -102,7 +111,7 @@ def restaure(root, store):
 
 def sync(root, action):
     os.umask(0o077)
-    if (os.getenv('GITHUB_ACTIONS') or root.stat().st_mode & 0o077
+    if (contexte_interdit() or root.stat().st_mode & 0o077
             or any((p/'.git').is_file() or (p/'.git'/'HEAD').exists() for p in (root,*root.parents)) or (root/BASE).is_symlink()):
         raise RuntimeError('Atelier hors Git 0700 requis')
     controle()
@@ -112,7 +121,9 @@ def sync(root, action):
         def git(*args):
             return subprocess.check_output(['git','-C',str(store),*args],text=True).strip()
         if (any(p.is_symlink() for p in store.rglob('*'))
-                or {p.name for p in store.iterdir()}-{'objets','index.json','.git'}):
+                or {p.name for p in store.iterdir()}-{'objets','index.json','.git','.github'}
+                or any(p.is_file() and p.relative_to(store).as_posix()!='.github/workflows/atelier.yml'
+                       for p in (store/'.github').rglob('*'))):
             raise RuntimeError('Dépôt non dédié')
         rev = git('rev-parse','HEAD') if git('branch','--list') else ''
         if action=='restaurer':
