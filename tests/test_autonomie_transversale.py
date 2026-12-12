@@ -121,3 +121,33 @@ class Autonomie(unittest.TestCase):
         for value in ('[','[]','{"sources":{"x":1},"liens":{"x":false}}'):
             self.file.write_text(value)
             self.assertEqual(Memory(self.file,NOW).leads('BD'),[])
+
+    def test_journal_recharge_apres_plusieurs_taches(self):
+        jobs=[('BD',5,1),('MANGA',4,1),('PHOTOS',3,1)]
+        with patch('autonomie.pilote.bounded',side_effect=[
+                ('PISTES',{'pistes':3}),requests.Timeout(),('INSUFFISANT',{})]):
+            execute(self.mem,jobs,Mock())
+        restarted=Memory(self.file,NOW)
+        self.assertEqual({k:v['etat'] for k,v in restarted.data['actions'].items()},
+                         {'BD':'PISTES','MANGA':'ECHEC','PHOTOS':'INSUFFISANT'})
+        worker=Mock()
+        execute(restarted,jobs,worker)
+        worker.assert_not_called()
+
+    def test_depassement_de_temps_et_priorite_suivante(self):
+        from autonomie.pilote import TaskTimeout
+        worker=Mock(side_effect=[TaskTimeout(),('PISTES',{'pistes':1})])
+        execute(self.mem,[('DOCUMENTS',30,1),('ACTUS',10,1)],worker)
+        results=Memory(self.file,NOW).data['actions']
+        self.assertEqual(results['DOCUMENTS']['cause'],'TaskTimeout')
+        self.assertEqual(results['ACTUS']['etat'],'PISTES')
+
+    def test_veille_partagee_perimee_ou_non_autorisee(self):
+        from autonomie.pilote import watch_leads
+        u='https://www.actuabd.com/Actualite-verte'
+        watch={'date':NOW.date().isoformat(),'sources':[{
+            'etat':'OBSERVE','url':'https://www.actuabd.com/','liens':[u,URL]}]}
+        self.assertEqual(watch_leads(self.mem,{'veille':watch}),1)
+        self.assertEqual(self.mem.leads('ACTUS'),[u])
+        watch['date']='2026-01-01'
+        self.assertEqual(watch_leads(self.mem,{'veille':watch}),0)

@@ -99,12 +99,18 @@ def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8):
     existing={f['id']:f for f in (read(path,{}) or {}).get('faits',[]) if valid_fact(f)}
     seed=(read(root/'banque_initiale.json',{}) or {}).get('faits',[])
     from .catalogue import curated_proofs
-    used={v.get('fact_id') for v in (read(state/'programmes.json',{}) or {}).values() if isinstance(v,dict)}
+    registry=read(state/'programmes.json',{})
+    if not isinstance(registry,dict) or not all(isinstance(v,dict) for v in registry.values()):
+        raise ValueError('Registre invalide')
+    used={v.get('fact_id') for v in registry.values() if v.get('etat') in
+          ('PROGRAMME','EN_ATTENTE','EN_ATTENTE_MAJ','EXPIRE_INCERTAIN')}
     available=lambda f: editorial_eligible(f) and accepte(f) and f['id'] not in used
     reserve=sum(available(f) and (independent_proofs(f) or curated_proofs(f)) for f in [*seed,*existing.values()])
     report={'etat':'TERMINE','nouveaux':0,'pages':0,'candidats':0,'reserve_initiale':reserve,'erreurs':[]}
-    if reserve>=30 or len(existing)>=250:
-        report['etat']='RESERVE_SUFFISANTE' if reserve>=30 else 'PLAFOND_ARCHIVE'
+    automatic=sum(available(f) and independent_proofs(f) for f in existing.values())
+    report['automatiques_initiaux']=automatic
+    if automatic>=30 or len(existing)>=250:
+        report['etat']='RESERVE_SUFFISANTE' if automatic>=30 else 'PLAFOND_ARCHIVE'
         return report
     pendpath=state/'preuves_directes_candidates.json'
     pending=load_pending(read(pendpath,{}) or {},now)
@@ -148,7 +154,7 @@ def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8):
     new_links=[]
     signatures={(fold(f.get('fait','')),fold(f.get('contexte',''))) for f in [*seed,*existing.values()] if f.get('fait')}
     for u in ordered[:max(0,min(12,limit))]:
-        if report['nouveaux']>=3 or reserve+report['nouveaux']>=30:break
+        if report['nouveaux']>=3 or automatic+report['nouveaux']>=30:break
         report['pages']+=1
         try:html=fetch_html(u,session,12)
         except (requests.RequestException,ValueError,KeyError,TypeError) as exc:
@@ -162,7 +168,7 @@ def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8):
             target=documentary_link(u,link['href'])
             if documentary_url(target) and organization(target)!=organization(u):new_links.append(target)
         for f in extract(html,u,now):
-            if report['nouveaux']>=3 or reserve+report['nouveaux']>=30:break
+            if report['nouveaux']>=3 or automatic+report['nouveaux']>=30:break
             report['candidats']+=1
             visited[u]['candidat']=True
             if f['id'] in existing or (fold(f['fait']),fold(f['contexte'])) in signatures:continue

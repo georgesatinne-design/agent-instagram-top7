@@ -2,6 +2,7 @@
 import datetime as dt
 import json
 import time
+import signal
 from pathlib import Path
 from .controle import agenda,load,reserve
 from .memoire import Memory,ROOT,age
@@ -46,6 +47,15 @@ def plan(root, now, inventory, target=10, goal=30):
         measured=False
     goals['MARKETING']='MESURES_A_CONTROLER' if measured else 'MESURES_ABSENTES_OU_ANCIENNES'
     if not measured:task('MARKETING',45,1)
+    # Observer les résultats de la dernière fenêtre complète, sans changer de créneau.
+    feedback=strategy.get('controle_missions')
+    if isinstance(feedback,dict):
+        for key,value in feedback.items():
+            kind=key.split('@')[0]
+            if kind in tasks and value in ('ABSENT','DISCORDANCE','AMBIGU'):
+                priority,limit=tasks[kind]
+                tasks[kind]=(priority+4,limit)
+                goals['suivi_'+kind]='RECONTROLER_SANS_RENVOI'
     return goals,sorted(((k,*v) for k,v in tasks.items()),key=lambda row:(-row[1],row[0]))
 
 
@@ -58,6 +68,25 @@ def eligible(record, now):
     if status=='EN_COURS':return hours>=2
     if status=='ECHEC':return hours>=min(24,2**min(max(attempts,1),5))
     return hours>=6
+
+
+class TaskTimeout(BaseException):
+    # Ne pas laisser un adaptateur qui intercepte Exception avaler le délai.
+    pass
+
+
+def bounded(worker, kind, n, remaining):
+    def expired(signum,frame):
+        raise TaskTimeout()
+    # Point d'entrée Linux du job Actions, processus principal uniquement.
+    limit={'PHOTOS':480,'DOCUMENTS':270,'STORY':30,'REEL':30,'MARKETING':30}.get(kind,80)
+    previous=signal.signal(signal.SIGALRM,expired)
+    try:
+        signal.setitimer(signal.ITIMER_REAL,max(0.01,min(limit,remaining)))
+        return worker(kind,n)
+    finally:
+        signal.setitimer(signal.ITIMER_REAL,0)
+        signal.signal(signal.SIGALRM,previous)
 
 
 def execute(memory,tasks,worker,*,budget=20,seconds=1100,clock=time.monotonic):
@@ -78,11 +107,11 @@ def execute(memory,tasks,worker,*,budget=20,seconds=1100,clock=time.monotonic):
         actions[kind]=current
         memory.save()
         try:
-            status,details=worker(kind,n)
+            status,details=bounded(worker,kind,n,deadline-clock())
             if status not in ('PISTES','PREPARATION_VERIFIEE','INSUFFISANT','ATTENTE_SOURCE'):
                 raise ValueError('Résultat non vérifiable')
             current.update(etat=status,details=details,echecs=0)
-        except Exception as exc:
+        except (TaskTimeout,Exception) as exc:
             # Isolation des modules, sans journaliser de réponse, clé ou légende.
             current.update(etat='ECHEC',cause=type(exc).__name__,echecs=min(6,failures+1))
         memory.save()
@@ -134,7 +163,9 @@ def perform(memory,kind,n):
         from marketing_croissance import plan_growth
         strategy=load(ROOT/'marketing_state'/'strategie.json')
         plans=plan_growth(strategy)
-        return 'ATTENTE_SOURCE',{'indicateurs':len(plans['par_format'])}
+        # Exploiter les rubriques découvertes pendant la veille, sans inventer des mesures.
+        return 'ATTENTE_SOURCE',{'indicateurs':len(plans['par_format']),
+                                 'liens_partages':watch_leads(memory,strategy)}
     if kind=='PHOTOS':
         from anecdotes_auto.stock_images import preparer_stock
         from anecdotes_auto.recherche_images import resolve_avance
@@ -165,17 +196,40 @@ def perform(memory,kind,n):
     return ('PISTES' if evidence['pistes'] else 'INSUFFISANT'),evidence
 
 
+def watch_leads(memory,strategy):
+    watch=strategy.get('veille')
+    if not isinstance(watch,dict):return 0
+    try:day=dt.date.fromisoformat(watch['date'])
+    except (ValueError,TypeError,KeyError):return 0
+    if not 0<=(memory.now.date()-day).days<=2:return 0
+    count=0
+    from .memoire import valid
+    from urllib.parse import urlparse
+    for row in watch.get('sources',[]) if isinstance(watch.get('sources'),list) else []:
+        if not isinstance(row,dict) or row.get('etat')!='OBSERVE' or not valid('ACTUS',row.get('url')):continue
+        origin=row['url']
+        for u in row.get('liens',[])[:6] if isinstance(row.get('liens'),list) else []:
+            if valid('ACTUS',u) and urlparse(origin).hostname==urlparse(u).hostname:
+                memory.remember('ACTUS',u,origin,2)
+                count+=1
+    return count
+
+
 def cycle():
     from anecdotes_auto.catalogue import CONFIG
     now=dt.datetime.now(dt.timezone.utc)
     mem=Memory(now=now)
+    watch_leads(mem,load(ROOT/'marketing_state'/'strategie.json'))
     def inspect():
         try:inventory=reserve(dt.datetime.now(dt.timezone.utc))
         except (ValueError,OSError,KeyError,AttributeError,TypeError):inventory=None
         return plan(ROOT,now,inventory,CONFIG.get('stock_cible',10))
     goals,tasks=inspect()
     mem.data['objectifs']=goals
-    execute(mem,tasks,lambda kind,n:perform(mem,kind,n),budget=24)
+    # Garder une part pour les modules secondaires en cas de réserve épuisée.
+    tasks=[(kind,priority,min(limit,3) if kind in RANKINGS else limit)
+           for kind,priority,limit in tasks]
+    execute(mem,tasks,lambda kind,n:perform(mem,kind,n),budget=28)
     mem.data['objectifs']=inspect()[0]
     mem.save()
     print('AUTONOMIE',json.dumps(mem.data['objectifs'],ensure_ascii=False))

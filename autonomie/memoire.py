@@ -70,7 +70,9 @@ class Memory:
     def save(self):
         for field, cap in [('liens', 350), ('sources', 180), ('actions', 100)]:
             rows = sorted(self.data[field].items(), key=lambda pair: age(self.now, pair[1].get('date')))
-            self.data[field] = dict(rows[:cap])
+            # Conserver la référence détenue par le superviseur entre deux sauvegardes.
+            self.data[field].clear()
+            self.data[field].update(rows[:cap])
         self.path.parent.mkdir(parents=True, exist_ok=True)
         atomic_bytes(self.path, (json.dumps(self.data, ensure_ascii=False, sort_keys=True, indent=2)+'\n').encode())
 

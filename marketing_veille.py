@@ -59,7 +59,12 @@ def observe(session,name,url,domain):
     status,html=bounded_get(session,url,2_500_000)
     if status!=200:return {'source':name,'url':url,'segment':domain,'etat':'HTTP_'+str(status)}
     n,features=counts(html)
-    return {'source':name,'url':url,'segment':domain,'etat':'OBSERVE' if n else 'NON_LISIBLE','titres_analyses':n,'formats_visibles':features}
+    from actus_9e_art.collecte import allowed,links
+    from autonomie.memoire import safe
+    try:
+        leads=[v for v in links(html.decode('utf8','replace'),url) if safe(v)][:6] if allowed(url) else []
+    except (ValueError,TypeError):leads=[]
+    return {'source':name,'url':url,'segment':domain,'etat':'OBSERVE' if n else 'NON_LISIBLE','titres_analyses':n,'formats_visibles':features,'liens':leads}
 def balanced_summary(results):
     """Une grande page ne doit pas écraser tout un secteur.
     Pages minuscules exclues des comparaisons; aucun score de performance.
