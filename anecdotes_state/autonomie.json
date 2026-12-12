@@ -229,6 +229,23 @@
       "reprise": false,
       "stock": null,
       "tentatives": 1
+    },
+    "VALIDATION@2026-12-16": {
+      "cause": "FileNotFoundError",
+      "date": "2026-12-12T14:50:22.969971+00:00",
+      "etat": "ECHEC",
+      "module": "ANECDOTE",
+      "origine": "subprocess.py:1955",
+      "reprise": false,
+      "stock": {
+        "autonomes": 0,
+        "autonomes_illustres": 0,
+        "besoins_huit_jours": 4,
+        "faits": 22,
+        "manquants": 5,
+        "prets": 5
+      },
+      "tentatives": 1
     }
   },
   "liens": {
@@ -583,6 +600,7 @@
       },
       "ANECDOTE@2026-12-16": {
         "calendrier": "A_PREPARER",
+        "controle": "ECHEC",
         "indicateur": "share",
         "parent": "ANECDOTE"
       },
@@ -672,6 +690,7 @@
       },
       "REEL@2026-12-16": {
         "calendrier": "A_PREPARER",
+        "controle": "ECHEC",
         "indicateur": "share",
         "parent": "ANECDOTE"
       },
@@ -788,6 +807,7 @@
       },
       "STORY@2026-12-16": {
         "calendrier": "A_PREPARER",
+        "controle": "ECHEC",
         "indicateur": "reach",
         "parent": "ANECDOTE"
       },
