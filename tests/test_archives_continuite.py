@@ -35,3 +35,12 @@ class ArchiveContinuityTests(unittest.TestCase):
             _enrich_monthly(data)
         self.assertEqual(data['titres'][0]['editeur'],'Urban Comics')
         self.assertIn('api.bdfugue.com',data['titres'][0]['url_produit'])
+
+    def test_panne_archive_preservee_apres_repli_infructueux(self):
+        from anecdotes_auto import recherche_images as ri
+        from anecdotes_auto.photos_reelles import PhotosIndisponibles
+        with patch.object(a,'resolve',side_effect=PhotosIndisponibles('Corpus 2/3 : Source temporairement indisponible')), \
+             patch('anecdotes_auto.photos_reelles.resolve',side_effect=PhotosIndisponibles('Scénario absent')), \
+             patch.object(ri,'discover',side_effect=PhotosIndisponibles('Droits inconnus')):
+            with self.assertRaisesRegex(PhotosIndisponibles,'temporairement indisponible.*Droits inconnus'):
+                ri.resolve_avance({'id':'little-nemo-reves-journal'},session=object())
