@@ -8,7 +8,8 @@ import requests
 URL='https://api.buffer.com'
 
 def query(text,api_key,variables=None):
-    r=requests.post(URL,headers={'Content-Type':'application/json','Authorization':f'Bearer {api_key}'},json={'query':text,'variables':variables or {}},timeout=30)
+    from reseau_illyadera import graphql_request
+    r=graphql_request(requests.post,URL,query=text,headers={'Content-Type':'application/json','Authorization':f'Bearer {api_key}'},json={'query':text,'variables':variables or {}},timeout=30)
     r.raise_for_status()
     result=r.json()
     if result.get('errors'):raise RuntimeError(str(result['errors'])[:400])

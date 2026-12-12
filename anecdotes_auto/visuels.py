@@ -361,7 +361,8 @@ def caption(fact,day=None):
     from marketing_experiences import experiment_caption
     from .storytelling import sentence_case
     s=story(fact)
-    return ('📚 ANECDOTE DU 9e ART — LE SAVAIS-TU ?\n\n'+
+    # Une question liée au récit, sans appel générique à l'engagement.
+    return ('📚 ANECDOTE DU 9e ART\n\n'+
             sentence_case(s['hook']).rstrip(' .')+'\n\n'+
             s['revelation']+'\n\n'+s['contexte']+'\n\n'+s['detail']+'\n\n'+
-            (experiment_caption(day,read_policy()) or cta('ANECDOTE',s['question']))+' 👇\n\n'+tags('ANECDOTE'))
+            s['question']+'\n\n'+tags('ANECDOTE',fact.get('topic')))

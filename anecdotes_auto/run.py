@@ -27,6 +27,10 @@ VERSIONS_DEJA_VALIDES={VERSION_VISUELLE, 'BD_STORY_PHOTOS_V7_MULTI_SOURCES_2026_
 def get_registry():
     registry=read(REGISTRY,{}) or {}
     if not isinstance(registry,dict):raise ValueError('Registre anecdotes corrompu')
+    from protection_instagram import REFUS
+    for row in registry.values():
+        if isinstance(row,dict) and row.get('fact_id')==REFUS:
+            row.update(etat='REFUS_SPAM',renvoi=False)
     return registry
 
 def persist(registry):write(REGISTRY,registry)
@@ -81,6 +85,8 @@ def sujets_par_disponibilite(facts,registry,day,exclude_ids=()):
 
 
 def stage_fact(fact,day,repo,now):
+    from protection_instagram import REFUS
+    if fact.get('id')==REFUS:raise ValueError('Contenu refusé et isolé')
     if fact.get('type_preuve')=='SOURCE_INSTITUTIONNELLE_CORROBOREE' and not independent_proofs(fact):
         raise ValueError('Deux preuves documentaires requises avant création')
     if not re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+',repo):
@@ -418,6 +424,8 @@ def send(*,now=None,buffer=None):
     attempted=0
     for key in sorted(registry):
         rec=registry[key]
+        from protection_instagram import REFUS
+        if rec.get('fact_id')==REFUS:continue
         if rec.get('intention_envoi') or rec.get('etat') not in ('EN_ATTENTE','EN_ATTENTE_MAJ'):continue
         day=dt.date.fromisoformat(key)
         if day<now.astimezone(PARIS).date():

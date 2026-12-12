@@ -55,6 +55,7 @@ def cta(kind,question=None,policy=None):
     return CTA[kind].get(a,question or 'Tu connaissais cette histoire ?')
 def tags(kind,topic=None):
     out=list(TAGS[kind])
+    if kind in ('ANECDOTE','REEL'):out=['BandeDessinee','9eArt']
     if topic:
         tag=re.sub(r'[^\w]','',str(topic),flags=re.UNICODE)
         if 3<=len(tag)<=28 and tag.lower() not in {x.lower() for x in out}:out=out[:4]+[tag]
@@ -91,6 +92,9 @@ def summarize(posts,now):
     cohorts=defaultdict(lambda: defaultdict(list))
     for post in posts:
         if not isinstance(post,dict) or not isinstance(post.get('id'),str) or not post['id'] or post['id'] in seen:continue
+        if post.get('status') and post['status']!='sent':continue
+        from protection_instagram import refus_id
+        if refus_id(post['id']):continue
         seen.add(post['id']);k=classify(post)
         if k not in KINDS:continue
         try:
@@ -125,7 +129,8 @@ def summarize(posts,now):
         formats[k]={'cohortes_age':age_groups,'cta':DEFAULT[k],'echantillon':len(rows),'preuve':'REGLE_EDITORIALE',
                     'mesures_comparables':counts,'medianes_par_portee':rates,
                     'mediane_portee':round(statistics.median([m['reach'] for m in rows if 'reach' in m])) if counts['reach']>=4 else None}
-    return {'date':now.date().isoformat(),'statut_decision':'OBSERVATION_SANS_CHANGEMENT','status':'MESURES_DISPONIBLES' if any(groups.values()) else 'AUCUNE_MESURE_EXPLOITABLE',
+    from protection_instagram import etat
+    return {'protection_instagram':etat(),'date':now.date().isoformat(),'statut_decision':'OBSERVATION_SANS_CHANGEMENT','status':'MESURES_DISPONIBLES' if any(groups.values()) else 'AUCUNE_MESURE_EXPLOITABLE',
             'formats':formats,'experience_anecdotes':evaluate(experiment),'experience_anecdotes_maturite_14_28j':evaluate(mature_experiment),'calendrier':'INCHANGE',
             'notes':'Réels, stories et carrousels séparés. Mesures absentes non assimilées à zéro. Aucun chiffre individuel publié.'}
 def collect(buffer):

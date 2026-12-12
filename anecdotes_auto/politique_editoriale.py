@@ -5,6 +5,7 @@ Les anciennes publications ne peuvent plus réintégrer le stock ni le remplissa
 # sont exclus. De nouveaux faits véritablement originaux sur ces univers peuvent
 # être ajoutés sous un nouvel identifiant, après validation documentaire.
 REJETES=frozenset({
+ 'dore-cinq-cents-gravures',
  'topffer-geneve','topffer-professeur','topffer-theoricien','topffer-chronologie',
  'bruxelles-centre-doc','bruxelles-1989','bruxelles-1984','bruxelles-horta','bruxelles-textile','bruxelles-sauvetage','bruxelles-bobdemoor',
  'lucky-luke-80','lucky-luke-morris','lucky-luke-goscinny','lucky-luke-1946',

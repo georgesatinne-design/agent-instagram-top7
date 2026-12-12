@@ -1,0 +1,56 @@
+"""Contrôle du rayon lié à un EAN, sans déduire le genre du titre."""
+import re
+from urllib.parse import urljoin
+from bs4 import BeautifulSoup
+import requests
+
+BASE='https://www.librairiedialogues.fr/livre/'
+
+
+def rubrique(raw,ean,url):
+    soup=BeautifulSoup(raw,'html.parser')
+    if not any(td.get_text(strip=True)==ean for td in soup.select('td')):
+        return None
+    paths=[]
+    for node in soup.select('ul.breadcrumb'):
+        parts=[x.get_text(' ',strip=True) for x in node.select('li')]
+        if parts[:2]!=['Accueil','Livres'] or len(parts)<5:return None
+        paths.append(parts[2:-1])
+    if not paths:return None
+    def genre(path):
+        root,section=path[:2]
+        if root=='Mangas':return 'MANGA'
+        if re.search(r'manga|graphic|graphique|illustré|bande dessinée|\bbd\b',' '.join(path),re.I):return None
+        if section in ('Romans contemporains','Romans Régionaux et de terroir','Romance','Romans noirs',
+                       "Policier et Romans d'espionnage",'Thriller','Sciences politiques','Gastronomie'):
+            return 'NON_MANGA'
+    statuses={genre(p) for p in paths}
+    if None in statuses or len(statuses)!=1:return None
+    return dict(statut=statuses.pop(),source='Librairie Dialogues',isbn=ean,url=url,
+                categories=paths,titre_fiche=soup.h1.get_text(' ',strip=True) if soup.h1 else '',raison='EAN de la fiche et rayons explicites concordants')
+
+
+def chercher(ean):
+    if not re.fullmatch(r'97[89][0-9]{10}',ean):return None
+    if sum(int(n)*(1 if i%2==0 else 3) for i,n in enumerate(ean))%10:return None
+    import preparation_privee as prive
+    url=BASE+ean
+    try:
+        with requests.Session() as session:
+            for _ in range(3):
+                with session.get(url,timeout=(4,9),allow_redirects=False,stream=True) as response:
+                    if response.status_code in (301,302,307,308):
+                        url=urljoin(url,response.headers.get('Location',''))
+                        if not url.startswith(BASE):return None
+                        continue
+                    if response.status_code!=200:return None
+                    raw=bytearray()
+                    for block in response.iter_content(65536):
+                        raw.extend(block)
+                        if len(raw)>2000000:return None
+                    proof=rubrique(bytes(raw),ean,url)
+                    if proof:
+                        prive.conserver(bytes(raw),url,nature='notice_genre',isbn=ean)
+                    return proof
+    except requests.RequestException:
+        return None

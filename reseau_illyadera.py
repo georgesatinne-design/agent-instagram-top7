@@ -47,7 +47,19 @@ def retry_at(value,now):
 
 def graphql_request(post,url,*,query,**kwargs):
     # Verrou du transport réel pendant la qualification, lectures comprises.
-    if prive.active() or (prive.ROOT/'.preparation-privee').exists() or (url.rstrip('/')=='https://api.buffer.com' and post is requests.post):
+    from protection_instagram import prevol
+    transport=(post is requests.post or isinstance(getattr(post,'__self__',None),requests.Session)
+               or getattr(post,'__module__','').startswith('requests.'))
+    payload=kwargs.get('json') or {}
+    real_token=os.getenv('BUFFER_API_KEY')
+    authenticated=bool(real_token and payload and kwargs.get('headers',{}).get('Authorization')=='Bearer '+real_token)
+    mutation=bool(re.search(r'\bmutation\b',query))
+    if (transport or authenticated) and mutation:
+        variables=payload.get('variables') or {}
+        reasons=prevol(variables.get('input') or variables)
+        if reasons:
+            raise requests.RequestException('Essai sans diffusion : transport Buffer désactivé — '+', '.join(reasons))
+    if prive.active() or (prive.ROOT/'.preparation-privee').exists() or transport or authenticated:
         raise requests.RequestException('Essai sans diffusion : transport Buffer désactivé')
     # La limite est commune au compte. Aucun jeton ni contenu de publication dans le journal.
     token=os.getenv('BUFFER_API_KEY')
@@ -59,7 +71,16 @@ def graphql_request(post,url,*,query,**kwargs):
         if type(until) is not int:raise ValueError('Journal quota Buffer invalide')
         if until>time.time():
             raise requests.HTTPError('Quota Buffer en attente jusqu’au '+time.strftime('%Y-%m-%d %H:%M UTC',time.gmtime(until)))
-    response=_request_once_or_read(post,url,query=query,**kwargs)
+    journal=kwargs.pop('journal_incidents',None)
+    if mutation and payload and journal is not None:
+        from protection_instagram import surveiller
+        variables=payload.get('variables') or {}
+        item=variables.get('input') or variables
+        # Changer la légende ne crée pas un nouveau créneau.
+        key=[item.get('channelId'),item.get('dueAt') or item.get('id')]
+        response=surveiller(lambda:post(url,**kwargs),json.dumps(key),path=journal)
+    else:
+        response=_request_once_or_read(post,url,query=query,**kwargs)
     if live and response.status_code==429 and os.getenv('ILLYADERA_DURABLE_JOURNAL')=='1':
         from journal_publication import checkpoint
         from media_integrite import atomic_bytes

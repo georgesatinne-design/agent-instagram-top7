@@ -40,3 +40,39 @@ def contact_sheet(video,t,dest):
             x=(i%cols)*tw;y=(i//cols)*(th+label);canvas.paste(frame,(x,y))
         d.text((x+8,y+th+4),f'{second:.2f} s',fill='white')
     canvas.save(dest,'JPEG',quality=84,optimize=True)
+
+
+def sous_titres(timeline, dossier):
+    """SRT par réplique mesurée, indépendant du surlignage mot à mot."""
+    import hashlib
+    import textwrap
+    from media_integrite import atomic_bytes
+    verify_timeline(timeline)
+
+    def stamp(ms):
+        minutes, rest = divmod(ms, 60000)
+        return f'{minutes//60:02}:{minutes%60:02}:{rest//1000:02},{rest%1000:03}'
+
+    frames = 0
+    cues = []
+    for index, beat in enumerate(timeline['beats'], 1):
+        start = round(1000 * frames / timeline['fps'])
+        frames += beat['frames']
+        end = min(round(1000 * frames / timeline['fps']), start + round(1000 * beat['voice_seconds']))
+        text = ' '.join(beat['text'].split())
+        if not text or end <= start:
+            raise ValueError('Réplique invalide')
+        lines = text
+        if len(text)>42:
+            splits = [i for i,c in enumerate(text) if c==' ' and text[i+1] not in '?!:;']
+            if splits:
+                middle = min(splits,key=lambda i:abs(2*i-len(text)))
+                lines = text[:middle]+'\n'+text[middle+1:]
+            if any(len(line)>42 for line in lines.splitlines()):
+                lines = textwrap.fill(text, 42, break_long_words=False, break_on_hyphens=False)
+        cues.append(f'{index}\n{stamp(start)} --> {stamp(end)}\n{lines}\n')
+    data = '\n'.join(cues).encode()
+    target = dossier / 'sous_titres.srt.txt'
+    atomic_bytes(target, data)
+    return dict(fichier=target.name, format='SRT', repliques=len(cues),
+                sha256=hashlib.sha256(data).hexdigest(), precision='REPLIQUE')
