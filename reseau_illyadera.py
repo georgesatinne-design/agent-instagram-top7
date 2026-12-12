@@ -45,6 +45,9 @@ def retry_at(value,now):
 
 
 def graphql_request(post,url,*,query,**kwargs):
+    # Verrou du transport réel pendant la qualification, lectures comprises.
+    if url.rstrip('/')=='https://api.buffer.com' and post is requests.post:
+        raise requests.RequestException('Essai sans diffusion : transport Buffer désactivé')
     # La limite est commune au compte. Aucun jeton ni contenu de publication dans le journal.
     token=os.getenv('BUFFER_API_KEY')
     live=(url=='https://api.buffer.com' and os.getenv('GITHUB_ACTIONS')=='true'

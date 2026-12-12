@@ -204,6 +204,9 @@ def send(*,buffer=None,now=None):
     plan.update(etat='PROGRAMME',id_buffer=saved['id'],confirmation_utc=dt.datetime.now(dt.timezone.utc).isoformat());write(path,plan);checkpoint(path)
     print('STORY_PROGRAMMEE',day,'20h Paris','original',plan['file'],'type story vérifié dans Buffer')
 def main():
+    # Même une ancienne exécution qui recharge main ne peut préparer ou envoyer.
+    if os.getenv('GITHUB_ACTIONS')=='true':
+        raise SystemExit('Essai sans diffusion : commande Story désactivée')
     p=argparse.ArgumentParser();p.add_argument('action',choices=['prepare','send']);a=p.parse_args()
     if a.action=='prepare':prepare(os.environ['GITHUB_REPOSITORY'])
     else:send()

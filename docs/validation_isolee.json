@@ -1,0 +1,179 @@
+{
+  "nature": "Rendus isolés sans programmation. Dates des créneaux de contrôle, pas des périodes de ventes.",
+  "dossiers": {
+    "2026-12-12": {
+      "date": "2026-12-12",
+      "sujet": "asterix-cachets-pilote",
+      "pages": 5,
+      "source": "https://catalogue.bnf.fr/ark:/12148/cb42609813h",
+      "dossier": "public_media/anecdotes_bd/2026-12-12/asterix-cachets-pilote_c0702b643f003bcf28",
+      "story": {
+        "parent_sha256": "2739ba709b26452ddf7320749ed5be1915d6e26820d899e5f87ed07c52b088b6",
+        "story_sha256": "d533e93f23d3086cc8f6576906d45e5d949f5700ed7840b392e9efdabd454b9c"
+      },
+      "empreintes": [
+        "2739ba709b26452ddf7320749ed5be1915d6e26820d899e5f87ed07c52b088b6",
+        "a8783e1528451f09506850d9d50d188c67ae5e0869561cd9ff600ba1a3a72fb9",
+        "f90568209000edfdd1913d80f7cbbe49065c78dcaac25afe911d4fc202e5659f",
+        "4aed1a92dfb5c7dcce0455c9291eee2986357cd694f2c81cf309eed3cfa4869e",
+        "19ff3be65f9b114c3acfa298be9fe5f083c735638398d549212c3afd063a9789"
+      ]
+    },
+    "2026-12-13": {
+      "date": "2026-12-13",
+      "module": "COMICS_MENSUEL",
+      "periode": "30 DERNIERS JOURS • RELEVÉ LE 12/12/2026",
+      "glissant": true,
+      "pages": 8,
+      "dossier": "sorties/comics_periodique/COMICS_MENSUEL_2026_11/COMICS",
+      "empreintes": [
+        "3458921eda34851e7752d83fc0bca3a4c8208e407c4c61e2f0714ff900db50bf",
+        "d966b92c8aa750e5dfa0ebda167ec313865704d74a9878e7e088749563da3f10",
+        "cf3de2b466593ad721d7164315a63e5da9bf646deaa5282e7a81d13ba236b63d",
+        "f5336c916ff498ef1585b010db2690c2cd22ee3a3c3e7bcfb112218e074e4d9f",
+        "3359cb30bcb2ee2e694b82b5b5de81e857c8163612d23e628ed459b3d9029409",
+        "7dc8fe1adbadc26c92e65360218098305af356a8707182a0de5dfa67a19eed1a",
+        "4eaa65fedf0c780fa6c9dda61136f2083150b82b3c2671ff6514a835eb9568aa",
+        "8d75888b7ad182ff763e8aef988c645fb927ef0690658730b8d98ad3ce052fb9"
+      ],
+      "story": {
+        "parent_sha256": "3458921eda34851e7752d83fc0bca3a4c8208e407c4c61e2f0714ff900db50bf",
+        "story_sha256": "b0bcd91f92b41c076e9cdeeac1b816ed0150ab678a3ec6a9751ede2dfe1feb70"
+      }
+    },
+    "2026-12-14": {
+      "date": "2026-12-14",
+      "module": "ACTUS",
+      "droits_a_revoir": 4,
+      "pages": 6,
+      "dossier": "public_media/actus_9e_art/2026-12-14/368c50dbfd05d7bc69",
+      "empreintes": [
+        "0780d5540e23d919ec849a34c1d9d4f5821a4be70a86f2d631e53615120390aa",
+        "f00a76b79c4ef8ea2014693228c66e5c11ecf8124e347deed9818deaec5cf506",
+        "6f351f8ca737df7d68f678661b97f51ac283c83f2062a4254ebfb9e11289c5e9",
+        "fbabf45e3f487a7be444f8311331747211bb12c096be1a5a91b6c50ee6c786e6",
+        "26c25902d79d95893d6cfdcbd5995190203107cf28b9bdc39463cc30582d53e8",
+        "f85406b14299436129f147e80e8ea0c00e7b7c4545ef0e7777ace1d4a113092f"
+      ],
+      "story": {
+        "parent_sha256": "0780d5540e23d919ec849a34c1d9d4f5821a4be70a86f2d631e53615120390aa",
+        "story_sha256": "c618e8ed05329d8925ff4086ebb2e61dfd6274fea8a550cc9ebcaf286503adc4"
+      }
+    },
+    "2026-12-15": {
+      "date": "2026-12-15",
+      "module": "MANGA",
+      "periode": "DU 30/11 AU 06/12/2026",
+      "genres_incertains": 74,
+      "mode": "RECONSTITUE",
+      "pages": 8,
+      "dossier": "sorties/manga_production/MANGA_2026-12-06/MANGA",
+      "empreintes": [
+        "d303b8c33bf020a51122809674b0f259f02cea75bcda2948a665de95bada6b4f",
+        "09f1424528eea44c5035387b8f483112b0bd3fe844207cd500c67d70eb7c0eb5",
+        "60843713f0504e38ccd939656966805f0495d1ae83588f76f4ed710b043065c1",
+        "b90c81021ec3f77ffc185b05b73f0891835360bb253258cf2bb92f64183bbb40",
+        "0593a224358ab80955aac04837082e19ec5a9c29731a25b06d836b01bed96b8b",
+        "23dcca193bd5dd5bbff7217305934b28e2d2cb62d6d687dfc36536d442e26290",
+        "328bd0a309272245c8c717bf2f2252cb06689a596bc449ebd82582f69bff2413",
+        "af1ab943f913725e152f6f757404e730c24c70ec5f7b4371ef22e350ff6d7159"
+      ],
+      "story": {
+        "parent_sha256": "d303b8c33bf020a51122809674b0f259f02cea75bcda2948a665de95bada6b4f",
+        "story_sha256": "efa01e6c1fcd773a64c30d8f78974f4440729001f09d3aabe7173027039744db"
+      }
+    },
+    "2026-12-16": {
+      "date": "2026-12-16",
+      "sujet": "hogarth-gravures-incendie",
+      "pages": 5,
+      "source": "https://collections.hampshireculture.org.uk/object/harlots-progress-i-vi-william-hogarth",
+      "dossier": "public_media/anecdotes_bd/2026-12-16/hogarth-gravures-incendie_9e8dedc2ddf97fb244",
+      "story": {
+        "parent_sha256": "6ebb15817e79d028b33702569c4eaccdb111519f849eb6a620d561abf3eb5494",
+        "story_sha256": "c64c66bd9fc82b2b875086cec683b2e538e69466718ab01fec6974173779a462"
+      },
+      "reel": {
+        "secondes": 32.87,
+        "sha256": "b02ce71c2a84e64290f3370e20a150ad74636663f6715ef20778d8a00f5931c0",
+        "mots_alignes": 55,
+        "mots": 78,
+        "plans": 11,
+        "archives": 3
+      },
+      "empreintes": [
+        "6ebb15817e79d028b33702569c4eaccdb111519f849eb6a620d561abf3eb5494",
+        "e7dc0ad5b5c2663c05ad3adee242e566eb928592f0af0a7c0cad8c86a364fe78",
+        "a9555e64e5f681418e2573614481ca8fc6c12647811c4c7d076422353c76d41e",
+        "3a668fd31d45c4b5003827a827fd6d087bcd5a5c288a411007901600ba159f68",
+        "406d3426653e69e1c99962ce7aaa760b4ba21c000eca40b24c6434d9a251e739"
+      ],
+      "controle_video": {
+        "longest_black_s": 0,
+        "longest_silence_s": 0,
+        "mean_db": -16.8,
+        "peak_db": -1.5,
+        "video_seconds": 32.866667,
+        "audio_seconds": 32.866,
+        "fps": 30.0,
+        "decode": "OK",
+        "etat": "VALIDE"
+      },
+      "controle_plans": {
+        "etat": "VALIDE",
+        "frames": 986,
+        "words_aligned": 55,
+        "words_total": 78,
+        "coverage": 0.705,
+        "contact_sheet_sha256": "381fff705f9976a6cf043ff5c25fea73cdf837b9c26aee9ec0688223f17c5bf7"
+      },
+      "references": [
+        "https://www.metmuseum.org/art/collection/search/399540",
+        "https://www.metmuseum.org/art/collection/search/399542",
+        "https://www.metmuseum.org/art/collection/search/399545"
+      ]
+    },
+    "2026-12-17": {
+      "date": "2026-12-17",
+      "module": "COMICS_HEBDO",
+      "periode": "30 JOURS • RELEVÉ DU 12/12/2026",
+      "glissant": true,
+      "pages": 6,
+      "dossier": "sorties/comics_periodique/COMICS_HEBDO_2026_W49/COMICS",
+      "empreintes": [
+        "a50d67d446e6d41329ac2bc6b44c8af8f6d3b3768ea1a47f1a33e2a1fbbf6c1f",
+        "5b3d9c8641a33887c848c5f92393542da5e46170dd9e6665665562c835bddf27",
+        "366c645fb1f788d42c9d5b756d2b52b9b19f95aecb16f528e2d9324da4106b23",
+        "11690ec180e631be225fcbbd5832d17296f5feec01890459d8e91d387393108f",
+        "5e08f31f6dc97ec5a94aac3f8da425c5069d71b82ede8333233f831fca922ca2",
+        "7f6eafc836ab6a82b7312e50478a814e9a1b8dcaace47fff2d4616a5a9909b82"
+      ],
+      "story": {
+        "parent_sha256": "a50d67d446e6d41329ac2bc6b44c8af8f6d3b3768ea1a47f1a33e2a1fbbf6c1f",
+        "story_sha256": "4fe2f1ac9c57cece8e5db17beedf3cb285f88999030b6a226d6f7c79f8bf3ba1"
+      }
+    },
+    "2026-12-18": {
+      "date": "2026-12-18",
+      "module": "BD",
+      "periode": "DU 23/11 AU 29/11/2026",
+      "pages": 8,
+      "dossier": "sorties/hebdomadaire/BD",
+      "empreintes": [
+        "e926dc7da0b1d4c7dc4a719d8472c01de7c76627e483d77ff948db2723357b24",
+        "b8d6e462eea4adf7ecd17454fb6c70f8cfb77836aaac2c68232d14aa931c8f79",
+        "794411bef48a08dad5ff457134ddc2751b1963edcb1345c38b41daab0d7c9060",
+        "d47a1e040f2dc71245013880f03f179bfa86bc7d3f3e206af73cf0ef68eb3da1",
+        "869c85ccc5785cf627776ddc822c1d9f7eb90106678f4b71c1bffc207ceb7ed2",
+        "e97d2214d62083f6cdd51df89061c6a15e589e84c59a5a6720c750e09659b1a4",
+        "94421269f6142c49c64e276734408948f8395ecbe5a23a2a4d59e265737b78cb",
+        "bd9dbbdd692612363121ee216c03ecdd6daacb0d14e1fa351d3886071353fe7d"
+      ],
+      "story": {
+        "parent_sha256": "e926dc7da0b1d4c7dc4a719d8472c01de7c76627e483d77ff948db2723357b24",
+        "story_sha256": "b2d3757381bc741bbe77f191870017a7092185a90810d95582bb6aa58cdf9847"
+      },
+      "periode_a_confirmer": true
+    }
+  }
+}

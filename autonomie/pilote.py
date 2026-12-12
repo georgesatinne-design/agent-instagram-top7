@@ -83,11 +83,12 @@ class TaskTimeout(BaseException):
     pass
 
 
-def bounded(worker, kind, n, remaining):
+def bounded(worker, kind, n, remaining, *, max_seconds=None):
     def expired(signum,frame):
         raise TaskTimeout()
     # Point d'entrée Linux du job Actions, processus principal uniquement.
     limit={'PHOTOS':480,'DOCUMENTS':270,'STORY':30,'REEL':30,'MARKETING':30}.get(kind,80)
+    if max_seconds is not None:limit=max_seconds
     previous=signal.signal(signal.SIGALRM,expired)
     try:
         signal.setitimer(signal.ITIMER_REAL,max(0.01,min(limit,remaining)))
@@ -280,4 +281,10 @@ def cycle():
         raise SystemExit(1)
 
 
-if __name__=='__main__':cycle()
+if __name__=='__main__':
+    import sys
+    if sys.argv[1:]==['--dossiers']:
+        from .validation import cycle as prepare
+        prepare(Memory())
+    elif not sys.argv[1:]:cycle()
+    else:raise SystemExit('Option de pilotage inconnue')
