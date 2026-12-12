@@ -19,3 +19,8 @@ class ReviewTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as dossier:
             info=sous_titres(self.timeline(),Path(dossier))
             self.assertIn('00:00:00,000 --> 00:00:01,900\nUne brique',(Path(dossier)/info['fichier']).read_text())
+    def test_completer_sans_interpolation(self):
+        from reel_alignment import combiner_mesures
+        a,b,c=[dict(start=i,end=i+.8) for i in range(3)]
+        self.assertEqual(combiner_mesures([a,None,c],[None,b,None]),[a,b,c])
+        self.assertIsNone(combiner_mesures([a,None,c],[None,dict(start=.6,end=1),None])[1])

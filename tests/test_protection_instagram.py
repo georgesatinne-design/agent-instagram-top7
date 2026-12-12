@@ -118,3 +118,33 @@ class Protection(unittest.TestCase):
             result=dict(module=kind,periode=label,glissant=rolling)
             qualifier_periode(result,datetime(2027,1,7).date())
             self.assertEqual(result['controle_periode'],expected)
+
+    def test_rangs_et_hashtags(self):
+        caption='\n'.join(f'#{i} Titre {i}' for i in range(1,8))+'\n#BD #9eArt'
+        def reasons(text):
+            return guard.verifier(text,[],[],kind='BD')['alertes']
+        self.assertNotIn('LIMITE_LEGENDE',reasons(caption))
+        self.assertNotIn('HASHTAG_A_JUSTIFIER',reasons(caption))
+        self.assertIn('LIMITE_LEGENDE',reasons(caption+' #a #b #c #d'))
+
+    def test_releve_apres_cloture_et_conservation(self):
+        from autonomie.validation import upcoming,cycle
+        from autonomie.memoire import Memory
+        now=datetime(2026,12,14,9,tzinfo=timezone.utc)
+        due=now+timedelta(days=1)
+        m=Memory(self.path,now=now)
+        key='VALIDATION@2026-12-15'
+        details=dict(periode_a_confirmer=True,periode_attendue=['2026-12-07','2026-12-13'])
+        m.data['actions'][key]=dict(etat='REVUE_REQUISE',module='MANGA',details=details,
+                                    date=(now-timedelta(days=2)).isoformat())
+        with patch('autonomie.controle.agenda',return_value=[('MANGA',due,'A_PREPARER',{})]), \
+             patch('preparation_privee.active',return_value=True),patch('autonomie.validation.ROOT',self.path.parent), \
+             patch('autonomie.controle.coordonner'),patch('autonomie.validation.produce',side_effect=ValueError('indisponible')):
+            m.now=now-timedelta(days=1)
+            self.assertFalse(list(upcoming(m)))
+            m.now=now
+            self.assertEqual(len(list(upcoming(m))),1)
+            cycle(m)
+            self.assertEqual(m.data['actions'][key]['details'],details)
+            self.assertIn('derniere_verification',m.data['actions'][key])
+            self.assertFalse(list(upcoming(m)))

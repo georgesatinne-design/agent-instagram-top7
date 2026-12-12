@@ -21,6 +21,12 @@ def rubrique(raw,ean,url):
         root,section=path[:2]
         if root=='Mangas':return 'MANGA'
         if re.search(r'manga|graphic|graphique|illustré|bande dessinée|\bbd\b',' '.join(path),re.I):return None
+        if (root,section) in {
+            ('Sciences Humaines et Sociales','Actualités'),
+            ('Sciences Humaines et Sociales','Sciences sociales'),
+            ('Littérature et Essais littéraires','Nouvelles'),
+        } or path==['Loisirs','Loisirs créatifs et jeux','Jeux']:
+            return 'NON_MANGA'
         if section in ('Romans contemporains','Romans Régionaux et de terroir','Romance','Romans noirs',
                        "Policier et Romans d'espionnage",'Thriller','Sciences politiques','Gastronomie'):
             return 'NON_MANGA'

@@ -140,7 +140,7 @@ def produire(*,root=ROOT, sortie=Path('sorties/manga_production'),
              precedent=Path('manga_history/dernier_classement.json'),
              cache=Path('manga_history/genres_ebooks.json'),
              article_url=None, html_actualitte=None, html_bede=None, html_annuel=None,
-             resolver=None, covers=None, skip_finalized=False) -> Path:
+             resolver=None, covers=None, skip_finalized=False, periode_attendue=None) -> Path:
     root=Path(root);sortie=Path(sortie)
     previous=None
     if Path(precedent).exists():
@@ -166,9 +166,13 @@ def produire(*,root=ROOT, sortie=Path('sorties/manga_production'),
         if same_observation:
             reason=finalized('MANGA_'+previous['fin_ventes'],root=root,version=VERSION_PUBLIQUE)
             if reason:return skipped(previous,reason)
+    if periode_attendue:
+        sortie=sortie/('releve_'+periode_attendue[1])
     dest=collect(root,sortie,article_url=article_url,actualitte_html=html_actualitte,
                  bede_html=html_bede,annual_html=html_annuel,previous_file=None)
     data=json.loads((dest/'classement_manga.json').read_text(encoding='utf8'))
+    if periode_attendue and [data['debut_ventes'],data['fin_ventes']]!=periode_attendue:
+        raise ValueError('Période manga indisponible')
     if skip_finalized:
         reason=finalized('MANGA_'+data['fin_ventes'],root=root,version=VERSION_PUBLIQUE)
         if reason:return skipped(data,reason)

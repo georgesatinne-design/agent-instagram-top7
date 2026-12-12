@@ -37,7 +37,7 @@ def reprendre(m):
         if reel and (path.parent/'montage.json').is_file():
             from reel_review import sous_titres
             reel['sous_titres']=sous_titres(load_json(path.parent/'montage.json'),path.parent)
-        if not (path.parent/'protection.json').exists():
+        if not (path.parent/'protection.json').exists() or result.get('revision_protection')!=2:
             from protection_instagram import auditer
             from media_integrite import atomic_bytes
             files={digest(f):f for f in folder.glob('*.png') if not f.is_symlink()}
