@@ -75,14 +75,16 @@ class ImageDiscoveryV7(unittest.TestCase):
             return blob,{'titre_commons':title,'url_commons':'https://commons.wikimedia.org/wiki/File:'+title,
                          'sha256':hashlib.sha256(blob).hexdigest(),'licence':'CC0 1.0'}
         with tempfile.TemporaryDirectory() as td,patch.object(ri,'_fetch_file',side_effect=mock_download):
-            files,records=ri.discover(f,session=sess,cache=Path(td))
+            from autonomie.memoire import Memory
+            memory=Memory(Path(td)/'autonomie.json')
+            files,records=ri.discover(f,session=sess,cache=Path(td),memory=memory)
             self.assertEqual(len(files),3)
             self.assertEqual({p['page'] for p in records},{1,3,4})
             self.assertEqual(len({ri._phash(p) for p in files}),3)
             self.assertTrue(all(p['pertinence'] and p['role'] and p['licence']=='CC0 1.0' for p in records))
             # Cache persists across future weekly runs.
             n=len(sess.calls)
-            second=ri.discover(f,session=sess,cache=Path(td))
+            second=ri.discover(f,session=sess,cache=Path(td),memory=memory)
             self.assertEqual(len(second[0]),3)
             self.assertEqual(len(sess.calls),n)
 
@@ -90,7 +92,8 @@ class ImageDiscoveryV7(unittest.TestCase):
         f=next(x for x in catalogue.bank() if x['id']=='angouleme-collections')
         with tempfile.TemporaryDirectory() as td:
             with self.assertRaises(photos_reelles.PhotosIndisponibles):
-                ri.discover(f,session=SearchSession(make_relevant=False),cache=Path(td))
+                from autonomie.memoire import Memory
+                ri.discover(f,session=SearchSession(make_relevant=False),cache=Path(td),memory=Memory(Path(td)/'autonomie.json'))
 
     def test_duc_angouleme_n_est_pas_le_musee_bd(self):
         scene=ri.SCENES['angouleme'][0]
