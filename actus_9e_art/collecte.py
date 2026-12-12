@@ -181,11 +181,21 @@ def article(html,url,fallback_date=None):
     rédaction=rewrite_brief(title,description,paragraphs)
     if not rédaction:return None
     body=rédaction['text']
+    if len(rédaction['evidence'])==2 and body.startswith(title.rstrip('.')):
+        detail=rédaction['evidence'][1]
+        if body.endswith(detail) and 55<=len(detail)<=230:
+            body=detail
+            rédaction={**rédaction,'text':body,'evidence':[detail]}
     if len(title)>85:
         short=re.split(r'\s+[–—|]\s+',title)[0]
         if host=='www.comicsblog.fr' and len(short)>85:
             credits=re.fullmatch(r"(.+ lance une série sur .+) par [A-ZÀ-Ü][\w’-]+ [A-ZÀ-Ü][\w’-]+ et [A-ZÀ-Ü][\w’-]+ [A-ZÀ-Ü][\w’-]+ en [a-zéû]+ [0-9]{4}",short)
-            if credits:short=credits.group(1)
+            if credits:
+                short=credits.group(1)
+                # Garder les noms et la date qui disparaissent du titre abrégé.
+                if 'le scénariste' in body:
+                    body='Série '+title[len(short)+1:]+'.'
+                    rédaction={'text':body,'evidence':[title],'method':'crédits et date du titre original'}
         if 18<=len(short)<=85 and important(short) and theme(short,host)==kind:title=short
         else:return None
     return dict(title=title,body=body,theme=kind,source=SOURCES[host][0],url=url,date=day.isoformat(),official=SOURCES[host][1],quote=True,redaction=rédaction)

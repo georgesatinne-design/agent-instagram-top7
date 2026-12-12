@@ -3,6 +3,40 @@
   "politique": "Seul un visuel préapparié à une phrase réelle de l’anecdote est admis. Aucune image de pure ambiance. Une image unique par slide. Les photos modernes ne sont jamais présentées comme des archives anciennes. Les images douteuses ou sous licence exigeant un crédit public sont refusées. V6 : alternatives vérifiées par scène, aucun repli générique.",
   "minimum_images_distinctes": 3,
   "scenarios": {
+    "peanuts-sept-journaux": {
+      "intention": "Du lancement de Peanuts à sa postérité, avec des photographies de contexte datées séparément.",
+      "visuels": [
+        {
+          "page": 1,
+          "titre": "Charles M. Schulz, with Marion and Virginia Knott, circa 1983 cropped (3).jpg",
+          "role": "Auteur",
+          "pertinence": "Charles Schulz, créateur de Peanuts, photographié vers 1983.",
+          "epoque": "vers 1983",
+          "famille_source": "Charles M. Schulz, with Marion and Virginia Knott, circa 1983 cropped (3).jpg"
+        },
+        {
+          "page": 3,
+          "titre": "051207-MPLS-007Strib.jpg",
+          "role": "Presse de Minneapolis",
+          "pertinence": "Siège du Star Tribune à Minneapolis. Vue postérieure, distincte du numéro de 1950.",
+          "epoque": "contemporaine",
+          "famille_source": "051207-MPLS-007Strib.jpg"
+        },
+        {
+          "page": 4,
+          "titre": "Charles M. Schulz Museum & Research Center exterior 1.JPG",
+          "role": "Postérité",
+          "pertinence": "Musée consacré à Schulz à Santa Rosa, témoin de la postérité de la série après 2000.",
+          "epoque": "contemporaine",
+          "famille_source": "Charles M. Schulz Museum & Research Center exterior 1.JPG",
+          "alternatives": [
+            {
+              "titre": "Charles M. Schulz Museum & Research Center exterior 2.JPG"
+            }
+          ]
+        }
+      ]
+    },
     "bruxelles-horta": {
       "intention": "Du bâtiment aux architectes, de son histoire à sa nouvelle vie en musée de BD",
       "visuels": [

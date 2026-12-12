@@ -36,3 +36,52 @@ class Collecte(unittest.TestCase):
         from actus_9e_art.editorial import rewrite_brief
         self.assertIsNone(rewrite_brief('Exposition à Paris',
             "La ville de Paris annonce une exposition sur les auteurs de la série (…).",[]))
+
+    def test_createur_actif_contradiction(self):
+        from anecdotes_auto.decouverte_directe import extract
+        url='https://www.bnf.fr/fr/test'
+        html="""<main><p>Le personnage de bande dessinée Héros Exemple doit son nom à Modèle Exemple.</p>
+        <p>Auteur Exemple a créé Héros Exemple.</p>
+        <p>Héros Exemple est apparu pour la première fois en 1950.</p></main>"""
+        self.assertEqual(len(extract(html,url,NOW)),1)
+        self.assertFalse(extract(html.replace('</main>','<p>Héros Exemple a été créé par Autre Auteur.</p></main>'),url,NOW))
+
+    def test_archive_pertinente_et_unique(self):
+        from actus_9e_art.illustrations import verified_archive
+        from image_policy import caption_free
+        self.assertFalse(caption_free({'licence':'Droits non renseignés'}))
+        item={'title':'Lucky Luke','url':'https://www.actuabd.com/test','body':'Morris et René Goscinny'}
+        seen=set()
+        self.assertTrue(verified_archive(item,seen))
+        self.assertIsNone(verified_archive(item,seen))
+        self.assertIsNone(verified_archive(dict(item,body='Morris'),set()))
+
+    def test_recherche_bornee(self):
+        from unittest.mock import patch
+        from actus_9e_art import web_images as web
+        rows=[('https://example.org/a','Sans rapport')]+[
+            ('https://example.org/'+str(i),'Lucky Luke') for i in range(20)]
+        with patch.object(web,'search_pages',return_value=rows),patch.object(web,'fetch_public',return_value='') as fetch:
+            list(web.web_candidates({'url':'https://example.org/news'},None,['Lucky Luke']))
+            self.assertEqual(fetch.call_count,10)
+            self.assertNotIn('https://example.org/a',[c.args[1] for c in fetch.call_args_list])
+
+    def test_exception_source_principale_seulement(self):
+        from image_policy import caption_free
+        from actus_9e_art.illustrations import source_candidates
+        item={'title':'La revue Exemple, Prix des Illustrateurs','url':'https://www.actuabd.com/test'}
+        html='<h1>Titre complet</h1><div class="single_page_content"><img alt="Titre complet" src="/IMG/jpg/une.jpg"></div>'
+        record=next(source_candidates(html,item))
+        self.assertTrue(caption_free(record))
+        self.assertFalse(record['droits_verifies'])
+        self.assertFalse(caption_free(dict(record,notice='https://www.actuabd.com/autre')))
+        self.assertFalse(caption_free(dict(record,licence_url='https://example.com')))
+        self.assertFalse(caption_free(dict(record,image_url='https://example.com/a.jpg')))
+        self.assertEqual(list(source_candidates(html.replace('alt="Titre complet"','alt="Autre"'),item)),[])
+
+    def test_quota_date_http(self):
+        from reseau_illyadera import retry_at
+        self.assertEqual(retry_at('Thu, 01 Jan 1970 00:01:00 GMT',10),61)
+        self.assertEqual(retry_at('50',10),61)
+        for value in (None,'abc','-8','Thu, 01 Jan 1970 00:00:01 GMT'):
+            self.assertIsNone(retry_at(value,10))

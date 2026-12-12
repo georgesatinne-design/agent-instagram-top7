@@ -39,6 +39,11 @@ def discover(html,url):
             if desc and not prior['description']:prior['description']=str(desc)[:300]
             if credit:prior['credit']=str(credit)[:200]
             if license_url:prior['licence_url']=str(license_url)
+    if urlparse(url).hostname=='www.actuabd.com':
+        h=soup.find('h1')
+        img=soup.select_one('.single_page_content img[alt][src]')
+        if h and img and ' '.join(img['alt'].split())==' '.join(h.get_text(' ',strip=True).split()):
+            add(img['src'],'image principale',img['alt'])
     for script in soup.find_all('script',type='application/ld+json'):
         try:data=json.loads(script.string or '{}')
         except (ValueError,TypeError):continue

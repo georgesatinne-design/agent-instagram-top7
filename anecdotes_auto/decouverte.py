@@ -176,12 +176,13 @@ def discover(session=None,*,limit=None,now=None):
     session=session or requests.Session()
     now=now or dt.datetime.now(dt.timezone.utc)
     last=read(STATE/'collecte_rapport.json',{}) or {}
+    if not isinstance(last,dict):last={}
     if last.get('controle_date_utc') and last.get('mode')=='PISTES_EDITORIALES' and not last.get('erreurs'):
         try:
             previous=dt.datetime.fromisoformat(last['controle_date_utc'])
             if previous.tzinfo and dt.timedelta(0)<=now-previous<dt.timedelta(hours=20) and (last.get('decouverte_structuree') or {}).get('objectif_nouveaux')==30 and (last.get('decouverte_structuree') or {}).get('statut')!='INDEX_INDISPONIBLE' and last.get('decouverte_directe') and (now-previous)<dt.timedelta(hours=6):
                 return {**last,'rapport_reutilise':True}
-        except (TypeError,ValueError):pass
+        except (TypeError,ValueError,AttributeError):pass
     cfg=CONFIG['collecte']
     max_pages=max(0,min(18,int(limit if limit is not None else cfg['max_pages_par_execution'])))
     old=read(STATE/'pistes_editoriales.json',{}) or {}

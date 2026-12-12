@@ -55,6 +55,8 @@ def extract(html,url,now):
             creator_pattern=re.compile(r"^"+anchor+r" (?i:was created by|was written by|a été créé par|a été créée par|a été écrit par|a été écrite par|est signé par|est signée par) (?P<creator>"+NAME+r")$")
             year_pattern=re.compile(r"^"+anchor+r" (?i:first appeared in|was first published in|a fait sa première apparition en|est apparu pour la première fois en|est apparue pour la première fois en|a été publié pour la première fois en|a été publiée pour la première fois en) (?P<year>(?:18|19|20)\d{2})$")
             creators=[(m['creator'],x) for x in relevant if (m:=creator_pattern.fullmatch(x))]
+            active=re.compile(r"^(?P<creator>"+NAME+r") (?:created|a créé) "+anchor+r"$")
+            creators.extend((m['creator'],x) for x in relevant if (m:=active.fullmatch(x)))
             years=[(int(m['year']),x) for x in relevant if (m:=year_pattern.fullmatch(x))]
             if len({fold(x[0]) for x in creators})!=1 or len({x[0] for x in years})!=1:continue
             creator,cs=creators[0];year,ys=years[0]

@@ -1,5 +1,6 @@
 """Reprises bornées pour lectures uniquement. Jamais de répétition de mutation."""
 import re
+from email.utils import parsedate_to_datetime
 import time
 import os
 import json
@@ -29,6 +30,20 @@ def read_request(request,*args,attempts=2,pause=time.sleep,**kwargs):
 
 QUOTA=Path(__file__).resolve().parent/'marketing_state'/'quota_buffer.json'
 
+def retry_at(value,now):
+    """Retry-After accepte un nombre de secondes ou une date HTTP absolue."""
+    if not isinstance(value,str):return None
+    value=value.strip()
+    if re.fullmatch(r'[0-9]{1,8}',value):
+        return int(now)+int(value)+1 if int(value)>0 else None
+    try:
+        date=parsedate_to_datetime(value)
+        if date.tzinfo is None:return None
+        timestamp=int(date.timestamp())
+        return timestamp+1 if timestamp>now else None
+    except (ValueError,TypeError,OverflowError,OSError):return None
+
+
 def graphql_request(post,url,*,query,**kwargs):
     # La limite est commune au compte. Aucun jeton ni contenu de publication dans le journal.
     token=os.getenv('BUFFER_API_KEY')
@@ -45,9 +60,10 @@ def graphql_request(post,url,*,query,**kwargs):
         from journal_publication import checkpoint
         from media_integrite import atomic_bytes
         value=response.headers.get('Retry-After','')
-        if re.fullmatch(r'[0-9]{1,8}',value) and int(value)>0:
+        until=retry_at(value,time.time())
+        if until is not None:
             QUOTA.parent.mkdir(parents=True,exist_ok=True)
-            atomic_bytes(QUOTA,json.dumps({'retry_at':int(time.time())+int(value)+1}).encode())
+            atomic_bytes(QUOTA,json.dumps({'retry_at':until}).encode())
             checkpoint(QUOTA)
     return response
 
