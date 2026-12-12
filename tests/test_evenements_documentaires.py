@@ -116,6 +116,7 @@ class Evenements(unittest.TestCase):
             text=path.read_text()
             if "vars.ILLYADERA_PAUSE_PUBLICATION != '1'" in text or 'secrets.BUFFER' in text:
                 guards.append(path.stem)
+                self.assertIn("    if: false && github.ref == 'refs/heads/main'",text)
                 self.assertIn("vars.ILLYADERA_ESSAI_DOCUMENTAIRE != '1'",text)
         self.assertGreaterEqual(len(guards),9)
         pilot=(workflows/'anecdotes_bd_phototheque.yml').read_text()

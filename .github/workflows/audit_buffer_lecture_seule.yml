@@ -23,7 +23,8 @@ concurrency:
   queue: max
 jobs:
   audit:
-    if: github.ref == 'refs/heads/main' && vars.ILLYADERA_ESSAI_DOCUMENTAIRE != '1'
+    # Verrou de l’essai. La diffusion nécessite une nouvelle modification approuvée.
+    if: false && github.ref == 'refs/heads/main' && vars.ILLYADERA_ESSAI_DOCUMENTAIRE != '1'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

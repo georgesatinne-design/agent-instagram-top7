@@ -19,7 +19,8 @@ concurrency:
 
 jobs:
   phototheque:
-    if: github.ref == 'refs/heads/main' && (vars.ILLYADERA_ESSAI_DOCUMENTAIRE != '1' || vars.ILLYADERA_PAUSE_PUBLICATION == '1')
+    # Essai sans secrets Buffer, uniquement sur main publique et hors push.
+    if: github.ref == 'refs/heads/main' && github.event.repository.private == false && github.event_name != 'push' && (vars.ILLYADERA_ESSAI_DOCUMENTAIRE != '1' || vars.ILLYADERA_PAUSE_PUBLICATION == '1')
     runs-on: ubuntu-latest
     timeout-minutes: 29
     steps:
