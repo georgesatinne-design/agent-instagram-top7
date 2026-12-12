@@ -1,4 +1,15 @@
 {
-  "when": "2026-11-29T05:40:31.930031+00:00",
-  "results": []
+  "when": "2026-12-12T13:54:14.228506+00:00",
+  "results": [
+    {
+      "provider": "commons",
+      "title": "Statue Hergé Louvain-la-Neuve.jpg",
+      "description": "Statue of the Belgian cartoonist Hergé, with his cat and the charaters of Tintin and Snowy by Tom Frantzen, closed to Hergé Museum, in Louvain-La-Neuve, in Belgium",
+      "meta_text": "File:Statue Hergé Louvain-la-Neuve.jpg Statue of the Belgian cartoonist Hergé, with his cat and the charaters of Tintin and Snowy by Tom Frantzen, closed to Hergé Museum, in Louvain-La-Neuve, in Belgium",
+      "license_label": "cc by-sa 4.0 creative commons attribution-share alike 4.0",
+      "creator": "Guy Delsaut",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/1/1f/Statue_Herg%C3%A9_Louvain-la-Neuve.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Statue_Hergé_Louvain-la-Neuve.jpg"
+    }
+  ]
 }

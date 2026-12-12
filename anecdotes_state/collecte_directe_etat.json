@@ -51,8 +51,14 @@
       "motif": "signal_incomplet"
     },
     "https://www.dupuis.com/": {
-      "date": "2026-11-29T14:26:36.271502+00:00",
-      "erreur": false
+      "date": "2026-12-12T13:52:21.073953+00:00",
+      "erreur": false,
+      "phrases": 23,
+      "signaux": {},
+      "rejets": {},
+      "indices": [],
+      "pistes": 2,
+      "motif": "sans_signal"
     },
     "https://www.bnf.fr/fr/bnf-archives-et-manuscrits": {
       "date": "2026-12-12T03:12:52.831985+00:00",
@@ -86,8 +92,14 @@
       "motif": "signal_incomplet"
     },
     "https://www.institut-goscinny.org/geo-histoire-hors-serie-celebre-les-100-ans-de-goscinny/": {
-      "date": "2026-11-29T14:26:36.271502+00:00",
-      "erreur": false
+      "date": "2026-12-12T13:52:21.073953+00:00",
+      "erreur": false,
+      "phrases": 14,
+      "signaux": {},
+      "rejets": {},
+      "indices": [],
+      "pistes": 3,
+      "motif": "sans_signal"
     },
     "https://www.dupuis.com/les-secrets-des-soeurs-gremillet/bd/les-secrets-des-soeurs-gremillet-reves-chats-et-princesses/143558": {
       "date": "2026-11-29T14:26:36.271502+00:00",
@@ -175,20 +187,130 @@
       "indices": [],
       "pistes": 1,
       "motif": "sans_signal"
+    },
+    "https://tezukaosamu.net/en/manga/12.html": {
+      "date": "2026-12-12T13:52:21.073953+00:00",
+      "erreur": false,
+      "phrases": 12,
+      "signaux": {
+        "PARUTION": 1
+      },
+      "rejets": {
+        "relation_incomplete": 1
+      },
+      "indices": [],
+      "pistes": 5,
+      "motif": "signal_incomplet"
+    },
+    "https://www.cbbd.be/fr/expositions/les-expositions-permanentes/l-invention-de-la-bande-dessinee": {
+      "date": "2026-12-12T13:52:21.073953+00:00",
+      "erreur": false,
+      "phrases": 37,
+      "signaux": {},
+      "rejets": {},
+      "indices": [],
+      "pistes": 8,
+      "motif": "sans_signal"
+    },
+    "https://www.citebd.org/les-collections-de-la-cite-internationale-de-la-bande-dessinee-et-de-limage": {
+      "date": "2026-12-12T13:52:21.073953+00:00",
+      "erreur": false,
+      "phrases": 50,
+      "signaux": {
+        "ARCHIVES": 3,
+        "TECHNIQUE": 1
+      },
+      "rejets": {
+        "incertitude_ou_negation": 1,
+        "sans_relation_datee": 3
+      },
+      "indices": [],
+      "pistes": 4,
+      "motif": "signal_incomplet"
+    },
+    "https://www.bnf.fr/fr/agenda/la-bande-dessinee-entre-la-presse-et-le-livre-1": {
+      "date": "2026-12-12T13:52:21.073953+00:00",
+      "erreur": false,
+      "phrases": 60,
+      "signaux": {
+        "COLLABORATION": 2
+      },
+      "rejets": {
+        "sans_relation_datee": 2
+      },
+      "indices": [],
+      "pistes": 8,
+      "motif": "signal_incomplet"
+    },
+    "https://collections.hampshireculture.org.uk/collections-search?identity_number=&keywords=&category=4": {
+      "date": "2026-12-12T13:52:21.073953+00:00",
+      "erreur": false,
+      "phrases": 16,
+      "signaux": {},
+      "rejets": {},
+      "indices": [],
+      "pistes": 5,
+      "motif": "sans_signal"
+    },
+    "https://schulzmuseum.org/explore/exhibits/": {
+      "date": "2026-12-12T13:52:21.073953+00:00",
+      "erreur": false,
+      "phrases": 19,
+      "signaux": {
+        "TECHNIQUE": 1
+      },
+      "rejets": {
+        "relation_incomplete": 1
+      },
+      "indices": [],
+      "pistes": 7,
+      "motif": "signal_incomplet"
     }
   },
   "liens": [
+    "https://tezukaosamu.net/en/manga/11.html",
+    "https://tezukaosamu.net/en/manga/13.html",
+    "https://tezukaosamu.net/en/manga/291.html",
+    "https://tezukaosamu.net/en/manga/a.html",
+    "https://tezukaosamu.net/en/manga/science-fiction/",
+    "https://www.cbbd.be/fr/expositions/les-expositions-permanentes/l-invention-de-la-bande-dessinee",
+    "https://www.cbbd.be/fr/expositions/les-expositions-permanentes/un-siecle-de-bd-belge",
+    "https://www.cbbd.be/fr/",
+    "https://www.cbbd.be/fr/a-propos/quelques-liens-bd",
+    "https://www.cbbd.be/fr/animations/les-ateliers-bd-du-samedi",
+    "https://www.cbbd.be/fr/animations/les-stages-d-initiation-a-la-bande-dessinee",
+    "https://www.cbbd.be/fr/animations/package-visite-guidee-atelier-bd",
+    "https://www.cbbd.be/fr/expositions/les-expositions-a-venir",
     "https://www.citebd.org/agenda/lgbtqomics-lettres-damour-la-bande-dessinee",
     "https://www.citebd.org/les-collections-de-la-cite-internationale-de-la-bande-dessinee-et-de-limage",
     "https://www.citebd.org/venir-a-la-cite/le-musee-de-la-bande-dessinee",
     "https://www.citebd.org/collections-numerisees",
+    "https://gallica.bnf.fr/html/und/litteratures/la-bande-dessinee-par-thematiques?mode=desktop",
+    "https://www.bnf.fr/fr/pour-une-histoire-de-la-bande-dessinee",
+    "https://www.bnf.fr/fr/agenda/la-bande-dessinee-entre-la-presse-et-le-livre-2",
+    "https://www.bnf.fr/fr/departement-sciences-et-techniques",
+    "https://www.bnf.fr/fr/jai-toujours-ete-favorable-une-definition-poreuse-de-la-bande-dessinee-entretien-avec-benoit",
+    "https://www.bnf.fr/fr/les-centres-techniques-de-conservation",
+    "https://www.bnf.fr/fr/les-lettres-dinformation-de-la-bnf",
+    "https://www.bnf.fr/fr/agenda/le-livre-chinois-et-loccident-au-xviie-siecle-naissance-des-collections-chinoises-de-berlin",
+    "https://www.bnf.fr/fr/bnf-archives-et-manuscrits",
+    "https://collections.hampshireculture.org.uk/collections-search?identity_number=&keywords=&category=4",
+    "https://collections.hampshireculture.org.uk/collections-search?identity_number=&keywords=&category=4&page=1",
+    "https://collections.hampshireculture.org.uk/collections-search?identity_number=&keywords=&category=4&page=51",
+    "https://collections.hampshireculture.org.uk/our-collections",
+    "https://collections.hampshireculture.org.uk/topics",
+    "https://schulzmuseum.org/collection-highlights/",
+    "https://schulzmuseum.org/explore/exhibits/",
+    "https://schulzmuseum.org/explore/exhibits/past-exhibitions/",
+    "https://schulzmuseum.org/explore/permanent-exhibition/",
+    "https://schulzmuseum.org/explore/research-center/collections-faq/",
+    "https://schulzmuseum.org/traveling-exhibitions/",
+    "https://schulzmuseum.org/visit/adult-tours/research-center-tour/",
     "https://www.institut-goscinny.org/fabienne-blanchut-et-catherine-locandro-laureates-du-prix-rene-goscinny-du-jeune-scenariste-2026/",
     "https://www.institut-goscinny.org/geo-histoire-hors-serie-celebre-les-100-ans-de-goscinny/",
     "https://www.institut-goscinny.org/retour-sur-la-ceremonie-dhommage-a-rene-goscinny-a-linstitut-de-france-et-remise-de-prix-rene-goscinny-pour-le-centieme-anniversaire-de-sa-naissance/",
-    "https://www.bnf.fr/fr/departement-sciences-et-techniques",
-    "https://www.bnf.fr/fr/les-centres-techniques-de-conservation",
-    "https://www.bnf.fr/fr/les-lettres-dinformation-de-la-bnf",
-    "https://www.bnf.fr/fr/bnf-archives-et-manuscrits",
+    "https://www.dupuis.com/et-si-un-ticket-dor-se-cachait-dans-votre-prochaine-bd/",
+    "https://www.dupuis.com/collection/les-ondes-marcinelle/",
     "https://www.bnf.fr/fr/acces-aux-catalogues-numerises",
     "https://www.bnf.fr/fr/agenda/expositions",
     "https://www.bnf.fr/fr/departement-decouverte-collections-accompagnement-recherche",
@@ -196,20 +318,12 @@
     "https://schulzmuseum.org/collection-item/original-peanuts-comic-strip-collection/",
     "https://schulzmuseum.org/collection-item/archives-and-special-collections/",
     "https://schulzmuseum.org/collection",
-    "https://schulzmuseum.org/collection-highlights/",
     "https://schulzmuseum.org/collection-item/charles-m-schulz-art-collection/",
     "https://schulzmuseum.org/collection-item/charles-m-schulz-personal-effects-collection/",
     "https://schulzmuseum.org/collection-item/library-collection/",
     "https://schulzmuseum.org/collection-item/multimedia-collection/",
     "https://www.tintin.com/fr/collectors",
-    "https://www.cbbd.be/fr/expositions/les-expositions-permanentes/l-invention-de-la-bande-dessinee",
-    "https://www.cbbd.be/fr/expositions/les-expositions-permanentes/un-siecle-de-bd-belge",
     "https://www.cbbd.be/fr/expositions/les-grandes-expositions-temporaires/mangatopia",
-    "https://www.cbbd.be/fr/",
-    "https://www.cbbd.be/fr/a-propos/quelques-liens-bd",
-    "https://www.cbbd.be/fr/animations/les-ateliers-bd-du-samedi",
-    "https://www.cbbd.be/fr/animations/les-stages-d-initiation-a-la-bande-dessinee",
-    "https://www.cbbd.be/fr/animations/package-visite-guidee-atelier-bd",
     "https://www.bnf.fr/fr/histoire-de-la-bibliotheque-nationale-de-france",
     "https://www.bnf.fr/fr/les-archives-institutionnelles-de-la-bnf",
     "https://www.bnf.fr/fr/comite-dhistoire-de-la-bnf",
@@ -219,9 +333,7 @@
     "https://www.bnf.fr/fr/agenda/autour-de-la-thematique-histoires-danimaux",
     "https://www.bnf.fr/fr/agenda/des-rayonnages-aux-restitutions-histoires-de-livres-spolies",
     "https://www.bnf.fr/fr/histoire-et-archeologie",
-    "https://schulzmuseum.org/visit/adult-tours/research-center-tour/",
     "https://www.citebd.org/agenda/visite-waou-guidee-distance-interactive-lhistoire-et-patrimoine-du-9e-art",
-    "https://schulzmuseum.org/timeline/",
-    "https://www.bnf.fr/fr/pour-une-histoire-de-la-bande-dessinee"
+    "https://schulzmuseum.org/timeline/"
   ]
 }

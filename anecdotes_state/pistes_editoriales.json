@@ -9,6 +9,160 @@
       "date_detection": "2026-11-28T02:14:20.586946+00:00"
     },
     {
+      "url": "https://www.cbbd.be/fr/expositions/les-expositions-permanentes/l-invention-de-la-bande-dessinee",
+      "titre": "L’Invention de la Bande Dessinée",
+      "priorite": 4,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-12T13:52:21.073953+00:00"
+    },
+    {
+      "url": "https://www.cbbd.be/fr/expositions/les-expositions-permanentes/un-siecle-de-bd-belge",
+      "titre": "Un siècle de BD belge",
+      "priorite": 4,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-12T13:52:21.073953+00:00"
+    },
+    {
+      "url": "https://www.cbbd.be/fr/expositions/les-grandes-expositions-temporaires/mangatopia",
+      "titre": "Mangatopia. 30 ans de manga signé Kana !",
+      "priorite": 4,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-12T13:52:21.073953+00:00"
+    },
+    {
+      "url": "https://www.citebd.org/les-collections-de-la-cite-internationale-de-la-bande-dessinee-et-de-limage",
+      "titre": "Les collections de la Cité",
+      "priorite": 4,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-12T13:52:21.073953+00:00"
+    },
+    {
+      "url": "https://www.bnf.fr/fr/agenda/la-bande-dessinee-entre-la-presse-et-le-livre-1",
+      "titre": "La bande dessinée entre la presse et le livre – De Töpffer à Bécassine",
+      "priorite": 3,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-12T13:52:21.073953+00:00"
+    },
+    {
+      "url": "https://www.bnf.fr/fr/agenda/la-bande-dessinee-entre-la-presse-et-le-livre-2",
+      "titre": "La bande dessinée entre la presse et le livre – De Zig et Puce au roman graphique",
+      "priorite": 3,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-12T13:52:21.073953+00:00"
+    },
+    {
+      "url": "https://www.bnf.fr/fr/agenda/les-conferences-leopold-delisle-la-bande-dessinee-entre-la-presse-et-le-livre-1",
+      "titre": "deux conférences",
+      "priorite": 3,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-12T13:52:21.073953+00:00"
+    },
+    {
+      "url": "https://www.bnf.fr/fr/departement-sciences-et-techniques",
+      "titre": "Sciences et techniques",
+      "priorite": 3,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-12T13:52:21.073953+00:00"
+    },
+    {
+      "url": "https://www.bnf.fr/fr/jai-toujours-ete-favorable-une-definition-poreuse-de-la-bande-dessinee-entretien-avec-benoit",
+      "titre": "Interview de Benoît Peeters",
+      "priorite": 3,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-12T13:52:21.073953+00:00"
+    },
+    {
+      "url": "https://www.bnf.fr/fr/les-centres-techniques-de-conservation",
+      "titre": "Les Centres techniques de conservation",
+      "priorite": 3,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-12T13:52:21.073953+00:00"
+    },
+    {
+      "url": "https://www.bnf.fr/fr/les-lettres-dinformation-de-la-bnf",
+      "titre": "Les lettres d'information de la BnF",
+      "priorite": 3,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-12T13:52:21.073953+00:00"
+    },
+    {
+      "url": "https://www.cbbd.be/fr/",
+      "titre": "Musée de la Bande Dessinée - Bruxelles",
+      "priorite": 3,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-12T13:52:21.073953+00:00"
+    },
+    {
+      "url": "https://www.cbbd.be/fr/a-propos/quelques-liens-bd",
+      "titre": "Quelques liens BD",
+      "priorite": 3,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-12T13:52:21.073953+00:00"
+    },
+    {
+      "url": "https://www.cbbd.be/fr/animations/les-ateliers-bd-du-samedi",
+      "titre": "Les ateliers BD du samedi",
+      "priorite": 3,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-12T13:52:21.073953+00:00"
+    },
+    {
+      "url": "https://www.cbbd.be/fr/animations/les-stages-d-initiation-a-la-bande-dessinee",
+      "titre": "Les stages d'initiation à la bande dessinée",
+      "priorite": 3,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-12T13:52:21.073953+00:00"
+    },
+    {
+      "url": "https://www.cbbd.be/fr/animations/package-visite-guidee-atelier-bd",
+      "titre": "Package visite guidée + atelier BD",
+      "priorite": 3,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-12T13:52:21.073953+00:00"
+    },
+    {
+      "url": "https://www.citebd.org/actualites/olivier-stucky-laureat-de-la-premiere-bourse-de-recherche-cite-de-la-bd-bnf",
+      "titre": "Olivier Stucky, lauréat de la première bourse de recherche Cité de la BD-BnF",
+      "priorite": 3,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-12T13:52:21.073953+00:00"
+    },
+    {
+      "url": "https://www.citebd.org/agenda/atelier-decouverte-ma-premiere-bande-dessinee",
+      "titre": "Atelier découverte - Ma première bande dessinée",
+      "priorite": 3,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-12T13:52:21.073953+00:00"
+    },
+    {
+      "url": "https://www.citebd.org/agenda/la-peche-aux-bd-de-noel",
+      "titre": "La pêche aux BD de Noël",
+      "priorite": 3,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-12T13:52:21.073953+00:00"
+    },
+    {
+      "url": "https://www.citebd.org/agenda/le-lezard-noir-le-manga-dans-les-marges",
+      "titre": "Le Lézard Noir, le manga dans les marges",
+      "priorite": 3,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-12T13:52:21.073953+00:00"
+    },
+    {
+      "url": "https://www.citebd.org/agenda/les-cours-de-bande-dessinee",
+      "titre": "Cours de bande dessinée",
+      "priorite": 3,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-12T13:52:21.073953+00:00"
+    },
+    {
+      "url": "https://www.citebd.org/agenda/metamorphoses-heroiques-quand-les-heros-de-la-bd-prennent-corps",
+      "titre": "Métamorphoses héroïques. Quand les héros de la BD prennent corps",
+      "priorite": 3,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-12T13:52:21.073953+00:00"
+    },
+    {
       "url": "https://www.institut-goscinny.org/fabienne-blanchut-et-catherine-locandro-laureates-du-prix-rene-goscinny-du-jeune-scenariste-2026/",
       "titre": "Fabienne Blanchut et Catherine Locandro, Lauréates du Prix René Goscinny du Jeune scénariste 2026",
       "priorite": 3,
