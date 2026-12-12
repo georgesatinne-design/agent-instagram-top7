@@ -27,3 +27,10 @@ Objectif à coût nul : semaine complète, recherche autonome et reprise sûre. 
 - Sonde publique locale Python 3.12 avant modification : 11 pistes Actus et 3 documentaires relues en mémoire temporaire. Copie isolée, 6 portails et 8 pages directes, zéro candidat, zéro fait. Ces pistes ne constituent pas des preuves.
 - Extension du ciblage aux preuves structurées en attente et recoupement sur les pages déjà téléchargées, sans requête supplémentaire par page. Deux tests de test_preuves_persistantes réussis, avec contrôles négatifs.
 - Suite immédiate : contrôler le stock réel isolé, diagnostiquer la lecture Buffer sans données sensibles, tester la semaine et les suites de production. Vérifier les validations du dernier SHA avant déploiement.
+
+### Après 6d08cf8
+
+- Photothèque : transmettre la mémoire lors de la création de session HTTP et interrompre un dossier sans couverture obligatoire. Essai réel isolé de huit sujets puis relecture dans un nouveau processus : Commons +0000+000+0+, Openverse et LoC huit erreurs chacun. Le plan conserve Commons en tête et reformule pour les deux autres. Stock toujours 5/10.
+- Réconciliation : diagnostic par catégories fermées sans corps HTTP ou GraphQL. Aucune connexion Buffer réelle. Compilation réussie et suite locale de 595 tests, 594 réussis, un ignoré.
+- Les deux articles du journal manga donnent désormais 200 fiches chacun. Collecte manga au 6 décembre recoupée avec Bédé.fr. BDZoom au 29 novembre. Comics : seulement une fenêtre glissante de 30 jours. Actus : 15 pistes. Story et Reel en attente de parent, marketing sans mesures confirmées.
+- Suite immédiate : reprendre le rendu manga avec les gabarits dans la copie isolée puis traiter le rendement documentaire. Semaine simulée uniquement.

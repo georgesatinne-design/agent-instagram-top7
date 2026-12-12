@@ -230,3 +230,17 @@ class ImageDiscoveryV7(unittest.TestCase):
         self.assertIn('preparer',Path(__file__).resolve().parents[1].joinpath('anecdotes_auto/stock_images.py').read_text())
 
 if __name__=='__main__':unittest.main()
+
+class MemoirePhotos(unittest.TestCase):
+    def test_session_interne_conserve_memoire_et_arrete_si_couverture_absente(self):
+        from autonomie.memoire import Memory
+        with tempfile.TemporaryDirectory() as tmp:
+            memory=Memory(Path(tmp)/'memoire.json')
+            with patch.object(ri,'_cached_search',return_value=[]) as search, \
+                 patch('illyadera_image_search.anecdote_web_candidates',return_value=[]), \
+                 patch.object(photos_reelles,'resolve',side_effect=ri.PhotosIndisponibles('aucune')):
+                with self.assertRaises(ri.PhotosIndisponibles):
+                    ri.resolve_avance({'id':'astro-figurant-vedette'},cache=tmp,memory=memory)
+            self.assertEqual(search.call_count,3)
+            memory.save()
+            self.assertEqual(len(Memory(memory.path).data['sources']),3)

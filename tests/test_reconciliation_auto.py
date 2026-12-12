@@ -59,3 +59,15 @@ class ReconciliationAutoTests(unittest.TestCase):
             self.assertIn('  schedule:',(root/file).read_text())
 
 if __name__=='__main__':unittest.main()
+
+class DiagnosticLecture(unittest.TestCase):
+    def test_erreurs_sans_corps_de_reponse(self):
+        import requests
+        from anecdotes_auto.buffer import BufferError
+        from reconciliation_auto import diagnostic_lecture
+        self.assertEqual(diagnostic_lecture(BufferError('GraphQL erreur: confidentiel')),'REFUS_GRAPHQL')
+        self.assertEqual(diagnostic_lecture(BufferError('Limite API Buffer atteinte (429)')),'HTTP_429')
+        response=requests.Response()
+        response.status_code=401
+        self.assertEqual(diagnostic_lecture(requests.HTTPError('secret',response=response)),'HTTP_401')
+        self.assertEqual(diagnostic_lecture(BufferError('secret')),'CAUSE_INDETERMINEE')

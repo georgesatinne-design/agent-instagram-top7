@@ -459,7 +459,9 @@ def discover(fact,*,session=None,cache=None,existing_proofs=(),min_required=3,bu
                     write(dest.with_suffix('.json'),proof)
                     selected.append(dest);proofs.append(proof);hashes.append(fingerprint);origins.add(origin);ok=True;break
                 except (requests.RequestException,OSError,ValueError,KeyError):continue
-        if not ok:logs.append(f'p{page}: image pertinente introuvable')
+        if not ok:
+            logs.append(f'p{page}: image pertinente introuvable')
+            if page==1:break  # Couverture obligatoire, préserver le quota des autres dossiers.
     if len(selected)<min_required or 1 not in [p['page'] for p in proofs]:
         raise PhotosIndisponibles(f'Photothèque multi-sources insuffisante pour {fact["id"]}: '
            f'{len(selected)}/{min_required} photographies distinctes ; '+ ' | '.join(logs)[:420])
@@ -474,7 +476,7 @@ def resolve_avance(fact,*,session=None,cache=None,memory=None):
     """
     if session is None:
         with requests.Session() as shared:
-            return resolve_avance(fact,session=shared,cache=cache)
+            return resolve_avance(fact,session=shared,cache=cache,memory=memory)
     from .archives_institutionnelles import FACTS,resolve as resolve_institution
     if fact['id'] in FACTS:
         try:return resolve_institution(fact,session=session)

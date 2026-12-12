@@ -121,10 +121,35 @@ def run(*,root=Path('.'),buffer=None,now=None):
     save_json(root/'marketing_state'/'coherence_buffer.json',result)
     return result
 
+def diagnostic_lecture(exc):
+    """Catégories fermées, sans texte GraphQL, identifiant ni corps HTTP."""
+    import requests
+    from anecdotes_auto.buffer import BufferError
+    if isinstance(exc,requests.Timeout):return 'DELAI_RESEAU'
+    if isinstance(exc,requests.ConnectionError):return 'CONNEXION'
+    status=getattr(getattr(exc,'response',None),'status_code',None)
+    if type(status) is int and 400<=status<=599:return f'HTTP_{status}'
+    if isinstance(exc,(BufferError,requests.HTTPError)):
+        for prefix,code in (
+            ('Quota Buffer en attente','QUOTA_EN_ATTENTE'),
+            ('Limite API Buffer','HTTP_429'),
+            ('BUFFER_','CONFIGURATION'),
+            ('Choisir BUFFER_','ORGANISATION_AMBIGUE'),
+            ('GraphQL erreur','REFUS_GRAPHQL'),
+            ('GraphQL','REPONSE_GRAPHQL_INVALIDE'),
+            ('Pagination','PAGINATION'),
+            ('La pagination','PAGINATION'),
+            ('Publication changeante','FILE_MODIFIEE'),
+            ('Publication Buffer','POST_INCOMPLET'),
+            ('Liste Buffer','LISTE_INCOMPLETE')):
+            if str(exc).startswith(prefix):return code
+    return 'CAUSE_INDETERMINEE'
+
+
 def main():
     try:result=run()
     except Exception as exc:
-        print('Réconciliation non effectuée : '+type(exc).__name__)
+        print('Réconciliation non effectuée : '+type(exc).__name__,diagnostic_lecture(exc))
         raise SystemExit(1) from None
     print(json.dumps(result,ensure_ascii=False,indent=2))
 if __name__=='__main__':main()
