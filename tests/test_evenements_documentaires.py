@@ -75,3 +75,69 @@ class Evenements(unittest.TestCase):
         self.assertTrue(independent_proofs(corroborate(rows+[second],NOW)))
         self.assertIsNone(corroborate(rows+[dict(second,url_source=A)],NOW))
         self.assertIsNone(corroborate(rows+scan([other.replace('1954','1953')],B,other,NOW)[0],NOW))
+
+    def test_pagination_restreinte_apres_delai(self):
+        from anecdotes_auto.decouverte_structuree import focused_query
+        for prop,other in [('P138','P144'),('P144','P138')]:
+            q=focused_query(prop)%60
+            self.assertIn('p:'+prop,q)
+            self.assertNotIn('p:'+other,q)
+            self.assertIn('LIMIT 60 OFFSET 60',q)
+            self.assertIn('FILTER NOT EXISTS',q)
+            self.assertIn('FILTER(REGEX',q)
+            self.assertEqual(q.count('{'),q.count('}'))
+
+    def test_indice_non_reproductible_refuse(self):
+        row=scan(['Le dessinateur Jules Exemple '+CASES['CREATION']+' en 1954'],A,'page',NOW)[0][0]
+        self.assertFalse(valid_fact(dict(row,detail='Phrase ajoutée.')))
+
+    def test_contradiction_tardive_dans_un_lot(self):
+        urls=[A,B,'https://www.cbbd.be/fr/test']
+        line='Le dessinateur Jules Exemple '+CASES['REFUS']
+        sentences=[line+' en 1954','En 1954, '+line,line+' en 1953']
+        with tempfile.TemporaryDirectory() as td, patch('anecdotes_auto.decouverte_directe.SOURCES',
+                                                       {'points_entree_editoriaux':urls}):
+            root=Path(td)
+            result=run(session=None,now=NOW,state=root,root=root,
+                       fetch_html=lambda u,*_:'<p>'+sentences[urls.index(u)]+'</p>')
+            self.assertEqual(result['rejets']['contradiction'],1)
+            self.assertEqual(result['nouveaux'],0)
+
+    def test_homonyme_photo(self):
+        from anecdotes_auto.recherche_images import _match_candidate,SCENES
+        scene=SCENES['franklin-lettres-glickman'][0]
+        self.assertFalse(_match_candidate({'meta_text':'Franklin trail mix with cranberries, peanuts'},scene))
+        self.assertTrue(_match_candidate({'meta_text':'Franklin, Peanuts character'},scene))
+
+    def test_essai_sans_publication(self):
+        workflows=Path(__file__).resolve().parents[1]/'.github'/'workflows'
+        guards=[]
+        for path in workflows.glob('*.yml'):
+            text=path.read_text()
+            if "vars.ILLYADERA_PAUSE_PUBLICATION != '1'" in text or 'secrets.BUFFER' in text:
+                guards.append(path.stem)
+                self.assertIn("vars.ILLYADERA_ESSAI_DOCUMENTAIRE != '1'",text)
+        self.assertGreaterEqual(len(guards),9)
+        pilot=(workflows/'anecdotes_bd_phototheque.yml').read_text()
+        self.assertIn("vars.ILLYADERA_PAUSE_PUBLICATION == '1'",pilot)
+        self.assertIn('python -m autonomie.pilote',pilot)
+        self.assertIn('git add -- anecdotes_state',pilot)
+        self.assertNotIn('secrets.',pilot)
+        self.assertNotIn('--send',pilot)
+
+    def test_piste_rejetee_et_reprise_sur_un_autre_organisme(self):
+        from autonomie.memoire import Memory
+        from autonomie.recherche import seek_confirmation
+        line='Le dessinateur Jules Exemple '+CASES['COLLABORATION']+' en 1954'
+        f=scan([line],A,line,NOW)[0][0]
+        with tempfile.TemporaryDirectory() as td:
+            path=Path(td)/'autonomie.json'
+            m=Memory(path,NOW)
+            trace={}
+            def search(query):
+                return [(A,'Jules Exemple'),(B,'Jules Exemple'),('https://example.com','Jules Exemple')]
+            self.assertEqual(seek_confirmation(m,{f['id']:[f]},search,trace),1)
+            m.save()
+            self.assertEqual(trace['resultats'],3)
+            self.assertEqual(sum(trace['rejets'].values()),2)
+            self.assertEqual(Memory(path,NOW).ranked_leads('DOCUMENTS'),{B:10})

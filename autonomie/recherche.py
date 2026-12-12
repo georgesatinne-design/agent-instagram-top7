@@ -135,7 +135,7 @@ def fallback_comics(memory,kind,fetch=None):
             'titres':len(rows),'periode_calendaire_confirmee':False}
 
 
-def seek_confirmation(memory, pending, search):
+def seek_confirmation(memory, pending, search, diagnostic=None):
     """Une seule requête nominale. Les résultats restent des pistes à relire."""
     from anecdotes_auto.catalogue import source_organization,normalized
     from anecdotes_auto.decouverte import documentary_link
@@ -159,16 +159,28 @@ def seek_confirmation(memory, pending, search):
         query=' '.join(['"'+s+'"' for s in names]+[suffix]).strip()
     else:
         query=' '.join('"'+s+'"' for s in names)+' comics OR "bande dessinée"'
+    from collections import Counter
     retained=set()
-    for url,title in search(query)[:8]:
-        if not isinstance(title,str) or not valid('DOCUMENTS',url):continue
+    rejected=Counter()
+    results=search(query)[:8]
+    for url,title in results:
+        if not isinstance(title,str) or not valid('DOCUMENTS',url):
+            rejected['hors_perimetre']+=1
+            continue
         url=documentary_link(proof['url_source'],url)
-        if not valid('DOCUMENTS',url) or source_organization(url) in institutions:continue
+        if not valid('DOCUMENTS',url) or source_organization(url) in institutions:
+            rejected['source_non_independante_ou_invalide']+=1
+            continue
         text=normalized(title+' '+urlparse(url).path.replace('-',' '))
-        if normalized(names[0]) not in text:
-            if meta.get('mode')!='EVENEMENT' or normalized(names[1]) not in text:continue
+        if normalized(names[0]) not in text and (
+                meta.get('mode')!='EVENEMENT' or normalized(names[1]) not in text):
+            rejected['nom_absent']+=1
+            continue
         memory.remember('DOCUMENTS',url,proof['url_source'],10)
         retained.add(url)
+    if diagnostic is not None:
+        diagnostic.update(candidat=key,requete=query,resultats=len(results),retenus=len(retained),
+                          rejets=dict(rejected) if results else {'aucun_resultat':1})
     return len(retained)
 
 
@@ -183,9 +195,15 @@ def seek_relations(memory, search):
     turn=int(memory.now.timestamp()//21600)
     host=list(roots)[turn%len(roots)]
     english=host.endswith(('.gov','.org','.net','.uk')) and not host.endswith(('goscinny.org','citebd.org'))
-    terms=('comic "was named after"','manga "adapted from"') if english else (
-        'personnage "tire son nom de"','"bande dessinée" "adaptation de"')
-    query='site:'+host+' '+terms[(turn//len(roots))%len(terms)]
+    terms=('comic "was named after"','manga "adapted from"','cartoonist "wrote to"',
+           'comic "collaborated with"','manga "first serialized"','comic "was inspired by"',
+           'cartoonist "rejected"','comic "renamed"','comic "first sketch"',
+           'comics "experimented with"','cartoonist "rediscovered"') if english else (
+           'personnage "tire son nom de"','"bande dessinée" "adaptation de"',
+           'dessinateur "a écrit à"','BD "a collaboré avec"','manga "feuilleton"',
+           'dessinateur "inspiré de"','éditeur BD "a refusé"','personnage "rebaptisé"',
+           'BD "premier dessin"','dessinateur "a expérimenté"','BD "planches originales"')
+    query='site:'+host+' '+terms[(turn+turn//len(roots))%len(terms)]
     found=set()
     for url,title in search(query)[:8]:
         if not isinstance(title,str) or not valid('DOCUMENTS',url):continue

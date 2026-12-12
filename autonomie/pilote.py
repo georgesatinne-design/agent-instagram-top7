@@ -217,8 +217,11 @@ def perform(memory,kind,n):
         if (pending and n>=2) or cold:
             with requests.Session() as session:
                 def search(query):return search_pages(session,query)
-                evidence['pistes_ciblees']=(seek_confirmation(memory,pending,search) if pending
-                                             else seek_relations(memory,search))
+                if pending:
+                    evidence['recoupement']={}
+                    evidence['pistes_ciblees']=seek_confirmation(memory,pending,search,evidence['recoupement'])
+                else:
+                    evidence['pistes_ciblees']=seek_relations(memory,search)
             n-=2
         evidence.update(explore(memory,kind,min(n,3)))
         evidence['pistes']+=evidence.get('pistes_ciblees',0)

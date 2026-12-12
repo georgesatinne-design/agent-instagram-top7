@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   phototheque:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && (vars.ILLYADERA_ESSAI_DOCUMENTAIRE != '1' || vars.ILLYADERA_PAUSE_PUBLICATION == '1')
     runs-on: ubuntu-latest
     timeout-minutes: 29
     steps:
@@ -51,7 +51,11 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          if [ -d anecdotes_state ]; then git add anecdotes_state; fi
+          git add -- anecdotes_state
+          if git diff --cached --name-only | grep -Ev '^anecdotes_state/((autonomie|collecte_directe_etat|collecte_rapport|decouverte_structuree_rapport|decouvertes|pistes_editoriales|preuves_candidates|preuves_directes_candidates|stock_photos_rapport|stock_photos_verifiees)\.json|(images_recherche_v7|photos_authentiques|preuves_photos|audit_compositions)/.+)$'; then
+            echo "Modification étrangère à la collecte, sauvegarde refusée"
+            exit 1
+          fi
           if ! git diff --cached --quiet; then
             git commit -m 'Anecdotes BD - reserve de photographies sourcées'
             python -m journal_publication
@@ -63,6 +67,7 @@ jobs:
           name: audit-phototheque-anecdotes
           path: |
             anecdotes_state/autonomie.json
+            anecdotes_state/collecte_rapport.json
             anecdotes_state/stock_photos_rapport.json
             anecdotes_state/stock_photos_verifiees.json
           retention-days: 1

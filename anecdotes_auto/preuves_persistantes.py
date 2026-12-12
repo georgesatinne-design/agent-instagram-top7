@@ -39,5 +39,7 @@ def corroborate(rows,now):
         if a['preuve_structuree'].get('mode')=='EVENEMENT':
             for proof,source in zip(result['preuves_independantes'],(a,b)):
                 proof['extrait']=source['preuve_structuree']['extrait']
+                if 'contexte_bd' in source['preuve_structuree']:
+                    proof['contexte_bd']=source['preuve_structuree']['contexte_bd']
         if independent_proofs(result):return result
     return None

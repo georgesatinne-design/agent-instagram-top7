@@ -159,14 +159,25 @@ def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8):
     for link in links:
         link['priorite']=max(link['priorite'],ranked.get(link['url'],0))
     links.extend({'url':u,'priorite':weight} for u,weight in ranked.items() if u not in known)
+    # Inclure les renvois inter-institutions déjà découverts avant toute nouvelle requête.
+    known.update(ranked)
+    links.extend({'url':u,'priorite':0} for u in tracker['liens']
+                 if documentary_url(u) and u not in known)
     # Une piste en attente oriente la recherche vers un autre organisme.
     for link in links:
         text=fold(str(link.get('titre',''))+' '+link['url'].replace('-',' '))
         for rows in (*pending.values(),*indexed.values()):
             proof=rows[-1]
-            subject=proof.get('preuve_structuree',{}).get('subject_label')
-            if subject and fold(subject) in text and organization(link['url'])!=organization(proof['url_source']):
-                link['priorite']+=10
+            meta=proof.get('preuve_structuree') or {}
+            if organization(link['url']) in {organization(x['url_source']) for x in rows}:continue
+            names=[fold(meta.get(k) or '') for k in ('subject_label','target_label')]
+            hits=sum(len(n)>=4 and n in text for n in names)
+            if hits:
+                link['priorite']+=10*hits
+                break
+            if any(len(n.split())>1 and len(n.split()[-1])>=5 and
+                   re.search(r'(?<!\w)'+re.escape(n.split()[-1])+r'(?!\w)',text) for n in names):
+                link['priorite']+=4
                 break
     queue=list(dict.fromkeys([*SOURCES.get('points_entree_editoriaux',[]),*(x.get('url') for x in links if isinstance(x,dict)),*(u for u in tracker['liens'] if documentary_url(u))]))
     queue=[u for u in queue if isinstance(u,str) and documentary_url(u)]
@@ -178,7 +189,12 @@ def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8):
     queue=[u for u in queue if not recent(u)]
     # Les pistes qualifiées passent avant les portails génériques au sein de chaque organisme.
     weights={x.get('url'):x.get('priorite',0) for x in links if isinstance(x,dict) and isinstance(x.get('priorite'),(int,float))}
-    queue.sort(key=lambda u:-(weights.get(u,0)+memory.score('DOCUMENTS',u)))
+    def priority(u):
+        # Un portail sans résultat ne doit pas monopoliser chaque rotation.
+        record=visited.get(u)
+        penalty=2 if isinstance(record,dict) and record.get('motif') in ('sans_texte','sans_signal') else 0
+        return weights.get(u,0)+memory.score('DOCUMENTS',u)-penalty
+    queue.sort(key=lambda u:-priority(u))
     # Domain round robin, not a long run of generic links from the same site.
     groups={}
     for u in queue:groups.setdefault(organization(u),[]).append(u)

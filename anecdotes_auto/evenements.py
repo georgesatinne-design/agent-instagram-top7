@@ -97,6 +97,12 @@ def scan(lines,url,html,now):
         matches=[(k,m) for k,p in PATTERNS.items() if (m:=p.fullmatch(clean))]
         mail=list(letters(line,url,html,now))
         if mail:
+            mail=[f for f in mail if not any(DOUBT.search(key(s)) and
+                  all(key(f['preuve_structuree'][name]) in key(s) for name in ('subject_label','target_label'))
+                  for s in lines)]
+            if not mail:
+                reasons['assertion_ambigue']+=1
+                continue
             signals['LETTRE']+=1
             candidates.extend(mail)
             continue
@@ -127,5 +133,22 @@ def scan(lines,url,html,now):
             if any(DOUBT.search(s) for s in related) or (category=='TECHNIQUE' and not TECH.search(b)):
                 reasons['assertion_ambigue']+=1
                 continue
-            candidates.append(event(category,a,b,c,year,line,url,html,now))
+            candidate=event(category,a,b,c,year,line,url,html,now)
+            if not DOMAIN.search(raw):
+                candidate['preuve_structuree']['contexte_bd']=next(s for s in lines if key(s) in related and DOMAIN.search(key(s)))
+            candidates.append(candidate)
     return candidates,dict(signaux=dict(signals),rejets=dict(reasons),indices=hints[:3])
+
+def supports(fact,excerpt,context=None):
+    """Les champs narratifs doivent être reproductibles depuis chaque preuve."""
+    import datetime as dt
+    if not isinstance(excerpt,str) or not 12<=len(excerpt)<=300:return False
+    lines=[excerpt]
+    if context is not None:
+        if not isinstance(context,str) or not 12<=len(context)<=300:return False
+        lines.append(context)
+    try:stamp=dt.datetime.fromisoformat(fact['controle_date_utc'])
+    except (TypeError,KeyError,ValueError):return False
+    rows,_=scan(lines,fact['url_source'],'',stamp)
+    return any(row['preuve_courte']==excerpt and all(row[k]==fact.get(k)
+               for k in ('id','hook','fait','contexte','detail','question')) for row in rows)

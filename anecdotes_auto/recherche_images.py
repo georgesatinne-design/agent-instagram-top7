@@ -364,6 +364,9 @@ def _match_candidate(candidate,scene):
     page,role,query,must,secondary=scene
     blob=clean(candidate['meta_text'])
     if any(bad in norm(blob) for bad in BLOCKED_KEYS):return False
+    if 'peanuts' in norm(query) and re.search(
+            r'\b(?:trail mix|cranberries|peanut butter|salted peanuts|roasted peanuts|arachides|cacahuetes)\b',norm(blob)):
+        return False
     if not _anchor_match(blob,must):return False
     # Preserve relevance; query-ranked results cannot stand in for exact metadata.
     if not _anchor_match(blob,secondary):return False

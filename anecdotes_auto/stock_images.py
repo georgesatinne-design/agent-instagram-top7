@@ -71,6 +71,8 @@ def preparer_stock(*,limit=5,now=None,resolver=resolve_avance):
     scenarios=(read(ROOT/'photos_scenes.json',{}) or {}).get('scenarios',{})
     fingerprints={k:hashlib.sha256(json.dumps(v,sort_keys=True).encode()).hexdigest()
                   for k,v in scenarios.items()}
+    from collections import Counter
+    deferred=Counter()
     pending=[];ready_count=0
     for f in eligible:
         rec=book.get(f['id'],{})
@@ -82,8 +84,12 @@ def preparer_stock(*,limit=5,now=None,resolver=resolve_avance):
         # A successful set lives in the shared image-cache; refresh on new week.
         if rec.get('statut')=='PRET' and dt.timedelta(0)<=age<dt.timedelta(days=CONFIG.get('stock_validite_jours',21)) and restore(f,STATE,rec,now=now):
             ready_count+=1;continue
-        if rec.get('statut')=='INDISPONIBLE' and dt.timedelta(0)<=age<dt.timedelta(days=min(7,2**min(int(rec.get('echecs',0)),3))):continue
-        if rec.get('statut')=='A_REPORTER' and dt.timedelta(0)<=age<dt.timedelta(hours=4):continue
+        if rec.get('statut')=='INDISPONIBLE' and dt.timedelta(0)<=age<dt.timedelta(days=min(7,2**min(int(rec.get('echecs',0)),3))):
+            deferred['apres_echec']+=1
+            continue
+        if rec.get('statut')=='A_REPORTER' and dt.timedelta(0)<=age<dt.timedelta(hours=4):
+            deferred['budget_ou_service']+=1
+            continue
         pending.append(f)
     # Priority to facts already scenarized / and those with broad public-domain corpus.
     from .qualite_editoriale import score
@@ -160,9 +166,28 @@ def preparer_stock(*,limit=5,now=None,resolver=resolve_avance):
             if age is None or not dt.timedelta(0)<=age<dt.timedelta(days=CONFIG.get('stock_validite_jours',21)) or not restore(f,STATE,rec,now=now):
                 rec['statut']='A_REVALIDER'
     write(STOCK,book)
+    last=read(STATE/'collecte_rapport.json',{})
+    funnel=last.get('parcours') if isinstance(last,dict) else None
+    ids=funnel.get('retenus') if isinstance(funnel,dict) else None
+    initial_ids={k for k in ids if isinstance(k,str)} if isinstance(ids,list) else set()
+    ready={k:r for k,r in book.items() if r.get('statut')=='PRET'}
+    usable=sum(len(r.get('medias',[])) for r in ready.values())
+    failures=Counter()
+    for attempt in attempts:
+        if attempt['statut']=='PRET':continue
+        reason=attempt.get('raison','').lower()
+        reason_code=next((label for token,label in (
+            ('budget de recherches','budget'),('réutilisation','droits'),('licence','droits'),
+            ('timeout','delai'),('httperror','http'),('introuvable','pertinence'),
+            ('non vérifiables','integrite'),('sans plan','scenario')) if token in reason),'autre')
+        failures[reason_code]+=1
     ready_count=sum(book.get(f['id'],{}).get('statut')=='PRET' for f in eligible)
     from .catalogue import curated_proofs
-    report={'entrees_invalides':invalid,'date':now.isoformat(),'fichiers_cache_purges':purges,
+    report={'parcours':{'dossiers_differes':dict(deferred),'echecs_tentatives':dict(failures),
+              'images_utilisables_en_stock':usable,'dossiers_restaures':len(ready),
+              'dossiers_du_dernier_lot':sorted(initial_ids & set(ready)),
+              'images_du_dernier_lot':sum(len(ready[k].get('medias',[])) for k in initial_ids & set(ready))},
+      'entrees_invalides':invalid,'date':now.isoformat(),'fichiers_cache_purges':purges,
       'nouveaux_recoupes_editorialement':sum(curated_proofs(f) for f in eligible),
       'nouveaux_decouverts_automatiquement':sum(independent_proofs(f) for f in eligible),
       'nouveaux_automatiques_prets':sum(independent_proofs(f) and book.get(f['id'],{}).get('statut')=='PRET' for f in eligible),

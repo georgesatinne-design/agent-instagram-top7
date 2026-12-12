@@ -46,6 +46,8 @@ def anecdote_web_candidates(fact,scene,session):
     for row in web_candidates(item,session,list(must),query_suffix='archive illustration photographie'):
         from actus_9e_art.web_images import confirms
         blob=row['titre']+' '+row.get('description','')
+        from anecdotes_auto.recherche_images import _match_candidate
         if not any(confirms(blob,a) for a in secondary):continue
+        if not _match_candidate({'meta_text':blob},scene):continue
         if not (row['licence']=='CC0 1.0' or open_credit_license(row['licence'],row['licence_url'],row['credit'])):continue
         yield row

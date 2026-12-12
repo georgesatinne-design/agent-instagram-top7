@@ -161,6 +161,8 @@ def documentary_url(url):
     path=normalized(p.path)
     if re.search(r'(?:^|[/_-])(?:concours|gagnants|gagner|boutique|panier|checkout|newsletter)(?:[/_-]|$)',path):
         return False
+    if re.search(r'/(?:terms-conditions|privacy-policy|mentions-legales|politique-de-confidentialite|contact|recrutement)(?:/|$)',path):
+        return False
     if p.hostname in PUBLISHERS and ('/bd/' in path or '/seriebd/' in path or '/series/' in path or '/catalogue/' in path):
         return False
     return True
@@ -174,7 +176,9 @@ def editorial_priority(title,url):
     text=label+' '+normalized(urlparse(url).path).replace('-',' ').replace('_',' ')
     subject=bool(re.search(r'\b(?:bd|bande dessinee|comics?|comic strips?|mangas?|cartoonists?|mangakas?|dessinateurs?|scenaristes?|personnages?|characters?)\b',text))
     relation=bool(re.search(r'\b(?:adaptations?|adapte de|adaptee de|adapted from|named after|tire son nom|doit son nom|premiere apparition|first appearance|first appeared|first published|premiere publication)\b',text))
-    weight=sum(token in text for token in SIGNALS)
+    from .evenements import SIGNALS as events
+    event=any(pattern.search(text) for pattern in events.values())
+    weight=sum(token in text for token in SIGNALS)+3*event
     if not subject and not relation and re.search(r'archives institutionnelles|histoire de la bnf|depot legal|collections? sonores?|studio de creation audiovisuelle',text):
         return 0
     return min(10,weight+3*subject+4*relation)
@@ -228,10 +232,28 @@ def discover(session=None,*,limit=None,now=None):
     ranked=sorted(candidates.values(),key=lambda r:(-r['priorite'],r['url']))[:250]
     write(STATE/'pistes_editoriales.json',{'note':'Pistes à lire et vérifier. Jamais publiées directement.', 'pistes':ranked})
     from .decouverte_structuree import enrich
+    def discovered():
+        return {f['id']:f for f in (read(STATE/'decouvertes.json',{}) or {}).get('faits',[]) if valid_fact(f)}
+    initial=set(discovered())
     structured=enrich(session=session,now=now,state=STATE)
     from .decouverte_directe import run as direct_discover
     direct=direct_discover(session=session,now=now,state=STATE,root=ROOT,fetch_html=html_get)
-    report={'mode':'PISTES_EDITORIALES','pages_consultees':pages,'nouveaux_faits':structured.get('nouveaux',0)+direct.get('nouveaux',0),
+    from .catalogue import independent_proofs
+    from .storytelling import editorial_eligible
+    from .politique_editoriale import accepte
+    new=[f for k,f in discovered().items() if k not in initial]
+    verified=[f for f in new if independent_proofs(f)]
+    selected=[f['id'] for f in verified if editorial_eligible(f) and accepte(f)]
+    current=structured if structured.get('tentative_utc')==now.isoformat() else {}
+    funnel={'portails_tentes':pages,'portails_accessibles':pages-len(errors),
+            'index_reutilise':not bool(current),'pages_tentees':direct.get('pages',0)+current.get('pages',0),
+            'pages_accessibles':direct.get('accessibles',0)+current.get('accessibles',0),
+            'pages_avec_signaux_directs':direct.get('pages_avec_signaux',0),
+            'candidats':direct.get('candidats',0)+current.get('candidats',0),
+            'recoupements':direct.get('recoupements',0)+current.get('nouveaux',0),
+            'nouveaux_verifies':len(verified),'rejets_editoriaux':len(verified)-len(selected),
+            'retenus':selected}
+    report={'mode':'PISTES_EDITORIALES','pages_consultees':pages,'nouveaux_faits':len(verified),'parcours':funnel,
             'decouverte_directe':direct,
             'decouverte_structuree':structured,
             'nouvelles_pistes':len(set(candidates)-before),'total_pistes':len(ranked),

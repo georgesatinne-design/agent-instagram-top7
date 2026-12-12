@@ -39,6 +39,16 @@ QUERY="""SELECT DISTINCT ?item ?itemLabel ?target ?targetLabel ?creator ?creator
   SERVICE wikibase:label { bd:serviceParam wikibase:language "fr,en". }
 } ORDER BY ?item ?target ?ref ?creator ?prop"""
 
+def focused_query(prop):
+    """Réduire le coût après un délai dépassé sans ajouter une requête."""
+    if prop not in ('P138','P144'):return QUERY
+    prefix,branches=QUERY.split('  {\n    ?item',1)
+    first,rest=branches.split('  } UNION {',1)
+    second,suffix=rest.split('  }\n  ?creator',1)
+    branch='\n    ?item'+first if prop=='P138' else second
+    return prefix+'  {'+branch+'  }\n  ?creator'+suffix
+
+
 def label(value):
     if not isinstance(value,str):return ''
     value=' '.join(value.split())
@@ -178,16 +188,22 @@ def enrich(*,session=None,now=None,root=None,state=None,fetch_html=None):
     unused=sum(editorial_eligible(f) and f['id'] not in used for f in [*seed,*[f for f in existing.values() if independent_proofs(f)]])
     new_unused=sum(editorial_eligible(f) and f['id'] not in used and independent_proofs(f) for f in existing.values())
     curated_unused=sum(editorial_eligible(f) and f['id'] not in used and valid_fact(f) and curated_proofs(f) for f in seed)
-    cursor=previous.get('offset_suivant',0)
+    prop='ENSEMBLE'
+    if previous.get('cause_index') in ('ReadTimeout','Timeout'):
+        prop='P144' if previous.get('requete')=='P138' else 'P138'
+    cursor=previous.get('offset_suivant',0) if previous.get('requete','ENSEMBLE')==prop else 0
     offset=max(0,cursor)%600 if type(cursor) is int else 0
     result={'jour':now.date().isoformat(),'tentative_utc':now.isoformat(),'nouveaux':0,'pages':0,'offset_suivant':offset,'faits_inutilises':unused,'nouveaux_doublement_confirmes_inutilises':new_unused,'objectif_nouveaux':30,'nouveaux_recoupes_editorialement_inutilises':curated_unused}
+    result.update(requete=prop,accessibles=0,candidats=0,rejets={})
+    def reject(cause):
+        result['rejets'][cause]=result['rejets'].get(cause,0)+1
     # Ne pas stocker de milliers de textes. La recherche reprend sous le seuil.
     if new_unused+curated_unused>=30:
         result['statut']='RESERVE_SUFFISANTE';write(cursor_path,result);return result
     if len(existing)>=250:
         result['statut']='PLAFOND_ARCHIVE_A_CONTROLER';write(cursor_path,result);return result
     try:
-        response=session.get(ENDPOINT,params={'query':QUERY%offset,'format':'json'},headers={'User-Agent':UA,'Accept':'application/sparql-results+json'},timeout=22)
+        response=session.get(ENDPOINT,params={'query':focused_query(prop)%offset,'format':'json'},headers={'User-Agent':UA,'Accept':'application/sparql-results+json'},timeout=22)
         response.raise_for_status()
         rows=response.json()['results']['bindings']
         if not isinstance(rows,list):raise ValueError('Résultat non structuré')
@@ -203,16 +219,27 @@ def enrich(*,session=None,now=None,root=None,state=None,fetch_html=None):
         consumed+=1
         if not isinstance(row,dict):continue
         url=binding(row,'ref')
-        if not valid_url(url):continue
+        if not valid_url(url):
+            reject('source_non_autorisee')
+            continue
         if url not in cache:
             if result['pages']>=MAX_PAGES:
                 consumed-=1;break
             result['pages']+=1
             try:cache[url]=fetch_html(url,session,12)
-            except (requests.RequestException,ValueError,KeyError):cache[url]=''
+            except (requests.RequestException,ValueError,KeyError) as exc:
+                reject(type(exc).__name__)
+                cache[url]=''
+            if cache[url]:result['accessibles']+=1
         if not cache[url]:continue
         fact=fact_from_row(row,cache[url],now)
-        if not fact or (fact['id'] in existing and independent_proofs(existing[fact['id']])):continue
+        if not fact:
+            reject('assertions_non_confirmees')
+            continue
+        result['candidats']+=1
+        if fact['id'] in existing and independent_proofs(existing[fact['id']]):
+            reject('deja_connu')
+            continue
         key=(fold(fact['fait']),fold(fact['contexte']))
         if key in seen:continue
         remember(pending,fact)
