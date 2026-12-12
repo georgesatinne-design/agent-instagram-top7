@@ -97,6 +97,28 @@ def extract(html,url,now):
             if valid_fact(fact):found[key]=fact
     return list(found.values())
 
+def recheck_indexed(pending, html, url, now):
+    """Relire les deux assertions dans une page déjà téléchargée."""
+    from .decouverte_structuree import fact_from_row
+    text=fold(BeautifulSoup(html,'html.parser').get_text(' ',strip=True))
+    for key,rows in list(pending.items()):
+        if any(organization(url)==organization(r['url_source']) for r in rows):
+            continue
+        meta=rows[-1].get('preuve_structuree') or {}
+        subject=meta.get('subject_label')
+        if not isinstance(subject,str) or not subject or fold(subject) not in text:
+            continue
+        fields={'ref':url,'prop':meta.get('propriete')}
+        for field in ('item','target','creator'):
+            fields[field]='https://www.wikidata.org/entity/'+str(meta.get(field,''))
+            fields[field+'Label']=meta.get(('subject' if field=='item' else field)+'_label')
+        proof=fact_from_row({k:{'value':v} for k,v in fields.items()},html,now)
+        if proof and proof['id']==key:
+            confirmed=corroborate([*rows,proof],now)
+            if confirmed:
+                yield confirmed
+
+
 def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8):
     from .decouverte import html_get,editorial_links,documentary_url,documentary_link,saved_leads
     from .storytelling import editorial_eligible
@@ -122,6 +144,8 @@ def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8):
         return report
     pendpath=state/'preuves_directes_candidates.json'
     pending=load_pending(read(pendpath,{}) or {},now)
+    index_path=state/'preuves_candidates.json'
+    indexed=load_pending(read(index_path,{}),now)
     tracker=read(state/'collecte_directe_etat.json',{}) or {}
     if not isinstance(tracker,dict):tracker={}
     if not isinstance(tracker.get('liens'),list):tracker['liens']=[]
@@ -135,7 +159,7 @@ def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8):
     # Une piste en attente oriente la recherche vers un autre organisme.
     for link in links:
         text=fold(str(link.get('titre',''))+' '+link['url'].replace('-',' '))
-        for rows in pending.values():
+        for rows in (*pending.values(),*indexed.values()):
             proof=rows[-1]
             subject=proof.get('preuve_structuree',{}).get('subject_label')
             if subject and fold(subject) in text and organization(link['url'])!=organization(proof['url_source']):
@@ -175,6 +199,17 @@ def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8):
         for link in BeautifulSoup(html,'html.parser').select('article a[href], main a[href]')[:100]:
             target=documentary_link(u,link['href'])
             if documentary_url(target) and organization(target)!=organization(u):new_links.append(target)
+        if indexed:
+            for confirmed in recheck_indexed(indexed,html,u,now):
+                if report['nouveaux']>=3 or automatic+report['nouveaux']>=30:break
+                key=confirmed['id']
+                signature=(fold(confirmed['fait']),fold(confirmed['contexte']))
+                if key in existing or signature in signatures:continue
+                existing[key]=confirmed
+                signatures.add(signature)
+                indexed.pop(key)
+                report['nouveaux']+=1
+                visited[u]['candidat']=True
         for f in extract(html,u,now):
             if report['nouveaux']>=3 or automatic+report['nouveaux']>=30:break
             report['candidats']+=1
@@ -195,6 +230,8 @@ def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8):
             pending.pop(f['id'],None);report['nouveaux']+=1
     write(pendpath,pending)
     write(state/'collecte_directe_etat.json',{'visites':dict(list(visited.items())[-500:]),'liens':list(dict.fromkeys([ *new_links,*(u for u in tracker.get('liens',[]) if documentary_url(u))]))[:250]})
-    if report['nouveaux']:write(path,{'faits':list(existing.values())})
+    if report['nouveaux']:
+        write(path,{'faits':list(existing.values())})
+        if index_path.exists():write(index_path,indexed)
     report['pistes_a_recouper']=len(pending)
     return report

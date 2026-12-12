@@ -209,7 +209,10 @@ def perform(memory,kind,n):
         from .recherche import seek_confirmation
         from actus_9e_art.web_images import search_pages
         import requests
-        pending=load(STATE/'preuves_directes_candidates.json')
+        from anecdotes_auto.preuves_persistantes import load_pending
+        pending={}
+        for filename in ('preuves_directes_candidates.json','preuves_candidates.json'):
+            pending.update(load_pending(load(STATE/filename),now))
         if pending and n>=2:
             with requests.Session() as session:
                 evidence['pistes_ciblees']=seek_confirmation(memory,pending,lambda q:search_pages(session,q))

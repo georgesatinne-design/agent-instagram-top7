@@ -18,3 +18,12 @@
 ## Retour arrière
 
 Maintenir la pause. Partir de la tête courante de main sur une branche de retour. Exécuter `git revert -m 1 SHA_DE_FUSION` uniquement pour un commit de fusion dont le premier parent est l’ancienne main. Conserver les reçus et journaux produits depuis. Inspecter le diff, tester puis intégrer par PR après autorisation. La version antérieure peut réagir à un push, donc contrôler à nouveau la pause. Un retour Git ne modifie pas la file externe. Ne rien renvoyer, supprimer ou reprogrammer sans réconciliation et validation.
+
+## Qualification opérationnelle du 12 décembre 2026
+
+Objectif à coût nul : semaine complète, recherche autonome et reprise sûre. Aucune fusion, programmation ou publication autorisée. Base 9ae8e61, départ 6a76477 (69 commits). Validation PR 48913113738 réussie, 592 tests dans le journal GitHub.
+
+- Échecs planifiés sur la base, identifiés dans Actions : 48808935203 (couvertures BD), 48822771226 et 48811232376 (test CC0), 48860961369 (Top 200 incomplet), 48876441910 (BufferError sans cause détaillée). Les correctifs VNext ne sont pas déployés.
+- Sonde publique locale Python 3.12 avant modification : 11 pistes Actus et 3 documentaires relues en mémoire temporaire. Copie isolée, 6 portails et 8 pages directes, zéro candidat, zéro fait. Ces pistes ne constituent pas des preuves.
+- Extension du ciblage aux preuves structurées en attente et recoupement sur les pages déjà téléchargées, sans requête supplémentaire par page. Deux tests de test_preuves_persistantes réussis, avec contrôles négatifs.
+- Suite immédiate : contrôler le stock réel isolé, diagnostiquer la lecture Buffer sans données sensibles, tester la semaine et les suites de production. Vérifier les validations du dernier SHA avant déploiement.
