@@ -171,3 +171,21 @@ class CycleTests(unittest.TestCase):
         for broken in (html.replace('alt="Livre 2"','alt="Livre 4"'),
                        html.replace('/livre-3','/livre-2'),html.replace('30 derniers jours','7 jours')):
             with self.assertRaises(CollectError):parse_bdfugue(broken)
+
+    def test_actualites_date_et_page_specialisee(self):
+        from actus_9e_art.collecte import article,fetch,links
+        url='https://www.manga-news.com/index.php/actus/2026/12/11/test'
+        html="""<meta property="og:title" content="Un éditeur annonce une nouvelle série manga, 11 Décembre 2026">
+        <div id="actu"><div class="actu-content"><p>Un éditeur annonce une nouvelle série manga dont le premier volume est prévu en janvier.</p></div></div>"""
+        self.assertEqual(article(html,url)['date'],'2026-12-11')
+        self.assertIsNone(article(html,url,dt.date(2026,12,10)))
+        self.assertIsNone(article(html,url.replace('/11/','/12/')))
+        session=Mock()
+        response=session.get.return_value
+        response.status_code=200
+        response.encoding='ISO-8859-1'
+        response.iter_content.return_value=[html.encode()]
+        self.assertEqual(fetch(url,session),html)
+        index='https://www.comicsblog.fr/news'
+        page='<aside><a href="/12345-actu">DC Comics lance une nouvelle série</a></aside>'
+        self.assertEqual(links(page,index),['https://www.comicsblog.fr/12345-actu'])

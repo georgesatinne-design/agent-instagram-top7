@@ -43,7 +43,13 @@ def fetch(url,session):
             size+=len(b)
             if size>3_000_000:raise ValueError('Page trop volumineuse')
             chunks.append(b)
-        return b''.join(chunks).decode(r.encoding or 'utf8',errors='replace')
+        raw=b''.join(chunks)
+        # Requests applique Latin-1 par défaut à text/html sans charset.
+        encoding=r.encoding or 'utf8'
+        if encoding.lower() in ('iso-8859-1','latin-1'):
+            try:return raw.decode('utf8')
+            except UnicodeDecodeError:pass
+        return raw.decode(encoding,errors='replace')
     finally:r.close()
 def date_value(s):
     if not isinstance(s,str) or not s:return None
@@ -78,8 +84,13 @@ def theme(title,host):
 def links(html,base):
     soup=BeautifulSoup(html,'html.parser')
     out=[]
-    for a in soup.select('article a[href], main h2 a[href], main h3 a[href], h2 a[href], h3 a[href]'):
+    host=urlparse(base).hostname
+    selector='article a[href], main h2 a[href], main h3 a[href], h2 a[href], h3 a[href]'
+    if host=='www.comicsblog.fr':selector+=', main a[href], aside a[href]'
+    if host=='www.actuabd.com':selector+=', a.text-dark[href]'
+    for a in soup.select(selector):
         url=urldefrag(urljoin(base,a['href']))[0]
+        if host=='www.comicsblog.fr' and not re.match(r'^/[0-9]+-',urlparse(url).path):continue
         t=clean(a.get_text(' ',strip=True))
         if allowed(url) and urlparse(url).hostname==urlparse(base).hostname and url!=base and 20<=len(t)<=170 and theme(t,urlparse(url).hostname):
             if url not in out:out.append(url)
@@ -118,12 +129,27 @@ def article(html,url,fallback_date=None):
         for tag in soup.select('article time[datetime], main time[datetime]'):
             day=date_value(tag.get('datetime')); 
             if day:break
+    host=urlparse(url).hostname
+    if host=='www.manga-news.com':
+        match=re.match(r'^/index[.]php/actus/(\d{4})/(\d{2})/(\d{2})/',urlparse(url).path)
+        if match:
+            try:stamp=dt.date(*map(int,match.groups()))
+            except ValueError:return None
+            if (day and day!=stamp) or (fallback_date and fallback_date!=stamp):return None
+            months='janvier fevrier mars avril mai juin juillet aout septembre octobre novembre decembre'.split()
+            suffix=f'{stamp.day} {months[stamp.month-1]} {stamp.year}'
+            before,_,date_text=title.rpartition(', ')
+            if before and re.fullmatch(r'\d{1,2} [a-z]+ \d{4}',fold(date_text)):
+                if fold(date_text).lstrip('0')!=suffix:return None
+                title=before
+                day=stamp
     day=day or fallback_date
-    host=urlparse(url).hostname;kind=theme(title,host)
+    kind=theme(title,host)
     if not kind or not day or not 18<=len(title)<=145 or len(title.split())>22:return None
     if not important(title):return None
     description=clean(meta('og:description') or meta('description'))
-    paragraphs=[p.get_text(' ',strip=True) for p in soup.select('article p, main p')]
+    paragraphs=[re.sub(r'\s+([,.])',r'\1',p.get_text(' ',strip=True))
+                for p in soup.select('article p, main p, #actu .actu-content p')]
     rédaction=rewrite_brief(title,description,paragraphs)
     if not rédaction:return None
     body=rédaction['text']
@@ -138,7 +164,16 @@ def select(items,day,used=(),seed_compat=False):
     def words(s):return set(re.findall(r'[a-z0-9]{4,}',fold(s)))-{'dans','pour','avec','bande','dessinee','manga','comics','nouvelle','prix','edition','2026','2027'}
     def rank(x):return (-editorial_score(x)[0],-dt.date.fromisoformat(x['date']).toordinal(),not x.get('official',False),x['url'])
     # Diversité des sources d'abord, puis la priorité éditoriale existante.
-    remaining=sorted(items,key=rank)
+    def valid(item):
+        if not isinstance(item,dict) or not all(isinstance(item.get(k),str) and item[k].strip()
+                for k in ('title','url','theme','date','source')):return False
+        if not isinstance(item.get('body',''),str):return False
+        try:
+            dt.date.fromisoformat(item['date'])
+            if item.get('event'):dt.date.fromisoformat(item['event'])
+            return allowed(item['url'])
+        except (ValueError,TypeError):return False
+    remaining=sorted(filter(valid,items),key=rank)
     while remaining:
         x=min(remaining,key=lambda item:(-editorial_score(item)[0]+5*themes.get(item['theme'],0)+3*counts.get(item['source'],0),rank(item)))
         remaining.remove(x)
