@@ -83,6 +83,8 @@ def inspect_parent(kind,day,folder):
     """Les médias sont vérifiés sur disque, indépendamment du code de sortie."""
     out=ROOT/'sorties'/'validation'/day.isoformat()
     result={'date':day.isoformat(),'module':kind}
+    folder=(ROOT/folder).resolve()
+    if not folder.is_relative_to(ROOT):raise ValueError('Dossier hors de la copie de travail')
     if kind=='ACTUS':
         plan=load_json(folder/'plan.json')
         if plan.get('etat')!='PRET' or plan['date']!=day.isoformat():
@@ -199,6 +201,9 @@ def cycle(memory,limit=2,seconds=540):
                         weight=editorial_priority(item.get('title',''),url)
                         if weight:memory.remember('DOCUMENTS',url,url,weight)
         except (TaskTimeout,Exception) as exc:
-            entry.update(etat='ECHEC',cause=type(exc).__name__)
+            import traceback
+            frame=traceback.extract_tb(exc.__traceback__)[-1]
+            entry.update(etat='ECHEC',cause=type(exc).__name__,
+                         origine=f'{Path(frame.filename).name}:{frame.lineno}')
         memory.save()
         print('VALIDATION',key,kind,entry['etat'],entry.get('cause',''),flush=True)

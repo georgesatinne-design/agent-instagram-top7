@@ -68,12 +68,23 @@ jobs:
               curl --fail --location --max-time 120 "https://huggingface.co/rhasspy/piper-voices/resolve/49a0d23f04e055f1766e5ad15ea2d121a90fa17a/fr/fr_FR/siwis/medium/$file" -o "/tmp/illyadera-voice/$file"
             done
           fi
+          cp anecdotes_state/autonomie.json "$sandbox/avant.json"
           python -m autonomie.pilote --dossiers
           cp anecdotes_state/autonomie.json "$base/anecdotes_state/autonomie.json"
           if [ -d sorties/validation ]; then
             mkdir -p "$base/sorties/validation"
             cp -a sorties/validation/. "$base/sorties/validation/"
           fi
+          python - <<'PY'
+          import json,sys
+          from pathlib import Path
+          before=json.loads(Path('avant.json').read_text())['actions']
+          after=json.loads(Path('anecdotes_state/autonomie.json').read_text())['actions']
+          failed=[k for k,v in after.items() if k.startswith('VALIDATION@') and
+                  v!=before.get(k) and v.get('etat') in ('ECHEC','EN_COURS')]
+          if failed:
+              sys.exit('Dossiers non aboutis : '+', '.join(failed))
+          PY
       - name: Enregistrer le stock d'images et les preuves
         if: always() && steps.pilote.outcome != 'skipped'
         run: |

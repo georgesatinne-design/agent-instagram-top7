@@ -32,9 +32,26 @@ class Verrous(unittest.TestCase):
         import datetime as dt
         now=dt.datetime(2026,12,12,9,tzinfo=dt.timezone.utc)
         m=Memory(now=now)
+        m.data["actions"]={}
         date=now+dt.timedelta(hours=6)
         slots=[('ANECDOTE',date,'A_PREPARER',{}),('STORY',date,'A_PREPARER',{})]
         with patch('autonomie.controle.agenda',return_value=slots):
             k,kind,day=list(upcoming(m))[0]
             m.data['actions'][k]={'etat':'DOSSIER_VERIFIE'}
             self.assertFalse(list(upcoming(m)))
+
+    def test_classement_relatif_et_sortie_interdite(self):
+        import datetime as dt
+        import tempfile
+        from autonomie import validation as v
+        with tempfile.TemporaryDirectory() as tmp,patch.object(v,'ROOT',Path(tmp).resolve()):
+            folder=Path('sorties/comics/COMICS')
+            (v.ROOT/folder).mkdir(parents=True)
+            (v.ROOT/folder/'post_manifest.json').write_text('{"ready_to_stage":true,"source_validated":true,"category":"COMICS","cadence":"MENSUEL","pages":[]}')
+            (v.ROOT/folder.parent/'classement_comics.json').write_text('{"edition":"test","mode_interne":"BDFUGUE_30J"}')
+            with patch.object(v,'verify_pages',return_value=[Path('page')]*8),patch.object(v,'digest',return_value='sha'),patch.object(v,'story',return_value={}):
+                result=v.inspect_parent('COMICS_MENSUEL',dt.date(2026,12,13),folder)
+                self.assertEqual(result['dossier'],str(folder))
+                self.assertTrue(result['glissant'])
+                with self.assertRaisesRegex(ValueError,'hors de la copie'):
+                    v.inspect_parent('COMICS_MENSUEL',dt.date(2026,12,13),Path('../ailleurs'))
