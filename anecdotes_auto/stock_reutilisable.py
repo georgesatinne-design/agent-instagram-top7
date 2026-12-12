@@ -12,13 +12,15 @@ def pack(fact,files,proofs,state):
     for file,proof in zip(files,proofs):
         p=Path(file).resolve()
         if not p.is_relative_to(state) or not p.is_file():return None
-        if not isinstance(proof,dict):return None
+        if not isinstance(proof,dict) or type(proof.get('page')) is not int or not 1<=proof['page']<=5:return None
+        if not all(isinstance(proof.get(k),str) and proof[k].strip() for k in ('url_commons','licence','pertinence')):return None
         if proof.get('fact_id')!=fact['id'] or not proof.get('pertinence'):return None
         if not proof.get('url_commons') or not proof.get('licence') or proof.get('illustration_IA') is True:return None
         cached=read_photo_cache(p,p.with_suffix('.json'),expected_notice=proof['url_commons'])
         if not cached:return None
         # Le manifeste ne peut pas substituer une licence à celle de la notice vérifiée.
-        if cached.get('licence')!=proof['licence']:return None
+        for field in ('licence','licence_url','auteur','image_url','original_sha256'):
+            if cached.get(field)!=proof.get(field):return None
         if hashlib.sha256(p.read_bytes()).hexdigest()!=proof.get('sha256'):return None
         rows.append({'fichier':p.relative_to(state).as_posix(),'preuve':proof})
     if len({x['preuve'].get('page') for x in rows})!=len(rows) or 1 not in {x['preuve'].get('page') for x in rows}:return None

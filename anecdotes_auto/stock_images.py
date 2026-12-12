@@ -85,7 +85,16 @@ def preparer_stock(*,limit=5,now=None,resolver=resolve_avance):
     from .archives_institutionnelles import FACTS as archive_ids
     # La qualité reste un filtre d'éligibilité ; essayer d'abord les corpus
     # documentaires identifiés plutôt que des photos hypothétiques.
-    pending.sort(key=lambda f:(f['id'] not in archive_ids,-score(f), f['id'] not in scenarios, f['id']))
+    # Le quota doit servir aux dossiers réalisables avant les recherches générales.
+    # Les tentatives précédemment échouées repassent après les sujets inexplorés.
+    def priority(f):
+        key=f['id']
+        record=book.get(key,{})
+        failed=record.get('statut') in ('INDISPONIBLE','A_REPORTER')
+        scenario=scenarios.get(key)
+        planned=isinstance(scenario,dict) and len(scenario.get('visuels') or [])>=3
+        return (failed, not (planned or key in archive_ids), not planned, -score(f),key)
+    pending.sort(key=priority)
     # Un premier tour par univers avant de réessayer un deuxième sujet du même univers.
     first=[]; rest=[]; seen_topics=set()
     for f in pending:
@@ -99,7 +108,7 @@ def preparer_stock(*,limit=5,now=None,resolver=resolve_avance):
         if ready_count>=target:break
         try:
             files,proofs=resolver(f)
-            if len(files)<3 or len({p.get('page') for p in proofs})<3:
+            if len(files)<3 or not all(isinstance(p,dict) and type(p.get('page')) is int for p in proofs) or len({p['page'] for p in proofs})<3:
                 raise PhotosIndisponibles('Moins de 3 scènes photographiques')
             packed=pack(f,files,proofs,STATE)
             if packed is None:raise PhotosIndisponibles('Fichiers ou preuves du stock non vérifiables')
