@@ -78,15 +78,24 @@ def agenda(root,now,past=1,future=8):
 def check_sent(root,sent,now):
     """Entrée issue exclusivement de la requête marketing filtrée sur sent."""
     by_id = {}
+    by_slot = {}
     for p in sent:
         if isinstance(p,dict) and isinstance(p.get('id'),str):
             by_id.setdefault(p['id'],[]).append(p)
+            try:
+                key=(parse_due(p['dueAt']),is_story(p))
+                by_slot.setdefault(key,[]).append(p['id'])
+            except (TypeError,KeyError,AttributeError,ValueError):
+                continue
     results = {}
     for kind,due,state,record in agenda(root,now,past=14,future=0):
         if now-due < dt.timedelta(hours=3):continue
         key = kind+'@'+due.date().isoformat()
         if state!='RECU_LOCAL':
             results[key]=state
+            continue
+        if len(by_slot.get((due,kind=='STORY'),[]))>1:
+            results[key]='AMBIGU'
             continue
         rows=by_id.get(record['id_buffer'],[])
         if len(rows)!=1:

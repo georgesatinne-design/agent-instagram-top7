@@ -115,6 +115,7 @@ class Autonomie(unittest.TestCase):
         with patch('autonomie.controle.category',return_value='BD'):
             self.assertEqual(check_sent(self.root,[p],NOW)[key],'ENVOI_BUFFER_CONFIRME')
             self.assertEqual(check_sent(self.root,[p,p],NOW)[key],'AMBIGU')
+            self.assertEqual(check_sent(self.root,[p,dict(p,id='autre')],NOW)[key],'AMBIGU')
             self.assertEqual(check_sent(self.root,[dict(p,status='scheduled')],NOW)[key],'DISCORDANCE')
 
     def test_memoire_corrompue(self):
@@ -254,3 +255,65 @@ class Autonomie(unittest.TestCase):
         self.assertEqual(current['MANGA']-prior['MANGA'],4)
         self.assertNotIn('PHOTOS',current)
         self.assertNotIn('DOCUMENTS',current)
+
+    def test_semaine_complete_et_degradation_sans_republication(self):
+        from calendrier_editorial import PARIS,reserved_kind
+        from collections import Counter
+        ranks={
+            'BD':('buffer_receipts','BD_2026-12-06','TOP 7 BD'),
+            'MANGA':('manga_buffer_receipts','MANGA_2026-12-06','TOP 7 MANGA'),
+            'COMICS_HEBDO':('comics_buffer_receipts','COMICS_HEBDO_2026_W49','TOP 5 COMICS'),
+            'COMICS_MENSUEL':('comics_buffer_receipts','COMICS_MENSUEL_2026_11','TOP 7 COMICS')}
+        def save(folder,name,value):
+            d=self.root/folder
+            d.mkdir(exist_ok=True)
+            (d/(name+'.json')).write_text(json.dumps(value))
+        posts=[];book={};goals=[]
+        for i in range(7):
+            day=dt.date(2026,12,7)+dt.timedelta(days=i)
+            kind=reserved_kind(day) or 'ANECDOTE'
+            due=utc(slot_on(day));date=day.isoformat()
+            g,_=plan(self.root,dt.datetime.combine(day,dt.time(6),PARIS),
+                     dict(prets=0,faits=0,autonomes=0))
+            self.assertEqual(g[kind+'@'+date],'A_PREPARER')
+            pid='p'+str(i)
+            base=dict(id_buffer=pid,etat='PROGRAMME',date=date,due=due)
+            media='post'
+            if kind in ranks:
+                folder,edition,text=ranks[kind]
+                save(folder,edition,dict(statut='POST_PROGRAMME',id_buffer=pid,
+                                         edition=edition,date_programmee_utc=due))
+            elif kind=='ANECDOTE':
+                text='📚 ANECDOTE DU 9e ART — test'
+                book[date]=dict(base,due_at=due,texte_public=text)
+                save('anecdotes_state','programmes',book)
+                if day.weekday()==2:
+                    media='reel'
+                    save('reels_state',date,dict(base,text=text))
+                    goals.append('REEL@'+date)
+            else:
+                text='📰 LES 5 ACTUS DU 9e ART'
+                save('actus_state',date,dict(base,text=text))
+            goals.append(kind+'@'+date)
+            posts.append(dict(id=pid,text=text,dueAt=due,metadata=dict(type=media),status='sent'))
+            sid='s'+str(i)
+            due=utc(dt.datetime.combine(day,dt.time(20),PARIS))
+            save('stories_state',date,dict(date=date,due=due,id_buffer=sid,id_post_principal=pid,
+                                           etat='PROGRAMME',text='Story'))
+            posts.append(dict(id=sid,text='Story',dueAt=due,metadata=dict(type='story'),status='sent'))
+            goals.append('STORY@'+date)
+        now=dt.datetime(2026,12,14,6,tzinfo=PARIS)
+        for rows,expected in [(posts,15),(posts[:-1],14),(posts+[posts[1]],14),([],0)]:
+            with patch('requests.sessions.Session.request',side_effect=AssertionError('Réseau interdit')):
+                report=check_sent(self.root,rows,now)
+            counted=Counter(report[k] for k in goals)
+            self.assertEqual(counted['ENVOI_BUFFER_CONFIRME'],expected)
+
+    def test_metriques_sans_echantillon(self):
+        strategy=self.root/'marketing_state'/'strategie.json'
+        strategy.parent.mkdir()
+        for n in (0,-1,None,True,4):
+            strategy.write_text(json.dumps({'status':'MESURES_DISPONIBLES','date':NOW.date().isoformat(),
+                                            'formats':{'BD':{'echantillon':n}}}))
+            _,tasks=plan(self.root,NOW,None)
+            self.assertEqual('MARKETING' in {x[0] for x in tasks},n!=4)

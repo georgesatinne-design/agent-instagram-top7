@@ -42,7 +42,11 @@ def plan(root, now, inventory, target=10, goal=30):
     strategy=load(Path(root)/'marketing_state'/'strategie.json')
     try:
         days=(aware(now).date()-dt.date.fromisoformat(strategy['date'])).days
-        measured=0<=days<=7 and strategy.get('status')=='MESURES_DISPONIBLES'
+        formats=strategy.get('formats')
+        measured=(0<=days<=7 and strategy.get('status')=='MESURES_DISPONIBLES'
+                  and isinstance(formats,dict) and any(
+                      isinstance(row,dict) and type(row.get('echantillon')) is int
+                      and row['echantillon']>0 for row in formats.values()))
     except (ValueError,TypeError,KeyError):
         measured=False
     goals['MARKETING']='MESURES_A_CONTROLER' if measured else 'MESURES_ABSENTES_OU_ANCIENNES'
