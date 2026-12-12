@@ -164,3 +164,6 @@ Sans nouveau lancement du pilote, exécution isolée du module Actus sur l’exp
 ### Renouvellement à partir des sources privées
 
 Le contrôleur de préparation relit les pages HTML conservées de la semaine après vérification SHA-256. Il oriente les liens pertinents vers la file documentaire sans en faire des preuves. Cinq nouvelles pistes extraites localement puis lues sur les sites de la BnF, de la Cité et du Centre belge, 195 phrases, aucun candidat complet. Quatre tests de préparation privée réussis. Le renouvellement des faits demeure bloqué en amont de la corroboration. Les deux nouveaux dossiers photo utilisent des faits existants. Prochaine action : intégrer la PR 34 exclusivement après autorisation. Ne jamais transférer le répertoire privé dans le dépôt public.
+
+### 12 décembre 2026 — après PR 34
+Fusion autorisée 3cff0334 après contrôles de diffusion, validation main 48987583671 réussie. Le pilote 48987695263 échoue sur le Reel du 16 (FileNotFoundError). Qualifier séparément les Actualités sur GitHub puis reprendre le montage. Dépôt privé à créer, erreur 403 du connecteur. Aucun original transféré.
