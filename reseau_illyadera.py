@@ -1,4 +1,5 @@
 """Reprises bornées pour lectures uniquement. Jamais de répétition de mutation."""
+import preparation_privee as prive
 import re
 from email.utils import parsedate_to_datetime
 import time
@@ -46,7 +47,7 @@ def retry_at(value,now):
 
 def graphql_request(post,url,*,query,**kwargs):
     # Verrou du transport réel pendant la qualification, lectures comprises.
-    if url.rstrip('/')=='https://api.buffer.com' and post is requests.post:
+    if prive.active() or (prive.ROOT/'.preparation-privee').exists() or (url.rstrip('/')=='https://api.buffer.com' and post is requests.post):
         raise requests.RequestException('Essai sans diffusion : transport Buffer désactivé')
     # La limite est commune au compte. Aucun jeton ni contenu de publication dans le journal.
     token=os.getenv('BUFFER_API_KEY')

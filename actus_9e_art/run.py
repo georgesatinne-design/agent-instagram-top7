@@ -1,6 +1,7 @@
 """Actualités du lundi : création -> médias publics -> confirmation Buffer.
 Une seule édition à la fois, pas de création à l'aveugle après interruption.
 """
+import preparation_privee as prive
 import argparse
 import datetime as dt
 import hashlib
@@ -100,7 +101,7 @@ def prepare(repo,*,now=None,buffer=None):
         # La légende ne contient aucune source ni crédit. Si une licence
         # impose une attribution publique, choisir un autre visuel en amont.
         from image_policy import caption_free
-        if not all(caption_free(p) for p in proofs):
+        if not prive.active() and not all(caption_free(p) for p in proofs):
             raise RuntimeError('Visuel incompatible avec une légende sans crédits')
         digest=hashlib.sha256(json.dumps({'items':items,'design':DESIGN_VERSION,'images':proofs},sort_keys=True,ensure_ascii=False).encode()).hexdigest()[:18]
         folder=ROOT/'public_media'/'actus_9e_art'/day.isoformat()/digest
@@ -110,6 +111,7 @@ def prepare(repo,*,now=None,buffer=None):
             (folder/'LICENCE-IMAGES.txt').write_text('Les adaptations des photographies CC BY-SA, dont les recadrages et le montage, sont disponibles sous CC BY-SA 4.0. Notices et auteurs dans preuves_images.json. https://creativecommons.org/licenses/by-sa/4.0/\n',encoding='utf8')
     plan={'date':day.isoformat(),'due':due,'etat':'PRET','text':text,'urls':[x['url'] for x in items],
           'folder':str(folder.relative_to(ROOT)),'names':names,'base_url':f'https://raw.githubusercontent.com/{repo}/main/{folder.relative_to(ROOT).as_posix()}/'}
+    if prive.active():plan.update(etat='PREPARATION_PRIVEE',base_url=None,diffusion=False)
     plan['revision']=revision
     plan['design_version']=DESIGN_VERSION
     plan['preuves_images']=proofs
@@ -118,6 +120,7 @@ def prepare(repo,*,now=None,buffer=None):
     if revising:plan['previous']={k:old[k] for k in ('id_buffer','text','due')}
     write(OUT/'plan.json',plan)
 def send(*,buffer=None,now=None):
+    if prive.active() or (ROOT/'.preparation-privee').exists():raise RuntimeError('Diffusion interdite')
     now=now or dt.datetime.now(dt.timezone.utc);buffer=buffer or Buffer()
     plan=read(OUT/'plan.json',{})
     if plan.get('skip'):return

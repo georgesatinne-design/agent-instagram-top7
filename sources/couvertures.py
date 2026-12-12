@@ -4,6 +4,7 @@ N'accepte jamais un tome contradictoire ou une correspondance ambigüe.
 Une couverture incertaine reste vide, et bloque automatiquement le brouillon Buffer.
 """
 from __future__ import annotations
+import preparation_privee as prive
 import datetime as dt
 import hashlib
 import io
@@ -190,7 +191,7 @@ def download_cover(book,found,directory,*,getter=requests.get):
         with Image.open(io.BytesIO(r.content)) as im:
             if im.width<180 or im.height<250:return False,'Couverture trop petite pour un post lisible'
             if im.width*im.height>15_000_000:return False,'Image trop grande'
-            save_png(im,path)
+            prive.conserver(r.content,getattr(r,'url',url),nature='couverture');save_png(im,path)
         return True,url
     except Exception as exc:
         return False,f'Échec du téléchargement : {str(exc)[:95]}'

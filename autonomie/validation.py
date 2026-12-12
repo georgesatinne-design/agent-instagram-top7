@@ -1,4 +1,5 @@
 """Préparation de dossiers hors diffusion, dans une copie de travail isolée."""
+import preparation_privee as prive
 import hashlib
 import json
 from pathlib import Path
@@ -36,9 +37,9 @@ def subjects(now,video=False):
         assets=restore(f,STATE,stock.get(f['id'],{}),now=now)
         if not assets:continue
         licenses=[p['licence'].lower() for p in assets[1]]
-        if video and not all(s.startswith(('domaine public','public domain','cc0')) for s in licenses):continue
+        if video and not prive.active() and not all(s.startswith(('domaine public','public domain','cc0')) for s in licenses):continue
         archive=all(s.startswith(('domaine public','public domain')) for s in licenses)
-        rows.append((not independent_proofs(f),video and not archive,f['id'],f))
+        rows.append((not independent_proofs(f),video and not prive.active() and not archive,f['id'],f))
     return [r[-1] for r in sorted(rows,key=lambda r:(r[0],r[1],r[2] if video else -score(r[3])))]
 
 
@@ -61,6 +62,7 @@ def anecdote(now,day,video=False,exclude=()):
     result={'date':day.isoformat(),'sujet':fact['id'],'pages':len(files),'source':fact['url_source'],
             'empreintes':[digest(p) for p in files],
             'dossier':plan['dossier'],'story':story(files[0],out)}
+    if prive.active():result.update(diffusion=False,decision='RESERVEE_AU_PROPRIETAIRE')
     if video:
         target=out/'reel.mp4'
         render(files,fact,target,select_profile(day,ROOT))
@@ -87,7 +89,7 @@ def inspect_parent(kind,day,folder):
     if not folder.is_relative_to(ROOT):raise ValueError('Dossier hors de la copie de travail')
     if kind=='ACTUS':
         plan=load_json(folder/'plan.json')
-        if plan.get('etat')!='PRET' or plan['date']!=day.isoformat():
+        if plan.get('etat')!=('PREPARATION_PRIVEE' if prive.active() else 'PRET') or plan['date']!=day.isoformat():
             raise ValueError('Édition Actus indisponible')
         if len(set(plan['urls']))!=5 or len(plan['preuves_images'])!=5:
             raise ValueError('Sujets ou preuves images incomplets')
@@ -115,6 +117,7 @@ def inspect_parent(kind,day,folder):
             state=load_json(folder.parent/'ETAT.json')
             result['genres_incertains']=state['genres_incertains']
             result['mode']=state['mode_publication']
+    if prive.active():result.update(diffusion=False,decision='RESERVEE_AU_PROPRIETAIRE')
     result.update(pages=len(pages),dossier=str(folder.relative_to(ROOT)),
                   empreintes=[digest(p) for p in pages],story=story(pages[0],out))
     atomic_bytes(out/'validation.json',json.dumps(result,ensure_ascii=False,indent=2).encode())

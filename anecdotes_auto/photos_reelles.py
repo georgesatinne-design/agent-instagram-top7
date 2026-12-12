@@ -6,6 +6,7 @@ ne se fait qu'après contrôle de la licence sur Wikimedia Commons. Un aperçu a
 n'est jamais présenté comme photographie d'époque.
 """
 from __future__ import annotations
+import preparation_privee as prive
 import datetime as dt
 import hashlib, html, io, json, re
 from pathlib import Path
@@ -40,6 +41,7 @@ def _license(meta,titre,option):
     combined=(_meta_value(meta,'UsageTerms')+' '+_meta_value(meta,'License')).lower()
     if BAD_SIGNS.search(titre+' '+_meta_value(meta,'ImageDescription')+' '+_meta_value(meta,'Artist')):
         raise PhotosIndisponibles('Média possiblement généré par IA : refus')
+    if prive.active():return _meta_value(meta,'LicenseShortName') or prive.INCONNU
     if ('cc0' in short or 'cc-zero' in short or 'cc0' in combined):return 'CC0 1.0'
     if option.get('domaine_public_ancien') and option.get('artiste_mort_avant_1900'):
         if 'public domain' in short or 'domaine public' in short or 'pd-old' in short:
@@ -99,6 +101,7 @@ def _fetch_file(session,titre,option):
     else:
         licence=_license(inf.get('extmetadata') or {},titre,option)
         urls=[inf.get('thumburl',''),inf.get('url','')]
+        if prive.active():urls.reverse()
     url=next((u for u in urls if _valid_image_url(u)),None)
     if not url:
         raise PhotosIndisponibles('URL Commons non reconnue : '+', '.join(str(urlparse(u).hostname) for u in urls)[:80])
@@ -126,7 +129,8 @@ def _fetch_file(session,titre,option):
         im.thumbnail((1800,1800),Image.Resampling.LANCZOS)
         out=io.BytesIO();im.save(out,'JPEG',quality=88,optimize=True)
     blob=out.getvalue();metadata=inf.get('extmetadata') or {}
-    return blob,{'titre_commons':titre,
+    original=prive.conserver(data,url,titre=titre,licence=licence,notice='https://commons.wikimedia.org/wiki/File:'+titre.replace(' ','_'),auteur=_meta_value(metadata,'Artist'),licence_url=_meta_value(metadata,'LicenseUrl'))
+    return blob,{**({'original_sha256':original,'preparation_privee':True} if original else {}),'titre_commons':titre,
       'url_commons':'https://commons.wikimedia.org/wiki/File:'+titre.replace(' ','_'),
       'image_url':url,'licence':licence,'licence_url':_meta_value(metadata,'LicenseUrl'),'auteur':('Richard F. Outcault (1863–1928)' if pinned else _meta_value(metadata,'Artist')[:300]),
       'description':('Yellow Kid, 25 octobre 1896, notice Commons et SHA-1 vérifiés' if pinned else _meta_value(metadata,'ImageDescription')[:400]),

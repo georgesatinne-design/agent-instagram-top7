@@ -9,6 +9,7 @@ preuve douteuse échoue fermée; le programme essaie ensuite une AUTRE anecdote.
 """
 from __future__ import annotations
 
+import preparation_privee as prive
 import datetime as dt
 import hashlib
 import html
@@ -217,7 +218,8 @@ def _commons_results(query,session,*,limit=18):
         desc=_field(meta,'ImageDescription')
         lic=norm(_field(meta,'LicenseShortName')+' '+_field(meta,'UsageTerms'))
         from image_policy import open_credit_license
-        if 'cc by' in lic or 'cc-by' in lic:
+        if prive.active():pass
+        elif 'cc by' in lic or 'cc-by' in lic:
             if not open_credit_license(_field(meta,'LicenseShortName'),_field(meta,'LicenseUrl'),_field(meta,'Artist')):continue
         elif not any(tag in lic for tag in ('cc0','cc-zero','public domain','domaine public')):continue
         results.append({'provider':'commons','title':title[5:],'description':desc,
@@ -229,13 +231,13 @@ def _commons_results(query,session,*,limit=18):
 
 def _openverse_results(query,session,*,limit=20):
     # Une recherche de secours, JAMAIS preuve unique d'une licence.
-    r=session.get(OPENVERSE_API,params={'q':query,'license':'cc0,pdm','page_size':limit},
+    r=session.get(OPENVERSE_API,params={'q':query,'page_size':limit,**({} if prive.active() else {'license':'cc0,pdm'})},
                   headers={'User-Agent':UA},timeout=16)
     r.raise_for_status()
     out=[]
     for obj in (r.json().get('results') or []):
         lic=str(obj.get('license','')).lower()
-        if lic not in ('cc0','pdm') or obj.get('mature'):continue
+        if (not prive.active() and lic not in ('cc0','pdm')) or obj.get('mature'):continue
         url=str(obj.get('url') or '');landing=str(obj.get('foreign_landing_url') or '')
         if not url.startswith('https://') or not landing.startswith('https://'):continue
         # Recherche transversale; la source d'origine doit rester vérifiable.
@@ -256,14 +258,14 @@ def _loc_results(query,session,*,limit=20):
     for item in (r.json().get('results') or []):
         rights=' '.join(str(item.get(k) or '') for k in ('rights','rights_and_access','rights_advisory'))
         # "No known restrictions" alone is NOT proof of public-domain status.
-        if 'public domain' not in norm(rights) or 'restricted' in norm(rights):continue
+        if not prive.active() and ('public domain' not in norm(rights) or 'restricted' in norm(rights)):continue
         imgs=item.get('image_url') or []
         img=imgs[-1] if isinstance(imgs,list) and imgs else imgs if isinstance(imgs,str) else ''
         if not img or not str(img).startswith('https://'):continue
         out.append({'provider':'loc','title':str(item.get('title') or ''),
           'description':' '.join(item.get('subject') or []) if isinstance(item.get('subject'),list) else str(item.get('description') or ''),
           'meta_text':str(item.get('title') or '')+' '+str(item.get('subject') or ''),
-          'url':img,'page_url':str(item.get('id') or ''),'license_label':'public domain explicit','license_url':'',
+          'url':img,'page_url':str(item.get('id') or ''),'license_label':(rights.strip() or prive.INCONNU) if prive.active() else 'public domain explicit','license_url':'',
           'creator':'Library of Congress'})
     return out
 
@@ -307,7 +309,12 @@ def _verify_external_license(item,session):
 def _download_external(item,session):
     url=item['url'];provider=item['provider']
     if not _safe_image_url(url,provider):raise PhotosIndisponibles('Origine image hors liste autorisée')
-    if not _verify_external_license(item,session):raise PhotosIndisponibles('Licence à la source non confirmée')
+    if prive.active():
+        notice=urlparse(item['page_url'])
+        hosts={'loc':{'www.loc.gov','loc.gov'},'openverse':{'www.flickr.com','flickr.com','stocksnap.io','www.stocksnap.io','www.pexels.com','pexels.com'}}
+        if notice.scheme!='https' or notice.hostname not in hosts.get(provider,set()) or notice.username or notice.password or notice.port not in (443,None):
+            raise PhotosIndisponibles('Notice hors liste autorisée')
+    elif not _verify_external_license(item,session):raise PhotosIndisponibles('Licence à la source non confirmée')
     r=session.get(url,timeout=23,stream=True,headers={'User-Agent':UA},allow_redirects=False)
     try:
         r.raise_for_status()
@@ -327,9 +334,11 @@ def _download_external(item,session):
         img=ImageOps.exif_transpose(raw).convert('RGB')
         img.thumbnail((1800,1800),Image.Resampling.LANCZOS)
         out=io.BytesIO();img.save(out,'JPEG',quality=89,optimize=True)
-    return out.getvalue(),{
+    label=(item.get('license_label') or prive.INCONNU) if prive.active() else ('CC0 1.0' if provider=='openverse' else 'Public domain explicit')
+    original=prive.conserver(data,url,notice=item['page_url'],titre=item['title'],licence=label,licence_url=item.get('license_url'),auteur=item.get('creator'))
+    return out.getvalue(),{**({'original_sha256':original,'preparation_privee':True,'licence_url':item.get('license_url')} if original else {}),
       'titre_commons':item['title'],'url_commons':item['page_url'],'image_url':url,
-      'licence':'CC0 1.0' if provider=='openverse' else 'Public domain explicit',
+      'licence':label,
       'auteur':item.get('creator',''),'description':item.get('description','')[:400],
       'date_collecte':dt.datetime.now(dt.timezone.utc).isoformat(),'illustration_IA':False,
       'provider':provider}
@@ -376,7 +385,7 @@ def _match_candidate(candidate,scene):
 
 
 def _cached_search(provider,query,session,cache):
-    key=hashlib.sha256((provider+'|'+query).encode()).hexdigest()[:24]
+    key=hashlib.sha256((('prive|' if prive.active() else '')+provider+'|'+query).encode()).hexdigest()[:24]
     path=cache/'recherches'/(key+'.json')
     try:
         saved=read(path,{}) or {}

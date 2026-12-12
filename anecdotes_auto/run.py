@@ -2,6 +2,7 @@
 La programmation d'une anecdote n'intervient qu'après vérification du vrai agenda Buffer.
 """
 from __future__ import annotations
+import preparation_privee as prive
 import argparse,datetime as dt,hashlib,os,re,traceback
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -96,7 +97,7 @@ def stage_fact(fact,day,repo,now):
         audit_path=STATE/'audit_compositions'/f'{day.isoformat()}_{fact["id"]}.json')
     text=caption(fact,day=day if day.weekday()!=2 else None)
     from image_policy import credits_for
-    text+=credits_for(media_proofs)
+    if not prive.active():text+=credits_for(media_proofs)
     if len(text)>2200:raise ValueError('Légende avec crédits trop longue')
     (folder/'legende_instagram.txt').write_text(text+'\n',encoding='utf8')
     digest=hashlib.sha256(text.encode()+b''.join((folder/name).read_bytes() for name in images)).hexdigest()[:18]
@@ -115,9 +116,9 @@ def stage_fact(fact,day,repo,now):
     # L'audit complet reste dans le dépôt ; les crédits nécessaires figurent en légende.
     write(STATE/'preuves_photos'/f'{fact["id"]}.json',{'photos':media_proofs})
     base=f'https://raw.githubusercontent.com/{repo}/main/{version_folder.relative_to(ROOT_REPO).as_posix()}/'
-    return {'fact_id':fact['id'],'sujet':topic(fact),'etat':'EN_ATTENTE','date':day.isoformat(),
+    return {'fact_id':fact['id'],'sujet':topic(fact),'etat':'PREPARATION_PRIVEE' if prive.active() else 'EN_ATTENTE','date':day.isoformat(),
             'due_at':utc(target_date_time(day)),'dossier':str(version_folder.relative_to(ROOT_REPO)),
-            'base_url':base,'images':images,'revision':digest,'date_preparation':now.isoformat(),
+            'base_url':None if prive.active() else base,'images':images,'revision':digest,'date_preparation':now.isoformat(),
             'texte_public':text,'empreinte_fait':fingerprint(fact)}
 
 def capacity_for(posts):
@@ -390,6 +391,7 @@ def reconcile(buffer,registry,now,results,dayposts=None):
         results['supprimes_pour_top'].append({'jour':key,'id':rec['id_buffer']})
 
 def send(*,now=None,buffer=None):
+    if prive.active() or (ROOT_REPO/'.preparation-privee').exists():raise RuntimeError('Diffusion interdite')
     now=now or dt.datetime.now(dt.timezone.utc)
     from calendrier_editorial import validate_slot
     buffer=buffer or Buffer()
