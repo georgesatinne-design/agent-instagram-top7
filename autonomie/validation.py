@@ -139,7 +139,7 @@ def inspect_parent(kind,day,folder):
     return result
 
 
-def produce(kind,day,now,exclude=()):
+def produce(kind,day,now,exclude=(),expected=None):
     if (ROOT/'.git').exists():raise RuntimeError('Copie isolée requise pour la préparation')
     output=ROOT/'sorties'
     if kind=='ANECDOTE':
@@ -147,17 +147,32 @@ def produce(kind,day,now,exclude=()):
     if kind=='BD':
         from surveillance_bd import probe
         from agent import run
-        snapshot=output/'snapshot_bd_verifie.json'
-        if not probe(output=snapshot,now=now)['nouveau']:raise ValueError('Édition BD déjà traitée')
-        summary=run(output/'hebdomadaire',snapshot,verified_snapshot=True)
+        dest=output/'hebdomadaire'
+        if expected:dest=dest/day.isoformat()
+        snapshot=(dest if expected else output)/'snapshot_bd_verifie.json'
+        observation=probe(output=snapshot,now=now)
+        if expected and observation['periode']!=expected:raise ValueError('Période BD indisponible')
+        if not observation['nouveau']:raise ValueError('Édition BD déjà traitée')
+        summary=run(dest,snapshot,verified_snapshot=True)
         if not summary['dossiers']:raise ValueError('Aucun rendu BD')
-        folder=output/'hebdomadaire'/'BD'
+        folder=dest/'BD'
     elif kind=='MANGA':
         from manga_pipeline_auto import produire
-        folder=produire(skip_finalized=True)/'MANGA'
+        opts={'periode_attendue':expected} if expected else {}
+        folder=produire(skip_finalized=True,**opts)/'MANGA'
     elif kind.startswith('COMICS_'):
         from comics_pipeline_periodique import run_one
-        folder=run_one(kind.split('_')[1],now=now,skip_finalized=True)/'COMICS'
+        cadence=kind.split('_')[1]
+        opts={}
+        if expected:
+            from comics_sources_periodiques import collect_one
+            data,proof=collect_one(cadence,now=now)
+            check=dict(module=kind,periode=data['edition'],glissant=data['mode_interne']!='MDCU_'+cadence)
+            qualifier_periode(check,day)
+            if check['periode_source']!=expected:raise ValueError('Période comics indisponible')
+            opts['prebuilt']=(data,proof)
+            opts['output']=output/'comics_periodique'/day.isoformat()
+        folder=run_one(cadence,now=now,skip_finalized=True,**opts)/'COMICS'
     elif kind=='ACTUS':
         from actus_9e_art.run import prepare,OUT
         prepare('georgesatinne-design/agent-instagram-top7',now=now)
@@ -181,7 +196,13 @@ def upcoming(memory):
         if not 0<hours<=lead:continue
         key='VALIDATION@'+day.isoformat()
         prior=records.get(key,{})
-        if prior.get('etat') in ('DOSSIER_VERIFIE','REVUE_REQUISE'):continue
+        if prior.get('etat') in ('DOSSIER_VERIFIE','REVUE_REQUISE'):
+            details=prior.get('details',{})
+            if not (prive.active() and details.get('periode_a_confirmer')
+                    and details.get('periode_attendue') and prior.get('module')==kind
+                    and aware(memory.now).date().isoformat()>details['periode_attendue'][1]
+                    and age(memory.now,prior.get('date'))>=20):
+                continue
         # Une seule reprise après ajout d'index, sans réinitialiser le compteur.
         corrected=(kind=='ACTUS' and prior.get('module')=='ACTUS' and
                    prior.get('etat')=='ECHEC' and prior.get('cause')=='RuntimeError' and
@@ -206,15 +227,22 @@ def cycle(memory,limit=2,seconds=540):
         remaining=deadline-time.monotonic()
         if remaining<30:break
         prior=records.get(key,{})
+        refresh=prior.get('details',{}).get('periode_attendue') if prior.get('etat')=='REVUE_REQUISE' else None
         entry={'etat':'EN_COURS','module':kind,'date':memory.now.isoformat(),
                'tentatives':prior.get('tentatives',0)+1,
                'stock':memory.data['objectifs'].get('PHOTOS',{}) if kind=='ANECDOTE' else None,
                'reprise':prior.get('etat') in ('EN_COURS','ECHEC')}
         if kind=='ACTUS':entry['index_complementaires']=True
-        records[key]=entry
+        if refresh:
+            records[key]=dict(prior,date=entry['date'],tentatives=entry['tentatives'])
+        else:
+            records[key]=entry
         memory.save()
         try:
-            result=bounded(lambda k,n:produce(k,day,memory.now,used),kind,1,remaining,max_seconds=360)
+            result=bounded(lambda k,n:produce(k,day,memory.now,used,refresh) if refresh else produce(k,day,memory.now,used),kind,1,remaining,max_seconds=360)
+            if refresh:
+                memory.data.setdefault('historique_atelier',{}).setdefault(key,[]).append(prior)
+                records[key]=entry
             if result.get('sujet'):used.add(result['sujet'])
             review=any(result.get(k) for k in ('droits_a_revoir','glissant','genres_incertains','periode_a_confirmer'))
             reel=result.get('reel')
@@ -234,6 +262,8 @@ def cycle(memory,limit=2,seconds=540):
             frame=traceback.extract_tb(exc.__traceback__)[-1]
             entry.update(etat='ECHEC',cause=type(exc).__name__,
                          origine=f'{Path(frame.filename).name}:{frame.lineno}')
+            if refresh:
+                records[key]['derniere_verification']=dict(cause=entry['cause'],origine=entry['origine'])
         memory.save()
         print('VALIDATION',key,kind,entry['etat'],entry.get('cause',''),flush=True)
 

@@ -8,6 +8,19 @@ from difflib import SequenceMatcher
 def normalized(text):
     return ''.join(c for c in unicodedata.normalize('NFKD',text.casefold()) if c.isalnum() and not unicodedata.combining(c))
 
+def combiner_mesures(longue,courte):
+    # Compléter uniquement les trous entre deux bornes compatibles.
+    if len(longue)!=len(courte):raise ValueError('Transcriptions incompatibles')
+    base,extra=sorted((longue,courte),key=lambda rows:sum(x is not None for x in rows),reverse=True)
+    result=list(base)
+    for i,word in enumerate(extra):
+        if not word or result[i]:continue
+        before=next((x['end'] for x in reversed(result[:i]) if x),0.)
+        after=next((x['start'] for x in result[i+1:] if x),math.inf)
+        if before<=word['start']<word['end']<=after:result[i]=word
+    return result
+
+
 def align_words(text,recognized,duration,spoken_text=None):
     tokens=text.split()
     indices=[i for i,x in enumerate(tokens) if normalized(x)]
@@ -37,7 +50,7 @@ def align_words(text,recognized,duration,spoken_text=None):
     for i,(_,start,end,confidence) in sorted(found.items()):
         j=indices[i]
         if not all(math.isfinite(x) for x in (start,end,confidence)):continue
-        if confidence<.45 or start<previous-.04 or end<=start or start<0 or end>duration+.12:continue
+        if confidence<.45 or start<previous-.04 or end<=start or start<0 or start>=duration or end>duration+.12:continue
         result[j]={'word':tokens[j],'start':round(start,3),'end':round(min(end,duration),3)}
         previous=end
     coverage=sum(x is not None for x in result)/max(1,len(indices))
@@ -95,7 +108,7 @@ class LocalAligner:
             full=align_words(b['text'],local,duration,spoken(b['text']))
             if sum(x is not None for x in full)<.85*sum(bool(normalized(x)) for x in b['text'].split()):
                 short=self.timings(wav,b['text'],duration,spoken(b['text']))
-                full=max((full,short),key=lambda v:sum(x is not None for x in v))
+                full=combiner_mesures(full,short)
             b['word_times']=full
             cursor+=span
         return beats

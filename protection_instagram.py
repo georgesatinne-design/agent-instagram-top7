@@ -136,7 +136,11 @@ def verifier(caption,paths,history,*,kind,subject='',location=None,topics=(),
     reasons=set()
     if subject==REFUS:reasons.add('REFUS_SPAM_DEFINITIF')
     if not caption.strip() and kind!='STORY':reasons.add('LEGENDE_ABSENTE')
-    tags=re.findall(r'#(\w+)',unicodedata.normalize('NFKC',caption))
+    normalized=unicodedata.normalize('NFKC',caption)
+    if kind in ('BD','MANGA','COMICS_HEBDO','COMICS_MENSUEL'):
+        # Les rangs imprimés en tête de ligne ne sont pas des mots-dièses.
+        normalized=re.sub(r'(?m)^#[1-7][ \t]+(?=\S)','',normalized)
+    tags=re.findall(r'#(\w+)',normalized)
     if len(caption)>2200 or len(tags)>5:reasons.add('LIMITE_LEGENDE')
     if len({normal(t) for t in tags})!=len(tags):reasons.add('HASHTAGS_REPETES')
     from marketing_illyadera import TAGS
@@ -251,6 +255,7 @@ def auditer(root,result,pages,caption):
                           'empreinte':dict(texte='',groupes=[],centres=[],medias=[reel['sha256']])}
     directory.mkdir(parents=True,exist_ok=True)
     atomic_bytes(directory/'protection.json',json.dumps(analyses,ensure_ascii=False).encode())
+    result['revision_protection']=2
     result['protection']={k:v['alertes'] for k,v in analyses.items()}
     result['diffusion']=False
 

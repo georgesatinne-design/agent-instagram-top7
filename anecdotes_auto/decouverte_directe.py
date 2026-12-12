@@ -199,7 +199,8 @@ def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8):
     memory=Memory(state/'autonomie.json',now)
     offset=tracker.get('position_annuaire',0)
     if type(offset) is not int or offset<0:offset=0
-    if annuaire and not pending and not indexed:
+    # Un récit en attente ne doit jamais immobiliser la rotation des sources.
+    if annuaire:
         from .renvois import explorer
         from autonomie.recherche import read_public
         refs,offset=explorer(seed,offset,read_public)
