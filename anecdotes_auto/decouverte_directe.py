@@ -119,6 +119,48 @@ def recheck_indexed(pending, html, url, now):
                 yield confirmed
 
 
+def affinities(links,visited,state):
+    """Cibler des rapprochements vérifiables sans promouvoir les indices en preuves."""
+    from urllib.parse import urlparse,unquote
+    from collections import defaultdict
+    from .decouverte import documentary_url
+    def tokens(text):
+        return set(re.findall(r'[a-z]{5,}',fold(text)))-set(
+            'comic comics histoire dessin dessinee dessinée bande manga cartoon exhibitions collection collections exposition auteur auteurs chronologie edition editions accueil actualites agenda expositions permanente permanentes article cartoonist museum french about personnage personnages library congress archives index books original livre livres patrimoine'.split())
+    domains=defaultdict(set)
+    signals=defaultdict(set)
+    for url,row in visited.items():
+        if not documentary_url(url) or not isinstance(row,dict):continue
+        if not isinstance(row.get('indices'),list):continue
+        for hint in row['indices'][:3]:
+            if isinstance(hint,dict) and isinstance(hint.get('noms'),list):
+                for name in hint['noms'][:2]:
+                    for word in tokens(str(name)):signals[word].add(organization(url))
+    visual=defaultdict(set)
+    book=read(state/'stock_photos_verifiees.json',{})
+    for row in book.values() if isinstance(book,dict) else ():
+        if not isinstance(row,dict) or row.get('statut')!='PRET':continue
+        if not isinstance(row.get('medias'),list):continue
+        for media in row['medias'][:5]:
+            p=media.get('preuve') if isinstance(media,dict) else None
+            if not isinstance(p,dict) or not p.get('licence') or not p.get('url_commons'):continue
+            for word in tokens(str(p.get('titre_commons',''))):visual[word].add(str(p['url_commons']))
+    labels={}
+    for link in links:
+        url=link['url']
+        words=tokens(str(link.get('titre',''))+' '+unquote(urlparse(url).path))
+        labels[url]=words
+        for word in words:domains[word].add(organization(url))
+    scores={}
+    for url,words in labels.items():
+        other=organization(url)
+        score=0
+        if any(signals.get(w,set())-{other} for w in words):score+=6
+        if any(2<=len(domains[w])<=3 for w in words):score+=2
+        if any(len(visual.get(w,()))>=3 for w in words):score+=2
+        if score:scores[url]=score
+    return scores
+
 def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8):
     from .decouverte import html_get,editorial_links,documentary_url,documentary_link,saved_leads
     from .storytelling import editorial_eligible
@@ -189,11 +231,12 @@ def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8):
     queue=[u for u in queue if not recent(u)]
     # Les pistes qualifiées passent avant les portails génériques au sein de chaque organisme.
     weights={x.get('url'):x.get('priorite',0) for x in links if isinstance(x,dict) and isinstance(x.get('priorite'),(int,float))}
+    matches=affinities(links,visited,state)
     def priority(u):
         # Un portail sans résultat ne doit pas monopoliser chaque rotation.
         record=visited.get(u)
         penalty=2 if isinstance(record,dict) and record.get('motif') in ('sans_texte','sans_signal') else 0
-        return weights.get(u,0)+memory.score('DOCUMENTS',u)-penalty
+        return matches.get(u,0)+weights.get(u,0)+memory.score('DOCUMENTS',u)-penalty
     queue.sort(key=lambda u:-priority(u))
     # Domain round robin, not a long run of generic links from the same site.
     groups={}
@@ -211,9 +254,11 @@ def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8):
     organisms=set()
     new_links=[]
     signatures={(fold(f.get('fait','')),fold(f.get('contexte',''))) for f in [*seed,*existing.values()] if f.get('fait')}
+    report['pistes_croisees_lues']=0
     for u in ordered[:max(0,min(12,limit))]:
         if report['nouveaux']>=3 or automatic+report['nouveaux']>=30:break
         report['pages']+=1
+        if u in matches:report['pistes_croisees_lues']+=1
         organisms.add(organization(u))
         try:html=fetch_html(u,session,12)
         except (requests.RequestException,ValueError,KeyError,TypeError) as exc:

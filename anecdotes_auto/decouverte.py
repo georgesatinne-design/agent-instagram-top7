@@ -159,6 +159,7 @@ def documentary_url(url):
         return False
     p=urlparse(url)
     path=normalized(p.path)
+    if re.search(r'/(?:les-)?lettres?-d[-’]?information(?:-|/|$)',path):return False
     if re.search(r'(?:^|[/_-])(?:concours|gagnants|gagner|boutique|panier|checkout|newsletter)(?:[/_-]|$)',path):
         return False
     if re.search(r'/(?:terms-conditions|privacy-policy|mentions-legales|politique-de-confidentialite|contact|recrutement)(?:/|$)',path):

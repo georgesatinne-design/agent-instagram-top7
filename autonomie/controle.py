@@ -67,6 +67,9 @@ def agenda(root,now,past=1,future=8):
             evidence = rows[0] if len(rows)==1 else {}
             state = 'RECU_LOCAL' if evidence else ('CONFLIT' if rows else 'A_PREPARER')
             if not rows and due<=now:state='ECHEANCE_SANS_RECU'
+            if kind==primary and primary!='ANECDOTE' and index.get(('ANECDOTE',day)):
+                # Même créneau réservé par un remplacement. Ne jamais préparer un doublon.
+                state='CONFLIT'
             if evidence and kind in ('STORY','REEL'):
                 parent = index.get((primary,day),[])
                 parent_id = evidence.get('id_post_principal' if kind=='STORY' else 'id_buffer')
@@ -153,7 +156,7 @@ def coordonner(memory, root):
     def digest(value):
         return isinstance(value,str) and bool(re.fullmatch('[0-9a-f]{64}',value))
     supervision={}
-    for kind,due,state,_ in agenda(root,memory.now,past=1,future=8):
+    for kind,due,state,_ in agenda(root,memory.now,past=14,future=8):
         day=due.date().isoformat()
         key=kind+'@'+day
         parent=reserved_kind(due.date()) or 'ANECDOTE'
