@@ -167,3 +167,6 @@ Le contrôleur de préparation relit les pages HTML conservées de la semaine ap
 
 ### 12 décembre 2026 — après PR 34
 Fusion autorisée 3cff0334 après contrôles de diffusion, validation main 48987583671 réussie. Le pilote 48987695263 échoue sur le Reel du 16 (FileNotFoundError). Qualifier séparément les Actualités sur GitHub puis reprendre le montage. Dépôt privé à créer, erreur 403 du connecteur. Aucun original transféré.
+
+### Stockage et relance du 12 décembre
+Le dépôt dédié privé a été contrôlé en lecture et écriture. Sauvegarde 207cdee9 puis restauration depuis GitHub dans une extraction neuve, 585 fichiers, SHA-256 conformes pour 89 originaux, 6 + 5 pages, 2 Stories et le Reel décodé intégralement. Réserve relue 7/10, 22 faits dont zéro autonome. Commandes hors atelier avec gh authentifié, python -m autonomie.coffre restaurer CHEMIN puis sauvegarder CHEMIN après préparation sans identifiants. Le premier essai Actus GitHub 48987964201 échoue en sélection. Diversifier les rédactions et les annonces puis confirmer le montage avec FFmpeg et FFprobe.

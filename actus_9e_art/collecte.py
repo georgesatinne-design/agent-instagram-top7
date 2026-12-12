@@ -16,6 +16,8 @@ from .editorial import important,score,brief,editorial_score,compose_brief,rewri
 
 ROOT=Path(__file__).resolve().parent
 SOURCES={
+ 'www.bubblebd.com':('Bubble',False,'https://www.bubblebd.com/9emeart/','https://www.bubblebd.com/feed/'),
+ 'www.bodoi.info':('BoDoï',False,'https://www.bodoi.info/','https://www.bodoi.info/feed/'),
  'www.acbd.fr':('ACBD',True,'https://www.acbd.fr/category/actualites/','https://www.acbd.fr/feed/'),
  'www.citebd.org':('Cité internationale de la BD',True,'https://www.citebd.org/agenda',None),
  'www.palais-portedoree.fr':('Palais de la Porte Dorée',True,'https://www.palais-portedoree.fr/actualites',None),
@@ -71,6 +73,7 @@ def theme(title,host):
     if not broad_interest(title):return None
     if re.search(r'\b(rumeur|leak|scoop|pourrait|suppose|teaser|bande-annonce|critique de|chronique|promo|concours|meilleures ventes|top 10|top 100|trailer|disparition|accuse|scandale)\b',s) or '?' in s:return None
     if host not in ('www.acbd.fr','www.citebd.org','www.actuabd.com','www.comicsblog.fr','www.manga-news.com') and not re.search(r'\b(bd|bande dessinee|manga|mangas|comics|roman graphique)\b',s):return None
+    if 'selection officielle' in s and 'angouleme' in s:return 'FESTIVAL'
     if host=='www.manga-news.com' and re.search(r'\b(fin|acheve|achevement|termine|s.acheve|prend fin|fini|nouveau manga|nouvelle serie|licence|annonce)\b',s):return 'MANGA'
     if host=='www.comicsblog.fr' and re.search(r'\b(crossover|marvel|dc comics|batman|spider-man|star wars|superman|avengers)\b',s):return 'COMICS'
     for name,pattern in [
@@ -193,6 +196,12 @@ def article(html,url,fallback_date=None):
             rédaction={**rédaction,'text':body,'evidence':[detail]}
     if len(title)>85:
         short=re.split(r'\s+[–—|]\s+',title)[0]
+        if host=='www.comicsblog.fr' and len(short)>85 and ' collection pour ' in fold(short):
+            prefix,sep,details=short.partition(' chez ')
+            if sep and 18<=len(prefix)<=85 and len(details)<=68 and re.search(r'20[0-9]{2}',details):
+                body='Chez '+details+'.'
+                rédaction={'text':body,'evidence':[title],'method':'annonce intégrale de la collection'}
+                short=prefix
         if host=='www.comicsblog.fr' and len(short)>85:
             credits=re.fullmatch(r"(.+ lance une série sur .+) par [A-ZÀ-Ü][\w’-]+ [A-ZÀ-Ü][\w’-]+ et [A-ZÀ-Ü][\w’-]+ [A-ZÀ-Ü][\w’-]+ en [a-zéû]+ [0-9]{4}",short)
             if credits:
@@ -295,6 +304,7 @@ def collect(day,*,used=(),session=None,eligible=None):
     except RuntimeError:
         pass
     # Une seule extension de la fenêtre de navigation, jamais de la date éditoriale.
+    print('ACTUS_DATES',[(x['source'],x['date'],x['theme']) for x in items],flush=True)
     seen=attempted|set(used)
     remaining=20
     for index in ('https://www.actuabd.com/spip.php?page=listebreves',
