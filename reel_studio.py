@@ -2,6 +2,7 @@
 Aucune illustration synthétique, aucune vidéo empruntée, aucun service payant.
 """
 from __future__ import annotations
+import preparation_privee as prive
 import array,hashlib,json,math,re,subprocess,tempfile,wave
 from pathlib import Path
 from PIL import Image,ImageDraw,ImageOps,ImageFont
@@ -43,7 +44,7 @@ def load_archives(files,fact,root):
         if p.get('fact_id')!=fact['id'] or p.get('illustration_IA') is not False or not p.get('pertinence'):continue
         if not a or a.get('titre_commons')!=p.get('titre_commons'):continue
         # Ne pas sélectionner des médias qui imposent un crédit absent de la vidéo.
-        if not str(p.get('licence','')).lower().startswith(('domaine public','public domain','cc0')):continue
+        if not prive.active() and not str(p.get('licence','')).lower().startswith(('domaine public','public domain','cc0')):continue
         if p.get('sha256') in cache:
             with Image.open(cache[p['sha256']]) as im:art=ImageOps.exif_transpose(im).convert('RGB')
             method='original_cache_sha256'

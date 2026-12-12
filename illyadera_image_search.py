@@ -1,6 +1,7 @@
 """Passerelles communes: ACTUS, TOP BD/MANGA/COMICS et ANECDOTES.
 La découverte est séparée de la preuve; aucune image générée.
 """
+import preparation_privee as prive
 import re
 from pathlib import Path
 from urllib.parse import urlparse
@@ -37,7 +38,7 @@ def cover_web_candidates(book,get):
 
 def anecdote_web_candidates(fact,scene,session):
     """Une page indépendante doit confirmer les deux ancres narratives.
-    Seuls les médias attribués avec licence explicite alimentent les anecdotes."""
+    En atelier privé, conserver les mentions disponibles sans filtrer par licence."""
     from actus_9e_art.web_images import web_candidates
     from image_policy import open_credit_license
     page,role,query,must,secondary=scene
@@ -49,5 +50,5 @@ def anecdote_web_candidates(fact,scene,session):
         from anecdotes_auto.recherche_images import _match_candidate
         if not any(confirms(blob,a) for a in secondary):continue
         if not _match_candidate({'meta_text':blob},scene):continue
-        if not (row['licence']=='CC0 1.0' or open_credit_license(row['licence'],row['licence_url'],row['credit'])):continue
+        if not prive.active() and not (row['licence']=='CC0 1.0' or open_credit_license(row['licence'],row['licence_url'],row['credit'])):continue
         yield row

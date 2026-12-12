@@ -6,6 +6,7 @@ Les reproductions de Doré proviennent de la collection Polona (1854).
 Aucune image synthétique ou image de substitution générique.
 """
 from __future__ import annotations
+import preparation_privee as prive
 import hashlib,io,time
 from urllib.parse import quote,urlparse
 from pathlib import Path
@@ -72,6 +73,7 @@ def file_for(session,url,notice,licence,author,label,cache):
         if min(src.size)<340 or src.width*src.height>85_000_000:raise PhotosIndisponibles('Résolution inadmissible')
         im=ImageOps.exif_transpose(src).convert('RGB');im.thumbnail((1800,1800),Image.Resampling.LANCZOS)
         out=io.BytesIO();im.save(out,'JPEG',quality=88,optimize=True)
+    prive.conserver(raw,url,notice=notice,licence=licence,auteur=author,titre=label)
     data=out.getvalue();atomic_bytes(dest,data)
     meta={'original_sha256':digest,'titre_commons':label,'url_commons':notice,'image_url':url,'licence':licence,'auteur':author,
           'description':label,'sha256':hashlib.sha256(data).hexdigest(),'illustration_IA':False}

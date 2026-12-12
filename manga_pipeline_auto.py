@@ -5,6 +5,7 @@ ISBN -> 8 PNG selon la charte existante -> manifest strict -> livraison
 GitHub Actions/Buffer effectuée dans le workflow (jamais dans cette étape).
 """
 from __future__ import annotations
+import preparation_privee as prive
 import os
 import argparse
 import datetime as dt
@@ -47,7 +48,7 @@ def _cover_openlibrary(book:dict, folder:Path, *, getter=requests.get) -> tuple[
         with Image.open(io.BytesIO(r.content)) as im:
             if im.width<180 or im.height<250 or im.width*im.height>17_000_000 or im.height/im.width<1.16 or im.height/im.width>2.25:
                 return False,'Couverture Open Library non portrait / trop petite ou trop grande'
-            save_png(im,cover_path(folder,book['titre']))
+            prive.conserver(r.content,getattr(r,'url',url),nature='couverture');save_png(im,cover_path(folder,book['titre']))
         return True,url
     except (requests.RequestException,ValueError,OSError):
         return False,'Couverture ISBN absente d’Open Library'

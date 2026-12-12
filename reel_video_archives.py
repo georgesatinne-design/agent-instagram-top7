@@ -2,6 +2,7 @@
 Une vidéo de contexte doit confirmer les deux ancres de la scène et être CC0
 ou explicitement réutilisable sans attribution selon une preuve éditoriale.
 """
+import preparation_privee as prive
 import hashlib,json,subprocess
 from pathlib import Path
 from urllib.parse import urlparse
@@ -19,7 +20,7 @@ def eligible(row,scene):
     label=_meta_value(meta,'LicenseShortName').lower()
     if not (info.get('mime','').startswith('video/') or info.get('mime')=='application/ogg') or not (p.scheme=='https' and p.hostname=='upload.wikimedia.org' and not p.username and not p.password):return False
     if not 0<info.get('size',0)<=MAX_BYTES or BAD_SIGNS.search(desc):return False
-    if not ('cc0' in label or 'cc-zero' in label):return False
+    if not prive.active() and not ('cc0' in label or 'cc-zero' in label):return False
     return _match_candidate({'meta_text':desc},scene)
 
 def search(scene,session):
@@ -46,7 +47,12 @@ def extract(row,session,folder,scene):
     raw=result.stdout;size=600*600*3
     frames=[Image.frombytes('RGB',(600,600),raw[i:i+size]) for i in range(0,len(raw)-size+1,size)]
     if len(frames)<30:raise ValueError('Extrait trop court')
-    return {'frames':frames,'proof':{'page':scene[0],'title':row['title'],'notice':info.get('descriptionurl'),'source':info['url'],'sha256':h.hexdigest(),'licence':'CC0','duration':len(frames)/30,'pertinence':scene[2]}}
+    from anecdotes_auto.photos_reelles import _meta_value
+    meta=info.get('extmetadata') or {}
+    label=_meta_value(meta,'LicenseShortName') or prive.INCONNU
+    if prive.active():
+        prive.conserver(source.read_bytes(),info['url'],notice=info.get('descriptionurl'),titre=row['title'],licence=label,auteur=_meta_value(meta,'Artist'))
+    return {'frames':frames,'proof':{'page':scene[0],'title':row['title'],'notice':info.get('descriptionurl'),'source':info['url'],'sha256':h.hexdigest(),'licence':label if prive.active() else 'CC0','duration':len(frames)/30,'pertinence':scene[2]}}
 def find(fact,folder):
     from anecdotes_auto.recherche_images import SCENES
     scenes=SCENES.get(fact['id']) or SCENES.get(fact['id'].split('-')[0]) or []

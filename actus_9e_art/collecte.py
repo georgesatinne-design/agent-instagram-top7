@@ -2,6 +2,7 @@
 Les titres automatiques sont présentés comme des titres de presse, pas comme
 des résumés rédigés par un journaliste. Aucune image distante n'est republiée.
 """
+import preparation_privee as prive
 import datetime as dt
 import json
 import re
@@ -44,6 +45,7 @@ def fetch(url,session):
             if size>3_000_000:raise ValueError('Page trop volumineuse')
             chunks.append(b)
         raw=b''.join(chunks)
+        prive.conserver(raw,url,nature='source_actualites')
         # Requests applique Latin-1 par défaut à text/html sans charset.
         encoding=r.encoding or 'utf8'
         if encoding.lower() in ('iso-8859-1','latin-1'):

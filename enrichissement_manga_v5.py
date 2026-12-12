@@ -7,6 +7,7 @@ peut necessiter une autorisation du titulaire des droits.
 """
 from __future__ import annotations
 
+import preparation_privee as prive
 import datetime as dt
 import io
 import json
@@ -162,6 +163,7 @@ def enregistrer_couverture(url: str, dest: Path, *, getter=requests.get) -> tupl
             ratio = im.width / im.height
             if not 0.48 <= ratio <= 0.90:
                 return False, 'Image non portrait (probablement une banniere ou une maquette)'
+            prive.conserver(r.content,getattr(r,'url',url),nature='couverture')
             save_png(im,dest)
         return True, 'Couverture candidate issue de la fiche EAN — controle visuel conseille'
     except (requests.RequestException, ValueError, OSError) as exc:

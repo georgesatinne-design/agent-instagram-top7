@@ -2,6 +2,7 @@
 Le parseur de fiches commerciales reste disponible pour les contrôles historiques.
 """
 from __future__ import annotations
+import preparation_privee as prive
 import datetime as dt,hashlib,json,re,time
 from pathlib import Path
 from urllib.parse import urljoin,urlparse,urldefrag
@@ -26,6 +27,7 @@ def html_get(url,session,timeout=12):
     response.raise_for_status()
     if 'text/html' not in response.headers.get('Content-Type','').lower():raise ValueError('Pas HTML')
     if len(response.content)>2_000_000:raise ValueError('Page trop volumineuse')
+    prive.conserver(response.content,getattr(response,'url',url),nature='source_documentaire')
     return response.text
 
 def documentary_link(base,href):

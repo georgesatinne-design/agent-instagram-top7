@@ -1,5 +1,6 @@
 """Enrichissement vidéo : alternatives éditoriales et recherche multi-source.
 Les nouveaux visuels ne modifient ni le carrousel ni ses preuves."""
+import preparation_privee as prive
 from pathlib import Path
 import hashlib,json
 from PIL import Image,ImageOps
@@ -19,7 +20,7 @@ def enrich(fact,archives,root,target=6):
     fingerprints=[_photo_hash(im) for im,_ in archives.values()]
     def accept(path,meta,page,role,reason):
         if not role or not reason or not 1<=int(page)<=5:return False
-        if not str(meta.get('licence','')).lower().startswith(('domaine public','public domain','cc0')):return False
+        if not prive.active() and not str(meta.get('licence','')).lower().startswith(('domaine public','public domain','cc0')):return False
         digest=hashlib.sha256(path.read_bytes()).hexdigest()
         notice=meta.get('url_commons') or meta.get('notice')
         title=meta.get('titre_commons') or meta.get('titre')

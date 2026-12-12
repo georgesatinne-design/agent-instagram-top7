@@ -6,6 +6,7 @@ fournit un indice, et non une validation nationale des sept rangs.
 """
 from __future__ import annotations
 
+import preparation_privee as prive
 import datetime as dt
 import hashlib
 import io
@@ -223,6 +224,7 @@ def openlibrary_cover(ean: str, dest: Path, *, getter=requests.get) -> dict:
         with Image.open(io.BytesIO(r.content)) as picture:
             if not (200<=picture.width<=2500 and 290<=picture.height<=3500 and .48<=picture.width/picture.height<=.90):
                 raise ValueError('Dimensions incompatibles')
+            prive.conserver(r.content,getattr(r,'url',url),nature='couverture')
             save_png(picture,dest)
         return {'ok':True,'motif':'Image fournie par Open Library via EAN exact; contrôler l’édition française', 'url':url}
     except (requests.RequestException, ValueError, OSError) as exc:

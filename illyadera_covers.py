@@ -5,6 +5,7 @@ historiques. Les couvertures ne sont pas des données de vente.
 """
 from __future__ import annotations
 
+import preparation_privee as prive
 import hashlib
 import io
 import json
@@ -123,6 +124,7 @@ def _save_image(response, target, *, card_url=None):
             raise ValueError('Dimensions et forme incompatibles avec une couverture')
         if image.width*image.height>17_000_000:
             raise ValueError('Image trop grande')
+        prive.conserver(raw,final_url,nature='couverture',fichier=Path(target).name)
         save_png(image,target)
         return {'width':image.width,'height':image.height,'sha256':hashlib.sha256(raw).hexdigest()}
 

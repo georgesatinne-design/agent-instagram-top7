@@ -2,6 +2,7 @@
 Les fichiers BD/MANGA et le moteur graphique partagé ne sont jamais modifiés.
 """
 from __future__ import annotations
+import preparation_privee as prive
 import os
 import argparse, datetime as dt, io, json
 from pathlib import Path
@@ -72,7 +73,7 @@ def _download_one(book,folder,*,getter=requests.get,searcher=search_google_books
             if not r.headers.get('Content-Type','').lower().startswith('image/'):continue
             with Image.open(io.BytesIO(r.content)) as im:
                 if im.width<180 or im.height<250 or im.width*im.height>16_000_000:continue
-                save_png(im,path)
+                prive.conserver(r.content,getattr(r,'url',url),nature='couverture');save_png(im,path)
             return {'rang':book['rang'],'ok':True,'origine':url}
         except (requests.RequestException,OSError,ValueError):continue
     # Dernière chance: une couverture de catalogue avec titre et édition conformes.
@@ -87,7 +88,7 @@ def _download_one(book,folder,*,getter=requests.get,searcher=search_google_books
                 if dest.scheme=='https' and dest.hostname in allowed and len(r.content)<4_000_000 and r.headers.get('Content-Type','').lower().startswith('image/'):
                     with Image.open(io.BytesIO(r.content)) as im:
                         if im.width>=180 and im.height>=250 and im.width*im.height<=16_000_000:
-                            save_png(im,path)
+                            prive.conserver(r.content,getattr(r,'url',url),nature='couverture');save_png(im,path)
                             return {'rang':book['rang'],'ok':True,'origine':url}
             except (requests.RequestException,OSError,ValueError):pass
     if os.environ.get('ILLYADERA_MULTI_COVER_ON')=='1':

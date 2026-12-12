@@ -1,6 +1,7 @@
 """Recherche web ciblée, sans clé payante. Les résultats sont des pistes,
 pas des preuves : la page doit confirmer l'entité recherchée.
 """
+import preparation_privee as prive
 import ipaddress,socket,re
 from urllib.parse import urlparse,urljoin,parse_qs,unquote,urldefrag
 from bs4 import BeautifulSoup
@@ -97,7 +98,8 @@ def web_candidates(item,session,queries,*,query_suffix=None):
             if row.get('licence_url'): # la voie des licences explicites reste séparée
                 from .page_images import license_name
                 lic=license_name(row['licence_url'])
-                if not lic or not row['credit']:continue
+                if not prive.active() and (not lic or not row['credit']):continue
+                lic=lic or prive.INCONNU
             else:lic='Droits non renseignés'
             yield {**row,'article':item['url'],'notice':url,'licence':lic,
                    'credit':row['credit'] or 'Source : '+urlparse(url).hostname,

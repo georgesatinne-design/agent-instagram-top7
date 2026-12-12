@@ -6,6 +6,7 @@ interpréter le taux de couvertures trouvées comme une confiance sur les ventes
 """
 from __future__ import annotations
 
+import preparation_privee as prive
 import datetime as dt
 import io
 import json
@@ -275,6 +276,7 @@ def get_img(url:str,path:Path,*,getter=requests.get)->tuple[bool,str]:
         with Image.open(io.BytesIO(r.content)) as im:
             if not (180<=im.width<=2600 and 250<=im.height<=4000 and im.width*im.height<=12_000_000):
                 return False,'Format ou dimensions incompatibles'
+            prive.conserver(r.content,getattr(r,'url',url),nature='couverture')
             save_png(im,path)
         return True,'Visuel candidat téléchargé'
     except (requests.RequestException,OSError,ValueError) as e:
