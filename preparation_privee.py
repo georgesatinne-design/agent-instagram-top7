@@ -17,7 +17,8 @@ def active():
 
 def ouvrir():
     global _active
-    if (os.getenv('GITHUB_ACTIONS') or any((p/'.git').is_file() or (p/'.git'/'HEAD').exists() for p in (ROOT,*ROOT.parents))
+    from autonomie.coffre import contexte_interdit
+    if (contexte_interdit() or any((p/'.git').is_file() or (p/'.git'/'HEAD').exists() for p in (ROOT,*ROOT.parents))
             or ROOT.stat().st_mode & 0o077 or Path.cwd().resolve()!=ROOT):
         raise RuntimeError('Copie locale privée hors Git requise, permissions 0700')
     if any(k.startswith('BUFFER_') or k in ('GH_TOKEN','GITHUB_TOKEN') for k in os.environ):
@@ -100,7 +101,7 @@ def relier(memory):
 def main():
     import argparse
     parser=argparse.ArgumentParser()
-    parser.add_argument('mission',choices=['CYCLE','ACTUS','PHOTOS','DOCUMENTS','MANGA','COMICS_HEBDO','COMICS_MENSUEL','BD','ANECDOTE','REEL'])
+    parser.add_argument('mission',choices=['REPRISE','CYCLE','ACTUS','PHOTOS','DOCUMENTS','MANGA','COMICS_HEBDO','COMICS_MENSUEL','BD','ANECDOTE','REEL'])
     args=parser.parse_args()
     ouvrir()
     from autonomie.memoire import Memory
@@ -108,13 +109,18 @@ def main():
     from autonomie.controle import agenda
     from autonomie.pilote import perform
     m=Memory()
+    from autonomie.reprise_privee import reprendre
+    reprendre(m)
+    if args.mission=='REPRISE':return
     if args.mission in ('CYCLE','DOCUMENTS'):
         if relier(m):m.save()
     if args.mission=='CYCLE':
         from autonomie.pilote import cycle
         from autonomie.validation import cycle as dossiers
-        cycle()
-        dossiers(Memory())
+        try:
+            cycle()
+        finally:
+            dossiers(Memory())
         return
     if args.mission in ('PHOTOS','DOCUMENTS'):
         result=perform(m,args.mission,8 if args.mission=='PHOTOS' else 4)
@@ -127,6 +133,7 @@ def main():
                if k==args.mission and s=='A_PREPARER']
         if not dates:raise SystemExit('Aucun créneau disponible')
         result=produce('ANECDOTE' if args.mission=='REEL' else args.mission,dates[0],m.now)
+    reprendre(Memory())
     print(json.dumps(result,ensure_ascii=False))
 
 

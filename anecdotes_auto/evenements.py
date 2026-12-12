@@ -6,6 +6,8 @@ from .catalogue import normalized
 
 # action explicite, lien au troisième nom, formulation publique, indice de recherche
 REGLES = {
+    'BAPTEME': (None,None,'Le module de commande de la mission {a} portait le nom de {b}.',
+                'Le module lunaire, lui, s’appelait {c}.','command module|module de commande'),
     'LETTRE': (None,None,'{a} a écrit à {b}.','Les deux correspondants exercent le métier de dessinateur.','letters?|lettres?'),
     'TRANSFORMATION': (r'renamed|a renommé|rebaptise|a rebaptisé',r'to|as|en',
         '{a} a changé le nom de {b}.','Le nouveau nom est {c}.','renomm|rebaptis|renamed|originally called'),
@@ -149,6 +151,12 @@ def supports(fact,excerpt,context=None):
         lines.append(context)
     try:stamp=dt.datetime.fromisoformat(fact['controle_date_utc'])
     except (TypeError,KeyError,ValueError):return False
+    if fact.get('preuve_structuree',{}).get('propriete')=='BAPTEME':
+        from .recoupement import parse
+        row=parse(excerpt,context,fact['url_source'],stamp)
+        return bool(row and all(row[k]==fact.get(k) for k in ('id','hook','fait','contexte','detail','question'))
+                    and all(row['preuve_structuree'][k]==fact['preuve_structuree'].get(k)
+                            for k in ('subject_label','target_label','annee','complement')))
     rows,_=scan(lines,fact['url_source'],'',stamp)
     return any(row['preuve_courte']==excerpt and all(row[k]==fact.get(k)
                for k in ('id','hook','fait','contexte','detail','question')) for row in rows)

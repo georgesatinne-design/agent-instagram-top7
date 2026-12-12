@@ -95,6 +95,10 @@ def preparer_stock(*,limit=5,now=None,resolver=resolve_avance,reprises=None):
     scenarios=(read(ROOT/'photos_scenes.json',{}) or {}).get('scenarios',{})
     fingerprints={k:hashlib.sha256(json.dumps(v,sort_keys=True).encode()).hexdigest()
                   for k,v in scenarios.items()}
+    from .archives_institutionnelles import galerie
+    for f in eligible:
+        if galerie(f):
+            fingerprints[f['id']]=hashlib.sha256(('galerie-v1:'+f['url_source']).encode()).hexdigest()
     from collections import Counter
     deferred=Counter()
     pending=[];ready_count=0
@@ -132,8 +136,8 @@ def preparer_stock(*,limit=5,now=None,resolver=resolve_avance,reprises=None):
         record=book.get(key,{})
         failed=record.get('statut') in ('INDISPONIBLE','A_REPORTER')
         scenario=scenarios.get(key)
-        planned=isinstance(scenario,dict) and len(scenario.get('visuels') or [])>=3
-        return (failed, not (planned or key in archive_ids), not planned, -score(f),key)
+        planned=bool(galerie(f)) or (isinstance(scenario,dict) and len(scenario.get('visuels') or [])>=3)
+        return (failed, not independent_proofs(f), not (planned or key in archive_ids), not planned, -score(f),key)
     pending.sort(key=priority)
     # Un premier tour par univers avant de réessayer un deuxième sujet du même univers.
     first=[]; rest=[]; seen_topics=set()

@@ -2,7 +2,7 @@
 import re,unicodedata
 def normal(s):
     return ''.join(c for c in unicodedata.normalize('NFKD',s.lower()) if not unicodedata.combining(c))
-MAJOR=re.compile(r'\b(laureat[e]?s?|remporte|vient de recevoir le prix|recompens\w*|decerne|couronne|finalistes?|selection finale|grand prix|crossover|s.acheve|prend fin|se termine|c.est fini|dernier chapitre|nouvelle serie|annonce|devoile|revele|lance|publiera|ouvre|ouverture|exposition|entre au musee|acquisition|adaptation annoncee|record|fermeture|disparition|deces)\b')
+MAJOR=re.compile(r'\b(collection pour (?:publier|reunir|reediter)|recoit le prix|en lice pour le prix|selection officielle devoile[es]*|fin annoncee|laureat[e]?s?|remporte|vient de recevoir le prix|recompens\w*|decerne|couronne|finalistes?|selection finale|grand prix|crossover|s.acheve|prend fin|se termine|c.est fini|dernier chapitre|nouvelle serie|annonce|devoile|revele|lance|publiera|ouvre|ouverture|exposition|entre au musee|acquisition|adaptation annoncee|record|fermeture|disparition|deces)\b')
 REJECT=re.compile(r'\b(interview|entretien|portrait|reportage|le defi de|rencontre avec|president du jury|notre avis|chronique|critique de|selection de lectures|a lire|bon plan|dedicace)\b')
 def important(title):
     t=normal(title)

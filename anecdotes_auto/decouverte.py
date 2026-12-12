@@ -17,8 +17,11 @@ PUBLISHERS={'www.dargaud.com','www.dupuis.com','www.urban-comics.com','www.editi
 def html_get(url,session,timeout=12):
     if not valid_url(url):raise ValueError('Domaine interdit')
     response=session.get(url,headers={'User-Agent':UA},timeout=timeout,allow_redirects=False)
-    if response.status_code in (301,302,303,307,308):
-        dest=urljoin(url,response.headers.get('Location',''))
+    current=url
+    for _ in range(2):
+        if response.status_code not in (301,302,303,307,308):break
+        dest=urljoin(current,response.headers.get('Location',''))
+        current=dest
         from .catalogue import source_organization
         if not valid_url(dest) or source_organization(url)!=source_organization(dest):
             raise ValueError('Redirection hors source primaire')
@@ -240,7 +243,7 @@ def discover(session=None,*,limit=None,now=None):
     initial=set(discovered())
     structured=enrich(session=session,now=now,state=STATE)
     from .decouverte_directe import run as direct_discover
-    direct=direct_discover(session=session,now=now,state=STATE,root=ROOT,fetch_html=html_get)
+    direct=direct_discover(session=session,now=now,state=STATE,root=ROOT)
     from .catalogue import independent_proofs
     from .storytelling import editorial_eligible
     from .politique_editoriale import accepte

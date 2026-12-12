@@ -67,6 +67,9 @@ class Memory:
             entries = raw.get(field)
             self.data[field] = {k:v for k,v in entries.items() if isinstance(v, dict) or (field=='objectifs' and isinstance(v,str))} if isinstance(entries, dict) else {}
 
+        if isinstance(raw.get('historique_atelier'),dict):
+            self.data['historique_atelier']=raw['historique_atelier']
+
     def save(self):
         for field, cap in [('liens', 350), ('sources', 180), ('actions', 100)]:
             rows = sorted(self.data[field].items(), key=lambda pair: age(self.now, pair[1].get('date')))
