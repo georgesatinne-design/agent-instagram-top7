@@ -63,6 +63,9 @@ def edition(root, dossier):
             if not (manifest.get('source_validated') is True and manifest.get('ready_to_stage') is True):
                 raise ValueError('CLASSEMENT_NON_VALIDE')
             names=manifest['pages']
+    if dossier.get('concordance')==1:
+        from .concordance import verifier
+        verifier(root,dossier,plan if kind=='ACTUS' else None)
     files=verify_pages(folder,names,count=PAGES[kind])
     hashes=[digest(f) for f in files]
     if hashes!=dossier['empreintes'] or len(set(hashes))!=PAGES[kind]:
@@ -165,6 +168,9 @@ def superviser(memory, root, *, epreuves=False):
         row=report[day]=dict(module=kind,creneau=utc(due),etat=state,diffusion=False,renvoi=False)
         if state=='RECU_LOCAL':
             row['etat']='RECU_A_RECONCILIER'
+            continue
+        if memory.data.get('actions',{}).get('VALIDATION@'+day,{}).get('incident_reprise'):
+            row['etat']='DOSSIER_A_REPARER'
             continue
         if not file.exists():
             if state=='A_PREPARER' and (due-memory.now)<=dt.timedelta(days=1):

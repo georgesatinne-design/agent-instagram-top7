@@ -67,6 +67,11 @@ def plan(root, now, inventory, target=10, goal=30):
     return goals,sorted(((k,*v) for k,v in tasks.items()),key=lambda row:(-row[1],row[0]))
 
 
+def inventory_ok(stock):
+    return (isinstance(stock,dict) and stock.get('prets',0)>=max(1,stock.get('besoins_huit_jours',0))
+            and stock.get('autonomes_illustres',0)>=stock.get('besoins_huit_jours',0))
+
+
 def eligible(record, now):
     # Même cycle ou interruption récente : ne pas lancer une seconde copie.
     status=record.get('etat')
@@ -289,7 +294,18 @@ def cycle():
         tasks.insert(0,('REPRISE_ARCHIVES',135,1))
     # Réaffecter le budget des parents déjà contrôlés, sans changer les reçus.
     def utile(kind):
+        if kind=='MARKETING':
+            return age(mem.now,mem.data['actions'].get(kind,{}).get('date'))>=24*3
+        if kind=='DOCUMENTS':
+            recent=mem.data['actions'].get(kind,{})
+            reserve_ok=inventory_ok(goals.get('PHOTOS'))
+            if reserve_ok and recent.get('etat')=='INSUFFISANT' and age(mem.now,recent.get('date'))<48:return False
         if kind not in (*RANKINGS,'ACTUS','STORY','REEL'):return True
+        if kind in (*RANKINGS,'ACTUS'):
+            horizon=42 if kind=='ACTUS' else 72
+            if not any(k==kind and state=='A_PREPARER' and 0<(due-now).total_seconds()<=3600*horizon
+                       for k,due,state,_ in agenda(ROOT,now)):return False
+            if mem.leads(kind,12):return False
         rows=[v for k,v in supervision.items() if k.startswith(kind+'@') and v['calendrier']=='A_PREPARER']
         return not rows or not rows[0].get('simulation')
     execute(mem,[t for t in tasks if utile(t[0])],lambda kind,n:perform(mem,kind,n),budget=28)

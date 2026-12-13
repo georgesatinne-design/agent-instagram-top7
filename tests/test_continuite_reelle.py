@@ -18,10 +18,10 @@ class ContinuityRealTests(unittest.TestCase):
         rows=[{'rang':i,'titre':f'Comic {i}','editeur':'Urban Comics'} for i in range(1,6)]
         with patch('comics_sources_hebdo.parse_bdfugue',return_value=rows):
             data,proof=collect_one('HEBDO',now=dt.datetime(2026,12,3,9,tzinfo=dt.timezone.utc),fetcher=lambda url:'<html></html>')
-        self.assertEqual(data['edition'],'COMICS_HEBDO_2026_W48')
+        self.assertEqual(data['edition'],'OBSERVATION_30J_2026-12-03')
         self.assertIn('30 JOURS',data['periode_label'])
         self.assertEqual(data['mode_interne'],'BDFUGUE_HEBDO_30J')
-        self.assertTrue(calculer(data,proof,[{'rang':i,'ok':True} for i in range(1,6)],today=dt.date(2026,12,3))['autorise_publication'])
+        self.assertFalse(calculer(data,proof,[{'rang':i,'ok':True} for i in range(1,6)],today=dt.date(2026,12,3))['autorise_publication'])
 
     def test_general_ranks_from_real_archives(self):
         from evolutions_ventes import general_movements

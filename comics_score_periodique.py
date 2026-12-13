@@ -34,7 +34,15 @@ def calculer(data,preuves,couvertures,*,today=None):
     }
     total=sum(points.values())
     mode=data.get('mode_interne')
-    mode_ok=(cad=='HEBDO' and mode in ('MDCU_HEBDO','BDFUGUE_HEBDO_30J'))
+    mode_ok=cad=='HEBDO' and mode=='MDCU_HEBDO'
+    if mode_ok:
+        try:
+            start=dt.date.fromisocalendar(data['annee'],data['semaine'],1)
+            end=start+dt.timedelta(days=6)
+            mode_ok=(data['edition']==f"COMICS_HEBDO_{data['annee']}_W{data['semaine']:02d}"
+                     and data['debut_ventes']==start.isoformat() and data['fin_ventes']==end.isoformat()
+                     and time_ok and end<=stamp<=today and (today-end).days<7)
+        except (ValueError,TypeError,KeyError):mode_ok=False
     gates=(ranks and distinct and valid and publisher and covers_ok and time_ok and provenance and period
            and mode_ok and preuves.get('mode_interne')==mode)
     return {'valeur':round(total,2),'seuil':SEUIL,'unite':'points_sur_100_non_probabiliste',

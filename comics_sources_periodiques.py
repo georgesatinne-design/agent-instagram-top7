@@ -57,11 +57,10 @@ def fetch(url,*,getter=requests.get):
 def article_urls(html,base=MDCU_INDEX,mode='HEBDO'):
     s=BeautifulSoup(html,'html.parser');found=[]
     if mode!='HEBDO':return []
-    token='semaine'
     for a in s.select('a[href]'):
         title=fold(a.get_text(' ',strip=True));href=a.get('href','')
         url=safe_url(href,base,set(MDCU_HOSTS))
-        if not url:continue
+        if not url or not urlparse(url).path.startswith('/news/'):continue
         combined=normal(title+' '+url)
         if not re.search(r'meilleures ventes comics bd\s*fugue',combined):continue
         if mode=='HEBDO' and 'semaine' not in combined:continue
@@ -241,25 +240,35 @@ def collect_one(cadence,*,now=None,fetcher=fetch):
     if cadence=='HEBDO':
         urls.extend(u for u in VERIFIED_ARTICLES if u not in urls)
     valid=[]
+    documents={}
+    # Les domaines miroirs de MDCU reprennent le même article. Garder le
+    # miroir comme secours si la première lecture a échoué.
+    end=today-dt.timedelta(days=(today.weekday()+1)%7)
+    expected=end.isocalendar()
     for url in urls[:16]:
+        slug=urlparse(url).path
+        number=re.search(r'semaine-(\d{1,2})(?:-|$)',slug)
+        if slug in documents or (number and int(number[1])!=expected.week):continue
         try:
-            data=parse_mdcu_article(fetcher(url),url,cadence=cadence)
+            html=fetcher(url)
+            data=parse_mdcu_article(html,url,cadence=cadence)
+            if (data['annee'],data['semaine'])!=(expected.year,expected.week):continue
+            if not end<=dt.date.fromisoformat(data['date_article'])<=today:continue
+            documents[slug]=html
             date=dt.date.fromisoformat(data['date_article'])
             if cadence=='HEBDO':
                 if not 0<=(today-date).days<=9:continue
             valid.append((data,url))
         except (SourceError,requests.RequestException,ValueError) as exc:errors.append(f'MDCU {url}: {str(exc)[:160]}')
-    if cadence=='HEBDO':
-        # Dernière semaine ISO terminée (le dimanche, publication possible le jour même).
-        end=today-dt.timedelta(days=(today.weekday()+1)%7)
-        expected=end.isocalendar()
-        valid=[(d,u) for d,u in valid if (d['annee'],d['semaine'])==(expected.year,expected.week)]
     if valid:
         data,url=max(valid,key=lambda row:(row[0]['date_article'],row[0]['edition']))
         signature=lambda item:tuple((b['rang'],normal(b['titre'])) for b in item['titres'])
         if any(other['edition']==data['edition'] and signature(other)!=signature(data) for other,_ in valid):
             raise SourceError('Palmarès contradictoires pour la même édition')
-        return data,{'source_principale':url,'echelle':'ventes dune enseigne francaise','mode_interne':data['mode_interne'],'erreurs_sources':errors}
+        import preparation_privee as prive
+        digest=prive.conserver(documents[urlparse(url).path].encode(),url,nature='source_classement_comics')
+        return data,dict(source_principale=url,echelle='ventes BDFugue, une enseigne en France',
+                         mode_interne=data['mode_interne'],page_sha256=digest,erreurs_sources=errors)
     if not valid:errors.append('Aucun article ne couvre la dernière période attendue')
     if not urls:errors.append('Aucun lien de palmarès trouvé dans les index autorisés')
     # Relevé de secours à chaque exécution, lorsque le Top 7 jours manque.
@@ -270,8 +279,8 @@ def collect_one(cadence,*,now=None,fetcher=fetch):
             _,rows,chart_url=rolling_chart(fetcher,count=5)
             rows=rows[:5]
             for i,row in enumerate(rows,1):row.update(rang=i,preuve_genre='bdfugue_rubrique_comics')
-            data={'categorie':'COMICS','cadence':'HEBDO','mode_interne':'BDFUGUE_HEBDO_30J','edition':f'COMICS_HEBDO_{expected.year}_W{expected.week:02d}',
-                'annee':expected.year,'semaine':expected.week,'source':'BDFugue, 30 jours glissants','url_source':chart_url,
+            data={'categorie':'COMICS','cadence':'HEBDO','mode_interne':'BDFUGUE_HEBDO_30J','edition':f'OBSERVATION_30J_{today.isoformat()}',
+                'source':'BDFugue, 30 jours glissants','url_source':chart_url,
                 'date_releve':today.isoformat(),'periode_label':f'30 JOURS • RELEVÉ DU {today:%d/%m/%Y}', 'titres':rows,'variations_verifiees':False}
             return data,{'source_principale':chart_url,'echelle':'ventes 30 jours enseigne','mode_interne':data['mode_interne'],'erreurs_sources':errors}
         except (SourceError,CollectError,requests.RequestException,ValueError) as exc:errors.append('BDFugue secours: '+str(exc)[:160])

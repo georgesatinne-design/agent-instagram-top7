@@ -324,3 +324,18 @@ Premier passage de 658 tests dont sept ignorés et une attente obsolète du dima
 Test hebdomadaire corrigé et rejoué avec succès sur six jours actifs et aucune réservation le septième.
 Prochaine étape : qualification des sources, coordination des recherches et contrôle des dossiers restaurés.
 Conserver les observations naturelles des 14, 15 et 16, aucune diffusion.
+
+### Contrôles en copie isolée le 13 décembre
+- Comics, MDCU/BDFugue semaine 50, article 42634. Premier rendu bloqué à quatre
+  couvertures. Le serveur a livré le WebP du rang 4 sans type MIME. Décodage
+  borné, cinq couvertures, six pages puis relecture du classement réussie.
+  Perte de la Story simulée, régénération depuis le parent réel à empreinte identique.
+- Edistat, semaine 49 du 30 novembre au 6 décembre. L’ordre des 200 ISBN correspond
+  à ActuaLitté. Sept égalités de rang, la première au rang 62. Vérification des sept
+  mangas et sélection séparée BD hors mangas aux positions 3, 6, 7, 10, 16, 19, 27.
+  Essai réel du producteur BD, sept couvertures et huit pages relues. Ce palmarès
+  reconstitué ne remplace ni les données GfK ni leur date dans les archives.
+- Contrôles locaux des pièces Actus, manga et comics réussis. Une citation DC concorde
+  sur six termes. La page Bananas ne suffit pas à confirmer le prix séparément.
+  Aucun de ces essais ne prouve une exécution planifiée de cette branche.
+Prochaine action : vérifier les reprises par module et la planification sur l’ensemble de la suite.

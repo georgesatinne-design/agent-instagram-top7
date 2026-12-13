@@ -37,7 +37,7 @@ def caption(items,day):
     t+=tags('ACTUS')
     if len(t)>2200:raise ValueError('Légende trop longue')
     return t
-def prepare(repo,*,now=None,buffer=None):
+def prepare(repo,*,now=None,buffer=None,memory=None):
     now=now or dt.datetime.now(dt.timezone.utc)
     due=next_weekly('ACTUS',now);day=parse_due(due).date()
     if (day-parse_due(now).date()).days>4:raise RuntimeError('Hors fenêtre de collecte du lundi')
@@ -100,7 +100,7 @@ def prepare(repo,*,now=None,buffer=None):
             if cache[item['url']] is not None:print('ACTUS_IMAGE_VALIDEE',item['title'],cache[item['url']][1]['notice'])
             return cache[item['url']] is not None
         try:
-            items=collect(day,used=used,session=session,eligible=eligible)
+            items=collect(day,used=used,session=session,eligible=eligible,**(dict(memory=memory) if memory else {}))
         finally:write(OUT/'diagnostic_images.json',{'date':day.isoformat(),'candidats':[{'article':u,'etat':'VALIDE' if r else 'REFUSE','preuve':r[1] if r else None} for u,r in cache.items()]})
         illustrations,proofs=resolve_all(items,Path(tmp),session=session,resolved=cache,allow_text_only=False)
         text=caption(items,day)

@@ -67,11 +67,15 @@ def _download_one(book,folder,*,getter=requests.get,searcher=search_google_books
             dest=urlparse(getattr(r,'url',url))
             if dest.scheme!='https' or dest.hostname not in allowed:continue
             if len(r.content)>4_000_000:continue
-            if not r.headers.get('Content-Type','').lower().startswith('image/'):continue
-            with Image.open(io.BytesIO(r.content)) as im:
-                if im.width<180 or im.height<250 or im.width*im.height>16_000_000:continue
-                prive.conserver(r.content,getattr(r,'url',url),nature='couverture');save_png(im,path)
-            return {'rang':book['rang'],'ok':True,'origine':url}
+            mime=(r.headers.get('Content-Type') or '').partition(';')[0].strip().lower()
+            if mime and not mime.startswith('image/'):continue
+            with Image.open(io.BytesIO(r.content),formats=['JPEG','PNG','WEBP']) as im:
+                if getattr(im,'is_animated',False) or im.width<180 or im.height<250 or im.width*im.height>16_000_000:continue
+                im.load()
+                original=prive.conserver(r.content,getattr(r,'url',url),nature='couverture')
+                save_png(im,path)
+                return dict(rang=book['rang'],ok=True,origine=url,format_verifie=im.format,
+                            mime_absent=not mime,original_sha256=original)
         except (requests.RequestException,OSError,ValueError):continue
     # Dernière chance: une couverture de catalogue avec titre et édition conformes.
     try:alternate=searcher(book)
@@ -138,7 +142,20 @@ def run_one(cadence,*,output=Path('sorties/comics_periodique'),history=Path('com
     previous=load(Path(history)/cadence.lower()/'dernier_classement.json')
     update_evolution(data,previous)
     out=Path(output)/data['edition'];vis=out/'COMICS';folder=vis/'couvertures'
-    cover_checks=[(covers_fn or _download_one)(b,folder) for b in data['titres']]
+    import hashlib
+    audit=vis/'AUDIT_COUVERTURES.json'
+    preceding={x.get('rang'):x for x in (load(audit) or {}).get('controles',[])}
+    cover_checks=[]
+    for book in data['titres']:
+        check=(covers_fn or _download_one)(book,folder)
+        old=preceding.get(book['rang'],{})
+        if check.get('ok'):
+            key=hashlib.sha256(cover_path(folder,book['titre']).read_bytes()).hexdigest()
+            if check.get('origine')=='cache_local' and old.get('sha256')==key:
+                check=dict(old,reutilisee=True)
+            check.update(sha256=key,titre=book['titre'])
+            if old.get('ok') is False:check['incident_resolu']=old.get('origine')
+        cover_checks.append(check)
     score=calculer(data,proofs,cover_checks,today=today)
     data['qualite_editoriale']=score
     save(out/'classement_comics.json',data)

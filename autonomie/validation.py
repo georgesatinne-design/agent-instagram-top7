@@ -1,4 +1,5 @@
 """Préparation de dossiers hors diffusion, dans une copie de travail isolée."""
+import datetime as dt
 import preparation_privee as prive
 from calendrier_editorial import PeriodeIndisponible,aware
 import hashlib
@@ -137,6 +138,10 @@ def inspect_parent(kind,day,folder):
     result.update(pages=len(pages),dossier=str(folder.relative_to(ROOT)),
                   empreintes=[digest(p) for p in pages],story=story(pages[0],out))
     qualifier_periode(result,day)
+    if prive.active() and kind in ('BD','MANGA','COMICS_HEBDO','ACTUS'):
+        from .concordance import verifier
+        verifier(ROOT,result,plan if kind=='ACTUS' else None)
+        result['concordance']=1
     from protection_instagram import auditer
     caption=folder/'legende_instagram.txt'
     text=plan.get('text','') if kind=='ACTUS' else (caption.read_text() if caption.is_file() else '')
@@ -155,7 +160,7 @@ def verifier_nouveaute(kind,day,end):
             raise PeriodeIndisponible('Édition identique ou plus récente déjà préparée')
 
 
-def produce(kind,day,now,exclude=(),expected=None):
+def produce(kind,day,now,exclude=(),expected=None,*,memory=None):
     if (ROOT/'.git').exists():raise RuntimeError('Copie isolée requise pour la préparation')
     output=ROOT/'sorties'
     observation_source=None
@@ -173,10 +178,26 @@ def produce(kind,day,now,exclude=(),expected=None):
             dest=dest/day.isoformat()/('actualise' if expected else 'initial')
         snapshot=(dest if prive.active() or expected else output)/'snapshot_bd_verifie.json'
         from sources.collecte import collect_bd
+        alternative=None
         options={'collect':lambda:collect_bd(periode_attendue=expected)} if expected else {}
         if prive.active():
             from sources.collecte import bd_disponible
-            raw=bd_disponible(today,output/'hebdomadaire/releves')
+            from sources.edistat import relever
+            from requests import RequestException
+            try:raw=bd_disponible(today,output/'hebdomadaire/releves')
+            except PeriodeIndisponible:raw=None
+            if raw and (day-dt.date.fromisoformat(raw['fin_ventes'])).days>14:
+                raw['archive_datee']=True
+            if not raw or raw.get('archive_datee'):
+                try:
+                    raw,alternative=relever(ROOT,today,raw['fin_ventes'] if raw else '')
+                    raw['limites_collecte']=['Sélection distincte du panel GfK']
+                    dest=output/'hebdomadaire'/day.isoformat()/('edistat_'+raw['fin_ventes'])
+                    snapshot=dest/'snapshot_bd_verifie.json'
+                except (ValueError,OSError,RequestException,KeyError,RuntimeError) as exc:
+                    cause=str(exc) if isinstance(exc,ValueError) else type(exc).__name__
+                    if not raw:raise PeriodeIndisponible('Aucun relevé vérifiable') from exc
+                    raw['limites_collecte'].append(cause[:90])
             expected=[raw['debut_ventes'],raw['fin_ventes']]
             if raw.get('archive_datee'):
                 cause=PeriodeIndisponible('Archive BD datée, aucun nouveau classement')
@@ -187,12 +208,17 @@ def produce(kind,day,now,exclude=(),expected=None):
             verifier_nouveaute(kind,day,expected[1])
             options={'collect':lambda:raw}
             observation_source=dict(periode=expected,url=raw['url_source'],observe_le=today.isoformat(),
-                                    limites=raw['limites_collecte'])
+                                    page_sha256=raw['page_sha256'],limites=raw['limites_collecte'])
         observation=probe(output=snapshot,now=now,**options)
         if expected and [observation['debut_ventes'],observation['fin_ventes']]!=expected:raise ValueError('Période BD indisponible')
         if not observation['nouveau']:raise ValueError('Édition BD déjà traitée')
-        summary=run(dest,snapshot,verified_snapshot=True)
-        if not summary['dossiers']:raise ValueError('Aucun rendu BD')
+        if alternative:
+            from sources.edistat import produire as produire_bd
+            produire_bd(dest,raw,alternative)
+            observation_source['methode']=raw['nature_classement']
+        else:
+            summary=run(dest,snapshot,verified_snapshot=True)
+            if not summary['dossiers']:raise ValueError('Aucun rendu BD')
         folder=dest/'BD'
     elif kind=='MANGA':
         from manga_pipeline_auto import produire
@@ -204,24 +230,32 @@ def produce(kind,day,now,exclude=(),expected=None):
             verifier_nouveaute(kind,day,expected[1])
             opts['sortie']=output/'manga_production'/day.isoformat()
             observation_source=dict(periode=expected,url=opts['article_url'],observe_le=today.isoformat(),
+                                    page_sha256=prive.conserver(opts['html_actualitte'].encode(),opts['article_url'],nature='top200'),
                                     publie_le=pub_date(opts['html_actualitte']).isoformat())
         folder=produire(skip_finalized=True,**opts)/'MANGA'
     elif kind.startswith('COMICS_'):
         from comics_pipeline_periodique import run_one
         cadence=kind.split('_')[1]
         opts={'output':output/'comics_periodique'/day.isoformat()/'initial'} if prive.active() else {}
-        if expected:
+        if expected or prive.active():
             from comics_sources_periodiques import collect_one
             data,proof=collect_one(cadence,now=now)
+            if data['mode_interne']!='MDCU_HEBDO':
+                atomic_bytes(output/'comics_periodique/observation_glissante.json',
+                             json.dumps(dict(releve=data,preuve=proof),ensure_ascii=False).encode())
+                raise PeriodeIndisponible('BDFugue ne documente pas la semaine')
+            if not expected:
+                end=day-dt.timedelta(days=day.weekday()+1)
+                expected=[(end-dt.timedelta(days=6)).isoformat(),end.isoformat()]
             check=dict(module=kind,periode=data['edition'],glissant=data['mode_interne']!='MDCU_'+cadence)
             qualifier_periode(check,day)
-            if check['periode_source']!=expected:raise ValueError('Période comics indisponible')
+            if check['periode_source']!=expected:raise PeriodeIndisponible('Période comics indisponible')
             opts['prebuilt']=(data,proof)
             opts['output']=output/'comics_periodique'/day.isoformat()
         folder=run_one(cadence,now=now,skip_finalized=True,**opts)/'COMICS'
     elif kind=='ACTUS':
         from actus_9e_art.run import prepare,OUT
-        prepare('georgesatinne-design/agent-instagram-top7',now=now)
+        prepare('georgesatinne-design/agent-instagram-top7',now=now,**(dict(memory=memory) if memory else {}))
         folder=OUT
     else:raise ValueError('Mission non reconnue')
     if observation_source:
@@ -307,7 +341,11 @@ def cycle(memory,limit=2,seconds=540):
             records[key]=entry
         memory.save()
         try:
-            result=bounded(lambda k,n:produce(k,day,memory.now,used,refresh) if refresh else produce(k,day,memory.now,used),kind,1,remaining,max_seconds=360)
+            def construire(k,n):
+                if k=='ACTUS' and prive.active():return produce(k,day,memory.now,used,memory=memory)
+                if refresh:return produce(k,day,memory.now,used,refresh)
+                return produce(k,day,memory.now,used)
+            result=bounded(construire,kind,1,remaining,max_seconds=360)
             if preserve:
                 memory.data.setdefault('historique_atelier',{}).setdefault(key,[]).append(prior)
                 records[key]=entry
@@ -381,7 +419,7 @@ def qualifier_periode(result, day):
         observed=date.fromisoformat(obs['observe_le'])
         first,last=map(date.fromisoformat,source)
         if (first.weekday()==0 and (last-first).days==6 and last<observed<=day
-                and (day-last).days<=(28 if kind=='BD' else 14)
+                and (day-last).days<=14
                 and (kind!='MANGA' or last<date.fromisoformat(obs['publie_le'])<=observed)):
             result['periode_calendaire']=result['periode_attendue']
             result['periode_attendue']=source
