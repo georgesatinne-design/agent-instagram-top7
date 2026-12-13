@@ -400,6 +400,9 @@ def collect(day,*,used=(),session=None,eligible=None,memory=None):
                 documenter(fetch(url,session),url,day_hint)
             except (requests.RequestException,ValueError,KeyError):failures+=1
         print('ACTUS_SOURCE',host,'pistes',len(candidates),'erreurs',failures,'articles',len(items)-before,flush=True)
+    if prive.active() and veille.remaining:
+        from autonomie.references import panorama
+        print('ACTUS_VEILLE',panorama(items,day,veille),flush=True)
     # Comparer les événements avant toute recherche d’image. Une simple
     # annonce parmi les cinq justifie de consulter les autres rubriques.
     try:

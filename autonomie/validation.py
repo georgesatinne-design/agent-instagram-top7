@@ -310,7 +310,7 @@ def upcoming(memory):
                    prior.get('tentatives') in (1,2) and not prior.get('index_complementaires'))
         if prior.get('etat')=='ECHEC' and prior.get('tentatives',0)>=2 and not corrected:
             if kind!='ANECDOTE' or prior.get('stock')==memory.data['objectifs'].get('PHOTOS',{}):continue
-        if age(memory.now,prior.get('date'))<6:continue
+        if age(memory.now,prior.get('date'))<6 and not (prior.get('incident_reprise') and not prior.get('tentatives')):continue
         yield key,kind,day
 
 
@@ -334,7 +334,8 @@ def cycle(memory,limit=2,seconds=540):
                'stock':memory.data['objectifs'].get('PHOTOS',{}) if kind=='ANECDOTE' else None,
                'reprise':prior.get('etat') in ('EN_COURS','ECHEC')}
         if kind=='ACTUS':entry['index_complementaires']=True
-        preserve=refresh or (kind=='ACTUS' and prior.get('details'))
+        if prior.get('incident_reprise'):entry['incident_reprise']=prior['incident_reprise']
+        preserve=refresh or (prior.get('details') and prior.get('etat') in ('DOSSIER_VERIFIE','REVUE_REQUISE'))
         if preserve:
             records[key]=dict(prior,date=entry['date'],tentatives=entry['tentatives'])
         else:
@@ -354,6 +355,7 @@ def cycle(memory,limit=2,seconds=540):
             reel=result.get('reel')
             if reel and surlignage_incomplet(reel):
                 review=True
+            entry.pop('incident_reprise',None)
             entry.update(etat='REVUE_REQUISE' if review else 'DOSSIER_VERIFIE',details=result)
             if kind=='ACTUS':
                 from .memoire import valid

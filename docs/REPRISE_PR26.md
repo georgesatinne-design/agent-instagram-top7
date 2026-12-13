@@ -339,3 +339,23 @@ Conserver les observations naturelles des 14, 15 et 16, aucune diffusion.
   sur six termes. La page Bananas ne suffit pas à confirmer le prix séparément.
   Aucun de ces essais ne prouve une exécution planifiée de cette branche.
 Prochaine action : vérifier les reprises par module et la planification sur l’ensemble de la suite.
+
+### 13 décembre 2026 — qualification groupée, branche autonomie-hebdo
+- 02be94b et 00f1503 sauvegardés. Suite locale avec archives privées réussie
+  (658 tests). Dernier contrôle ciblé de six modules réussi (52 tests).
+- Producteur manga relancé en atelier local isolé sur la même édition du 30/11 au
+  06/12. 200 ISBN recoupés, sept couvertures réutilisées, zéro genre incertain,
+  huit pages. Edistat et ActuaLitté décrivent le même panel.
+- Nouvelle collecte du dimanche pour le 14/12. Trois URL communes à la précédente
+  préparation, deux différentes. Six pages et cinq illustrations. Articles relus
+  sur Angoulême, Kemono Incidents, Bananas, Crazy Quilt et l'exposition Lucky Luke.
+  Les deux flux complémentaires ont fourni 22 titres datés et aucune concordance
+  supplémentaire. Recherche par paire de noms sans résultat exploitable, aucun
+  nouveau récit corroboré. Une erreur de recherche ne prouve pas l'absence de source.
+- Les quatre dossiers passent la relecture locale. Transparence à vérifier pour
+  tous, proximité visuelle à examiner pour les comics, Actualités à rafraîchir le
+  lundi. Aucun transport. Le rejeu privé utilise ILLYADERA_ESSAI_HEBDO pointant sur
+  la racine isolée et tests/test_livraison_hebdo.py. Médias non versés au dépôt public.
+- Suite attendue sur la version 41 inchangée, comparer les résultats naturels
+  des 14, 15 et 16 aux justificatifs précédents. Ne pas confondre les préparations
+  locales avec une exécution GitHub ou une conservation distante de ces résultats.

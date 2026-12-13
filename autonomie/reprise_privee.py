@@ -29,7 +29,7 @@ def reprendre(m):
             if not previous.get('incident_reprise'):
                 if previous:m.data.setdefault('historique_atelier',{}).setdefault(key,[]).append(previous)
                 actions[key]=dict(etat='ECHEC',module=reserved_kind(day) or 'ANECDOTE',
-                                  tentatives=0,incident_reprise=cause[:64],date=None)
+                                  tentatives=0,incident_reprise=cause[:64],date=m.now.isoformat())
             print('REPRISE_DOSSIER_INVALIDE',day.isoformat(),cause[:64],flush=True)
     from anecdotes_auto.reserve_privee import reprendre as restaurer_creations
     m.data['objectifs']['creations_restaurees']=dict(ids=restaurer_creations(m.now))

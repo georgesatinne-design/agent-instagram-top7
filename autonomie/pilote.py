@@ -125,6 +125,9 @@ def execute(memory,tasks,worker,*,budget=20,seconds=1100,clock=time.monotonic):
             if status not in ('PISTES','PREPARATION_VERIFIEE','INSUFFISANT','ATTENTE_SOURCE','RELEVE_GLISSANT'):
                 raise ValueError('Résultat non vérifiable')
             current.update(etat=status,details=details,echecs=0)
+            if current['reprise'] and status not in ('INSUFFISANT','ATTENTE_SOURCE'):
+                current['reprise_verifiee']=dict(cause=rec.get('cause',rec.get('etat')),echecs=failures)
+                memory.data.setdefault('historique_atelier',{}).setdefault(kind,[]).append(dict(current))
         except (TaskTimeout,Exception) as exc:
             # Isolation des modules, sans journaliser de réponse, clé ou légende.
             current.update(etat='ECHEC',cause=type(exc).__name__,echecs=min(6,failures+1))
@@ -237,7 +240,11 @@ def perform(memory,kind,n):
                     evidence['recoupement']={}
                     evidence['pistes_ciblees']=seek_confirmation(memory,pending,search,evidence['recoupement'])
                 else:
-                    evidence['pistes_ciblees']=seek_relations(memory,search)
+                    from .recherche import suivre_indice
+                    visits=load(STATE/'collecte_directe_etat.json').get('visites',{})
+                    n_links=suivre_indice(memory,visits,search)
+                    evidence['methode']='NOMS_CROISES' if n_links is not None else 'EXPLORATION'
+                    evidence['pistes_ciblees']=seek_relations(memory,search) if n_links is None else n_links
             n-=2
         evidence.update(explore(memory,kind,min(n,3)))
         evidence['pistes']+=evidence.get('pistes_ciblees',0)

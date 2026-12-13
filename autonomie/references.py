@@ -95,12 +95,12 @@ class Veille:
             records=self.memory.data['sources']
             prev=records.get(key,{})
             if age(self.memory.now,prev.get('date'))<24:
-                if prev.get('origine')==origin and prev.get('preuve') and prev.get('sujet')==item['title']:
+                if prev.get('origine')==origin and prev.get('preuve') and prev.get('sujet')==item['title'] and prev.get('corps')==item['body'] and prev.get('parution')==item['date']:
                     refs.append(prev['preuve'])
                 continue
             self.remaining-=1
             self.seen.add(url)
-            entry=dict(date=self.memory.now.isoformat(),origine=origin,url=url,sujet=item['title'],usage=kind)
+            entry=dict(date=self.memory.now.isoformat(),origine=origin,url=url,sujet=item['title'],corps=item['body'],parution=item['date'],usage=kind)
             records[key]=entry
             try:
                 raw=self.reader(url)
@@ -115,3 +115,44 @@ class Veille:
                 entry['etat']=type(exc).__name__
                 self.memory.observe(kind,url,'-')
         return refs
+
+
+def panorama(items,day,veille,feeds=None):
+    """Les flux orientent une lecture. Aucun titre de flux ne devient un fait."""
+    import xml.etree.ElementTree as ET
+    from actus_9e_art.collecte import date_value
+    from actus_9e_art.editorial import keywords
+    from html import escape
+    if feeds is None:feeds=('https://www.comicsbeat.com/feed/','https://aiptcomics.com/feed/')
+    report={'flux_lus':0,'titres_dates':0,'documents':0}
+    stop=set('marvel episode selection prix grand festival serie launch review previews preview december january book album exclusive cover announces'.split())
+    def anchors(text):
+        return {k for k in keywords(text)-stop if not k.isdigit()}
+    targets=[(article,anchors(article['title'])) for article in items
+             if not article.get('documents_concordants') and article.get('theme') in ('COMICS','MANGA','PRIX','FESTIVAL')]
+    if not targets:return report
+    for url in feeds[:2]:
+        if veille.remaining<=0:break
+        try:
+            raw=veille.reader(url)
+            if b'<!DOCTYPE' in raw.upper():continue
+            entries=ET.fromstring(raw).findall('./channel/item')[:35]
+            if not entries:continue
+            report['flux_lus']+=1
+            veille.memory.observe('ACTUS',url,'+')
+        except (OSError,ValueError,requests.RequestException,ET.ParseError):
+            veille.memory.observe('ACTUS',url,'-')
+            continue
+        for row in entries:
+            date=date_value(row.findtext('pubDate',''))
+            link=row.findtext('link','')
+            if not date or not 1<=(day-date).days<=7 or not safe(link) or domaine(link)!=domaine(url):continue
+            report['titres_dates']+=1
+            subject=anchors(row.findtext('title',''))
+            for item,words in targets:
+                if item.get('documents_concordants') or len(subject&words)<2:continue
+                docs=veille.verifier('ACTUS',item,'<article><p><a href="'+escape(link,quote=True)+'">RSS</a></p></article>')
+                if docs:
+                    item['documents_concordants']=[dict(x,nature='document concordant via flux',flux=url) for x in docs]
+                    report['documents']+=1
+    return report
