@@ -254,7 +254,7 @@ def article(html,url,fallback_date=None):
         item['image_anchors']=[title.split(',')[0]]
     return item
 
-def regrouper(items):
+def regrouper(items,*,version=4):
     """Une nouvelle, plusieurs témoignages. La similarité ne prouve pas l’indépendance."""
     groups=[]
     def signature(x):
@@ -262,7 +262,7 @@ def regrouper(items):
         words=set(re.findall(r'[a-z]{4,}',text))-set('avec pour dans cette annonce manga comics prix grand selection finale festival nouvelle nouvelles serie recoit lance edition devoile bande dessinee'.split())
         phase=next((k for k,rx in [('finale',r'finalistes?|selection'),('resultat',r'remporte|laureat|recoit|recompens') ] if re.search(rx,text)),None)
         return words,phase
-    for x in sorted(items,key=lambda row:(-editorial_score(row)[0],row['url'])):
+    for x in sorted(items,key=lambda row:(-editorial_score(row,version=version)[0],row['url'])):
         words,phase=signature(x)
         for group in groups:
             a,b=signature(group[0])
@@ -278,10 +278,11 @@ def regrouper(items):
         yield dict(head,recoupements=refs) if refs else head
 
 
-def select(items,day,used=(),seed_compat=False):
+def select(items,day,used=(),seed_compat=False,*,version=4):
+    def impact(item):return editorial_score(item,version=version)
     chosen=[];counts={};themes={};seen=set(used)
     def words(s):return set(re.findall(r'[a-z0-9]{4,}',fold(s)))-{'dans','pour','avec','bande','dessinee','manga','comics','nouvelle','prix','edition','2026','2027'}
-    def rank(x):return (-editorial_score(x)[0],-dt.date.fromisoformat(x['date']).toordinal(),not x.get('official',False),x['url'])
+    def rank(x):return (-impact(x)[0],-dt.date.fromisoformat(x['date']).toordinal(),not x.get('official',False),x['url'])
     # Diversité des sources d'abord, puis la priorité éditoriale existante.
     def valid(item):
         if not isinstance(item,dict) or not all(isinstance(item.get(k),str) and item[k].strip()
@@ -294,9 +295,9 @@ def select(items,day,used=(),seed_compat=False):
         except (ValueError,TypeError):return False
     pool=[x for x in filter(valid,items) if x['url'] not in seen and important(x['title'])
           and 0<=(day-dt.date.fromisoformat(x['date'])).days<=(14 if seed_compat else 7)]
-    remaining=sorted(regrouper(pool),key=rank)
+    remaining=sorted(regrouper(pool,version=version),key=rank)
     while remaining:
-        x=min(remaining,key=lambda item:(-editorial_score(item)[0]+5*themes.get(item['theme'],0)+3*counts.get(item['source'],0),rank(item)))
+        x=min(remaining,key=lambda item:(-impact(item)[0]+5*themes.get(item['theme'],0)+3*counts.get(item['source'],0),rank(item)))
         remaining.remove(x)
         if not allowed(x['url']) or x['url'] in seen or not broad_interest(x['title']) or not important(x['title']):continue
         age=(day-dt.date.fromisoformat(x['date'])).days
@@ -305,7 +306,7 @@ def select(items,day,used=(),seed_compat=False):
         if counts.get(x['source'],0)>=2 or themes.get(x['theme'],0)>=3:continue
         w=words(x['title'])
         if any(len(w&words(y['title']))>=2 and len(w&words(y['title']))/max(1,min(len(w),len(words(y['title']))))>=0.65 for y in chosen):continue
-        chosen.append({**x,'importance':editorial_score(x)[0],'criteres_importance':editorial_score(x)[1]});seen.add(x['url']);counts[x['source']]=counts.get(x['source'],0)+1;themes[x['theme']]=themes.get(x['theme'],0)+1
+        chosen.append({**x,'importance':impact(x)[0],'criteres_importance':impact(x)[1]});seen.add(x['url']);counts[x['source']]=counts.get(x['source'],0)+1;themes[x['theme']]=themes.get(x['theme'],0)+1
         if len(chosen)==5:break
     if len(chosen)!=5 or len(counts)<3:raise RuntimeError('Moins de cinq sujets fiables et diversifiés : aucune actualité inventée')
     return chosen
@@ -337,6 +338,15 @@ def collect(day,*,used=(),session=None,eligible=None):
     from autonomie.memoire import Memory
     memory=Memory()
     leads=memory.leads('ACTUS',72)
+    def documenter(raw,url,hint=None):
+        item=article(raw,url,hint)
+        if not item or not 1<=(day-dt.date.fromisoformat(item['date'])).days<=7:
+            return
+        from .recoupement import recouper,lire
+        refs=recouper(item,raw,lambda u:lire(u,session))
+        if refs:item['documents_concordants']=refs
+        items.append(item)
+
     attempted=set()
     for host,(source,official,index,feed) in sorted(SOURCES.items(),key=lambda x:-memory.score('ACTUS',x[1][2])):
         candidates={}
@@ -366,18 +376,16 @@ def collect(day,*,used=(),session=None,eligible=None):
             if url in used or (day_hint and not 0<=(day-day_hint).days<=14):continue
             try:
                 attempted.add(url)
-                raw=fetch(url,session)
-                item=article(raw,url,day_hint)
-                if item and 1<=(day-dt.date.fromisoformat(item['date'])).days<=7:
-                    from .recoupement import recouper,lire
-                    refs=recouper(item,raw,lambda u:lire(u,session))
-                    if refs:item['documents_concordants']=refs
-                if item:items.append(item)
+                documenter(fetch(url,session),url,day_hint)
             except (requests.RequestException,ValueError,KeyError):failures+=1
         print('ACTUS_SOURCE',host,'pistes',len(candidates),'erreurs',failures,'articles',len(items)-before,flush=True)
+    # Comparer les événements avant toute recherche d’image. Une simple
+    # annonce parmi les cinq justifie de consulter les autres rubriques.
     try:
-        if eligible is not None:return choose_illustrated(items,day,used,eligible)
-        return select(items,day,used)
+        shortlist=select(items,day,used)
+        if min(x['importance'] for x in shortlist)>=25:
+            if eligible is None:return shortlist
+            if all(eligible(x) for x in shortlist):return shortlist
     except RuntimeError:
         pass
     # Une seule extension de la fenêtre de navigation, jamais de la date éditoriale.
@@ -396,12 +404,7 @@ def collect(day,*,used=(),session=None,eligible=None):
         for url in [u for u in urls if u not in seen][:min(6,remaining)]:
             seen.add(url)
             remaining-=1
-            try:item=article(fetch(url,session),url)
+            try:documenter(fetch(url,session),url)
             except (requests.RequestException,ValueError,KeyError):continue
-            if item:items.append(item)
-        try:
-            if eligible is not None:return choose_illustrated(items,day,used,eligible)
-            return select(items,day,used)
-        except RuntimeError:continue
     if eligible is not None:return choose_illustrated(items,day,used,eligible)
     return select(items,day,used)

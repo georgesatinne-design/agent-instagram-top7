@@ -193,6 +193,9 @@ def produire(*,root=ROOT, sortie=Path('sorties/manga_production'),
     kwargs={'cache':catalogue}
     if resolver is not None:kwargs['resolver']=resolver
     data,proofs,new_cache=auditer(data,proofs,**kwargs)
+    if prive.active() or archive_documentaire:
+        from manga_qualite import verifier_rangs
+        verifier_rangs(data,proofs)
     # L'audit conserve ses incertitudes : il n'est JAMAIS converti en « certifié ».
     write_json(dest/'preuves_manga.json',proofs)
     write_json(dest/'cache_genre_a_conserver.json',new_cache)

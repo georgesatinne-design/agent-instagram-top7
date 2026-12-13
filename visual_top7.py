@@ -168,7 +168,7 @@ def render_top7(data,destination,cover_directory,*,use_watermark=False):
         # Bandeau obligatoire et très lisible sur chacune des 8 pages :
         # titre explicite du palmarès et période précise des ventes.
         pill(im,(16,1261,1064,1343),purple,radius=10)
-        bandeau=('MANGAS • SÉLECTION DU TOP 200 LIVRES'
+        bandeau=('TOP 7 RECONSTITUÉ • MANGAS DU TOP 200 LIVRES'
                  if data.get('nature_classement')=='RECONSTITUTION_TOP_200_GENERAL'
                  else f'TOP DES VENTES • {data["categorie"]}')
         d.text((34,1267),bandeau,font=font(32,True),fill=yellow)

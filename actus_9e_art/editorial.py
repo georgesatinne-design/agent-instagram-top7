@@ -24,7 +24,7 @@ def brief(title,description,paragraphs):
     return None
 
 # Barème documenté, indépendant de la facilité à trouver une photographie.
-def editorial_score(item):
+def editorial_score(item,*,version=4):
     t=normal(item['title']);b=normal(item.get('body',''))
     reasons={}
     rules=[
@@ -35,6 +35,8 @@ def editorial_score(item):
       ('selection nationale',30,r'\b(selection officielle|selection finale|finalistes?)\b'),
       ('institution culturelle',18,r'\b(exposition|retrospective|entre au musee|festival|patrimoine)\b'),
       ('annonce concrete',12,r'\b(annonce|devoile|revele|lance|publiera|ouvre|ouverture)\b')]
+    if version>=4:
+        rules.append(('distinction majeure',35,r'\b(?:recoit|recevoir|obtient|decerne) (?:le |un )?prix\b'))
     for label,points,pattern in rules:
         if re.search(pattern,t):reasons[label]=points
     if item.get('documents_concordants'):reasons['document cité concordant']=6

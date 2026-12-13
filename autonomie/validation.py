@@ -178,6 +178,12 @@ def produce(kind,day,now,exclude=(),expected=None):
             from sources.collecte import bd_disponible
             raw=bd_disponible(today,output/'hebdomadaire/releves')
             expected=[raw['debut_ventes'],raw['fin_ventes']]
+            if raw.get('archive_datee'):
+                cause=PeriodeIndisponible('Archive BD datée, aucun nouveau classement')
+                cause.archive_bd=dict(periode=expected,url=raw['url_source'],empreinte=raw['page_sha256'],
+                                      observe_le=raw['observe_le'],limites=raw['limites_collecte'],
+                                      statut='ARCHIVE_DATEE',nouveau=False)
+                raise cause
             verifier_nouveaute(kind,day,expected[1])
             options={'collect':lambda:raw}
             observation_source=dict(periode=expected,url=raw['url_source'],observe_le=today.isoformat(),
@@ -294,14 +300,15 @@ def cycle(memory,limit=2,seconds=540):
                'stock':memory.data['objectifs'].get('PHOTOS',{}) if kind=='ANECDOTE' else None,
                'reprise':prior.get('etat') in ('EN_COURS','ECHEC')}
         if kind=='ACTUS':entry['index_complementaires']=True
-        if refresh:
+        preserve=refresh or (kind=='ACTUS' and prior.get('details'))
+        if preserve:
             records[key]=dict(prior,date=entry['date'],tentatives=entry['tentatives'])
         else:
             records[key]=entry
         memory.save()
         try:
             result=bounded(lambda k,n:produce(k,day,memory.now,used,refresh) if refresh else produce(k,day,memory.now,used),kind,1,remaining,max_seconds=360)
-            if refresh:
+            if preserve:
                 memory.data.setdefault('historique_atelier',{}).setdefault(key,[]).append(prior)
                 records[key]=entry
             if result.get('sujet'):used.add(result['sujet'])
@@ -318,9 +325,12 @@ def cycle(memory,limit=2,seconds=540):
                     if valid('DOCUMENTS',url):
                         weight=editorial_priority(item.get('title',''),url)
                         if weight:memory.remember('DOCUMENTS',url,url,weight)
-        except PeriodeIndisponible:
+        except PeriodeIndisponible as exc:
+            if hasattr(exc,'archive_bd'):
+                records[key]['archive_bd']=exc.archive_bd
+                print('ARCHIVE_BD_SANS_NOUVEAUTE',*exc.archive_bd['periode'],flush=True)
             entry.update(etat='ATTENTE_SOURCE',tentatives=prior.get('tentatives',0))
-            if refresh:
+            if preserve:
                 records[key].update(derniere_verification={'cause':'ATTENTE_SOURCE'},
                                     tentatives=entry['tentatives'])
         except (TaskTimeout,Exception) as exc:
@@ -328,7 +338,7 @@ def cycle(memory,limit=2,seconds=540):
             frame=traceback.extract_tb(exc.__traceback__)[-1]
             entry.update(etat='ECHEC',cause=type(exc).__name__,
                          origine=f'{Path(frame.filename).name}:{frame.lineno}')
-            if refresh:
+            if preserve:
                 records[key]['derniere_verification']=dict(cause=entry['cause'],origine=entry['origine'])
         memory.save()
         print('VALIDATION',key,kind,entry['etat'],entry.get('cause',''),flush=True)
