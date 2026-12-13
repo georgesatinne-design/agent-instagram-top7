@@ -2,7 +2,7 @@
 import re,unicodedata
 def normal(s):
     return ''.join(c for c in unicodedata.normalize('NFKD',s.lower()) if not unicodedata.combining(c))
-MAJOR=re.compile(r'\b(collection pour (?:publier|reunir|reediter)|recoit le prix|en lice pour le prix|selection officielle devoile[es]*|fin annoncee|laureat[e]?s?|remporte|vient de recevoir le prix|recompens\w*|decerne|couronne|finalistes?|selection finale|grand prix|crossover|s.acheve|prend fin|se termine|c.est fini|dernier chapitre|nouvelle serie|annonce|devoile|revele|lance|publiera|ouvre|ouverture|exposition|entre au musee|acquisition|adaptation annoncee|record|fermeture|disparition|deces)\b')
+MAJOR=re.compile(r'\b(confirme|confirmee? pour|annoncee? pour|nomme a la tete|edition inaugurale|collection pour (?:publier|reunir|reediter)|recoit le prix|en lice pour le prix|selection officielle devoile[es]*|fin annoncee|laureat[e]?s?|remporte|vient de recevoir le prix|recompens\w*|decerne|couronne|finalistes?|selection finale|grand prix|crossover|s.acheve|prend fin|se termine|c.est fini|dernier chapitre|nouvelle serie|annonce|devoile|revele|lance|publiera|ouvre|ouverture|exposition|entre au musee|acquisition|adaptation annoncee|record|fermeture|disparition|deces)\b')
 REJECT=re.compile(r'\b(interview|entretien|portrait|reportage|le defi de|rencontre avec|president du jury|notre avis|chronique|critique de|selection de lectures|a lire|bon plan|dedicace)\b')
 def important(title):
     t=normal(title)
@@ -14,7 +14,7 @@ def brief(title,description,paragraphs):
     """Extraction bornée : une phrase factuelle complète, sans remplissage ni invention."""
     for candidate in [description,*paragraphs[:5]]:
         candidate=' '.join(candidate.split())
-        if not candidate or re.search(r'cookie|newsletter|abonnez|javascript|cliquez|notre site|lire la suite',normal(candidate)):continue
+        if not candidate or re.search(r'synopsis|resume du tome|cookie|newsletter|abonnez|javascript|cliquez|notre site|lire la suite',normal(candidate)):continue
         for sentence in re.split(r'(?<=[.!?])\s+',candidate):
             if not 55<=len(sentence)<=230 or not 9<=len(sentence.split())<=38:continue
             if sentence[-1] not in '.!?':continue
@@ -29,17 +29,20 @@ def editorial_score(item):
     reasons={}
     rules=[
       ('distinction majeure',35,r'\b(grand prix|laureat\w*|remporte|recompens\w*|palmares)\b'),
-      ('fin de serie',35,r'\b(s.acheve|prend fin|se termine|c.est fini|dernier chapitre)\b'),
+      ('fin de serie',35,r'\b(fin annoncee|s.acheve|prend fin|se termine|c.est fini|dernier chapitre)\b'),
       ('evenement de creation',27,r'\b(crossover|nouvelle serie|adaptation annoncee|acquisition)\b'),
       ('actualite structurelle',32,r'\b(record|fermeture|fusion|rachat|deces|disparition|loi|reforme)\b'),
-      ('selection nationale',24,r'\b(selection finale|finalistes?)\b'),
+      ('selection nationale',30,r'\b(selection officielle|selection finale|finalistes?)\b'),
       ('institution culturelle',18,r'\b(exposition|retrospective|entre au musee|festival|patrimoine)\b'),
       ('annonce concrete',12,r'\b(annonce|devoile|revele|lance|publiera|ouvre|ouverture)\b')]
     for label,points,pattern in rules:
         if re.search(pattern,t):reasons[label]=points
+    if item.get('recoupements'):reasons['plusieurs rédactions']=5
     if item.get('official'):reasons['source primaire']=6
     if item.get('corroboration_verified'):reasons['confirmation independante']=9
     if re.search(r'\b\d+\b',b):reasons['detail concret']=3
+    if re.search(r'\b(annulation|festival bd|grand prix|palmares|selection officielle)\b',t):
+        reasons['portée collective']=8
     if re.search(r'\b(extrait|premieres planches|couverture|visuel|teaser)\b',t) and not re.search(r'\b(crossover|nouvelle serie)\b',t):reasons['simple promotion']=-20
     if re.search(r'\b(edition collector|reimpression|reedition|nouveau tome)\b',t):reasons['sortie ordinaire']=-12
     # Une annonce ne cumule pas artificiellement plusieurs catégories majeures.
@@ -56,7 +59,7 @@ def compose_brief(title,description,paragraphs):
     pool=[]
     for block in [description,*paragraphs[:10]]:
         block=' '.join(str(block or '').split())
-        if re.search(r'cookie|newsletter|abonnez|javascript|cliquez|notre site|lire la suite',normal(block)):continue
+        if re.search(r'synopsis|resume du tome|cookie|newsletter|abonnez|javascript|cliquez|notre site|lire la suite',normal(block)):continue
         for raw in re.split(r'(?<=[.!?])\s+',block):
             sentence=raw.strip()
             if '…' in sentence or '...' in sentence:continue
@@ -64,7 +67,7 @@ def compose_brief(title,description,paragraphs):
             if not 55<=len(sentence)<=230 or not 9<=len(sentence.split())<=38:continue
             if sentence[-1]!='.' or sentence.endswith('...') or sentence==title:continue
             if re.match(r'^(il|elle|ils|elles|ce dernier|cette derniere|celui-ci|celle-ci|en effet|par ailleurs|pour rappel)\b',normal(sentence)):continue
-            if not re.search(r'\b(a|ont|est|sont|sera|seront|ouvre|retrace|vient de recevoir|annonce|devoile|remporte|publie|parait|sort|termine|acheve|reunit|presente|accueille|se tiendra|figurent|compte|succede|devient|distingu\w*|reten\w*)\b',normal(sentence)):continue
+            if not re.search(r'\b(a|ont|est|sont|sera|seront|ouvre|retrace|vient de recevoir|annonce|devoile|remporte|publie|parait|sort|termine|acheve|reunit|presente|accueille|prendra fin|se terminera|sera remis|se tiendra|figurent|compte|succede|devient|distingu\w*|reten\w*)\b',normal(sentence)):continue
             if re.search(r'\b(incroyable|incontournable|ne manquez pas|decouvrez|on vous|nous vous|immanquable)\b',normal(sentence)):continue
             overlap=len(keywords(title)&keywords(sentence))
             if not overlap:continue

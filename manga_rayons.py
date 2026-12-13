@@ -7,7 +7,7 @@ import requests
 BASE='https://www.librairiedialogues.fr/livre/'
 
 
-def rubrique(raw,ean,url):
+def rubrique(raw,ean,url,*,recouper=False):
     soup=BeautifulSoup(raw,'html.parser')
     fields={}
     for row in soup.select('tr'):
@@ -33,9 +33,15 @@ def rubrique(raw,ean,url):
         if parts[:2]!=['Accueil','Livres'] or len(parts)<5:return None
         paths.append(parts[2:-1])
     if not paths:return None
+    preuve=fiction_texte(ean,publisher,paths) if recouper else None
     def genre(path):
         root,section=path[:2]
+        if preuve:return 'NON_MANGA'
         if root=='Mangas':return 'MANGA'
+        if (path==['Loisirs','Loisirs créatifs et jeux','Loisirs créatifs']
+                and collection.startswith('Coloriages ')):return 'NON_MANGA'
+        if path in (['Écologie et nature','Écologie'],['Économie-Droit-Gestion','Sciences Economiques'],
+                   ['Littérature et Essais littéraires','Contes et Légendes']):return 'NON_MANGA'
         if root=='BD' and not contradictoire and len(path)==2:
             if section in ('Les Classiques','BD adultes','BD jeunesse') and (ligne_bd or album):
                 return 'NON_MANGA'
@@ -53,7 +59,7 @@ def rubrique(raw,ean,url):
     statuses={genre(p) for p in paths}
     if None in statuses or len(statuses)!=1:return None
     return dict(statut=statuses.pop(),source='Librairie Dialogues',isbn=ean,url=url,
-                categories=paths,editeur=publisher,collection=collection,
+                categories=paths,recoupement_bnf=preuve,editeur=publisher,collection=collection,
                 indice_description=('album illustré' if album else 'dans cette BD' if documentaire else ''),
                 titre_fiche=soup.h1.get_text(' ',strip=True) if soup.h1 else '',raison='EAN de la fiche et rayons explicites concordants')
 
@@ -76,9 +82,37 @@ def chercher(ean):
                     for block in response.iter_content(65536):
                         raw.extend(block)
                         if len(raw)>2000000:return None
-                    proof=rubrique(bytes(raw),ean,url)
+                    proof=rubrique(bytes(raw),ean,url,recouper=True)
                     if proof:
                         prive.conserver(bytes(raw),url,nature='notice_genre',isbn=ean)
                     return proof
     except requests.RequestException:
         return None
+
+
+def fiction_texte(ean, publisher, paths, *, getter=requests.get):
+    """La fiction jeunesse ne suffit pas. Exiger aussi le type de contenu et l'éditeur BnF."""
+    if paths!=[['Ados et Jeunes Adultes','Jeunes Adultes','Science-Fiction']]:return None
+    import xml.etree.ElementTree as ET
+    from manga_qualite import BNF_SRU,HEADERS
+    import preparation_privee as prive
+    try:
+        r=getter(BNF_SRU,params=dict(version='1.2',operation='searchRetrieve',
+            query=f'bib.fuzzyISBN all "{ean}"',recordSchema='unimarcxchange',maximumRecords=5),
+            headers=HEADERS,timeout=12,allow_redirects=False)
+        if r.status_code!=200 or len(r.content)>1500000:return None
+        records=[]
+        for rec in ET.fromstring(r.content).iter():
+            if not rec.tag.endswith('}record'):continue
+            def values(tag,code):
+                return {s.text for n in rec if n.get('tag')==tag for s in n if s.get('code')==code}
+            if values('073','a')!={ean}:continue
+            if (values('181','c')!={'txt'} or values('210','c')!={publisher}
+                or re.search(r'manga|bande dessinée|illustrat|graphique',' '.join(rec.itertext()),re.I)):
+                return None
+            records.append(dict(isbn=ean,source=r.url,contenu='txt',editeur=publisher))
+        if len(records)==1:
+            prive.conserver(r.content,r.url,nature='notice_genre',isbn=ean)
+            return records[0]
+    except (requests.RequestException,ET.ParseError):pass
+    return None
