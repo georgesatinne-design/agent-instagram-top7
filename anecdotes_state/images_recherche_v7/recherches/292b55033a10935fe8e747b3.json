@@ -1,0 +1,18 @@
+{
+  "when": "2026-12-13T06:49:58.904639+00:00",
+  "results": [
+    {
+      "provider": "openverse",
+      "title": "AUSTRALIA",
+      "description": "",
+      "meta_text": "AUSTRALIA ",
+      "url": "https://live.staticflickr.com/65535/53191614577_f60ed2d0e3.jpg",
+      "page_url": "https://www.flickr.com/photos/55421523@N08/53191614577",
+      "license_label": "pdm",
+      "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "creator": "ausdew",
+      "source": "flickr",
+      "id": "9af20975-9eb2-4ab9-a73a-4ba10f454b22"
+    }
+  ]
+}

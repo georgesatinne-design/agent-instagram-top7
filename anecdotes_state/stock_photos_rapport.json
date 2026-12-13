@@ -1,16 +1,21 @@
 {
+  "creations_inedites": [],
   "parcours": {
     "dossiers_differes": {
-      "hors_reprise": 17
+      "apres_echec": 8
     },
-    "echecs_tentatives": {},
+    "echecs_tentatives": {
+      "droits": 2,
+      "pertinence": 3,
+      "http": 2
+    },
     "images_utilisables_en_stock": 15,
     "dossiers_restaures": 5,
     "dossiers_du_dernier_lot": [],
     "images_du_dernier_lot": 0
   },
   "entrees_invalides": [],
-  "date": "2026-12-12T14:22:36.332882+00:00",
+  "date": "2026-12-13T06:48:16.937768+00:00",
   "fichiers_cache_purges": 0,
   "nouveaux_recoupes_editorialement": 11,
   "nouveaux_decouverts_automatiquement": 0,
@@ -21,9 +26,39 @@
   "stock_cible": 10,
   "tentatives": [
     {
-      "fait": "little-nemo-reves-journal",
-      "statut": "PRET",
-      "photos": 3
+      "fait": "peanuts-niche-incendie",
+      "statut": "INDISPONIBLE",
+      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour peanuts-niche-incendie (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour peanuts-niche-incendie: 1/3 photographies distinctes ; loc p3: ConnectionError | p3: image pertinente introuvable | openverse p4: PhotosIndisponibles Licence à la source non confirmée | p4: image pertinente introuvable"
+    },
+    {
+      "fait": "wonderwoman-psychologue",
+      "statut": "INDISPONIBLE",
+      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour wonderwoman-psychologue (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour wonderwoman-psychologue: 1/3 photographies distinctes ; p3: image pertinente introuvable | p4: image pertinente introuvable"
+    },
+    {
+      "fait": "zigpuce-reprise-greg",
+      "statut": "INDISPONIBLE",
+      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour zigpuce-reprise-greg (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour zigpuce-reprise-greg: 0/3 photographies distinctes ; loc p1: HTTPError | p1: image pertinente introuvable"
+    },
+    {
+      "fait": "tintin-reportage-naissance",
+      "statut": "INDISPONIBLE",
+      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour tintin-reportage-naissance (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour tintin-reportage-naissance: 1/3 photographies distinctes ; commons p3: PhotosIndisponibles Statut de réutilisation non établi : public domain | loc p3: HTTPError | p3: image pertinente introuvable | commons p4: PhotosIndisponibles Statut de réutilisation non établi : public domain | commons p4: PhotosIndisponibles Statut de réutilisation non établi : public domain | commons p4: PhotosIndisponibles Statu"
+    },
+    {
+      "fait": "spiderman-planches-anonymes",
+      "statut": "INDISPONIBLE",
+      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour spiderman-planches-anonymes (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour spiderman-planches-anonymes: 0/3 photographies distinctes ; commons p1: HTTPError | p1: image pertinente introuvable"
+    },
+    {
+      "fait": "franklin-lettres-glickman",
+      "statut": "INDISPONIBLE",
+      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour franklin-lettres-glickman (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour franklin-lettres-glickman: 0/3 photographies distinctes ; p1: image pertinente introuvable"
+    },
+    {
+      "fait": "tezuka-premier-livre",
+      "statut": "INDISPONIBLE",
+      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour tezuka-premier-livre (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour tezuka-premier-livre: 2/3 photographies distinctes ; p3: image pertinente introuvable"
     }
   ]
 }

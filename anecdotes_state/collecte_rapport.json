@@ -4,8 +4,8 @@
   "nouveaux_faits": 0,
   "parcours": {
     "portails_tentes": 4,
-    "portails_accessibles": 3,
-    "index_reutilise": true,
+    "portails_accessibles": 2,
+    "index_reutilise": false,
     "pages_tentees": 8,
     "pages_accessibles": 8,
     "pages_avec_signaux_directs": 4,
@@ -23,21 +23,27 @@
     "reserve_initiale": 11,
     "erreurs": [],
     "automatiques_initiaux": 0,
+    "renvois_institutionnels": 15,
+    "annuaires": [
+      "https://en.wikipedia.org/wiki/Osamu_Tezuka",
+      "https://en.wikipedia.org/wiki/Peanuts"
+    ],
     "accessibles": 8,
     "pages_avec_signaux": 4,
-    "phrases": 231,
+    "phrases": 228,
     "recoupements": 0,
     "candidats_evenements": 0,
     "organismes_consultes": 8,
+    "pistes_croisees_lues": 3,
     "rejets": {
-      "signal_incomplet": 4,
-      "sans_signal": 4
+      "sans_signal": 4,
+      "signal_incomplet": 4
     },
     "pistes_a_recouper": 0
   },
   "decouverte_structuree": {
-    "jour": "2026-12-12",
-    "tentative_utc": "2026-12-12T03:12:52.831985+00:00",
+    "jour": "2026-12-13",
+    "tentative_utc": "2026-12-13T06:48:16.937768+00:00",
     "nouveaux": 0,
     "pages": 0,
     "offset_suivant": 0,
@@ -45,18 +51,19 @@
     "nouveaux_doublement_confirmes_inutilises": 0,
     "objectif_nouveaux": 30,
     "nouveaux_recoupes_editorialement_inutilises": 11,
-    "requete": "P138",
+    "requete": "ENSEMBLE",
     "accessibles": 0,
     "candidats": 0,
     "rejets": {},
-    "pistes_en_attente": 0,
-    "statut": "TERMINE"
+    "statut": "INDEX_INDISPONIBLE",
+    "cause_index": "ReadTimeout"
   },
-  "nouvelles_pistes": 22,
-  "total_pistes": 37,
-  "portail_suivant": 8,
+  "nouvelles_pistes": 5,
+  "total_pistes": 41,
+  "portail_suivant": 12,
   "erreurs": [
+    "www.loc.gov: HTTPError",
     "www.loc.gov: HTTPError"
   ],
-  "controle_date_utc": "2026-12-12T13:52:21.073953+00:00"
+  "controle_date_utc": "2026-12-13T06:48:16.937768+00:00"
 }
