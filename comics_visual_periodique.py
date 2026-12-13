@@ -1,4 +1,4 @@
-"""Rendu comics seul: six pages hebdo, huit pages mensuelles, charte rouge originale.
+"""Rendu comics seul: six pages hebdo, charte rouge originale.
 Ne modifie pas visual_top7.py (BD et MANGA continuent inchangés).
 """
 from __future__ import annotations
@@ -16,7 +16,8 @@ W,H=1080,1350
 def ordered_names(n):return [f'{i:02d}_rang_{n-i+1}.png' for i in range(1,n+1)]+[f'{n+1:02d}_recapitulatif.png']
 
 def render(data,folder,covers,*,watermark=False):
-    n=5 if data['cadence']=='HEBDO' else 7
+    if data['cadence']!='HEBDO':raise ValueError('Cadence inconnue')
+    n=5
     top=sorted(data['titres'],key=lambda x:x['rang'])
     if len(top)!=n or [b['rang'] for b in top]!=list(range(1,n+1)):
         raise ValueError('Classement de rangs incomplet')
@@ -64,17 +65,17 @@ def render(data,folder,covers,*,watermark=False):
     pill(im,(16,50,1064,192),red,radius=8)
     draw_text_center(d,(540,122),f'TOP {n} • RÉCAPITULATIF',60,cream)
     pill(im,(42,211,1038,1214),red,radius=24)
-    step=135 if n==7 else 187
-    first=238 if n==7 else 246
-    rowheight=115 if n==7 else 161
+    step=187
+    first=246
+    rowheight=161
     for i,b in enumerate(top):
         y=first+i*step
         pill(im,(67,y,1013,y+rowheight),white,radius=14)
         d=ImageDraw.Draw(im)
-        circle=91 if n==7 else 114
+        circle=114
         draw_top_rank_circle(d,(84,y+(rowheight-circle)//2,84+circle,y+(rowheight+circle)//2),b['rang'],yellow,red)
-        max_h=64 if n==7 else 83
-        rows,f,lh=label(b['titre'],580,max_h,start=36 if n==7 else 39,minimum=17,draw=d)
+        max_h=83
+        rows,f,lh=label(b['titre'],580,max_h,start=39,minimum=17,draw=d)
         center_y=y+rowheight/2-18
         for j,line in enumerate(rows):d.text((203,int(center_y-len(rows)*lh/2+j*lh)),line,font=f,fill=ink)
         d.text((203,y+rowheight-31),f'Éditeur : {b["editeur"]}',font=font(18,True),fill=red)
@@ -90,7 +91,7 @@ def render(data,folder,covers,*,watermark=False):
         if m!='ÉVOLUTION NON DISPONIBLE':caption+=' ('+m+')'
         caption+='\n'
     from marketing_illyadera import cta,tags
-    kind='COMICS_HEBDO' if n==5 else 'COMICS_MENSUEL'
+    kind='COMICS_HEBDO'
     caption+='\n'+cta(kind)+' 👇\n\n'+tags(kind)+'\n'
     (folder/'legende_instagram.txt').write_text(caption,encoding='utf8')
     preview=Image.new('RGB',(4*282,2*364),'#e6e3ec')

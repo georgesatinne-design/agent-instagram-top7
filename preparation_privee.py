@@ -101,7 +101,7 @@ def relier(memory):
 def main():
     import argparse
     parser=argparse.ArgumentParser()
-    parser.add_argument('mission',choices=['REPRISE','CYCLE','ACTUS','PHOTOS','DOCUMENTS','MANGA','COMICS_HEBDO','COMICS_MENSUEL','BD','ANECDOTE','REEL'])
+    parser.add_argument('mission',choices=['REPRISE','CYCLE','ACTUS','PHOTOS','DOCUMENTS','MANGA','COMICS_HEBDO','BD','ANECDOTE','REEL'])
     args=parser.parse_args()
     ouvrir()
     from autonomie.memoire import Memory

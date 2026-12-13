@@ -100,7 +100,7 @@ class Autonomie(unittest.TestCase):
         goals,tasks=plan(self.root,NOW,dict(prets=0,faits=0,autonomes=0))
         self.assertEqual(goals['BD@2026-12-11'],'ECHEANCE_SANS_RECU')
         self.assertEqual(tasks[0][0],'PHOTOS')
-        self.assertIn('COMICS_MENSUEL',[t[0] for t in tasks])
+        self.assertFalse(any(k.endswith('@2026-12-13') for k in goals))
         self.assertNotIn('BD',[t[0] for t in tasks])
         self.assertFalse(any('send' in t[0].lower() for t in tasks))
 
@@ -221,7 +221,7 @@ class Autonomie(unittest.TestCase):
         from autonomie.pilote import perform
         result={'statut':'RELEVE_LU','fenetre':'30_JOURS_GLISSANTS','periode_calendaire_confirmee':False}
         with patch('autonomie.pilote.explore',return_value={'pistes':0}),patch('autonomie.recherche.fallback_comics',return_value=result):
-            status,details=perform(self.mem,'COMICS_MENSUEL',4)
+            status,details=perform(self.mem,'COMICS_HEBDO',4)
         self.assertEqual(status,'RELEVE_GLISSANT')
         self.assertFalse(details['secours']['periode_calendaire_confirmee'])
 
@@ -263,7 +263,7 @@ class Autonomie(unittest.TestCase):
             'BD':('buffer_receipts','BD_2026-12-06','TOP 7 BD'),
             'MANGA':('manga_buffer_receipts','MANGA_2026-12-06','TOP 7 MANGA'),
             'COMICS_HEBDO':('comics_buffer_receipts','COMICS_HEBDO_2026_W49','TOP 5 COMICS'),
-            'COMICS_MENSUEL':('comics_buffer_receipts','COMICS_MENSUEL_2026_11','TOP 7 COMICS')}
+            }
         def save(folder,name,value):
             d=self.root/folder
             d.mkdir(exist_ok=True)
@@ -275,6 +275,12 @@ class Autonomie(unittest.TestCase):
             due=utc(slot_on(day));date=day.isoformat()
             g,_=plan(self.root,dt.datetime.combine(day,dt.time(6),PARIS),
                      dict(prets=0,faits=0,autonomes=0))
+            if i==6:
+                self.assertEqual(kind,'REPOS')
+                self.assertFalse(any(key.endswith('@'+date) for key in g))
+                from calendrier_editorial import validate_slot
+                with self.assertRaises(ValueError):validate_slot('ANECDOTE',due,check_margin=False)
+                continue
             self.assertEqual(g[kind+'@'+date],'A_PREPARER')
             pid='p'+str(i)
             base=dict(id_buffer=pid,etat='PROGRAMME',date=date,due=due)
@@ -303,7 +309,7 @@ class Autonomie(unittest.TestCase):
             posts.append(dict(id=sid,text='Story',dueAt=due,metadata=dict(type='story'),status='sent'))
             goals.append('STORY@'+date)
         now=dt.datetime(2026,12,14,6,tzinfo=PARIS)
-        for rows,expected in [(posts,15),(posts[:-1],14),(posts+[posts[1]],14),([],0)]:
+        for rows,expected in [(posts,13),(posts[:-1],12),(posts+[posts[1]],12),([],0)]:
             with patch('requests.sessions.Session.request',side_effect=AssertionError('Réseau interdit')):
                 report=check_sent(self.root,rows,now)
             counted=Counter(report[k] for k in goals)

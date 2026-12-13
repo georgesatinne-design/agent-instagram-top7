@@ -126,7 +126,7 @@ def inspect_parent(kind,day,folder):
             result['periode']=data.get('periode_label') or data['edition']
             result['edition_source']=data['edition']
             result['date_releve']=data.get('date_releve') or data.get('date_article')
-            result['glissant']=data.get('mode_interne') in ('BDFUGUE_30J','BDFUGUE_HEBDO_30J')
+            result['glissant']=data.get('mode_interne') in ('BDFUGUE_HEBDO_30J',)
         observation=folder.parent/'observation.json'
         if kind in ('BD','MANGA') and observation.exists():result['releve']=load_json(observation)
         if kind=='MANGA':
@@ -353,14 +353,10 @@ def qualifier_periode(result, day):
     import re
     from datetime import date, timedelta
     kind = result.get('module')
-    if kind not in ('BD','MANGA','COMICS_HEBDO','COMICS_MENSUEL'):
+    if kind not in ('BD','MANGA','COMICS_HEBDO'):
         return
-    if kind=='COMICS_MENSUEL':
-        end = day.replace(day=1) - timedelta(days=1)
-        start = end.replace(day=1)
-    else:
-        end = day - timedelta(days=day.weekday()+1)
-        start = end - timedelta(days=6)
+    end = day - timedelta(days=day.weekday()+1)
+    start = end - timedelta(days=6)
     result['periode_attendue'] = [start.isoformat(),end.isoformat()]
     label = result.get('periode') or ''
     match = re.fullmatch(r'DU (\d\d)/(\d\d) AU (\d\d)/(\d\d)/(\d{4})',label.upper())
@@ -374,14 +370,9 @@ def qualifier_periode(result, day):
     if kind.startswith('COMICS') and not result.get('glissant'):
         label=result.get('edition_source') or label
         try:
-            if kind=='COMICS_HEBDO':
-                year,week = re.fullmatch(r'COMICS_HEBDO_(\d{4})_W(\d{2})',label).groups()
-                first = date.fromisocalendar(int(year),int(week),1)
-                last = first + timedelta(days=6)
-            else:
-                year,month = re.fullmatch(r'COMICS_MENSUEL_(\d{4})_(\d{2})',label).groups()
-                first = date(int(year),int(month),1)
-                last = (first+timedelta(days=31)).replace(day=1)-timedelta(days=1)
+            year,week = re.fullmatch(r'COMICS_HEBDO_(\d{4})_W(\d{2})',label).groups()
+            first = date.fromisocalendar(int(year),int(week),1)
+            last = first + timedelta(days=6)
             source = [first.isoformat(),last.isoformat()]
         except (AttributeError,ValueError):
             pass

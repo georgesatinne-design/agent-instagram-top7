@@ -17,7 +17,7 @@ def check_slots(root,now):
             except (OSError,ValueError,KeyError,TypeError,AttributeError):continue
     for i in range(-1,8):
         day=local.date()+dt.timedelta(days=i);kind=reserved_kind(day)
-        if kind not in ('BD','MANGA','COMICS_HEBDO','COMICS_MENSUEL'):continue
+        if kind not in ('BD','MANGA','COMICS_HEBDO'):continue
         due=slot_on(day);delta=due-local
         count=len(receipts.get((kind,due),set()))
         if count>1 or (not count and -dt.timedelta(hours=24)<=delta<=dt.timedelta(hours=36)):

@@ -315,3 +315,12 @@ Prochaine action le 14 décembre après le cycle programmé. Comparer les objets
 index à 88a797bf, vérifier collecte en heure de Paris, cinq sources, six empreintes et
 version chargée. Ne jamais assimiler la préparation du dimanche à l’actualisation du lundi.
 La nouvelle livraison reste soumise à autorisation de fusion et de synchronisation.
+
+## Après PR 41 — branche illyadera/autonomie-hebdo
+Base e9645b09 validée, atelier privé f6679921 inchangé. Cycle du 13 antérieur à cette version.
+Suppression du palmarès mensuel, retrait de ses tâches, deuxième dimanche sans remplacement.
+Les dossiers historiques restent dans le coffre et ne sont plus réactivés à la restauration.
+Premier passage de 658 tests dont sept ignorés et une attente obsolète du dimanche.
+Test hebdomadaire corrigé et rejoué avec succès sur six jours actifs et aucune réservation le septième.
+Prochaine étape : qualification des sources, coordination des recherches et contrôle des dossiers restaurés.
+Conserver les observations naturelles des 14, 15 et 16, aucune diffusion.

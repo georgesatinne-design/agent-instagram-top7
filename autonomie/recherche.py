@@ -116,9 +116,9 @@ def explore(memory, kind, budget, fetch=read_public):
 
 def fallback_comics(memory,kind,fetch=None):
     """Réserver au maximum deux lectures aux relevés glissants, jamais à une semaine fictive."""
-    from comics_sources_periodiques import rolling_chart,parse_monthly_bdfugue,SourceError
+    from comics_sources_periodiques import rolling_chart,SourceError
     from comics_sources_periodiques import fetch as standard
-    count=7 if kind=='COMICS_MENSUEL' else 5
+    count=5
     def observed(url):
         try:return (fetch or standard)(url)
         except (ValueError,SourceError,requests.RequestException):
@@ -126,8 +126,6 @@ def fallback_comics(memory,kind,fetch=None):
             raise
     try:
         html,rows,url=rolling_chart(observed,count=count)
-        if count==7:
-            parse_monthly_bdfugue(html,as_of=memory.now.date())
     except (ValueError,SourceError,requests.RequestException):
         return {'statut':'RELEVE_INDISPONIBLE'}
     memory.observe(kind,url,'+')

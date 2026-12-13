@@ -263,7 +263,7 @@ def render_top7(data,destination,cover_directory,*,use_watermark=False):
             caption+=f' ({mv})'
         caption+='\n'
     from marketing_illyadera import cta,tags
-    kind=data['categorie'] if data['categorie'] in ('BD','MANGA') else 'COMICS_MENSUEL'
+    kind=data['categorie'] if data['categorie'] in ('BD','MANGA') else 'COMICS_HEBDO'
     caption+='\n'+cta(kind)+' 👇\n\n'+tags(kind)
     (target/'legende_instagram.txt').write_text(caption,encoding='utf-8')
     # Dossier de publication : aucune référence bibliographique ou URL n'est exposée.

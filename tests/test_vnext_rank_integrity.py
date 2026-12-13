@@ -38,4 +38,3 @@ class RankIntegrityTests(unittest.TestCase):
             result=probe_rolling_chart()
         self.assertEqual(result['etat'],'SOURCE_PARTIELLE')
         self.assertTrue(result['hebdomadaire_possible'])
-        self.assertFalse(result['mensuel_confirme'])

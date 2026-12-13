@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
-from calendrier_editorial import (PARIS,reserved_kind,slot_on,next_weekly,monthly_slot,
+from calendrier_editorial import (PARIS,reserved_kind,slot_on,next_weekly,
     validate_slot,frozen_slot,assert_arbitrated)
 from anecdotes_auto.calendrier import target_date_time,eligible
 from manga_buffer_auto import mardi_suivant
@@ -16,7 +16,7 @@ class CalendrierEditorialTests(unittest.TestCase):
     def test_semaine_complete(self):
         first=dt.date(2026,12,7)
         self.assertEqual([reserved_kind(first+dt.timedelta(days=i)) for i in range(7)],
-                         ['ACTUS','MANGA',None,'COMICS_HEBDO','BD',None,'COMICS_MENSUEL'])
+                         ['ACTUS','MANGA',None,'COMICS_HEBDO','BD',None,'REPOS'])
         self.assertEqual([slot_on(first+dt.timedelta(days=i)).hour for i in range(7)],
                          [18,18,18,18,17,18,18])
         self.assertIsNone(reserved_kind(dt.date(2026,12,20)))
@@ -31,13 +31,6 @@ class CalendrierEditorialTests(unittest.TestCase):
         now=dt.datetime(2026,11,27,16,20,tzinfo=PARIS)
         self.assertEqual(planned_slots('BD',now),['2026-12-04T16:00:00.000Z'])
 
-    def test_mensuel_pas_de_troisieme_dimanche(self):
-        self.assertEqual(monthly_slot(2026,11,dt.datetime(2026,12,1,tzinfo=PARIS)),
-                         '2026-12-13T17:00:00.000Z')
-        with self.assertRaises(ValueError):
-            monthly_slot(2026,11,dt.datetime(2026,12,14,tzinfo=PARIS))
-        self.assertEqual(next_slot({'cadence':'MENSUEL','annee':2026,'mois':12},
-                         now=dt.datetime(2027,1,2,tzinfo=PARIS)), '2027-01-10T17:00:00.000Z')
 
     def test_categorie_et_heure_refusees(self):
         now=dt.datetime(2026,12,1,9,tzinfo=PARIS)

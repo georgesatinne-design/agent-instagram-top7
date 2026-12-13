@@ -9,7 +9,7 @@ from .memoire import Memory,ROOT,age
 from .recherche import explore
 from calendrier_editorial import aware
 
-RANKINGS = ('BD','MANGA','COMICS_HEBDO','COMICS_MENSUEL')
+RANKINGS = ('BD','MANGA','COMICS_HEBDO')
 
 
 def plan(root, now, inventory, target=10, goal=30):

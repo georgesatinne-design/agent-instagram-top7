@@ -13,26 +13,6 @@
       "priorite": 83,
       "reprise": false
     },
-    "COMICS_MENSUEL": {
-      "date": "2026-12-12T13:52:21.073953+00:00",
-      "details": {
-        "indisponibles": 0,
-        "lectures": 2,
-        "pistes": 0,
-        "secours": {
-          "fenetre": "30_JOURS_GLISSANTS",
-          "periode_calendaire_confirmee": false,
-          "source": "https://api.bdfugue.com/meilleures-ventes/comics",
-          "statut": "RELEVE_LU",
-          "titres": 30
-        }
-      },
-      "echecs": 0,
-      "etat": "RELEVE_GLISSANT",
-      "limite": 4,
-      "priorite": 87,
-      "reprise": false
-    },
     "DOCUMENTS": {
       "date": "2026-12-13T06:48:16.937768+00:00",
       "details": {
@@ -159,36 +139,6 @@
         "prets": 4
       },
       "tentatives": 1
-    },
-    "VALIDATION@2026-12-13": {
-      "date": "2026-12-12T13:54:24.277422+00:00",
-      "details": {
-        "date": "2026-12-13",
-        "dossier": "sorties/comics_periodique/COMICS_MENSUEL_2026_11/COMICS",
-        "empreintes": [
-          "3458921eda34851e7752d83fc0bca3a4c8208e407c4c61e2f0714ff900db50bf",
-          "d966b92c8aa750e5dfa0ebda167ec313865704d74a9878e7e088749563da3f10",
-          "cf3de2b466593ad721d7164315a63e5da9bf646deaa5282e7a81d13ba236b63d",
-          "f5336c916ff498ef1585b010db2690c2cd22ee3a3c3e7bcfb112218e074e4d9f",
-          "3359cb30bcb2ee2e694b82b5b5de81e857c8163612d23e628ed459b3d9029409",
-          "7dc8fe1adbadc26c92e65360218098305af356a8707182a0de5dfa67a19eed1a",
-          "4eaa65fedf0c780fa6c9dda61136f2083150b82b3c2671ff6514a835eb9568aa",
-          "8d75888b7ad182ff763e8aef988c645fb927ef0690658730b8d98ad3ce052fb9"
-        ],
-        "glissant": true,
-        "module": "COMICS_MENSUEL",
-        "pages": 8,
-        "periode": "30 DERNIERS JOURS • RELEVÉ LE 12/12/2026",
-        "story": {
-          "parent_sha256": "3458921eda34851e7752d83fc0bca3a4c8208e407c4c61e2f0714ff900db50bf",
-          "story_sha256": "b0bcd91f92b41c076e9cdeeac1b816ed0150ab678a3ec6a9751ede2dfe1feb70"
-        }
-      },
-      "etat": "REVUE_REQUISE",
-      "module": "COMICS_MENSUEL",
-      "reprise": true,
-      "stock": null,
-      "tentatives": 2
     },
     "VALIDATION@2026-12-14": {
       "date": "2026-12-13T06:50:52.269271+00:00",
@@ -631,7 +581,6 @@
     "ANECDOTE@2026-12-20": "A_PREPARER",
     "BD@2026-12-18": "A_PREPARER",
     "COMICS_HEBDO@2026-12-17": "A_PREPARER",
-    "COMICS_MENSUEL@2026-12-13": "A_PREPARER",
     "DOCUMENTS": {
       "manquants": 30
     },
@@ -792,18 +741,6 @@
         "indicateur": "save",
         "parent": "COMICS_HEBDO"
       },
-      "COMICS_MENSUEL@2026-12-13": {
-        "alertes_protection": [],
-        "calendrier": "A_PREPARER",
-        "controle": "REVUE_REQUISE",
-        "diffusion": false,
-        "indicateur": "save",
-        "parent": "COMICS_MENSUEL",
-        "revue": [
-          "glissant"
-        ],
-        "simulation": true
-      },
       "MANGA@2026-12-01": {
         "calendrier": "RECU_LOCAL",
         "controle": "RECONCILIATION_REQUISE_SANS_RENVOI",
@@ -937,18 +874,6 @@
         "revue": [],
         "simulation": true
       },
-      "STORY@2026-12-13": {
-        "alertes_protection": [],
-        "calendrier": "A_PREPARER",
-        "controle": "REVUE_REQUISE",
-        "diffusion": false,
-        "indicateur": "reach",
-        "parent": "COMICS_MENSUEL",
-        "revue": [
-          "glissant"
-        ],
-        "simulation": true
-      },
       "STORY@2026-12-14": {
         "alertes_protection": [
           "TRANSPARENCE_A_VERIFIER"
@@ -1038,30 +963,6 @@
     "ACTUS:www.manga-news.com": {
       "date": "2026-12-12T13:52:21.073953+00:00",
       "historique": "++"
-    },
-    "COMICS_MENSUEL:api.bdfugue.com": {
-      "date": "2026-12-12T13:52:21.073953+00:00",
-      "historique": "++"
-    },
-    "COMICS_MENSUEL:mdcu-comics.fr": {
-      "date": "2026-12-12T03:12:52.831985+00:00",
-      "historique": "0"
-    },
-    "COMICS_MENSUEL:mdcu.fr": {
-      "date": "2026-12-12T03:12:52.831985+00:00",
-      "historique": "0"
-    },
-    "COMICS_MENSUEL:www.bdfugue.com": {
-      "date": "2026-12-12T13:52:21.073953+00:00",
-      "historique": "--"
-    },
-    "COMICS_MENSUEL:www.mdcu-comics.fr": {
-      "date": "2026-12-12T13:52:21.073953+00:00",
-      "historique": "0"
-    },
-    "COMICS_MENSUEL:www.mdcu.fr": {
-      "date": "2026-12-12T13:52:21.073953+00:00",
-      "historique": "0"
     },
     "DOCUMENTS:collections.hampshireculture.org.uk": {
       "date": "2026-12-13T06:48:16.937768+00:00",

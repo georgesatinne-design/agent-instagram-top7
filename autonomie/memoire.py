@@ -47,7 +47,7 @@ def valid(kind, url):
     if kind == 'MANGA':
         return p.hostname in ('actualitte.com', 'www.actualitte.com') and bool(
             re.search(r'^/article/\d+/meilleures-ventes/', p.path))
-    if kind in ('COMICS_HEBDO', 'COMICS_MENSUEL'):
+    if kind in ('COMICS_HEBDO',):
         from comics_sources_periodiques import MDCU_LISTINGS
         return p.hostname in {urlparse(x).hostname for x in MDCU_LISTINGS} and 'vente' in p.path.lower()
     return False
@@ -67,6 +67,10 @@ class Memory:
             entries = raw.get(field)
             self.data[field] = {k:v for k,v in entries.items() if isinstance(v, dict) or (field=='objectifs' and isinstance(v,str))} if isinstance(entries, dict) else {}
 
+        for field in ('sources','liens','actions','objectifs'):
+            for key in list(self.data[field]):
+                if key.startswith('COMICS_') and not re.match(r'^COMICS_HEBDO(?:$|[:@])',key):
+                    del self.data[field][key]
         if isinstance(raw.get('historique_atelier'),dict):
             self.data['historique_atelier']=raw['historique_atelier']
 

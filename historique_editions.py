@@ -9,8 +9,6 @@ def edition_key(edition):
     if m:return m[1],dt.date.fromisoformat(m[2])
     m=re.fullmatch(r'COMICS_HEBDO_(\d{4})_W(\d{2})',edition)
     if m:return 'COMICS_HEBDO',dt.date.fromisocalendar(int(m[1]),int(m[2]),1)
-    m=re.fullmatch(r'COMICS_MENSUEL_(\d{4})_(\d{2})',edition)
-    if m:return 'COMICS_MENSUEL',dt.date(int(m[1]),int(m[2]),1)
     raise ValueError('Identifiant d’édition inconnu : '+str(edition))
 
 def newer_receipt(directory,edition):

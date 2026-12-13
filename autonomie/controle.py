@@ -62,6 +62,7 @@ def agenda(root,now,past=1,future=8):
     for i in range(-past,future+1):
         day = today+dt.timedelta(days=i)
         primary = reserved_kind(day) or 'ANECDOTE'
+        if primary=='REPOS':continue
         for kind in [primary,'STORY']+(['REEL'] if day.weekday()==2 else []):
             due = dt.datetime.combine(day,dt.time(20),PARIS) if kind=='STORY' else slot_on(day)
             rows = index.get((kind,day),[])

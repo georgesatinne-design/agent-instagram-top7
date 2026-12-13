@@ -49,7 +49,7 @@ def reconcile_tops(intents,posts,*,root,now):
             counts['intentions_invalides']+=1;continue
         if intent.get('etat')=='EXPIRE_INCERTAIN':continue
         receipt_dir={'BD':'buffer_receipts','MANGA':'manga_buffer_receipts',
-                      'COMICS_HEBDO':'comics_buffer_receipts','COMICS_MENSUEL':'comics_buffer_receipts'}[kind]
+                      'COMICS_HEBDO':'comics_buffer_receipts'}[kind]
         path=root/receipt_dir/(edition+'.json')
         try:
             prior=read_json(path)

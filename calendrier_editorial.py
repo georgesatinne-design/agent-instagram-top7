@@ -28,20 +28,24 @@ def parse_due(value):
 def utc(value):
     return aware(value).astimezone(dt.timezone.utc).isoformat(timespec='milliseconds').replace('+00:00','Z')
 
+def repos_editorial(day):
+    return day.weekday()==6 and 8<=day.day<=14
+
 def reserved_kind(day):
+    if repos_editorial(day):return 'REPOS'
     for kind,rule in RULES['regles'].items():
         if day.weekday()!=rule['jour']:continue
-        if rule['frequence']=='mensuelle' and (day.day-1)//7+1!=rule['occurrence']:continue
         return kind
     return None
 
 def slot_on(day):
     kind=reserved_kind(day)
-    clock=RULES['regles'][kind]['heure'] if kind else RULES['heure_anecdote']
+    clock=RULES['regles'][kind]['heure'] if kind and kind!='REPOS' else RULES['heure_anecdote']
     return dt.datetime.combine(day,dt.time.fromisoformat(clock),tzinfo=PARIS)
 
 def validate_slot(kind,value,*,now=None,check_margin=True):
     due=parse_due(value)
+    if repos_editorial(due.date()):raise ValueError("Jour sans publication")
     if due!=slot_on(due.date()):raise ValueError('Heure de publication hors calendrier')
     if kind!='ANECDOTE' and reserved_kind(due.date())!=kind:
         raise ValueError('Catégorie hors de son créneau réservé')
@@ -58,15 +62,6 @@ def next_weekly(kind,now=None):
         if reserved_kind(day)==kind and slot_on(day)>local+dt.timedelta(minutes=TOP_MARGIN):
             return utc(slot_on(day))
     raise RuntimeError('Aucun créneau hebdomadaire')
-
-def monthly_slot(year,month,now=None):
-    # Bilan du mois précédent : deuxième dimanche uniquement.
-    year,month=year+month//12,month%12+1
-    for day in range(8,15):
-        date=dt.date(year,month,day)
-        if reserved_kind(date)=='COMICS_MENSUEL':
-            return validate_slot('COMICS_MENSUEL',slot_on(date),now=now)
-    raise RuntimeError('Dimanche mensuel absent')
 
 def assert_arbitrated(kind,due,*,now=None):
     """En production, une nouvelle mutation doit viser le créneau arbitré.

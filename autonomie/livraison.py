@@ -11,7 +11,7 @@ from media_integrite import atomic_bytes, verify_pages
 from protection_instagram import REFUS, prevol
 from .validation import digest, load_json, qualifier_periode
 
-PAGES = dict(BD=8, MANGA=8, ACTUS=6, ANECDOTE=5, COMICS_HEBDO=6, COMICS_MENSUEL=8)
+PAGES = dict(BD=8, MANGA=8, ACTUS=6, ANECDOTE=5, COMICS_HEBDO=6)
 CANAL = 'canal-simulation'
 ORIGINE = 'https://medias.invalid/'
 

@@ -13,8 +13,13 @@ def reprendre(m):
         raise RuntimeError('Atelier privé requis')
     actions = m.data['actions']
     for path in (ROOT/'sorties/validation').glob('*/validation.json'):
-        result = load_json(path)
         day = dt.date.fromisoformat(path.parent.name)
+        key = 'VALIDATION@'+day.isoformat()
+        if reserved_kind(day)=='REPOS':
+            # Les médias historiques restent dans le coffre, hors des objectifs actifs.
+            actions.pop(key,None)
+            continue
+        result = load_json(path)
         module = result.get('module','ANECDOTE')
         folder = (ROOT/result['dossier']).resolve()
         if (result.get('diffusion') is not False or result['date']!=day.isoformat()

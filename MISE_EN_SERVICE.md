@@ -11,4 +11,4 @@ Une panne réseau ou une source incomplète n'autorise pas à inventer un classe
 ## Configuration
 Conserver les secrets BUFFER_API_KEY, BUFFER_CHANNEL_ID et éventuellement BUFFER_ORGANIZATION_ID dans GitHub Actions. Ne jamais les copier dans la conversation. Aucun abonnement supplémentaire. Respecter Buffer Free, les runners standards et le budget de facturation GitHub à zéro.
 
-Calendrier Europe/Paris : mardi 18 h Manga ; jeudi 18 h Comics Top 5 ; vendredi 17 h BD ; deuxième dimanche 18 h Comics mensuel ; anecdotes sur les créneaux libres. Aucun report au troisième dimanche.
+Calendrier Europe/Paris : mardi 18 h Manga ; jeudi 18 h Comics Top 5 ; vendredi 17 h BD ; deuxième dimanche sans publication ; anecdotes sur les créneaux libres.

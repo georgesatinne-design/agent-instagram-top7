@@ -137,7 +137,7 @@ def verifier(caption,paths,history,*,kind,subject='',location=None,topics=(),
     if subject==REFUS:reasons.add('REFUS_SPAM_DEFINITIF')
     if not caption.strip() and kind!='STORY':reasons.add('LEGENDE_ABSENTE')
     normalized=unicodedata.normalize('NFKC',caption)
-    if kind in ('BD','MANGA','COMICS_HEBDO','COMICS_MENSUEL'):
+    if kind in ('BD','MANGA','COMICS_HEBDO'):
         # Les rangs imprimés en tête de ligne ne sont pas des mots-dièses.
         normalized=re.sub(r'(?m)^#[1-7][ \t]+(?=\S)','',normalized)
     tags=re.findall(r'#(\w+)',normalized)

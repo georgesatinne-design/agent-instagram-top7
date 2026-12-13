@@ -26,14 +26,8 @@ class OrdreEditionsTests(unittest.TestCase):
             edition='COMICS_HEBDO_2027_W01'
             (p/(edition+'.json')).write_text(json.dumps({'statut':'POST_PROGRAMME','edition':edition}))
             self.assertEqual(newer_receipt(p,'COMICS_HEBDO_2026_W53'),edition)
-            self.assertIsNone(newer_receipt(p,'COMICS_MENSUEL_2026_11'))
             self.assertEqual(edition_key(edition)[1],dt.date(2027,1,4))
 
-    def test_top_mensuel_ne_prend_pas_hebdo(self):
-        b=FakeBuffer([make_post(1,2,'📚 TOP 5 COMICS')])
-        with self.assertRaises(RuntimeError):
-            free_capacity_for_priority(at(2),buffer=b,registry={},now=TODAY,priority='COMICS_MENSUEL')
-        self.assertEqual(b.deleted,[])
 
     def test_autre_post_avec_top_interdit(self):
         b=FakeBuffer([make_post(1,2,'📚 TOP 5 COMICS'),make_post(2,2)])

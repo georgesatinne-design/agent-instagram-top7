@@ -3,7 +3,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from cadence_collecte import finalized,monthly_open
+from cadence_collecte import finalized
 
 NOW=dt.datetime(2026,11,26,10,tzinfo=dt.timezone.utc)
 class CadenceTests(unittest.TestCase):
@@ -25,10 +25,6 @@ class CadenceTests(unittest.TestCase):
             self.assertIsNone(finalized(edition,root=root,version='v2',now=NOW))
             self.assertEqual(finalized('MANGA_2026-11-15',root=root,now=NOW),'EDITION_DEPASSEE')
 
-    def test_fenetre_mensuelle_jusqu_au_deuxieme_dimanche(self):
-        self.assertTrue(monthly_open(dt.datetime(2026,12,13,10,tzinfo=dt.timezone.utc)))
-        self.assertFalse(monthly_open(dt.datetime(2026,12,13,17,tzinfo=dt.timezone.utc)))
-        self.assertFalse(monthly_open(dt.datetime(2026,12,14,10,tzinfo=dt.timezone.utc)))
 
     def test_reserve_et_horizon_bornes(self):
         root=Path(__file__).resolve().parents[1]

@@ -12,13 +12,12 @@ from collections import defaultdict
 from zoneinfo import ZoneInfo
 ROOT=Path(__file__).resolve().parent
 STATE=ROOT/'marketing_state'/'strategie.json'
-KINDS=('BD','MANGA','COMICS_HEBDO','COMICS_MENSUEL','ACTUS','ANECDOTE','REEL','STORY')
-DEFAULT={'BD':'save','MANGA':'comment','COMICS_HEBDO':'comment','COMICS_MENSUEL':'save','ACTUS':'share','ANECDOTE':'comment','REEL':'share','STORY':'comment'}
+KINDS=('BD','MANGA','COMICS_HEBDO','ACTUS','ANECDOTE','REEL','STORY')
+DEFAULT={'BD':'save','MANGA':'comment','COMICS_HEBDO':'comment','ACTUS':'share','ANECDOTE':'comment','REEL':'share','STORY':'comment'}
 CTA={
  'BD':{'save':'Garde ce classement pour ta prochaine visite en librairie.','share':'Partage ce classement avec un lecteur de BD.','comment':'Quel album de ce classement as-tu envie de lire ?'},
  'MANGA':{'save':'Garde ce classement pour ta prochaine lecture.','share':'Partage ce classement avec un fan de manga.','comment':'Quel manga de ce classement recommandes-tu ?'},
  'COMICS_HEBDO':{'save':'Garde cette sélection pour ta prochaine lecture.','share':'Partage ces titres avec un fan de comics.','comment':'Quel comics de ce classement as-tu lu ?'},
- 'COMICS_MENSUEL':{'save':'Garde ce classement pour ta prochaine visite en librairie.','share':'Partage ce bilan avec un fan de comics.','comment':'Quel comics de ce mois as-tu préféré ?'},
  'ACTUS':{'save':'Garde ces cinq infos pour retrouver les sources.','share':'Partage cette sélection avec un passionné du 9e art.','comment':'Laquelle de ces cinq actualités te semble la plus marquante ?'},
  'ANECDOTE':{'save':'Garde cette anecdote pour la raconter plus tard.','share':'Partage cette anecdote avec un passionné du 9e art.'},
 }
@@ -27,7 +26,6 @@ CTA['STORY']={}
 TAGS={'BD':['BandeDessinee','BD','9eArt','LectureBD'],
 'MANGA':['Manga','MangaFrance','LectureManga','9eArt'],
 'COMICS_HEBDO':['Comics','ComicsFrance','LectureComics','9eArt'],
-'COMICS_MENSUEL':['Comics','ComicsFrance','LectureComics','9eArt'],
 'ACTUS':['ActualitesBD','BandeDessinee','Manga','Comics','9eArt'],
 'ANECDOTE':['BandeDessinee','BD','9eArt','PassionBD']}
 TAGS['REEL']=TAGS['ANECDOTE']

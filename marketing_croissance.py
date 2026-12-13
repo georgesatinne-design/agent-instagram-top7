@@ -3,7 +3,6 @@ FORMATS={
  'BD':('save','aide au choix : classement lisible et périmètre exact'),
  'MANGA':('save','aide au choix : tome et édition française vérifiés'),
  'COMICS_HEBDO':('save','sélection hebdomadaire et diversité des titres'),
- 'COMICS_MENSUEL':('save','bilan mensuel et repères de lecture'),
  'ACTUS':('share','cinq sujets distincts et sources attribuées'),
  'ANECDOTE':('share','récit court vérifié et diversité des sujets'),
  'REEL':('share','révélation rapide, sous-titres lisibles et voix cohérente'),

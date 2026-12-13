@@ -9,7 +9,6 @@ Le projet collecte des classements de ventes et des anecdotes sourcées, fabriqu
 | BD Top 7 | Vendredi 17 h | surveillance_bd.py puis agent.py |
 | Manga Top 7 | Mardi 18 h | manga_pipeline_auto.py |
 | Comics Top 5 hebdomadaire | Jeudi 18 h | comics_pipeline_periodique.py |
-| Comics Top 7 mensuel | Deuxième dimanche du mois suivant, 18 h | comics_pipeline_periodique.py |
 | Anecdotes BD | 18 h, vendredi 17 h ; créneaux libres provisoires | anecdotes_auto.run |
 
 Le calendrier de collecte GitHub Actions est distinct des heures de publication. Les agents partagent une file Buffer ; une anecdote appartenant à l'agent peut être déplacée pour un Top vérifié. Les publications manuelles ne doivent jamais être supprimées. Les reçus et le registre persistants participent à la prévention des doublons.
@@ -49,7 +48,7 @@ Voir [POLITIQUE_COUT_ZERO.md](POLITIQUE_COUT_ZERO.md). Aucune dépendance payant
 
 ## Calendrier centralisé
 
-Les créneaux de production sont définis dans `calendrier_publication.json` (section `calendrier_editorial`) et interprétés par `calendrier_editorial.py`. Les Tops sont programmés avec une marge de 45 min ; les anecdotes avec 30 min. Le mensuel ne migre pas au troisième dimanche. Un créneau arbitré est conservé jusqu'à l'envoi ou l'envoi échoue sans déplacement silencieux. Les anciennes fonctions de calendrier restent compatibles avec les tests historiques.
+Les créneaux de production sont définis dans `calendrier_publication.json` (section `calendrier_editorial`) et interprétés par `calendrier_editorial.py`. Les Tops sont programmés avec une marge de 45 min ; les anecdotes avec 30 min. Le deuxième dimanche reste sans publication. Un créneau arbitré est conservé jusqu'à l'envoi ou l'envoi échoue sans déplacement silencieux. Les anciennes fonctions de calendrier restent compatibles avec les tests historiques.
 
 Les éditions antérieures à un reçu plus récent sont bloquées. Les deux cadences Comics sont traitées séparément et dans l'ordre des créneaux ; chaque arbitrage précède son propre envoi, et aucun autre arbitrage n'est effectué après un échec. Une anecdote libérée peut être réutilisée si les cinq médias sont disponibles et le créneau exact reste libre.
 
@@ -67,7 +66,7 @@ Les audits Manga et Buffer sont planifiés automatiquement. La réconciliation B
 
 ## Cadence de collecte et réserve utile
 
-Voir [STRATEGIE_COLLECTE.md](STRATEGIE_COLLECTE.md). Les collectes sont calées sur les fenêtres habituelles des sources, avec relances automatiques et contrôle anticipé des reçus. Le mensuel Comics est séparé de l'hebdomadaire. La préparation des anecdotes est limitée à 14 jours, 4 plans par exécution, 10 posts Buffer et une réserve photographique cible de 10 faits non utilisés. Aucun horaire de publication Instagram n'est modifié.
+Voir [STRATEGIE_COLLECTE.md](STRATEGIE_COLLECTE.md). Les collectes sont calées sur les fenêtres habituelles des sources, avec relances automatiques et contrôle anticipé des reçus. La préparation des anecdotes est limitée à 14 jours, 4 plans par exécution, 10 posts Buffer et une réserve photographique cible de 10 faits non utilisés. Aucun horaire de publication Instagram n'est modifié.
 
 ## Découverte documentaire autonome
 
