@@ -1,49 +1,53 @@
 {
   "mode": "PISTES_EDITORIALES",
   "pages_consultees": 4,
-  "nouveaux_faits": 0,
+  "nouveaux_faits": 1,
   "parcours": {
     "portails_tentes": 4,
-    "portails_accessibles": 2,
+    "portails_accessibles": 4,
     "index_reutilise": false,
     "pages_tentees": 8,
     "pages_accessibles": 8,
-    "pages_avec_signaux_directs": 4,
-    "candidats": 0,
-    "recoupements": 0,
-    "nouveaux_verifies": 0,
+    "pages_avec_signaux_directs": 5,
+    "candidats": 3,
+    "recoupements": 1,
+    "nouveaux_verifies": 1,
     "rejets_editoriaux": 0,
-    "retenus": []
+    "retenus": [
+      "evt-2f06fe2aa98b4b2f6426bd67"
+    ]
   },
   "decouverte_directe": {
     "etat": "TERMINE",
-    "nouveaux": 0,
+    "nouveaux": 1,
     "pages": 8,
-    "candidats": 0,
+    "candidats": 3,
     "reserve_initiale": 11,
     "erreurs": [],
     "automatiques_initiaux": 0,
-    "renvois_institutionnels": 15,
+    "renvois_institutionnels": 18,
     "annuaires": [
-      "https://en.wikipedia.org/wiki/Osamu_Tezuka",
-      "https://en.wikipedia.org/wiki/Peanuts"
+      "https://en.wikipedia.org/wiki/Snoopy",
+      "https://en.wikipedia.org/wiki/Tezuka"
     ],
     "accessibles": 8,
-    "pages_avec_signaux": 4,
-    "phrases": 228,
-    "recoupements": 0,
-    "candidats_evenements": 0,
+    "pages_avec_signaux": 5,
+    "phrases": 483,
+    "recoupements": 1,
+    "candidats_evenements": 3,
     "organismes_consultes": 8,
-    "pistes_croisees_lues": 3,
+    "pistes_croisees_lues": 5,
     "rejets": {
-      "sans_signal": 4,
-      "signal_incomplet": 4
+      "signal_incomplet": 3,
+      "sans_signal": 2,
+      "sans_texte": 1,
+      "seconde_source_absente": 1
     },
-    "pistes_a_recouper": 0
+    "pistes_a_recouper": 1
   },
   "decouverte_structuree": {
     "jour": "2026-12-13",
-    "tentative_utc": "2026-12-13T06:48:16.937768+00:00",
+    "tentative_utc": "2026-12-13T14:50:57.740443+00:00",
     "nouveaux": 0,
     "pages": 0,
     "offset_suivant": 0,
@@ -51,19 +55,16 @@
     "nouveaux_doublement_confirmes_inutilises": 0,
     "objectif_nouveaux": 30,
     "nouveaux_recoupes_editorialement_inutilises": 11,
-    "requete": "ENSEMBLE",
+    "requete": "P138",
     "accessibles": 0,
     "candidats": 0,
     "rejets": {},
-    "statut": "INDEX_INDISPONIBLE",
-    "cause_index": "ReadTimeout"
+    "pistes_en_attente": 0,
+    "statut": "TERMINE"
   },
-  "nouvelles_pistes": 5,
-  "total_pistes": 41,
-  "portail_suivant": 12,
-  "erreurs": [
-    "www.loc.gov: HTTPError",
-    "www.loc.gov: HTTPError"
-  ],
-  "controle_date_utc": "2026-12-13T06:48:16.937768+00:00"
+  "nouvelles_pistes": 17,
+  "total_pistes": 58,
+  "portail_suivant": 16,
+  "erreurs": [],
+  "controle_date_utc": "2026-12-13T14:50:57.740443+00:00"
 }

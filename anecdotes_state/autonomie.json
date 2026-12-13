@@ -14,18 +14,14 @@
       "reprise": false
     },
     "DOCUMENTS": {
-      "date": "2026-12-13T06:48:16.937768+00:00",
+      "date": "2026-12-13T14:50:57.740443+00:00",
       "details": {
-        "autonomes": 0,
+        "autonomes": 1,
         "creations_inedites": [],
-        "faits_verifies_supplementaires": 0,
-        "indisponibles": 0,
-        "lectures": 2,
-        "pistes": 6,
-        "pistes_ciblees": 0
+        "faits_verifies_supplementaires": 1
       },
       "echecs": 0,
-      "etat": "PISTES",
+      "etat": "PREPARATION_VERIFIEE",
       "limite": 4,
       "priorite": 95,
       "reprise": false
@@ -56,12 +52,12 @@
       "reprise": false
     },
     "PHOTOS": {
-      "date": "2026-12-13T06:48:16.937768+00:00",
+      "date": "2026-12-13T14:50:57.740443+00:00",
       "details": {
-        "autonomes": 0,
+        "autonomes": 1,
         "autonomes_illustres": 0,
-        "faits": 22,
-        "prets": 5
+        "faits": 23,
+        "prets": 6
       },
       "echecs": 0,
       "etat": "INSUFFISANT",
@@ -96,9 +92,9 @@
       "reprise": false
     },
     "STORY": {
-      "date": "2026-12-12T13:52:21.073953+00:00",
+      "date": "2026-12-13T14:50:57.740443+00:00",
       "details": {
-        "date": "2026-12-12",
+        "date": "2026-12-13",
         "parent": "ANECDOTE"
       },
       "echecs": 0,
@@ -137,6 +133,49 @@
         "faits": 22,
         "manquants": 6,
         "prets": 4
+      },
+      "tentatives": 1
+    },
+    "VALIDATION@2026-12-13": {
+      "date": "2026-12-13T14:51:54.612215+00:00",
+      "details": {
+        "date": "2026-12-13",
+        "diffusion": false,
+        "dossier": "public_media/anecdotes_bd/2026-12-13/little-nemo-reves-journal_9e6103ae025bf64b41",
+        "empreintes": [
+          "440c4e5da2c58caab7434cdd912ed834ed5a6d1a893ee5f6240ddb603f633393",
+          "4ba40e503bf9de7a87811cc7b93b001ff2bccf77b52b027313079d71d4b5df03",
+          "ee831b150efa30002034e36c988e46bbda94ea24848b66baf6d94d53b54f5ca7",
+          "b9c62f12e79137edab66e2242d00c62eb3e7361507f7683e01a37731b2486b5a",
+          "6ea5603a9aaf9b775df717dc97352f0450c5b63568de4fba0b51968524944880"
+        ],
+        "pages": 5,
+        "protection": {
+          "parent": [
+            "TRANSPARENCE_A_VERIFIER"
+          ],
+          "story": [
+            "TRANSPARENCE_A_VERIFIER"
+          ]
+        },
+        "revision_protection": 2,
+        "source": "https://www.loc.gov/item/2004672673/",
+        "story": {
+          "parent_sha256": "440c4e5da2c58caab7434cdd912ed834ed5a6d1a893ee5f6240ddb603f633393",
+          "story_sha256": "451c89fc00db107d93b960b056f4323b3c928499a5eef949ff3fa6287db848f3"
+        },
+        "sujet": "little-nemo-reves-journal"
+      },
+      "etat": "DOSSIER_VERIFIE",
+      "module": "ANECDOTE",
+      "reprise": false,
+      "stock": {
+        "autonomes": 1,
+        "autonomes_illustres": 0,
+        "besoins_huit_jours": 4,
+        "faits": 23,
+        "manquants": 4,
+        "prets": 6
       },
       "tentatives": 1
     },
@@ -576,23 +615,24 @@
     "ACTUS@2026-12-14": "A_PREPARER",
     "ACTUS@2026-12-21": "A_PREPARER",
     "ANECDOTE@2026-12-12": "ECHEANCE_SANS_RECU",
+    "ANECDOTE@2026-12-13": "A_PREPARER",
     "ANECDOTE@2026-12-16": "A_PREPARER",
     "ANECDOTE@2026-12-19": "A_PREPARER",
     "ANECDOTE@2026-12-20": "A_PREPARER",
     "BD@2026-12-18": "A_PREPARER",
     "COMICS_HEBDO@2026-12-17": "A_PREPARER",
     "DOCUMENTS": {
-      "manquants": 30
+      "manquants": 29
     },
     "MANGA@2026-12-15": "A_PREPARER",
     "MARKETING": "MESURES_ABSENTES_OU_ANCIENNES",
     "PHOTOS": {
-      "autonomes": 0,
+      "autonomes": 1,
       "autonomes_illustres": 0,
-      "besoins_huit_jours": 3,
-      "faits": 22,
-      "manquants": 5,
-      "prets": 5
+      "besoins_huit_jours": 4,
+      "faits": 23,
+      "manquants": 4,
+      "prets": 6
     },
     "REEL@2026-12-16": "A_PREPARER",
     "STORY@2026-12-12": "ECHEANCE_SANS_RECU",
@@ -680,6 +720,18 @@
       "ANECDOTE@2026-12-12": {
         "alertes_protection": [],
         "calendrier": "ECHEANCE_SANS_RECU",
+        "controle": "DOSSIER_VERIFIE",
+        "diffusion": false,
+        "indicateur": "share",
+        "parent": "ANECDOTE",
+        "revue": [],
+        "simulation": true
+      },
+      "ANECDOTE@2026-12-13": {
+        "alertes_protection": [
+          "TRANSPARENCE_A_VERIFIER"
+        ],
+        "calendrier": "A_PREPARER",
         "controle": "DOSSIER_VERIFIE",
         "diffusion": false,
         "indicateur": "share",
@@ -874,6 +926,18 @@
         "revue": [],
         "simulation": true
       },
+      "STORY@2026-12-13": {
+        "alertes_protection": [
+          "TRANSPARENCE_A_VERIFIER"
+        ],
+        "calendrier": "A_PREPARER",
+        "controle": "DOSSIER_VERIFIE",
+        "diffusion": false,
+        "indicateur": "reach",
+        "parent": "ANECDOTE",
+        "revue": [],
+        "simulation": true
+      },
       "STORY@2026-12-14": {
         "alertes_protection": [
           "TRANSPARENCE_A_VERIFIER"
@@ -965,28 +1029,32 @@
       "historique": "++"
     },
     "DOCUMENTS:collections.hampshireculture.org.uk": {
-      "date": "2026-12-13T06:48:16.937768+00:00",
-      "historique": "+0+0+"
+      "date": "2026-12-13T14:50:57.740443+00:00",
+      "historique": "+0+0+0"
+    },
+    "DOCUMENTS:libguides.mnhs.org": {
+      "date": "2026-12-13T14:50:57.740443+00:00",
+      "historique": "0"
     },
     "DOCUMENTS:schulzmuseum.org": {
-      "date": "2026-12-13T06:48:16.937768+00:00",
-      "historique": "000"
+      "date": "2026-12-13T14:50:57.740443+00:00",
+      "historique": "000+"
     },
     "DOCUMENTS:tezukaosamu.net": {
-      "date": "2026-12-13T06:48:16.937768+00:00",
-      "historique": "0+000"
+      "date": "2026-12-13T14:50:57.740443+00:00",
+      "historique": "0+0000"
     },
     "DOCUMENTS:www.bnf.fr": {
-      "date": "2026-12-13T06:48:16.937768+00:00",
-      "historique": "000"
+      "date": "2026-12-13T14:50:57.740443+00:00",
+      "historique": "0000"
     },
     "DOCUMENTS:www.cbbd.be": {
-      "date": "2026-12-13T06:48:16.937768+00:00",
-      "historique": "000"
+      "date": "2026-12-13T14:50:57.740443+00:00",
+      "historique": "0000"
     },
     "DOCUMENTS:www.citebd.org": {
-      "date": "2026-12-13T06:48:16.937768+00:00",
-      "historique": "000"
+      "date": "2026-12-13T14:50:57.740443+00:00",
+      "historique": "0000"
     },
     "DOCUMENTS:www.dupuis.com": {
       "date": "2026-12-13T06:48:16.937768+00:00",
@@ -1000,6 +1068,10 @@
       "date": "2026-12-12T03:12:52.831985+00:00",
       "historique": "-"
     },
+    "DOCUMENTS:www.nasa.gov": {
+      "date": "2026-12-13T14:50:57.740443+00:00",
+      "historique": "+"
+    },
     "DOCUMENTS:www.tintin.com": {
       "date": "2026-12-12T03:12:52.831985+00:00",
       "historique": "0"
@@ -1009,16 +1081,16 @@
       "historique": "++"
     },
     "PHOTOS:api.openverse.org": {
-      "date": "2026-12-13T06:48:16.937768+00:00",
-      "historique": "0+0000000000"
+      "date": "2026-12-13T14:50:57.740443+00:00",
+      "historique": "000000000+++"
     },
     "PHOTOS:commons.wikimedia.org": {
-      "date": "2026-12-13T06:48:16.937768+00:00",
-      "historique": "+000+00-0+0+"
+      "date": "2026-12-13T14:50:57.740443+00:00",
+      "historique": "-0+0+0+000+0"
     },
     "PHOTOS:www.loc.gov": {
-      "date": "2026-12-13T06:48:16.937768+00:00",
-      "historique": "-0-000---000"
+      "date": "2026-12-13T14:50:57.740443+00:00",
+      "historique": "-000---000--"
     }
   }
 }

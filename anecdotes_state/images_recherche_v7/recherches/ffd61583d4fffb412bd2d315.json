@@ -1,0 +1,44 @@
+{
+  "when": "2026-12-13T14:51:48.815831+00:00",
+  "results": [
+    {
+      "provider": "openverse",
+      "title": "Peanuts",
+      "description": "charliebrown haslingden lancashire peanuts snoopy woodstock",
+      "meta_text": "Peanuts charliebrown haslingden lancashire peanuts snoopy woodstock",
+      "url": "https://live.staticflickr.com/65535/50144784678_5a774a82d8_b.jpg",
+      "page_url": "https://www.flickr.com/photos/29488979@N06/50144784678",
+      "license_label": "cc0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "creator": "Ian Livesey",
+      "source": "flickr",
+      "id": "4aa8ea66-848e-4ac3-866e-6d7db321c14a"
+    },
+    {
+      "provider": "openverse",
+      "title": "Meine drei Probleme",
+      "description": "",
+      "meta_text": "Meine drei Probleme ",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/4/48/Meine_drei_Probleme.jpg",
+      "page_url": "https://commons.wikimedia.org/w/index.php?curid=132837663",
+      "license_label": "cc0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en/",
+      "creator": "Kürschner (talk) 15:51, 9 June 2023 (UTC)",
+      "source": "wikimedia",
+      "id": "9121268d-2fef-461e-bc59-65baa2df77bc"
+    },
+    {
+      "provider": "openverse",
+      "title": "Three pumpkins arranged on a bale of hay. The leftmost pumpkin is carved with a happy face and topped with a figurine of Snoopy and Woodstock from “Peanuts.” The middle pumpkin is uncarved.",
+      "description": "orange pumpkin",
+      "meta_text": "Three pumpkins arranged on a bale of hay. The leftmost pumpkin is carved with a happy face and topped with a figurine of Snoopy and Woodstock from “Peanuts.” The middle pumpkin is uncarved. orange pumpkin",
+      "url": "https://pd.w.org/2024/06/235665ddfd55d63f2.09224417-2048x1536.jpeg",
+      "page_url": "https://wordpress.org/photos/photo/235665ddfd/",
+      "license_label": "cc0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "creator": "Jeffrey Paul",
+      "source": "wordpress",
+      "id": "f33de9d6-d375-40ab-b5b1-990abf8ccca6"
+    }
+  ]
+}

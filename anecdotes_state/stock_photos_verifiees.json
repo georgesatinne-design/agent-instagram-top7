@@ -215,10 +215,11 @@
     "scenario_sha256": null
   },
   "peanuts-nom-refuse": {
-    "statut": "INDISPONIBLE",
-    "date_controle": "2026-11-29T05:40:11.815910+00:00",
-    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour peanuts-nom-refuse (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour peanuts-nom-refuse: 1/3 photographies distinctes ; openverse p1: PhotosIndisponibles Origine image hors liste autorisée | p1: image pertinente introuvable | p3: image pertinente introuvable",
-    "echecs": 1
+    "statut": "A_REPORTER",
+    "date_controle": "2026-12-13T14:50:57.740443+00:00",
+    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour peanuts-nom-refuse (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour peanuts-nom-refuse: 2/3 photographies distinctes ; commons p1: PhotosIndisponibles Statut de réutilisation non établi : public domain | commons p1: PhotosIndisponibles Statut de réutilisation non établi : public domain | ",
+    "echecs": 0,
+    "scenario_sha256": null
   },
   "wonderwoman-psychologue": {
     "statut": "INDISPONIBLE",
@@ -256,10 +257,84 @@
     "scenario_sha256": null
   },
   "peanuts-woodstock-festival": {
-    "statut": "INDISPONIBLE",
-    "date_controle": "2026-11-29T12:52:05.183443+00:00",
-    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour peanuts-woodstock-festival (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour peanuts-woodstock-festival: 0/3 photographies distinctes ; p1: image pertinente introuvable | commons p3: PhotosIndisponibles Licence sans attribution publique non prouvée : public domain | commons p3: PhotosIndis",
-    "echecs": 1
+    "statut": "PRET",
+    "date_controle": "2026-12-13T14:50:57.740443+00:00",
+    "photos": 3,
+    "pages_illustrees": [
+      1,
+      3,
+      4
+    ],
+    "empreinte_fait": "1f624a632ff35c7988",
+    "medias": [
+      {
+        "fichier": "images_recherche_v7/e99826dc1be036253b9f7939.jpg",
+        "preuve": {
+          "titre_commons": "Peanuts",
+          "url_commons": "https://www.flickr.com/photos/29488979@N06/50144784678",
+          "image_url": "https://live.staticflickr.com/65535/50144784678_5a774a82d8_b.jpg",
+          "licence": "CC0 1.0",
+          "auteur": "Ian Livesey",
+          "description": "charliebrown haslingden lancashire peanuts snoopy woodstock",
+          "date_collecte": "2026-12-13T14:51:49.447074+00:00",
+          "illustration_IA": false,
+          "provider": "openverse",
+          "sha256": "0fbc00d9ba88a95fd3649f2521c799cd5cfe6dce7c642cc941d651521ae39848",
+          "page": 1,
+          "role": "LE PERSONNAGE",
+          "pertinence": "Photographie retrouvée sur le sujet « Woodstock Peanuts bird sculpture » ; relation confirmée dans son titre/description.",
+          "epoque": "non attestée",
+          "famille_source": "https://www.flickr.com/photos/29488979@N06/50144784678",
+          "fact_id": "peanuts-woodstock-festival",
+          "intention_editoriale": "Un festival de musique a baptisé un oiseau de BD"
+        }
+      },
+      {
+        "fichier": "images_recherche_v7/9b68c2cbe7ec3dc4607b3769.jpg",
+        "preuve": {
+          "titre_commons": "Woodstock-kids.jpg",
+          "url_commons": "https://commons.wikimedia.org/wiki/File:Woodstock-kids.jpg",
+          "image_url": "https://upload.wikimedia.org/wikipedia/commons/6/61/Woodstock-kids.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+          "licence": "CC BY 3.0",
+          "licence_url": "https://creativecommons.org/licenses/by/3.0",
+          "auteur": "Ric Manning\n\nhttps://web.archive.org/web/20180920173114/https://ricmanning.blogspot.com/2009/08/remembering-woodstock.html\nhttps://archive.ph/jeKD7\nhttps://web.archive.org/web/20200212121812/http://ricmanning.blogspot.com/2019/08/heres-my-blockbuster-video-that-only.html\nhttps://archive.ph/u53fo\nhtt",
+          "description": "This photo was taken near the Woodstock music festival on August 18, 1969.",
+          "sha256": "371f313208cf043cbc34b25f50685a77a1205248be3255e51bdf4a6940d09e90",
+          "date_collecte": "2026-12-13T14:51:50.210783+00:00",
+          "illustration_IA": false,
+          "page": 3,
+          "role": "LE FESTIVAL",
+          "pertinence": "Photographie retrouvée sur le sujet « Woodstock music festival 1969 photograph » ; relation confirmée dans son titre/description.",
+          "epoque": "non attestée",
+          "famille_source": "https://commons.wikimedia.org/wiki/File:Woodstock-kids.jpg",
+          "fact_id": "peanuts-woodstock-festival",
+          "intention_editoriale": "Un festival de musique a baptisé un oiseau de BD"
+        }
+      },
+      {
+        "fichier": "images_recherche_v7/95286aedbe7f3d14c8d0e95d.jpg",
+        "preuve": {
+          "titre_commons": "048 Charles M Schulz Theater, 2,100 Seats",
+          "url_commons": "https://www.flickr.com/photos/196406308@N04/52343565707",
+          "image_url": "https://live.staticflickr.com/65535/52343565707_61f1a57a3d_b.jpg",
+          "licence": "CC0 1.0",
+          "auteur": "The Fun Chronicles",
+          "description": "amusementpark attraction buenapark california fun hpphotosmart618 knottsberryfarm landmark orangecounty themepark",
+          "date_collecte": "2026-12-13T06:48:58.888660+00:00",
+          "illustration_IA": false,
+          "provider": "openverse",
+          "sha256": "c1c769b28c57d6eab10af95ec17202c17b67390f8ff647d0b06d415b1700e48b",
+          "page": 4,
+          "role": "LE CRÉATEUR",
+          "pertinence": "Photographie retrouvée sur le sujet « Charles Schulz portrait » ; relation confirmée dans son titre/description.",
+          "epoque": "non attestée",
+          "famille_source": "https://www.flickr.com/photos/196406308@N04/52343565707",
+          "fact_id": "peanuts-woodstock-festival",
+          "intention_editoriale": "Un festival de musique a baptisé un oiseau de BD"
+        }
+      }
+    ],
+    "scenario_sha256": null
   },
   "franklin-lettres-glickman": {
     "statut": "INDISPONIBLE",
@@ -510,5 +585,12 @@
       }
     ],
     "scenario_sha256": "baae7c4672d5919cda48ee9ccc51d086bc9e69b93c27f1f2c1a1b02d346dae5d"
+  },
+  "evt-2f06fe2aa98b4b2f6426bd67": {
+    "statut": "A_REPORTER",
+    "date_controle": "2026-12-13T14:50:57.740443+00:00",
+    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour evt-2f06fe2aa98b4b2f6426bd67 (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour evt-2f06fe2aa98b4b2f6426bd67: 0/3 photographies distinctes ; loc p1: ReadTimeout | p1: image pertinente introuvable",
+    "echecs": 0,
+    "scenario_sha256": null
   }
 }

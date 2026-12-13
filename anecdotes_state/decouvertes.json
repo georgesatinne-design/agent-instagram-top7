@@ -1,0 +1,49 @@
+{
+  "faits": [
+    {
+      "id": "evt-2f06fe2aa98b4b2f6426bd67",
+      "topic": "apollo 10",
+      "theme": "COULISSES",
+      "hook": "Que faisaient Charlie Brown et Snoopy dans l’espace ?",
+      "fait": "Le module de commande de la mission Apollo 10 portait le nom de Charlie Brown.",
+      "contexte": "Le module lunaire, lui, s’appelait Snoopy.",
+      "detail": "Ces deux noms ont voyagé ensemble en 1969, lors de la mission Apollo 10.",
+      "question": "Quel duo de BD aurais-tu choisi pour cette mission ?",
+      "url_source": "https://schulzmuseum.org/timeline/",
+      "preuve_courte": "The following year, NASA astronauts named the Apollo 10 command module “Charlie Brown,” and the lunar module, “Snoopy”",
+      "type_preuve": "SOURCE_INSTITUTIONNELLE_CORROBOREE",
+      "controle_editorial": "DEUX_SOURCES_INDEPENDANTES",
+      "controle_date_utc": "2026-12-13T14:50:57.740443+00:00",
+      "empreinte_page_sha256": "2bcbe024bc434768adf964b1f9a4d794e9e7b170b8526a096283d8bd6a80b585",
+      "preuve_structuree": {
+        "mode": "EVENEMENT",
+        "propriete": "BAPTEME",
+        "subject_label": "Apollo 10",
+        "target_label": "Charlie Brown",
+        "complement": "Snoopy",
+        "annee": 1969,
+        "empreinte_assertions": "018a4e28a2636360d48a2d991721c1aa688f9bf6b62cea08babcd1adaadb5ac1",
+        "extrait": "The following year, NASA astronauts named the Apollo 10 command module “Charlie Brown,” and the lunar module, “Snoopy”",
+        "contexte_bd": "In 1968, Charles M. Schulz received what he considered a great honor in 1968 when he was approached by NASA to use Snoopy in the Manned Flight Awareness Program"
+      },
+      "preuves_independantes": [
+        {
+          "url": "https://schulzmuseum.org/timeline/",
+          "page_sha256": "2bcbe024bc434768adf964b1f9a4d794e9e7b170b8526a096283d8bd6a80b585",
+          "assertions_sha256": "018a4e28a2636360d48a2d991721c1aa688f9bf6b62cea08babcd1adaadb5ac1",
+          "date_utc": "2026-12-13T14:50:57.740443+00:00",
+          "extrait": "The following year, NASA astronauts named the Apollo 10 command module “Charlie Brown,” and the lunar module, “Snoopy”",
+          "contexte_bd": "In 1968, Charles M. Schulz received what he considered a great honor in 1968 when he was approached by NASA to use Snoopy in the Manned Flight Awareness Program"
+        },
+        {
+          "url": "https://www.nasa.gov/feature/snoopy-to-fly-on-nasas-artemis-i-moon-mission/",
+          "page_sha256": "191bb38123268f788b6bfd2e86c348a4c165f86bf0963616f612c8541b0e1ce7",
+          "assertions_sha256": "7b6115f07dc501a5afb7bf2292ec3baaad7216d02d83c8ea9bfd82d9783a1e34",
+          "date_utc": "2026-12-13T14:50:57.740443+00:00",
+          "extrait": "The mission required the lunar module to skim the Moon’s surface to within 50,000 feet and “snoop around” scouting the Apollo 11 landing site, leading the crew to name the lunar module “Snoopy.” The Apollo command module was labeled “Charlie Brown,” after Snoopy’s loyal owner",
+          "contexte_bd": "In May 1969, Apollo 10 astronauts Gene Cernan, John Young and Thomas Stafford traveled all the way to the Moon for one final checkout before the lunar landing attempt"
+        }
+      ]
+    }
+  ]
+}

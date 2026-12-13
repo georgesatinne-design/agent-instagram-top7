@@ -9,6 +9,27 @@
       "date_detection": "2026-11-28T02:14:20.586946+00:00"
     },
     {
+      "url": "https://tezukaosamu.net/en/character/288.html",
+      "titre": ">Character/Saruta",
+      "priorite": 4,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-13T14:50:57.740443+00:00"
+    },
+    {
+      "url": "https://tezukaosamu.net/en/character/601.html",
+      "titre": ">Character/Pinoko",
+      "priorite": 4,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-13T14:50:57.740443+00:00"
+    },
+    {
+      "url": "https://tezukaosamu.net/en/character/647.html",
+      "titre": ">Character/Black Jack",
+      "priorite": 4,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-13T14:50:57.740443+00:00"
+    },
+    {
       "url": "https://www.cbbd.be/fr/expositions/les-expositions-permanentes/l-invention-de-la-bande-dessinee",
       "titre": "L’Invention de la Bande Dessinée",
       "priorite": 4,
@@ -35,6 +56,97 @@
       "priorite": 4,
       "statut": "A_VERIFIER",
       "date_detection": "2026-12-12T13:52:21.073953+00:00"
+    },
+    {
+      "url": "https://libguides.mnhs.org/schulz",
+      "titre": "Charles M. Schulz: Cartoonist & Creator of \"Peanuts\"",
+      "priorite": 3,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-13T14:50:57.740443+00:00"
+    },
+    {
+      "url": "https://tezukaosamu.net/en/anime/123.html",
+      "titre": "ANIMATION BLACK JACK This is the first animated TV series of the popular manga ...",
+      "priorite": 3,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-13T14:50:57.740443+00:00"
+    },
+    {
+      "url": "https://tezukaosamu.net/en/manga/12.html",
+      "titre": "MANGA Once Upon a Time A... The description of this work is in preparation. See the Ja...",
+      "priorite": 3,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-13T14:50:57.740443+00:00"
+    },
+    {
+      "url": "https://tezukaosamu.net/en/manga/14.html",
+      "titre": "MANGA Three Adolf \"Message to Adolf\" is a long Manga that features three men...",
+      "priorite": 3,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-13T14:50:57.740443+00:00"
+    },
+    {
+      "url": "https://tezukaosamu.net/en/manga/390.html",
+      "titre": "Phoenix: Egypt,Gre...",
+      "priorite": 3,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-13T14:50:57.740443+00:00"
+    },
+    {
+      "url": "https://tezukaosamu.net/en/manga/392.html",
+      "titre": "Phoenix: Strange Beings",
+      "priorite": 3,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-13T14:50:57.740443+00:00"
+    },
+    {
+      "url": "https://tezukaosamu.net/en/manga/395.html",
+      "titre": "Phoenix: A Robe of...",
+      "priorite": 3,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-13T14:50:57.740443+00:00"
+    },
+    {
+      "url": "https://tezukaosamu.net/en/manga/396.html",
+      "titre": "Phoenix: Resurrection",
+      "priorite": 3,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-13T14:50:57.740443+00:00"
+    },
+    {
+      "url": "https://tezukaosamu.net/en/manga/398.html",
+      "titre": "Phoenix: Nostalgia",
+      "priorite": 3,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-13T14:50:57.740443+00:00"
+    },
+    {
+      "url": "https://tezukaosamu.net/en/manga/399.html",
+      "titre": "Phoenix: Future",
+      "priorite": 3,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-13T14:50:57.740443+00:00"
+    },
+    {
+      "url": "https://tezukaosamu.net/en/manga/400.html",
+      "titre": "Phoenix: Yamato",
+      "priorite": 3,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-13T14:50:57.740443+00:00"
+    },
+    {
+      "url": "https://tezukaosamu.net/en/manga/480.html",
+      "titre": "MANGA Midnight This is a suspense drama depicting odd passengers that a t...",
+      "priorite": 3,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-13T14:50:57.740443+00:00"
+    },
+    {
+      "url": "https://tezukaosamu.net/en/manga/a.html",
+      "titre": "Alphabetical Order",
+      "priorite": 3,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-13T14:50:57.740443+00:00"
     },
     {
       "url": "https://www.bnf.fr/fr/agenda/la-bande-dessinee-entre-la-presse-et-le-livre-1",
@@ -196,6 +308,13 @@
       "priorite": 1,
       "statut": "A_VERIFIER",
       "date_detection": "2026-12-13T06:48:16.937768+00:00"
+    },
+    {
+      "url": "https://libguides.mnhs.org/schulz/primary",
+      "titre": "Primary Sources: Archives & Records",
+      "priorite": 1,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-13T14:50:57.740443+00:00"
     },
     {
       "url": "https://schulzmuseum.org/collection-highlights/",

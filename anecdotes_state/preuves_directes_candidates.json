@@ -1,1 +1,31 @@
-{}
+{
+  "evt-2b55b8664d6f373df0e4c2e6": [
+    {
+      "id": "evt-2b55b8664d6f373df0e4c2e6",
+      "topic": "charles schulz",
+      "theme": "COULISSES",
+      "hook": "Schulz, prof dans sa propre école ?",
+      "fait": "En 1940, Charles Schulz suit des cours par correspondance.",
+      "contexte": "L’école prend ensuite le nom d’Art Instruction Schools.",
+      "detail": "Schulz y passe du côté des enseignants. À lui de former les élèves.",
+      "question": "Quel dessinateur aurais-tu aimé avoir comme professeur ?",
+      "url_source": "https://schulzmuseum.org/timeline/",
+      "preuve_courte": "Timeline Archive - Charles M. Schulz Museum | February-March 1940 The ad was for Federal Schools, now known as Art Instruction Schools, Inc., a correspondence school that was a division of the Bureau of Engraving in Minneapolis. Schulz’s parents enrolled him in the correspondence program that spring",
+      "type_preuve": "SOURCE_INSTITUTIONNELLE_CORROBOREE",
+      "controle_editorial": "DIRECT_CANDIDAT",
+      "controle_date_utc": "2026-12-13T14:50:57.740443+00:00",
+      "empreinte_page_sha256": "2bcbe024bc434768adf964b1f9a4d794e9e7b170b8526a096283d8bd6a80b585",
+      "preuve_structuree": {
+        "mode": "EVENEMENT",
+        "propriete": "RETOUR_ECOLE",
+        "subject_label": "Charles Schulz",
+        "target_label": "Art Instruction Schools",
+        "complement": "correspondance",
+        "annee": 1940,
+        "empreinte_assertions": "b102a8accde2aa4bfbfdc5593f2158c76156dcc56687c41be18fdf9e5a534481",
+        "extrait": "Timeline Archive - Charles M. Schulz Museum | February-March 1940 The ad was for Federal Schools, now known as Art Instruction Schools, Inc., a correspondence school that was a division of the Bureau of Engraving in Minneapolis. Schulz’s parents enrolled him in the correspondence program that spring",
+        "contexte_bd": "Upon returning to St. Paul after the war, Schulz resumed living with his father above The Family Barber Shop. He was soon hired as an instructor at his alma mater, Art Instruction Schools, Inc"
+      }
+    }
+  ]
+}
