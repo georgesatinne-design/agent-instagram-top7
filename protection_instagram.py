@@ -235,10 +235,10 @@ def historique(root,day,subject=None):
     return rows
 
 
-def auditer(root,result,pages,caption):
+def auditer(root,result,pages,caption,*,destination=None):
     from media_integrite import atomic_bytes
     day=result['date']
-    directory=root/'sorties/validation'/day
+    directory=destination or root/'sorties/validation'/day
     history=historique(root,day,result.get('sujet'))
     kind=result.get('module','ANECDOTE')
     topic=''

@@ -24,7 +24,7 @@ def story(source,folder):
 
 
 def subjects(now,video=False):
-    from anecdotes_auto.catalogue import STATE,bank,read,independent_proofs
+    from anecdotes_auto.catalogue import STATE,bank,read,independent_proofs,curated_proofs
     from anecdotes_auto.run import editorial_eligible
     from anecdotes_auto.stock_reutilisable import restore
     from anecdotes_auto.qualite_editoriale import score
@@ -35,6 +35,7 @@ def subjects(now,video=False):
     rows=[]
     for f in bank():
         if not editorial_eligible(f) or f['id'] in used:continue
+        if prive.active() and not (independent_proofs(f) or curated_proofs(f)):continue
         assets=restore(f,STATE,stock.get(f['id'],{}),now=now)
         if not assets:continue
         licenses=[p['licence'].lower() for p in assets[1]]
@@ -44,7 +45,7 @@ def subjects(now,video=False):
     return [r[-1] for r in sorted(rows,key=lambda r:(r[0],r[1],r[2] if video else -score(r[3])))]
 
 
-def anecdote(now,day,video=False,exclude=()):
+def anecdote(now,day,video=False,exclude=(),*,destination=None):
     from anecdotes_auto.run import stage_fact
     from reels_illyadera import render,inspect_video
     from reel_review import verify_timeline
@@ -64,7 +65,7 @@ def anecdote(now,day,video=False,exclude=()):
     folder=ROOT/plan['dossier']
     verify_pages(folder,plan['images'],count=5)
     files=[folder/name for name in plan['images']]
-    out=ROOT/'sorties'/'validation'/day.isoformat()
+    out=destination or ROOT/'sorties'/'validation'/day.isoformat()
     result={'date':day.isoformat(),'sujet':fact['id'],'pages':len(files),'source':fact['url_source'],
             'empreintes':[digest(p) for p in files],
             'dossier':plan['dossier'],'story':story(files[0],out)}
@@ -82,7 +83,7 @@ def anecdote(now,day,video=False,exclude=()):
         from reel_review import sous_titres
         result['reel']['sous_titres']=sous_titres(timeline,out)
     from protection_instagram import auditer
-    auditer(ROOT,result,files,plan['texte_public'])
+    auditer(ROOT,result,files,plan['texte_public'],destination=destination)
     atomic_bytes(out/'validation.json',json.dumps(result,ensure_ascii=False,indent=2).encode())
     return result
 
@@ -103,6 +104,8 @@ def inspect_parent(kind,day,folder):
             raise ValueError('Édition Actus indisponible')
         if len(set(plan['urls']))!=5 or len(plan['preuves_images'])!=5:
             raise ValueError('Sujets ou preuves images incomplets')
+        if prive.active():
+            result['collecte']=plan.get('collecte')
         result['droits_a_revoir']=sum(not p.get('licence') or p['licence']=='Droits non renseignés'
                                       for p in plan['preuves_images'])
         folder=(ROOT/plan['folder']).resolve()
@@ -137,6 +140,8 @@ def inspect_parent(kind,day,folder):
     caption=folder/'legende_instagram.txt'
     text=plan.get('text','') if kind=='ACTUS' else (caption.read_text() if caption.is_file() else '')
     auditer(ROOT,result,pages,text)
+    if kind=='ACTUS' and prive.active():
+        atomic_bytes(out/'actualites.json',json.dumps(plan,ensure_ascii=False).encode())
     atomic_bytes(out/'validation.json',json.dumps(result,ensure_ascii=False,indent=2).encode())
     return result
 
@@ -145,13 +150,17 @@ def produce(kind,day,now,exclude=(),expected=None):
     if (ROOT/'.git').exists():raise RuntimeError('Copie isolée requise pour la préparation')
     output=ROOT/'sorties'
     if kind=='ANECDOTE':
+        folder=output/'validation'/day.isoformat()
+        if prive.active() and (folder/'validation.json').exists():
+            return remplacer_anecdote(folder,now,day,exclude)
         return anecdote(now,day,video=day.weekday()==2,exclude=exclude)
     if kind=='BD':
         from surveillance_bd import probe
         from agent import run
         dest=output/'hebdomadaire'
-        if expected:dest=dest/day.isoformat()
-        snapshot=(dest if expected else output)/'snapshot_bd_verifie.json'
+        if prive.active() or expected:
+            dest=dest/day.isoformat()/('actualise' if expected else 'initial')
+        snapshot=(dest if prive.active() or expected else output)/'snapshot_bd_verifie.json'
         observation=probe(output=snapshot,now=now)
         if expected and [observation['debut_ventes'],observation['fin_ventes']]!=expected:raise ValueError('Période BD indisponible')
         if not observation['nouveau']:raise ValueError('Édition BD déjà traitée')
@@ -161,11 +170,12 @@ def produce(kind,day,now,exclude=(),expected=None):
     elif kind=='MANGA':
         from manga_pipeline_auto import produire
         opts={'periode_attendue':expected} if expected else {}
+        if prive.active():opts['sortie']=output/'manga_production'/day.isoformat()
         folder=produire(skip_finalized=True,**opts)/'MANGA'
     elif kind.startswith('COMICS_'):
         from comics_pipeline_periodique import run_one
         cadence=kind.split('_')[1]
-        opts={}
+        opts={'output':output/'comics_periodique'/day.isoformat()/'initial'} if prive.active() else {}
         if expected:
             from comics_sources_periodiques import collect_one
             data,proof=collect_one(cadence,now=now)
@@ -195,11 +205,23 @@ def upcoming(memory):
         hours=(due-aware(memory.now)).total_seconds()/3600
         lead=120 if kind=='ANECDOTE' and day.weekday()==2 else 96
         if prive.active() and kind=='ANECDOTE' and day.weekday()!=2:lead=192
+        if kind=='ACTUS' and prive.active():lead=42
         if not 0<hours<=lead:continue
         key='VALIDATION@'+day.isoformat()
         prior=records.get(key,{})
         if prior.get('etat') in ('DOSSIER_VERIFIE','REVUE_REQUISE'):
             details=prior.get('details',{})
+            if kind=='ACTUS' and prive.active() and aware(memory.now).date()==day:
+                from calendrier_editorial import parse_due
+                collected=details.get('collecte')
+                if (not collected or parse_due(collected).date()!=day) and age(memory.now,prior.get('date'))>=6:
+                    yield key,kind,day
+                continue
+            from .livraison import corrobore
+            if (kind=='ANECDOTE' and details.get('sujet') and (prive.active() or (ROOT/'.preparation-privee').exists())
+                    and not corrobore(details['sujet'])):
+                if age(memory.now,prior.get('date'))>=6:yield key,kind,day
+                continue
             if not (prive.active() and details.get('periode_a_confirmer')
                     and details.get('periode_attendue') and prior.get('module')==kind
                     and aware(memory.now).date().isoformat()>details['periode_attendue'][1]
@@ -315,3 +337,34 @@ def qualifier_periode(result, day):
     result['periode_a_confirmer'] = source != result['periode_attendue']
     result['controle_periode'] = ('GLISSANTE' if result.get('glissant') else
         'NON_DOCUMENTEE' if not source else 'DECALAGE' if result['periode_a_confirmer'] else 'CONFORME')
+
+
+def remplacer_anecdote(folder,now,day,exclude):
+    # Préparer à côté du dossier actif pour que l'échec du rendu ne le détruise pas.
+    import shutil,tempfile
+    from .livraison import corrobore
+    from .controle import agenda
+    previous=load_json(folder/'validation.json')
+    if (previous.get('diffusion') is not False or corrobore(previous.get('sujet'))
+            or not any(k=='ANECDOTE' and due.date()==day and state=='A_PREPARER'
+                       for k,due,state,_ in agenda(ROOT,now,past=0,future=8))):
+        raise ValueError('Remplacement non autorisé')
+    old=(ROOT/previous['dossier']).resolve()
+    if not old.is_relative_to(ROOT/'public_media/anecdotes_bd'):raise ValueError('Dossier hors atelier')
+    revision=digest(folder/'validation.json')[:20]
+    archive=ROOT/'sorties/anecdotes_bd/archives'/day.isoformat()/revision
+    archive.mkdir(parents=True,exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=ROOT) as td:
+        staged=Path(td)/'edition'
+        result=anecdote(now,day,video=day.weekday()==2,exclude=exclude,destination=staged)
+        if not corrobore(result['sujet']):raise ValueError('Preuves insuffisantes')
+        if set(result['protection']['parent'])-{'TRANSPARENCE_A_VERIFIER'}:
+            raise ValueError('Contrôle éditorial nécessaire')
+        shutil.copytree(old,archive/'pages',dirs_exist_ok=True)
+        if (archive/'validation').exists():raise ValueError('Archive déjà présente')
+        folder.rename(archive/'validation')
+        try:staged.rename(folder)
+        except BaseException:
+            (archive/'validation').rename(folder)
+            raise
+        return result

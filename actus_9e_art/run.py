@@ -79,6 +79,10 @@ def prepare(repo,*,now=None,buffer=None):
         print('ACTUS_RETOUCHE_LOCALE',day.isoformat(),'6 pages, 5 visuels conservés')
         return
     used=[u for p in STATE.glob('*.json') if not (revising and p==receipt) for u in (read(p,{}) or {}).get('urls',[])]
+    if prive.active():
+        for snapshot in (ROOT/'sorties/validation').glob('*/edition.json'):
+            if snapshot.parent.name!=day.isoformat():
+                used.extend(read(snapshot,{}).get('plan',{}).get('urls',[]))
     from .illustrations import resolve_all,resolve
     import tempfile
     with tempfile.TemporaryDirectory() as tmp:
@@ -111,7 +115,7 @@ def prepare(repo,*,now=None,buffer=None):
             (folder/'LICENCE-IMAGES.txt').write_text('Les adaptations des photographies CC BY-SA, dont les recadrages et le montage, sont disponibles sous CC BY-SA 4.0. Notices et auteurs dans preuves_images.json. https://creativecommons.org/licenses/by-sa/4.0/\n',encoding='utf8')
     plan={'date':day.isoformat(),'due':due,'etat':'PRET','text':text,'urls':[x['url'] for x in items],
           'folder':str(folder.relative_to(ROOT)),'names':names,'base_url':f'https://raw.githubusercontent.com/{repo}/main/{folder.relative_to(ROOT).as_posix()}/'}
-    if prive.active():plan.update(etat='PREPARATION_PRIVEE',base_url=None,diffusion=False)
+    if prive.active():plan.update(etat='PREPARATION_PRIVEE',base_url=None,diffusion=False,collecte=now.isoformat())
     plan['revision']=revision
     plan['design_version']=DESIGN_VERSION
     plan['preuves_images']=proofs
