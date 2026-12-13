@@ -283,6 +283,45 @@ def releve_livres_hebdo(html):
                 debut_ventes=start,fin_ventes=end,url_source=LIVRES_HEBDO,variations_verifiees=False,titres=rows[:7])
 
 
+def archive_bd(archive,today):
+    """Relire les octets source, sans faire confiance au classement JSON seul."""
+    from hashlib import sha256
+    from surveillance_bd import identifier_edition
+    for folder in sorted(archive.glob('????-??-??'),reverse=True):
+        rows=[]
+        for file in folder.glob('*/releve.json'):
+            try:
+                meta=json.loads(file.read_text())
+                raw=(file.parent/'page.bin').read_bytes()
+                if sha256(raw).hexdigest()!=file.parent.name or meta['page_sha256']!=file.parent.name:continue
+                html=raw.decode()
+                url=meta['url_source']
+                if url==LIVRES_HEBDO:
+                    row=releve_livres_hebdo(html)
+                elif url.startswith(BDZOOM.split('/meilleures-ventes/')[0]+'/') and panel_bdzoom(html):
+                    row=parse_bdzoom(html,url)
+                else:continue
+                end=dt.date.fromisoformat(row['fin_ventes'])
+                seen=dt.date.fromisoformat(meta['observe_le'])
+                if end.weekday()!=6 or folder.name!=end.isoformat() or not end<seen<=today:continue
+                identifier_edition(row,now=dt.datetime.combine(seen,dt.time(12),dt.timezone.utc))
+                if any(row[k]!=meta[k] for k in ('debut_ventes','fin_ventes','titres')):continue
+                rows.append(dict(row,page_sha256=file.parent.name,observe_le=seen.isoformat()))
+            except (ValueError,TypeError,KeyError,OSError,SourceError):continue
+        if rows:
+            verifier_accord_bd(rows)
+            return max(rows,key=lambda r:r['observe_le'])
+
+
+def panel_bdzoom(html):
+    return re.search(r'gfk\s*/\s*livres? hebdo',norm(BeautifulSoup(html,'html.parser').get_text(' ',strip=True)))
+
+
+def verifier_accord_bd(rows):
+    if len({tuple(norm(t['titre']) for t in x['titres'][:7]) for x in rows})>1:
+        raise SourceError('Divergence entre relevés du même panel')
+
+
 def bd_disponible(today,archive,*,fetcher=fetch):
     """Cycle de préparation, jamais de recyclage d'une archive comme nouveau relevé."""
     from media_integrite import atomic_bytes
@@ -292,6 +331,7 @@ def bd_disponible(today,archive,*,fetcher=fetch):
     observations=[]
     errors=[]
     archive.mkdir(parents=True,exist_ok=True)
+    previous=archive_bd(archive,today)
     def accept(data,html):
         end=dt.date.fromisoformat(data['fin_ventes'])
         if end.weekday()!=6 or not 0<(today-end).days<=28:raise SourceError('Relevé hors fenêtre')
@@ -305,23 +345,23 @@ def bd_disponible(today,archive,*,fetcher=fetch):
         observations.append(data)
     try:
         for url in bdzoom_urls(fetcher(BDZOOM))[:3]:
-            html=fetcher(url)
             try:
+                html=fetcher(url)
                 data=parse_bdzoom(html,url)
-                if not re.search(r'gfk\s*/\s*livres? hebdo',norm(BeautifulSoup(html,'html.parser').get_text(' ',strip=True))):
+                if not panel_bdzoom(html):
                     raise SourceError('Panel BDZoom absent')
                 accept(data,html)
                 break
-            except SourceError as e:errors.append(str(e))
+            except (requests.RequestException,SourceError,ValueError) as e:errors.append(str(e))
     except (requests.RequestException,SourceError,ValueError) as e:errors.append(str(e))
     try:
         html=fetcher(LIVRES_HEBDO)
         accept(releve_livres_hebdo(html),html)
     except (requests.RequestException,SourceError,ValueError) as e:errors.append(str(e))
+    if previous:observations.append(previous)
     if not observations:raise PeriodeIndisponible(' / '.join(errors))
     best=max(observations,key=lambda x:x['fin_ventes'])
-    if len({tuple(norm(t['titre']) for t in x['titres'][:7]) for x in observations
-            if x['fin_ventes']==best['fin_ventes']})>1:
-        raise SourceError('Divergence entre relevés du même panel')
+    verifier_accord_bd([x for x in observations if x['fin_ventes']==best['fin_ventes']])
     best['limites_collecte']=errors
+    best['archive_datee']=(best is previous or (today-dt.date.fromisoformat(best['fin_ventes'])).days>14)
     return best

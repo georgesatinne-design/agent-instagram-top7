@@ -178,6 +178,24 @@ def genre_bede(row:dict, rows:list[dict]) -> dict | None:
     return {'statut':stat,'raison':'Rubrique du catalogue Bédé.fr + titre et collection concordants',
             'source':'Bédé.fr / type de couverture','url':url}
 
+def verifier_rangs(classement,preuves):
+    """Les sept mangas et les exclusions doivent partitionner le début du Top 200."""
+    from evolutions_ventes import full_ranks
+    rows=preuves['rangs_generaux']
+    ranks=full_ranks(rows)
+    if not ranks or [x['rang'] for x in rows]!=list(range(1,201)):
+        raise EvidenceError('Top 200 incomplet, en désordre ou dupliqué')
+    top=classement['titres']
+    details=preuves['audit_genre']['details']
+    positions=[x['rang_general_livres'] for x in top]
+    if (len(top)!=7 or [x['rang'] for x in top]!=list(range(1,8))
+            or positions!=sorted(positions)
+            or any(ranks.get(x['ean'])!=x['rang_general_livres'] for x in top+details)
+            or sorted(x['rang_general_livres'] for x in top+details)!=list(range(1,positions[-1]+1))
+            or any(x['statut'] not in ('NON_MANGA','INCERTAIN') for x in details)):
+        raise EvidenceError('Rangs du Top 7 ou exclusions incohérents avec le Top 200')
+
+
 def auditer(classement: dict, preuves: dict, *, cache: dict | None=None,
             resolver=catalog_status, limite_en_ligne=125) -> tuple[dict,dict,dict]:
     """N'audit que les inconnus AVANT le rang du 7e manga.
@@ -259,6 +277,18 @@ def auditer(classement: dict, preuves: dict, *, cache: dict | None=None,
         classement['titres']=top
     # Une découverte plus haut dans le Top200 réduit le périmètre de l'audit.
     # Ne pas déclarer incertains des ouvrages situés après le nouveau septième.
+    # Une marque éditoriale ne suffit pas à attester le genre de ce volume.
+    if preuves.get('articles_dans_top200')==200:
+        confirmations=[]
+        for book in classement['titres']:
+            if book['preuve_genre']!='editeur_manga':continue
+            fact=resolve_one(dict(book,titre_article=book['titre']))
+            if fact['statut']!='MANGA':
+                raise EvidenceError('Genre du candidat éditeur non confirmé par ISBN')
+            confirmations.append(fact)
+            book['preuve_genre']='isbn_manga_confirme'
+            cache[book['ean']]={k:v for k,v in fact.items() if k not in ('titre_article','ean','rang_general_livres')}
+        preuves['confirmations_editeur']=confirmations
     last_rank=classement['titres'][-1]['rang_general_livres']
     details=[x for x in details if x['rang_general_livres']<last_rank and x['ean'] not in {b['ean'] for b in classement['titres']}]
     unresolved=[x for x in details if x['statut']=='INCERTAIN']

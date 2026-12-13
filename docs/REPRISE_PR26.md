@@ -278,3 +278,40 @@ Depuis le dépôt de code, ARCHIVE étant une extraction du commit privé et SOR
     ILLYADERA_ARCHIVES_EDITIONS="$ARCHIVE" python -m unittest discover -s tests -p test_editions_reelles.py
 
 Action suivante — comparer la collecte du lundi 14 à la préparation du dimanche et étendre les recoupements des événements. Conserver l’arrêt sur tout Top 7 incomplet. Aucune fusion ni diffusion.
+
+## 13 décembre 2026 — après intégration de la PR 40
+
+Objectif exclusif des trois rubriques, sans diffusion. Fusion 1d7c3ceb après synchronisation
+67097b74 avec eb8fa848 (38 fichiers de sauvegarde identiques à main), 31 contrôles locaux
+de sécurité réussis, validation PR 49104012097 puis validation main 49104184805 réussies.
+L’atelier a été aligné à cette version par c7939115, seul atelier.yml a changé.
+Le corpus privé des dix éditions reste intact à a89072d9. Le rejeu utilise son barème V3.
+
+Le cycle automatique 49086553440 de 08 h 20 UTC a utilisé f2775b64 avant la fusion.
+986 entrées restaurables avant, 1 013 après, 27 ajouts dont huit originaux, 18 changements,
+aucune suppression. 17 pistes, zéro fait nouveau déclaré et aucune nouvelle page de carrousel.
+Alerte de période BD et manga, genres manga incertains, revue des images et de la transparence.
+Suspension locale conservée, aucun envoi observé.
+
+Travaux groupés après la fusion, non déployés. Relecture de l’archive BD avec contrôle des
+octets et des rangs. Le relevé du 23 au 29 novembre est conservé sans créer une nouvelle
+édition pendant la pause. L’aperçu Livres Hebdo ne justifie pas sept rangs comparables.
+Le 13, nouvelle collecte du Top 200 publié le 11 (30 novembre au 6 décembre), 50 exclusions
+et sept mangas aux positions 4, 5, 22, 23, 44, 49 et 57, contrôle ISBN de la marque éditoriale,
+sept couvertures réutilisées et huit pages régénérées avec mention de reconstitution.
+La recherche Actus étendue et le barème V4 retiennent une remise de prix au lieu d’une
+annonce de sortie. Cinq articles relus et six pages préparées dimanche pour le lundi.
+Un document concordant ne vaut pas confirmation indépendante des cinq événements.
+Les justificatifs de cet essai sont isolés dans l’atelier privé à acd59616.
+Avec ILLYADERA_COLLECTES_13 et ILLYADERA_ARCHIVES_EDITIONS pointant respectivement
+sur les extractions privées du 13 et du corpus initial, 45 contrôles réussis via
+PYTHONPATH=tests python -m unittest test_collectes_hebdomadaires test_editions_reelles
+test_actus_news_priority test_actus_search_memory test_actus_weekly_pipeline
+test_actus_editorial_v2 test_livraison_autonome test_autonomie_transversale (une commande).
+Le premier essai avait détecté le changement d’ordre historique des prix, corrigé en
+explicitant la version du barème de rejeu.
+
+Prochaine action le 14 décembre après le cycle programmé. Comparer les objets du nouvel
+index à 88a797bf, vérifier collecte en heure de Paris, cinq sources, six empreintes et
+version chargée. Ne jamais assimiler la préparation du dimanche à l’actualisation du lundi.
+La nouvelle livraison reste soumise à autorisation de fusion et de synchronisation.

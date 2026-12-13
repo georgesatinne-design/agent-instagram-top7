@@ -64,7 +64,7 @@ class EditionsReelles(unittest.TestCase):
             monday=dt.date.fromisoformat(folder.name)
             source=read(folder/'carrousel/edition.json')
             eligible=[x for x in candidates if 1<=(monday-dt.date.fromisoformat(x['date'])).days<=7]
-            result=select(eligible,monday)
+            result=select(eligible,monday,version=3)
             self.assertEqual(result,source['sujets'])
             self.assertEqual(len({x['url'] for x in result}),5)
             self.assertEqual([x['url'] for x in result],[x['article'] for x in source['images']])

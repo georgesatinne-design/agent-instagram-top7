@@ -97,7 +97,7 @@ def actualites(folder,out):
         refs=recouper(item,html,lambda u:original(root,u))
         if refs:item['documents_concordants']=refs
         pool.append(item)
-    items=select(pool,day)
+    items=select(pool,day,version=3)  # Barème de production du corpus historique PR 40.
     proofs=read(folder/'images.json')
     require(len({r['sha256'] for r in proofs})==len(proofs)==5,'Illustrations répétées')
     resolved={}
