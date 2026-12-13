@@ -5,7 +5,7 @@ from pathlib import Path
 from unittest.mock import patch
 from PIL import Image
 
-from autonomie.medias_buffer import fichier, reception, rapprocher, lecture_meta, suivi
+from autonomie.medias_buffer import fichier, reception, rapprocher, suivi
 from autonomie.livraison import digest, identite
 from autonomie.epreuve_livraison import native
 from calendrier_editorial import semaine_close, PeriodeIndisponible
@@ -22,13 +22,10 @@ class LivraisonPrivee(unittest.TestCase):
             externalLink='https://www.instagram.com/p/Test/',
             assets=[dict(id=i,mimeType='image/png',status='ready') for i in ('a','b')])
         self.result=dict(pageInfo=dict(hasNextPage=False),edges=[dict(node=self.post)])
-        self.media=dict(id='12',caption='Un récit',media_type='CAROUSEL_ALBUM',timestamp=self.due,
-            permalink=self.post['externalLink'],children=dict(data=[
-                dict(id=i,media_type='IMAGE') for i in ('1','2')]))
 
-    def check(self,lectures=(),code=200):
+    def check(self,code=200):
         pages=[(suivi('org','canal',self.due),code,dict(data=dict(posts=self.result)))]
-        return rapprocher(self.body,dict(empreinte=identite(self.body)),'org',pages,self.now,'42',lectures)
+        return rapprocher(self.body,dict(empreinte=identite(self.body)),'org',pages,self.now)
 
     @patch('requests.sessions.Session.send',side_effect=AssertionError('Réseau interdit'))
     def test_octets(self,send):
@@ -36,7 +33,7 @@ class LivraisonPrivee(unittest.TestCase):
             paths=[Path(td)/f'{i}.png' for i in range(5)]
             for i,path in enumerate(paths):Image.new('RGB',(1080,1350),(i,0,0)).save(path)
             version=dict(date='2026-12-19',module='ANECDOTE',legende='Test',pages=list(map(digest,paths)))
-            self.assertEqual(native(version,paths)['instagram'],'PUBLICATION_CONFIRMEE')
+            self.assertEqual(native(version,paths)['statut_buffer'],'ENVOI_BUFFER_SEUL')
             request=fichier(paths[0],digest(paths[0]),'org')
             self.assertNotIn('Authorization',request.headers)
             self.assertNotIn(td,str(request.headers))
@@ -57,16 +54,9 @@ class LivraisonPrivee(unittest.TestCase):
         self.result['edges']*=2
         self.assertEqual(self.check(),'AMBIGU')
 
-    def test_meta(self):
-        page=dict(data=[self.media])
-        self.assertEqual(self.check([(lecture_meta('43'),page)]),'LECTURE_META_INVERIFIABLE')
-        pages=[(lecture_meta('42'),dict(data=[],paging=dict(next='ignore',cursors=dict(after='abc')))),
-               (lecture_meta('42','abc'),page)]
-        self.assertEqual(self.check(pages),'PUBLICATION_CONFIRMEE')
-        self.media['caption']='autre'
-        self.assertEqual(self.check(pages),'DISCORDANCE')
-        self.media['permalink']='https://example.org/p/Test/'
-        self.assertEqual(self.check(pages),'MEDIA_NON_OBSERVE')
+    def test_statut_buffer_uniquement(self):
+        self.post['sentAt']='2099-01-01T00:00:00Z'
+        self.assertEqual(self.check(),'DISCORDANCE')
 
     def test_releve_bd(self):
         from sources.collecte import collect_bd
@@ -95,7 +85,7 @@ class LivraisonPrivee(unittest.TestCase):
     def test_recu_sans_repetition(self):
         from autonomie.medias_buffer import accuser
         spam=accuser(self.body,200,dict(errors=[dict(message='potential spam')]))
-        self.assertEqual(rapprocher(self.body,spam,'org',[],self.now,'42'),'SPAM')
+        self.assertEqual(rapprocher(self.body,spam,'org',[],self.now),'SPAM')
         self.assertFalse(spam['renvoi'])
         self.assertEqual(accuser(self.body,None,None,erreur=TimeoutError())['etat'],'CONNEXION')
         self.assertEqual(accuser(self.body,200,dict(data={}))['etat'],'AMBIGU')

@@ -155,13 +155,7 @@ def prepare(repo,*,buffer=None,now=None):
 def send(*,buffer=None,now=None):
     now=aware(now);buffer=buffer or Buffer();plan=read(PLAN,{})
     if plan.get('skip'):
-        if plan.get('cancel'):
-            path=STATE/(plan['date']+'.json');r=read(path,{})
-            q=buffer.list_scheduled()
-            matching=[p for p in q if is_story(p) and p['id']==r.get('id_buffer') and parse(p['dueAt'])==parse(r['due']) and p['text'] in ('',r['text'])]
-            if len(matching)==1:
-                r['etat']='ANNULATION_EN_COURS';write(path,r);checkpoint(path)
-                buffer.delete_own(matching[0]['id']);r['etat']='ANNULE_POST_PRINCIPAL_NON_CONFIRME';write(path,r);checkpoint(path)
+        if plan.get('cancel'):raise RuntimeError('Annulation interdite, vérification humaine requise')
         print('STORY_SKIP',plan['skip']);return
     day=dt.date.fromisoformat(plan['date']);due=plan['due'];path=STATE/(plan['date']+'.json')
     if day!=now.date() or parse(due)<=now+dt.timedelta(minutes=15):raise RuntimeError('Créneau story expiré')

@@ -1,4 +1,4 @@
-"""Contrats Buffer et Meta. Préparation hors ligne sans secret ni transport HTTP."""
+"""Contrats Buffer uniquement. Préparation hors ligne sans secret ni transport HTTP."""
 from base64 import b64encode
 from hashlib import sha256
 from io import BytesIO
@@ -11,10 +11,9 @@ from calendrier_editorial import parse_due,utc
 from protection_instagram import classer
 from anecdotes_auto.buffer import CREATE
 
-UPLOAD='https://uploads.buffer.com/uploads'
-API='https://api.buffer.com'
+UPLOAD='https://uploads.invalid/uploads'
+API='https://buffer.invalid'
 IDENT=re.compile(r'[A-Za-z0-9_-]{1,128}')
-# Lien externe de Buffer et permalien Meta doivent désigner le même carrousel.
 SUIVI="""query Livraison($organizationId: OrganizationId!, $channelId: ChannelId!, $cursor: String, $start: DateTime!, $end: DateTime!) {
  posts(first: 80, after: $cursor, input: {organizationId: $organizationId,
  filter: {dueAt: {start: $start, end: $end}, channelIds: [$channelId], status: [scheduled, sending, sent, error, needs_approval]}}) {
@@ -75,63 +74,7 @@ def suivi(org,canal,echeance,curseur=None):
         'start':utc(due-timedelta(hours=24)),'end':utc(due+timedelta(hours=24))}}).prepare()
 
 
-def lecture_meta(compte,curseur=None):
-    if not re.fullmatch(r'[0-9]{1,32}',compte):raise ValueError('Compte Meta invalide')
-    params={'fields':'id,caption,media_type,timestamp,permalink,children{id,media_type}','limit':25}
-    if curseur:params['after']=curseur
-    return Request('GET',f'https://graph.facebook.com/v23.0/{compte}/media',params=params).prepare()
-
-
-def code_post(url):
-    if not isinstance(url,str):return None
-    try:p=urlparse(url)
-    except ValueError:return None
-    if p.scheme!='https' or p.netloc not in ('instagram.com','www.instagram.com'):return None
-    match=re.fullmatch(r'/(?:[A-Za-z0-9_.]+/)?p/([a-zA-Z0-9_-]+)/?',p.path)
-    return match[1] if match else None
-
-
-def verifier_meta(payload,post,compte,pages,now):
-    """pages associe chaque réponse Graph à la requête préparée qui l'a produite."""
-    from .livraison import confirmer
-    state=confirmer(payload,post.get('id'),[post],now)
-    if state!='ENVOI_BUFFER_SEUL':return state
-    code=code_post(post.get('externalLink'))
-    if not code:return 'LIEN_INSTAGRAM_ABSENT'
-    cursor=None
-    seen=set()
-    for request,body in pages:
-        if (request.method!='GET' or request.url!=lecture_meta(compte,cursor).url
-            or not isinstance(body,dict) or body.get('error') or not isinstance(body.get('data'),list)):
-            return 'LECTURE_META_INVERIFIABLE'
-        found=[x for x in body['data'] if isinstance(x,dict) and code_post(x.get('permalink'))==code]
-        if len(found)>1:return 'AMBIGU'
-        if found:
-            item=found[0]
-            children=item.get('children') or {}
-            rows=children.get('data') if isinstance(children,dict) else None
-            if (not item.get('id') or not isinstance(rows,list) or (children.get('paging') or {}).get('next')
-                or any(not isinstance(x,dict) or not x.get('id') or x.get('media_type')!='IMAGE' for x in rows)
-                or len({x['id'] for x in rows})!=len(rows)):return 'INVERIFIABLE'
-            if post.get('externalId') and post['externalId']!=item['id']:return 'DISCORDANCE'
-            if item.get('media_type')!='CAROUSEL_ALBUM' or item.get('caption')!=payload['text']:return 'DISCORDANCE'
-            try:
-                due=parse_due(payload['dueAt'])
-                sent=parse_due(post['sentAt'])
-                published=parse_due(item['timestamp'])
-            except (KeyError,ValueError,TypeError,AttributeError):return 'INVERIFIABLE'
-            if not (due<=sent<=now and due<=published<=now and len(rows)==len(payload['assets'])):
-                return 'DISCORDANCE'
-            return 'PUBLICATION_CONFIRMEE'
-        paging=body.get('paging') or {}
-        if not paging.get('next'):return 'MEDIA_NON_OBSERVE'
-        cursor=(paging.get('cursors') or {}).get('after')
-        if not cursor or cursor in seen:return 'LECTURE_META_INVERIFIABLE'
-        seen.add(cursor)
-    return 'LECTURE_META_INCOMPLETE'
-
-
-def rapprocher(payload,registre,organisation,pages,now,compte,lectures=()):
+def rapprocher(payload,registre,organisation,pages,now):
     """Réconcilier même sans reçu. Une lecture partielle ne permet jamais de réémettre."""
     from .livraison import rapprocher_intention
     if registre.get('etat') in ('SPAM','RESTRICTION','REFUS','MEDIA','AUTHENTIFICATION'):
@@ -156,9 +99,7 @@ def rapprocher(payload,registre,organisation,pages,now,compte,lectures=()):
             seen.add(cursor)
         except (KeyError,TypeError):return 'FILE_INCOMPLETE'
     else:return 'FILE_INCOMPLETE'
-    state,key=rapprocher_intention(payload,registre,posts,now)
-    if state!='ENVOI_BUFFER_SEUL' or not lectures:return state
-    return verifier_meta(payload,next(p for p in posts if p['id']==key),compte,lectures,now)
+    return rapprocher_intention(payload,registre,posts,now)[0]
 
 
 def accuser(payload,code,body,*,erreur=None):

@@ -375,26 +375,7 @@ def reconcile(buffer,registry,now,results,dayposts=None):
         if parse(ours[0]['dueAt'])<=now+dt.timedelta(minutes=10):
             results['erreurs'].append(f'Top arrive tardivement {key}: anecdote imminente, suppression automatique refusée')
             continue
-        # Journaliser également les réconciliations tardives. Les tests anciens
-        # utilisent des registres incomplets ; la production exige le créneau exact.
-        from journal_publication import checkpoint
-        if os.environ.get('ILLYADERA_DURABLE_JOURNAL')=='1':
-            if not rec.get('due_at') or parse(rec['due_at'])!=parse(ours[0]['dueAt']):
-                raise RuntimeError('Horaire de l’anecdote non confirmé')
-            live=buffer.list_scheduled()
-            if not any(p==ours[0] for p in live) or not any(p in live for p in tops):
-                raise RuntimeError('File modifiée avant réconciliation')
-        rec['etat']='LIBERATION_EN_COURS'
-        rec['intention_liberation']={'id_buffer':rec['id_buffer'],'due_at':ours[0]['dueAt'],
-            'priorite':'TOP','cible':key,'date_utc':now.isoformat()}
-        persist(registry)
-        checkpoint(REGISTRY)
-        buffer.delete_own(rec['id_buffer'])
-        rec['etat']='SUPPLANTE_PAR_TOP'
-        rec['top_detecte_le']=now.isoformat()
-        persist(registry)
-        checkpoint(REGISTRY)
-        results['supprimes_pour_top'].append({'jour':key,'id':rec['id_buffer']})
+        results['erreurs'].append(f'Conflit de créneau {key}, contrôle humain requis sans suppression')
 
 def send(*,now=None,buffer=None):
     if prive.active() or (ROOT_REPO/'.preparation-privee').exists():raise RuntimeError('Diffusion interdite')

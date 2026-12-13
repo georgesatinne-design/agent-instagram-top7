@@ -67,13 +67,7 @@ def _eligible_owned(posts,registry,now):
 
 def free_capacity_for_priority(due_at, *, buffer, registry=None, registry_path=REGISTRY,
                                max_posts=MAX_DEFAULT, now=None, priority='TOP'):
-    """Supprime au plus UNE anecdote nous appartenant si nécessaire.
-
-    Pour un Top : une anecdote au même jour est libérée même quand la Queue
-    est sous la limite. Si elle est pleine, on libère la plus lointaine.
-    Toujours reconsulter Buffer avant la suppression (dans le même workflow
-    GitHub avec verrou de concurrence partagé entre tous les agents).
-    """
+    """Signaler les conflits sans supprimer ni déplacer une publication."""
     if not 1<=max_posts<=MAX_DEFAULT:
         raise ValueError('Capacité Buffer Free : maximum 10 posts par canal')
     now=_dt(now or dt.datetime.now(dt.timezone.utc))
@@ -126,31 +120,7 @@ def free_capacity_for_priority(due_at, *, buffer, registry=None, registry_path=R
         return {'action':'PLACE_DISPONIBLE','file':len(posts),'date':target}
     if selected is None:
         raise RuntimeError(f'Buffer plein ({len(posts)}/{max_posts}), mais aucune anecdote future appartenant à Illiyadera ne peut être libérée sans risque')
-    key,rec,post=selected
-    # Vérifier une seconde fois le post exact avant l'opération irréversible.
-    fresh=buffer.list_scheduled()
-    if len(fresh)>max_posts or fresh!=posts:
-        raise RuntimeError('File Buffer modifiée pendant le contrôle : aucune suppression')
-    if not any(k==key and p['id']==post['id'] for k,_,p in _eligible_owned(fresh,registry,now)):
-        raise RuntimeError('Identité ou créneau de l’anecdote non confirmé')
-    rec['etat']='LIBERATION_EN_COURS'
-    rec['intention_liberation']={'id_buffer':post['id'],'due_at':post['dueAt'],'priorite':priority,
-                               'cible':target,'date_utc':now.isoformat()}
-    registry[key]=rec
-    save_registry(registry,registry_path)
-    checkpoint(registry_path)
-    result=buffer.delete_own(post['id'])
-    if not isinstance(result,dict) or result.get('id')!=post['id']:
-        raise RuntimeError('Suppression non confirmée par Buffer, intention conservée')
-    rec['etat']='LIBERE_POUR_'+priority
-    rec['date_liberation_utc']=now.isoformat()
-    rec['raison_liberation']=f'Priorité {priority} pour {target}'
-    rec['ancien_id_buffer']=rec.get('id_buffer')
-    registry[key]=rec
-    save_registry(registry,registry_path)
-    checkpoint(registry_path)
-    return {'action':'ANECDOTE_LIBEREE','date_liberation':key,'id_buffer':post['id'],'file_avant':len(posts),'priorite':priority}
-
+    raise RuntimeError('Créneau occupé ou file pleine, aucune suppression automatique')
 
 def _receipt_exists(path, edition):
     path=Path(path)

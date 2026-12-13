@@ -23,9 +23,6 @@ CREATE='''mutation CreatePost($input: CreatePostInput!) {createPost(input:$input
 EDIT='''mutation EditExistingPost($input: EditPostInput!) {editPost(input:$input) {
  __typename ... on PostActionSuccess { post {id dueAt status} } ... on MutationError {message}
 }}'''
-DELETE='''mutation DeletePost($input: DeletePostInput!) {deletePost(input:$input) {
- __typename ... on DeletePostSuccess {id} ... on VoidMutationError {message}
-}}'''
 
 class BufferError(RuntimeError):pass
 
@@ -80,7 +77,7 @@ class Buffer:
           }
         }"""
         items=[];cursor=None;seen={};cursors=set()
-        for _ in range(15):
+        for _ in range(3):
             result=self.call(query,{'organizationId':self.organization(),
                                     'channelId':self.channel_id,'cursor':cursor}).get('posts')
             if not isinstance(result,dict) or not isinstance(result.get('edges'),list):
@@ -167,10 +164,7 @@ class Buffer:
             raise BufferError('Modification non confirmée : vérifier la file Buffer')
         return post
     def delete_own(self,post_id):
-        ans=self.call(DELETE,{'input':{'id':post_id}}).get('deletePost') or {}
-        if ans.get('__typename')!='DeletePostSuccess' or ans.get('id')!=post_id:
-            raise BufferError('Suppression non confirmée; contrôler Buffer: '+str(ans)[:120])
-        return ans
+        raise BufferError('Suppression automatique interdite')
 
 def is_top(post):
     import re

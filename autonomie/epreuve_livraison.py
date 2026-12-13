@@ -24,6 +24,14 @@ class FileFictive:
         return 'organisation-simulation'
 
     def call(self,query,variables):
+        if not hasattr(self,'gate'):raise RuntimeError('Journal de simulation obligatoire')
+        creation=query==CREATE
+        body=variables['input'] if creation else variables
+        op='creer' if creation else 'page' if variables.get('after') else 'reconcilier' if self.appels else 'file'
+        return self.gate.tenter(self.agent,op,body,lambda:(200,{},self.repondre(query,variables)),
+            creneau=[self.channel_id,body.get('dueAt')],now=self.timestamp)
+
+    def repondre(self,query,variables):
         if query==CREATE:
             self.appels+=1
             body=variables['input']
@@ -64,8 +72,17 @@ def eprouver(version,files,queue,store,now,*,operations=(),quota=None):
     intent=store/(identite(key)+'.json')
     if any(row['cause'] in SUSPENSIONS for row in lire(journal)):return 'SUSPENSION'
     if intent.exists():return 'RECONCILIATION_SEULE'
+    from .quota_buffer import Guichet,Local
+    compteur=Local(store/'simulation-quota.json')
+    if not hasattr(queue,'gate') and not compteur.path.exists() and not list(store.glob('*.json')):
+        try:compteur.creer_simulation()
+        except FileExistsError:pass
+    queue.gate=Guichet(compteur)
+    queue.timestamp=int(now.timestamp())
+    queue.agent=version['module']
     try:scheduled=Buffer.list_scheduled(queue)
     except (RuntimeError,ValueError,TypeError):return 'FILE_INCOMPLETE'
+    if len(scheduled)>=10:return 'FILE_PLEINE'
     if any(parse_due(p['dueAt']).date()==due.date() and p['metadata']['type']=='post' for p in scheduled):
         return 'DOUBLON_CRENEAU'
     if any(p['text']==body['text'] for p in scheduled):return 'DOUBLON_TEXTE'
@@ -124,9 +141,8 @@ def simulation(version,files,incident=''):
         output['retard']=confirmer(payload,post['id'],queue.posts,later)
         post.update(status='sent',externalId='media-simulation')
         output['envoi']=confirmer(payload,post['id'],queue.posts,later)
-        media=dict(id=post['externalId'],channelId=CANAL,caption=post['text'],media_type='CAROUSEL_ALBUM',
-                   count=len(post['assets']),timestamp=utc(due+dt.timedelta(seconds=10)))
-        output['instagram']=confirmer(payload,post['id'],queue.posts,later,media)
+        output['publication']='PUBLICATION_SIMULEE' if output['envoi']=='ENVOI_BUFFER_SEUL' else 'NON_VERIFIEE'
+        output['verification_proprietaire']='NON_EFFECTUEE'
         return output
 
 
@@ -141,31 +157,37 @@ def auditer(root):
 
 def native(version,files):
     """Octets réels locaux et réponses intégralement fictives, sans client HTTP."""
-    import json
-    from .medias_buffer import fichier,reception,mutation,suivi,lecture_meta,rapprocher,accuser
-    org,canal,compte='organisation-test','canal-test','000'
+    from .quota_buffer import Local,Guichet
+    with tempfile.TemporaryDirectory() as td:
+        store=Local(Path(td)/'quota.json')
+        store.creer_simulation()
+        return _native(version,files,Guichet(store))
+
+
+def _native(version,files,gate):
+    def operation(op,key,fn):
+        return gate.tenter(version['module'],op,key,lambda:(200,{},fn()),creneau=version['date'])
+    from .medias_buffer import fichier,reception,mutation,suivi,rapprocher,accuser
+    org,canal='organisation-test','canal-test'
     receipts=[]
     for i,(path,h) in enumerate(zip(files,version['pages'],strict=True)):
         req=fichier(path,h,org)
-        receipts.append(reception(201,dict(id=f'page-{i}',type='image',mimeType='image/png',
-                         status='ready',image=dict(width=1080,height=1350),size=len(req.body)),req))
+        receipts.append(operation("media",h,lambda:reception(201,dict(id=f'page-{i}',type='image',mimeType='image/png',
+                         status='ready',image=dict(width=1080,height=1350),size=len(req.body)),req)))
     payload=json.loads(mutation(version,canal,receipts).body)['variables']['input']
     due=parse_due(payload['dueAt'])
-    journal=accuser(payload,200,dict(data=dict(createPost=dict(
-        __typename='PostActionSuccess',post=dict(id='test',status='scheduled',dueAt=payload['dueAt'])))))
+    journal=operation("creer",payload,lambda:accuser(payload,200,dict(data=dict(createPost=dict(
+        __typename='PostActionSuccess',post=dict(id='test',status='scheduled',dueAt=payload['dueAt']))))))
     if journal.get('id')!='test':raise ValueError('SIMULATION_RECU_INVALIDE')
     post=dict(id='test',channelId=canal,dueAt=payload['dueAt'],text=payload['text'],
               status='scheduled',metadata=dict(type='post'),
               assets=[dict(id=r['id'],mimeType='image/png',status='ready') for r in receipts])
     pages=[(suivi(org,canal,due),200,dict(data=dict(posts=dict(pageInfo=dict(hasNextPage=False),
                                                         edges=[dict(node=post)]))))]
-    before=rapprocher(payload,journal,org,pages,due-dt.timedelta(hours=1),compte)
-    post.update(status='sent',externalLink='https://www.instagram.com/p/TEST/',sentAt=payload['dueAt'])
-    media=dict(id='000',permalink=post['externalLink'],caption=payload['text'],timestamp=post['sentAt'],
-               media_type='CAROUSEL_ALBUM',children=dict(data=[
-                   dict(id=str(i),media_type='IMAGE') for i in range(len(files))]))
-    after=rapprocher(payload,journal,org,pages,due,compte,[(lecture_meta(compte),dict(data=[media]))])
-    return dict(simulation=True,diffusion=False,pages=len(files),file=before,instagram=after)
+    before=operation('reconcilier','avant',lambda:rapprocher(payload,journal,org,pages,due-dt.timedelta(hours=1)))
+    post.update(status='sent',sentAt=payload['dueAt'])
+    after=operation('reconcilier','apres',lambda:rapprocher(payload,journal,org,pages,due))
+    return dict(simulation=True,diffusion=False,pages=len(files),file=before,statut_buffer=after)
 
 
 if __name__=='__main__':

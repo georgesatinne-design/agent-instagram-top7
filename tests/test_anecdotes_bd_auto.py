@@ -91,9 +91,10 @@ class TestsAncd(unittest.TestCase):
         result={'erreurs':[],'supprimes_pour_top':[]}
         with tempfile.TemporaryDirectory() as td, patch.object(run,'REGISTRY',Path(td)/'programmes.json'):
             run.reconcile(fake,rec,now,result)
-            self.assertEqual(json.loads(run.REGISTRY.read_text()),rec)
-        self.assertEqual(fake.deleted,['anec-1'])
-        self.assertEqual(rec['2026-11-26']['etat'],'SUPPLANTE_PAR_TOP')
+            self.assertFalse(run.REGISTRY.exists())
+        self.assertEqual(fake.deleted,[])
+        self.assertTrue(result['erreurs'])
+        self.assertEqual(rec['2026-11-26']['etat'],'PROGRAMME')
     def test_create_payload(self):
         calls=[]
         def fake_post(url,**kw):

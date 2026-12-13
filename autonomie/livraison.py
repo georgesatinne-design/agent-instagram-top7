@@ -123,7 +123,7 @@ def memes_medias(expected,actual):
     return [x['source'] for x in actual]==[x['image']['url'] for x in expected]
 
 
-def confirmer(payload, ident, posts, now, instagram=None):
+def confirmer(payload, ident, posts, now):
     """Distinguer programmation, déclaration d'envoi et preuve indépendante de publication."""
     due=parse_due(payload['dueAt'])
     if not ident or not isinstance(posts,list) or not all(isinstance(p,dict) for p in posts):
@@ -146,18 +146,11 @@ def confirmer(payload, ident, posts, now, instagram=None):
     except (ValueError,TypeError,KeyError,AttributeError):return 'INVERIFIABLE'
     if status=='scheduled':return 'RETARD' if due<=now else 'FILE_CONFIRMEE'
     if status!='sent' or now<due:return 'AMBIGU'
-    if not instagram:return 'ENVOI_BUFFER_SEUL'
-    if not isinstance(instagram,dict):return 'INVERIFIABLE'
-    # Enregistrement normalisé issu d'une lecture indépendante du média Instagram.
-    if not item.get('externalId') or instagram.get('id')!=item['externalId']:
-        return 'INVERIFIABLE'
-    try:
-        if (instagram['channelId']!=payload['channelId'] or instagram['caption']!=payload['text']
-                or instagram['media_type']!='CAROUSEL_ALBUM' or instagram['count']!=len(payload['assets'])
-                or not due<=parse_due(instagram['timestamp'])<=now):
-            return 'DISCORDANCE'
-    except (KeyError,TypeError,ValueError,AttributeError):return 'INVERIFIABLE'
-    return 'PUBLICATION_CONFIRMEE'
+    if item.get('sentAt'):
+        try:
+            if not due<=parse_due(item['sentAt'])<=now:return 'DISCORDANCE'
+        except (ValueError,TypeError,AttributeError):return 'INVERIFIABLE'
+    return 'ENVOI_BUFFER_SEUL'
 
 
 def superviser(memory, root, *, epreuves=False):
@@ -205,8 +198,8 @@ def superviser(memory, root, *, epreuves=False):
                         result=simulation(version,files)
                         result.update(native=native(version,files),edition=row['edition'],diffusion=False)
                         sauver(record,result)
-                    row['epreuve_hors_ligne']=('VALIDE' if result.get('instagram')=='PUBLICATION_CONFIRMEE'
-                         and result['native']['file']=='FILE_CONFIRMEE' and result['native']['instagram']=='PUBLICATION_CONFIRMEE'
+                    row['epreuve_hors_ligne']=('VALIDE' if result.get('publication')=='PUBLICATION_SIMULEE'
+                         and result['native']['file']=='FILE_CONFIRMEE' and result['native']['statut_buffer']=='ENVOI_BUFFER_SEUL'
                          and result.get('mutations_fictives')==1 else 'ECHEC')
         except (ValueError,KeyError,TypeError,OSError,RuntimeError,AttributeError) as error:
             row.update(etat='DOSSIER_INVERIFIABLE',incident=type(error).__name__)
@@ -218,7 +211,7 @@ def superviser(memory, root, *, epreuves=False):
     return report
 
 
-def rapprocher_intention(payload,registre,posts,now,instagram=None):
+def rapprocher_intention(payload,registre,posts,now):
     """Relecture seule après perte du reçu ou arrêt du processus. Aucun renvoi."""
     if registre.get('empreinte')!=identite(payload):return 'REVISION_DIFFERENTE',None
     if not isinstance(posts,list):return 'FILE_INCOMPLETE',None
@@ -234,8 +227,8 @@ def rapprocher_intention(payload,registre,posts,now,instagram=None):
     if not candidates:return ('ECHEANCE_SANS_PREUVE' if now>=due else 'ABSENT_DE_LA_FILE'),None
     ident=candidates[0].get('id')
     if not ident or registre.get('id',ident)!=ident:return 'DISCORDANCE',None
-    outcome=confirmer(payload,ident,posts,now,instagram)
-    if outcome not in ('FILE_CONFIRMEE','ENVOI_BUFFER_SEUL','PUBLICATION_CONFIRMEE','RETARD'):
+    outcome=confirmer(payload,ident,posts,now)
+    if outcome not in ('FILE_CONFIRMEE','ENVOI_BUFFER_SEUL','RETARD'):
         return outcome,None
     return outcome,ident
 

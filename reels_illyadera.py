@@ -227,11 +227,11 @@ def send(buffer=None,now=None):
     if saved.get('id')!=post['id'] or saved.get('status')!='scheduled' or parse(saved['dueAt'])!=parse(plan['due']):raise RuntimeError('Édition non confirmée')
     live=exact_post(buffer.list_scheduled(),record,day)
     if not live or kind(live) not in ('reel','reels'):raise RuntimeError('Type Réel non confirmé')
-    for _ in range(12):
+    for attempt in range(2):
         try:after=video_sources(buffer,post['id'])
         except Exception:after=[]
         if len(after)==1 and after!=before:break
-        time.sleep(5)
+        if not attempt:time.sleep(5)
     else:raise RuntimeError('Nouveau média non confirmé par Buffer')
     plan.update(etat='PROGRAMME',confirmation_utc=now.isoformat(),source_buffer=after[0]);write(path,plan);checkpoint(path)
     print('REEL_PROGRAMME',day,post['id'],plan['duration'],'s','type reel vérifié, même créneau')

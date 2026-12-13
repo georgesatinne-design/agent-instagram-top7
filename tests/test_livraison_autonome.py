@@ -35,7 +35,7 @@ class Livraison(unittest.TestCase):
                     self.assertEqual(result['programmation'],'FILE_CONFIRMEE')
                     self.assertEqual(result['retard'],'RETARD')
                     self.assertEqual(result['envoi'],'ENVOI_BUFFER_SEUL')
-                    self.assertEqual(result['instagram'],'PUBLICATION_CONFIRMEE')
+                    self.assertEqual(result['publication'],'PUBLICATION_SIMULEE')
                     self.assertEqual(result['mutations_fictives'],1)
 
     def test_incidents_et_reprise_sans_deuxieme_creation(self):
@@ -80,8 +80,7 @@ class Livraison(unittest.TestCase):
         later=self.now+dt.timedelta(days=1)
         self.assertEqual(confirmer(self.body,post['id'],[],later),'ECHEANCE_SANS_PREUVE')
         post.update(status='sent',externalId='x')
-        self.assertEqual(confirmer(self.body,post['id'],[post],later,{'id':'y'}),'INVERIFIABLE')
-        self.assertEqual(confirmer(self.body,post['id'],[post],later,{'id':'x','channelId':'autre'}),'DISCORDANCE')
+        self.assertEqual(confirmer(self.body,post['id'],[post],later),'ENVOI_BUFFER_SEUL')
         post.update(status='failed',errorMessage='Instagram flagged this post as potential spam')
         self.assertEqual(confirmer(self.body,post['id'],[post],later),'SPAM')
 

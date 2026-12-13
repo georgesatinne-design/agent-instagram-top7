@@ -118,25 +118,16 @@ class CycleTests(unittest.TestCase):
             self.assertEqual([x['resultat'] for x in result],['A_REESSAYER','STOCK_VIDE'])
 
     def test_quota_partage_sans_rejouer_mutation(self):
-        import requests
-        import reseau_illyadera as net
-        env={'GITHUB_ACTIONS':'true','GITHUB_REF':'refs/heads/main','BUFFER_API_KEY':'test',
-             'ILLYADERA_DURABLE_JOURNAL':'1'}
-        post=Mock(side_effect=[Mock(status_code=429,headers={'Retry-After':'790718'}),Mock(status_code=200)])
-        with tempfile.TemporaryDirectory() as td, patch.dict('os.environ',env), \
-             patch.object(net,'QUOTA',Path(td)/'quota.json'),patch('journal_publication.checkpoint') as save, \
-             patch('reseau_illyadera.time.time',return_value=1000) as clock:
-            def call(query):
-                return net.graphql_request(post,'https://api.buffer.com',query=query,
-                                           headers={'Authorization':'Bearer test'})
-            self.assertEqual(call('mutation Create { createPost }').status_code,429)
-            save.assert_called_once_with(net.QUOTA)
-            self.assertEqual(json.loads(net.QUOTA.read_text()),{'retry_at':791719})
-            with self.assertRaises(requests.HTTPError):call('query Queue { posts }')
-            self.assertEqual(post.call_count,1)
-            clock.return_value=791720
-            self.assertEqual(call('query Queue { posts }').status_code,200)
-            self.assertEqual(post.call_count,2)
+        from autonomie.quota_buffer import Guichet,Local,Blocage
+        with tempfile.TemporaryDirectory() as td:
+            store=Local(Path(td)/'quota.json')
+            store.creer_simulation()
+            Guichet(store).tenter('BD','creer','texte',lambda:(429,{'Retry-After':'790718'},None),
+                                  now=1000,creneau='jour')
+            self.assertEqual(store.lire()[0]['suspension'],791719)
+            for t in (1001,791720):
+                with self.assertRaises(Blocage):
+                    Guichet(store).tenter('MANGA','file','file',self.fail,now=t)
 
     def test_couverture_fiche_isbn(self):
         import illyadera_covers as covers

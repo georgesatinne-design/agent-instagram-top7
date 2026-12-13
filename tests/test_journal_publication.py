@@ -11,34 +11,15 @@ from audit_buffer import report
 from test_illyadera_queue import FakeBuffer, make_post, owned, TODAY, at
 
 class JournalPublicationTests(unittest.TestCase):
-    def test_checkpoint_avant_suppression_et_reprise(self):
+    def test_reprise_intention_historique_sans_suppression(self):
         posts=[make_post(i,i+2) for i in range(10)]
-        registry=owned(posts,9)
-        b=FakeBuffer(posts)
-        with tempfile.TemporaryDirectory() as td:
-            p=Path(td)/'r.json'
-            with patch('journal_publication.checkpoint',side_effect=RuntimeError('push échoué')):
-                with self.assertRaisesRegex(RuntimeError,'push échoué'):
-                    free_capacity_for_priority(at(1),buffer=b,registry=registry,registry_path=p,now=TODAY)
-            self.assertFalse(b.deleted)
-            r=json.loads(p.read_text())
-            self.assertEqual(next(iter(r.values()))['etat'],'LIBERATION_EN_COURS')
-            self.assertEqual(reconcile_intents(r,posts,TODAY)[0]['etat'],'PROGRAMME')
-
-    def test_confirmation_perdue_restauration_possible(self):
-        posts=[make_post(i,i+2) for i in range(10)]
-        registry=owned(posts,9)
-        class Lost(FakeBuffer):
-            def delete_own(self,identity):
-                super().delete_own(identity)
-                raise RuntimeError('réponse perdue')
-        b=Lost(posts)
-        with tempfile.TemporaryDirectory() as td:
-            p=Path(td)/'r.json'
-            with self.assertRaisesRegex(RuntimeError,'réponse perdue'):
-                free_capacity_for_priority(at(1),buffer=b,registry=registry,registry_path=p,now=TODAY,priority='MANGA')
-            r=json.loads(p.read_text())
-            self.assertEqual(reconcile_intents(r,b.posts,TODAY)[0]['etat'],'LIBERE_POUR_MANGA')
+        for present in (True,False):
+            registry=owned(posts,9)
+            rec=next(iter(registry.values()))
+            rec.update(etat='LIBERATION_EN_COURS',intention_liberation=dict(
+                id_buffer=posts[9]['id'],due_at=posts[9]['dueAt'],priorite='MANGA'))
+            self.assertEqual(reconcile_intents(registry,posts if present else [],TODAY)[0]['etat'],
+                             'PROGRAMME' if present else 'LIBERATION_A_VERIFIER')
 
     def test_guard_refuse_post_manuel_et_plafond(self):
         due='2026-12-01T17:00:00.000Z'

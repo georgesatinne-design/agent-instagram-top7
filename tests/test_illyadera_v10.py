@@ -67,11 +67,12 @@ class AutonomousQueueTests(unittest.TestCase):
             post,record=make(days);posts.append(post);reg.update(record)
         b=FakeBuffer(posts)
         with tempfile.TemporaryDirectory() as temp:
-            result=free_capacity_for_priority(due(2),buffer=b,registry=reg,
+            with self.assertRaisesRegex(RuntimeError,'aucune suppression'):
+                free_capacity_for_priority(due(2),buffer=b,registry=reg,
                 registry_path=Path(temp)/'registre.json',max_posts=10,
                 now=NOW,priority='REMPLISSAGE')
-        self.assertEqual(result['action'],'ANECDOTE_LIBEREE')
-        self.assertEqual(b.deleted,['id12'])
+            self.assertEqual(b.deleted,[])
+            self.assertEqual(b.posts,posts)
 
     def test_ne_pas_ecraser_une_anecdote_plus_proche_pour_une_date_lointaine(self):
         posts=[];reg={}
@@ -93,11 +94,12 @@ class AutonomousQueueTests(unittest.TestCase):
                       'text':'Publication humaine','dueAt':due(15)})
         b=FakeBuffer(posts)
         with tempfile.TemporaryDirectory() as temp:
-            result=free_capacity_for_priority(due(1),buffer=b,registry=reg,
+            with self.assertRaisesRegex(RuntimeError,'aucune suppression'):
+                free_capacity_for_priority(due(1),buffer=b,registry=reg,
                 registry_path=Path(temp)/'registre.json',max_posts=10,
                 now=NOW,priority='REMPLISSAGE')
-        self.assertEqual(result['action'],'ANECDOTE_LIBEREE')
-        self.assertNotIn('manuel',b.deleted)
+            self.assertEqual(b.deleted,[])
+            self.assertEqual(b.posts,posts)
 
 
 if __name__=='__main__':unittest.main()

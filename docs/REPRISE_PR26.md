@@ -374,3 +374,24 @@ Rejeu BD hors réseau du 30/11 au 06/12 avec mention de reconstitution dès la
 première ligne. Comparaison des données, légendes et bandeaux des huit pages avec
 les huit pages GfK du 23 au 29/11 réussie. Atelier privé toujours sur e9645b0.
 Prochaine étape après validation GitHub, attendre l’accord de fusion.
+
+### 13 décembre 2026 — après intégration de la PR 42
+- Fusion 72248ad validée par l’exécution 49117865777. Atelier privé daed05b épinglé
+  sur 72248ad, index d37863a inchangé. La branche de qualification reprend aussi
+  4d17cec (sauvegarde photo). Ne pas la déployer. Préserver les contrôles du 14 au 16.
+- Audit P0. Verrou réel déjà présent. Suppression automatique, requête Graph et
+  confirmation fictive indépendante retirées. Les droits non validés bloquent le prévol.
+  Gestionnaire hors ligne, réservation avant tentative et refus sur compteur illisible.
+  Essai concurrent dans qualification/quota-simulation privée, une écriture acceptée
+  et une refusée en 409. Pas d’accès au compte Buffer. Le compteur réel est inconnu.
+- python -m autonomie.qualification_quota reproduit docs/simulation_quota.jsonl.
+  Hypothèses pour chaque créneau, lecture de file, un transfert par page, création,
+  deux rapprochements. Deux contrôles du Reel. Pagination un jour sur dix et
+  marketing hebdomadaire. 458 requêtes en 30 jours, 1368 en 90, maximum glissant
+  466, sur un canal fictif. Avec 550 consommations externes, 32 opérations différées.
+  Limites vérifiées sur https://developers.buffer.com/guides/api-limits.html.
+  Aucune extrapolation au solde du compte. Prévoir vérification manuelle et
+  initialisation contrôlée avant tout futur transport. Jamais de reprise à date fixe.
+- Suite locale intermédiaire de 671 tests, neuf ignorés, aucune erreur. Suite
+  ciblée après intégration des simulations natives, 45 réussis. Prochaine action
+  technique, qualifier les images des découvertes et contrôler le rendu du Reel.

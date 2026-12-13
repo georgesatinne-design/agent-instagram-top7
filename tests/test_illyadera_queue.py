@@ -43,22 +43,22 @@ class PreemptionTests(unittest.TestCase):
         buffer=FakeBuffer(posts)
         with tempfile.TemporaryDirectory() as d:
             path=Path(d)/'r.json'
-            result=free_capacity_for_priority(at(1),buffer=buffer,registry=registry,registry_path=path,
+            with self.assertRaisesRegex(RuntimeError,'aucune suppression'):
+                free_capacity_for_priority(at(1),buffer=buffer,registry=registry,registry_path=path,
                                               max_posts=10,now=TODAY,priority='MANGA')
-            self.assertEqual(result['action'],'ANECDOTE_LIBEREE')
-            self.assertEqual(buffer.deleted,['post9'])
-            self.assertEqual(len(buffer.posts),9)
-            self.assertEqual(next(iter(json.loads(path.read_text()).values()))['etat'],'LIBERE_POUR_MANGA')
+            self.assertEqual(buffer.deleted,[])
+            self.assertEqual(buffer.posts,posts)
 
     def test_donne_priorite_a_anecdote_du_meme_jour(self):
         posts=[make_post(i,i+2) for i in range(5)]
         registry=owned(posts,1)
         b=FakeBuffer(posts)
         with tempfile.TemporaryDirectory() as d:
-            result=free_capacity_for_priority(at(3),buffer=b,registry=registry,registry_path=Path(d)/'r.json',
+            with self.assertRaisesRegex(RuntimeError,'aucune suppression'):
+                free_capacity_for_priority(at(3),buffer=b,registry=registry,registry_path=Path(d)/'r.json',
                                               max_posts=10,now=TODAY)
-        self.assertEqual(result['action'],'ANECDOTE_LIBEREE')
-        self.assertEqual(b.deleted,['post1'])
+            self.assertEqual(b.deleted,[])
+            self.assertEqual(b.posts,posts)
 
     def test_aucune_anecdote_eligible_ne_sera_inventee(self):
         b=FakeBuffer([make_post(i,i+1) for i in range(10)])

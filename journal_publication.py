@@ -114,7 +114,7 @@ def reconcile_intents(registry,posts,now):
             if due<=now:
                 rec['etat']='LIBERATION_A_VERIFIER'
             elif post is None:
-                rec['etat']='LIBERE_POUR_'+intent['priorite']
+                rec['etat']='LIBERATION_A_VERIFIER'
                 rec['ancien_id_buffer']=identity
             elif (post.get('status')=='scheduled' and post.get('text','').strip()==rec.get('texte_public','').strip()
                   and parse_due(post['dueAt'])==due):

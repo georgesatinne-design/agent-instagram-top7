@@ -61,41 +61,29 @@ def graphql_request(post,url,*,query,**kwargs):
             raise requests.RequestException('Essai sans diffusion : transport Buffer désactivé — '+', '.join(reasons))
     if prive.active() or (prive.ROOT/'.preparation-privee').exists() or transport or authenticated:
         raise requests.RequestException('Essai sans diffusion : transport Buffer désactivé')
-    # La limite est commune au compte. Aucun jeton ni contenu de publication dans le journal.
-    token=os.getenv('BUFFER_API_KEY')
-    live=(url=='https://api.buffer.com' and os.getenv('GITHUB_ACTIONS')=='true'
-          and os.getenv('GITHUB_REF')=='refs/heads/main' and token
-          and kwargs.get('headers',{}).get('Authorization')=='Bearer '+token)
-    if live and QUOTA.exists():
-        until=json.loads(QUOTA.read_text(encoding='utf8'))['retry_at']
-        if type(until) is not int:raise ValueError('Journal quota Buffer invalide')
-        if until>time.time():
-            raise requests.HTTPError('Quota Buffer en attente jusqu’au '+time.strftime('%Y-%m-%d %H:%M UTC',time.gmtime(until)))
-    journal=kwargs.pop('journal_incidents',None)
-    if mutation and payload and journal is not None:
-        from protection_instagram import surveiller
-        variables=payload.get('variables') or {}
-        item=variables.get('input') or variables
-        # Changer la légende ne crée pas un nouveau créneau.
-        key=[item.get('channelId'),item.get('dueAt') or item.get('id')]
-        response=surveiller(lambda:post(url,**kwargs),json.dumps(key),path=journal)
-    else:
-        response=_request_once_or_read(post,url,query=query,**kwargs)
-    if live and response.status_code==429 and os.getenv('ILLYADERA_DURABLE_JOURNAL')=='1':
-        from journal_publication import checkpoint
-        from media_integrite import atomic_bytes
-        value=response.headers.get('Retry-After','')
-        until=retry_at(value,time.time())
-        if until is not None:
-            QUOTA.parent.mkdir(parents=True,exist_ok=True)
-            atomic_bytes(QUOTA,json.dumps({'retry_at':until}).encode())
-            checkpoint(QUOTA)
-    return response
 
-def _request_once_or_read(post,url,*,query,**kwargs):
-    # Seules les opérations explicitement déclarées query sont réessayables.
-    # Les mutations, opérations anonymes ou documents mixtes restent à un appel.
-    clean=query.strip()
-    if re.match(r'^query\s+[A-Za-z_]',clean) and not re.search(r'\b(?:mutation|subscription)\b',clean):
-        return read_request(post,url,**kwargs)
-    return post(url,**kwargs)
+    # Les anciens clients ne peuvent exercer que des doublures sans destination réseau.
+    # Les essais de bout en bout fournissent un journal commun explicite.
+    from autonomie.quota_buffer import Guichet,Local
+    import tempfile
+    if 'deletePost' in query:raise requests.RequestException('Suppression interdite')
+    journal=kwargs.pop('journal_incidents',None)
+    agent=kwargs.pop('agent_quota','SUPERVISION')
+    variables=payload.get('variables') or {}
+    item=variables.get('input') or variables
+    slot=[item.get('channelId'),item.get('dueAt') or item.get('id')]
+    op='creer' if mutation else 'page' if variables.get('cursor') else 'file'
+    def fixture():
+        response=post('https://simulation.invalid',**kwargs)
+        return getattr(response,'status_code',200),getattr(response,'headers',{}) or {},response
+    with tempfile.TemporaryDirectory() as td:
+        store=kwargs.pop('quota_simulation',None)
+        if store is None:
+            store=Local(Path(td)/'fixture.json')
+            store.creer_simulation()
+        def execute():
+            return Guichet(store).tenter(agent,op,[query,variables],fixture,creneau=slot)
+        if mutation and journal is not None:
+            from protection_instagram import surveiller
+            return surveiller(execute,json.dumps(slot),path=journal)
+        return execute()

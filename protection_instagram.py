@@ -271,6 +271,7 @@ def prevol(payload,*,analyse=None,quota=None,file=None,now=None):
     now=now or datetime.now(timezone.utc)
     reasons=set(etat()['motifs'])
     if not analyse or analyse.get('diffusion') is not True:reasons.add('AUTORISATION_ABSENTE')
+    if not analyse or analyse.get('droits_valides') is not True:reasons.add('DROITS_A_VALIDER')
     if analyse:reasons.update(analyse.get('alertes',[]))
     try:
         due=datetime.fromisoformat(payload['dueAt'].replace('Z','+00:00'))
