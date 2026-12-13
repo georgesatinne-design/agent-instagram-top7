@@ -79,13 +79,6 @@
       "date_detection": "2026-12-12T13:52:21.073953+00:00"
     },
     {
-      "url": "https://www.bnf.fr/fr/les-lettres-dinformation-de-la-bnf",
-      "titre": "Les lettres d'information de la BnF",
-      "priorite": 3,
-      "statut": "A_VERIFIER",
-      "date_detection": "2026-12-12T13:52:21.073953+00:00"
-    },
-    {
       "url": "https://www.cbbd.be/fr/",
       "titre": "Musée de la Bande Dessinée - Bruxelles",
       "priorite": 3,
@@ -163,6 +156,13 @@
       "date_detection": "2026-12-12T13:52:21.073953+00:00"
     },
     {
+      "url": "https://www.dupuis.com/et-si-un-ticket-dor-se-cachait-dans-votre-prochaine-bd/",
+      "titre": "Info (Du 24/11 au 24/12) Et si un Ticket d’Or se cachait dans votre prochaine BD ? Lire l'article",
+      "priorite": 3,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-13T06:48:16.937768+00:00"
+    },
+    {
       "url": "https://www.institut-goscinny.org/fabienne-blanchut-et-catherine-locandro-laureates-du-prix-rene-goscinny-du-jeune-scenariste-2026/",
       "titre": "Fabienne Blanchut et Catherine Locandro, Lauréates du Prix René Goscinny du Jeune scénariste 2026",
       "priorite": 3,
@@ -175,6 +175,27 @@
       "priorite": 2,
       "statut": "A_VERIFIER",
       "date_detection": "2026-11-28T02:14:20.586946+00:00"
+    },
+    {
+      "url": "https://guides.loc.gov/american-women-serials",
+      "titre": "American Women: Resources from the Serial & Government Publications Collections",
+      "priorite": 1,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-13T06:48:16.937768+00:00"
+    },
+    {
+      "url": "https://guides.loc.gov/american-women-serials/women-in-periodicals/using-periodical-collections",
+      "titre": "Using the Periodical Collections",
+      "priorite": 1,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-13T06:48:16.937768+00:00"
+    },
+    {
+      "url": "https://guides.loc.gov/sb.php?subject_id=159908",
+      "titre": "American Women History",
+      "priorite": 1,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-13T06:48:16.937768+00:00"
     },
     {
       "url": "https://schulzmuseum.org/collection-highlights/",
@@ -238,6 +259,13 @@
       "priorite": 1,
       "statut": "A_VERIFIER",
       "date_detection": "2026-11-28T02:14:20.586946+00:00"
+    },
+    {
+      "url": "https://www.dupuis.com/collection/les-ondes-marcinelle/",
+      "titre": "Les Ondes Marcinelle",
+      "priorite": 1,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-13T06:48:16.937768+00:00"
     },
     {
       "url": "https://www.institut-goscinny.org/geo-histoire-hors-serie-celebre-les-100-ans-de-goscinny/",

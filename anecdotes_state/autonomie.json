@@ -1,16 +1,16 @@
 {
   "actions": {
     "ACTUS": {
-      "date": "2026-12-12T13:52:21.073953+00:00",
+      "date": "2026-12-13T06:48:16.937768+00:00",
       "details": {
         "indisponibles": 0,
         "lectures": 4,
-        "pistes": 14
+        "pistes": 4
       },
       "echecs": 0,
       "etat": "PISTES",
       "limite": 4,
-      "priorite": 75,
+      "priorite": 83,
       "reprise": false
     },
     "COMICS_MENSUEL": {
@@ -34,13 +34,14 @@
       "reprise": false
     },
     "DOCUMENTS": {
-      "date": "2026-12-12T13:52:21.073953+00:00",
+      "date": "2026-12-13T06:48:16.937768+00:00",
       "details": {
         "autonomes": 0,
+        "creations_inedites": [],
         "faits_verifies_supplementaires": 0,
         "indisponibles": 0,
         "lectures": 2,
-        "pistes": 3,
+        "pistes": 6,
         "pistes_ciblees": 0
       },
       "echecs": 0,
@@ -63,10 +64,10 @@
       "reprise": false
     },
     "MARKETING": {
-      "date": "2026-12-12T13:52:21.073953+00:00",
+      "date": "2026-12-13T06:48:16.937768+00:00",
       "details": {
         "indicateurs": 8,
-        "liens_partages": 0
+        "liens_partages": 6
       },
       "echecs": 0,
       "etat": "ATTENTE_SOURCE",
@@ -75,21 +76,21 @@
       "reprise": false
     },
     "PHOTOS": {
-      "date": "2026-12-12T13:52:21.073953+00:00",
+      "date": "2026-12-13T06:48:16.937768+00:00",
       "details": {
         "autonomes": 0,
         "autonomes_illustres": 0,
         "faits": 22,
-        "prets": 4
+        "prets": 5
       },
       "echecs": 0,
       "etat": "INSUFFISANT",
-      "limite": 8,
+      "limite": 7,
       "priorite": 80,
       "reprise": false
     },
     "REEL": {
-      "date": "2026-12-12T13:52:21.073953+00:00",
+      "date": "2026-12-13T06:48:16.937768+00:00",
       "details": {
         "date": "2026-12-16",
         "parent": "ANECDOTE"
@@ -190,14 +191,42 @@
       "tentatives": 2
     },
     "VALIDATION@2026-12-14": {
-      "cause": "RuntimeError",
-      "date": "2026-12-12T14:22:40.347089+00:00",
-      "etat": "ECHEC",
+      "date": "2026-12-13T06:50:52.269271+00:00",
+      "details": {
+        "date": "2026-12-14",
+        "diffusion": false,
+        "dossier": "public_media/actus_9e_art/2026-12-14/2f0df89f1da485f036",
+        "droits_a_revoir": 5,
+        "empreintes": [
+          "738d87f02eb41e28f184288a78ca8137324a8bbfa206f2f4940393446a77f365",
+          "2e8365ade2602750d8acb91cae7aa51aa10846227da1ff704da86381d77ba5cb",
+          "95db1c66a0b4eb8dafd6c22ef553e25fdb8298f65ccdff848382b307caedbce1",
+          "cbbb34277cc4dc26de3918624c6a0e2944f27c8182e1050293feee8d779c7bec",
+          "dcc3a5fa170600f1131cfc11a14672db146fc7a1de014db1481d7db790024b97",
+          "c2d8b3d9a764f0fd2bccbc5547f27a0f093d7e37df00e64227bb2aee403a3ca8"
+        ],
+        "module": "ACTUS",
+        "pages": 6,
+        "protection": {
+          "parent": [
+            "TRANSPARENCE_A_VERIFIER"
+          ],
+          "story": [
+            "TRANSPARENCE_A_VERIFIER"
+          ]
+        },
+        "revision_protection": 2,
+        "story": {
+          "parent_sha256": "738d87f02eb41e28f184288a78ca8137324a8bbfa206f2f4940393446a77f365",
+          "story_sha256": "54eae34cfc03122422f0eaec4e382cdde4e67032adecb622cd6de3d542092784"
+        }
+      },
+      "etat": "DOSSIER_VERIFIE",
+      "index_complementaires": true,
       "module": "ACTUS",
-      "origine": "collecte.py:231",
       "reprise": true,
       "stock": null,
-      "tentatives": 2
+      "tentatives": 3
     },
     "VALIDATION@2026-12-15": {
       "date": "2026-12-12T14:22:40.347089+00:00",
@@ -231,26 +260,75 @@
       "tentatives": 1
     },
     "VALIDATION@2026-12-16": {
-      "cause": "FileNotFoundError",
-      "date": "2026-12-12T14:50:22.969971+00:00",
-      "etat": "ECHEC",
+      "date": "2026-12-13T06:50:52.269271+00:00",
+      "details": {
+        "date": "2026-12-16",
+        "diffusion": false,
+        "dossier": "public_media/anecdotes_bd/2026-12-16/hogarth-gravures-incendie_1f4a9d014e5307e121",
+        "empreintes": [
+          "6ebb15817e79d028b33702569c4eaccdb111519f849eb6a620d561abf3eb5494",
+          "e7dc0ad5b5c2663c05ad3adee242e566eb928592f0af0a7c0cad8c86a364fe78",
+          "a9555e64e5f681418e2573614481ca8fc6c12647811c4c7d076422353c76d41e",
+          "3a668fd31d45c4b5003827a827fd6d087bcd5a5c288a411007901600ba159f68",
+          "406d3426653e69e1c99962ce7aaa760b4ba21c000eca40b24c6434d9a251e739"
+        ],
+        "pages": 5,
+        "protection": {
+          "parent": [
+            "TRANSPARENCE_A_VERIFIER"
+          ],
+          "reel": [
+            "TRANSPARENCE_VOIX_SYNTHETIQUE",
+            "SURLIGNAGE_INCOMPLET"
+          ],
+          "story": [
+            "TRANSPARENCE_A_VERIFIER"
+          ]
+        },
+        "reel": {
+          "archives": 3,
+          "mots": 78,
+          "mots_alignes": 56,
+          "plans": 11,
+          "secondes": 32.1,
+          "sha256": "3aea0868bf55fc7e8d0e0ecd241345edae634a0d837d073e1325d5dc911ce87e",
+          "sous_titres": {
+            "fichier": "sous_titres.srt",
+            "format": "SRT",
+            "mots_horodates": 56,
+            "mots_prononces": 76,
+            "precision": "REPLIQUE",
+            "repliques": 11,
+            "sha256": "643962b1a1a5654219e5949d0ef324aa7a406d4a281c411d292a086f166f1eee",
+            "surlignage": "PARTIEL",
+            "texte_complet": true
+          }
+        },
+        "revision_protection": 2,
+        "source": "https://collections.hampshireculture.org.uk/object/harlots-progress-i-vi-william-hogarth",
+        "story": {
+          "parent_sha256": "6ebb15817e79d028b33702569c4eaccdb111519f849eb6a620d561abf3eb5494",
+          "story_sha256": "c64c66bd9fc82b2b875086cec683b2e538e69466718ab01fec6974173779a462"
+        },
+        "sujet": "hogarth-gravures-incendie"
+      },
+      "etat": "REVUE_REQUISE",
       "module": "ANECDOTE",
-      "origine": "subprocess.py:1955",
-      "reprise": false,
+      "reprise": true,
       "stock": {
         "autonomes": 0,
         "autonomes_illustres": 0,
-        "besoins_huit_jours": 4,
+        "besoins_huit_jours": 3,
         "faits": 22,
         "manquants": 5,
         "prets": 5
       },
-      "tentatives": 1
+      "tentatives": 2
     }
   },
   "liens": {
     "0074cc7ea9d4bdf6e4c0890d": {
-      "date": "2026-12-12T13:52:21.073953+00:00",
+      "date": "2026-12-13T06:48:16.937768+00:00",
       "module": "ACTUS",
       "origine": "https://www.comicsblog.fr/news",
       "pertinence": 3,
@@ -264,7 +342,7 @@
       "url": "https://tezukaosamu.net/en/manga/399.html"
     },
     "075cc5fa7388a767c689f902": {
-      "date": "2026-12-12T13:52:21.073953+00:00",
+      "date": "2026-12-13T06:48:16.937768+00:00",
       "module": "DOCUMENTS",
       "origine": "https://collections.hampshireculture.org.uk/object/harlots-progress-i-vi-william-hogarth",
       "pertinence": 1,
@@ -285,7 +363,7 @@
       "url": "https://actualitte.com/article/135656/meilleures-ventes/melenchon-sans-rival-le-retour-de-mcfadden-un-horizon-sur-les-meilleures-ventes"
     },
     "20872ac296e7da3158dd19f2": {
-      "date": "2026-12-12T13:52:21.073953+00:00",
+      "date": "2026-12-13T06:48:16.937768+00:00",
       "module": "DOCUMENTS",
       "origine": "https://collections.hampshireculture.org.uk/object/harlots-progress-i-vi-william-hogarth",
       "pertinence": 1,
@@ -320,10 +398,10 @@
       "url": "https://tezukaosamu.net/en/manga/12.html"
     },
     "49dd674dee4f0672426d0e0e": {
-      "date": "2026-12-12T13:52:21.073953+00:00",
+      "date": "2026-12-13T06:48:16.937768+00:00",
       "module": "ACTUS",
-      "origine": "https://www.manga-news.com/index.php/actus/",
-      "pertinence": 3,
+      "origine": "https://www.manga-news.com/",
+      "pertinence": 2,
       "url": "https://www.manga-news.com/index.php/actus/2026/12/12/Une-edition-collector-pour-le-tome-3-de-Jujutsu-Kaisen-Modulo"
     },
     "5451c9a1eb00b278d9a2831e": {
@@ -341,14 +419,14 @@
       "url": "https://www.manga-news.com/index.php/actus/2026/12/09/La-deuxieme-fournee-de-sorties-de-decembre-des-editions-Hana-arrive"
     },
     "6ac850bfb91c7f3a01e9daa2": {
-      "date": "2026-12-12T13:52:21.073953+00:00",
+      "date": "2026-12-13T06:48:16.937768+00:00",
       "module": "ACTUS",
-      "origine": "https://www.manga-news.com/index.php/actus/",
-      "pertinence": 3,
+      "origine": "https://www.manga-news.com/",
+      "pertinence": 2,
       "url": "https://www.manga-news.com/index.php/actus/2026/12/09/Ashita-un-nouvel-editeur-de-manga-en-France"
     },
     "6bf50678aa810598e7f90e9a": {
-      "date": "2026-12-12T13:52:21.073953+00:00",
+      "date": "2026-12-13T06:48:16.937768+00:00",
       "module": "ACTUS",
       "origine": "https://www.comicsblog.fr/news",
       "pertinence": 3,
@@ -383,10 +461,10 @@
       "url": "https://tezukaosamu.net/en/manga/390.html"
     },
     "8536555e51a38fbbe9def35e": {
-      "date": "2026-12-12T13:52:21.073953+00:00",
+      "date": "2026-12-13T06:48:16.937768+00:00",
       "module": "ACTUS",
-      "origine": "https://www.manga-news.com/index.php/actus/",
-      "pertinence": 3,
+      "origine": "https://www.manga-news.com/",
+      "pertinence": 2,
       "url": "https://www.manga-news.com/index.php/actus/2026/12/11/Fin-annoncee-pour-Kemono-Incidents"
     },
     "8dbe3f00c2b48d31b5dfa53d": {
@@ -403,6 +481,13 @@
       "pertinence": 3,
       "url": "https://tezukaosamu.net/en/manga/401.html"
     },
+    "a2a46873c9d1a3cd8122e418": {
+      "date": "2026-12-13T06:48:16.937768+00:00",
+      "module": "ACTUS",
+      "origine": "https://www.manga-news.com/",
+      "pertinence": 2,
+      "url": "https://www.manga-news.com/index.php/actus/2026/11/13/Le-tarot-Berserk-arrive-aux-editions-Glenat"
+    },
     "a53b1feb569d534e3f29b58a": {
       "date": "2026-12-12T03:12:52.831985+00:00",
       "module": "DOCUMENTS",
@@ -411,7 +496,7 @@
       "url": "https://tezukaosamu.net/en/manga/392.html"
     },
     "a57ef5cc3d88b29679fc1418": {
-      "date": "2026-12-12T13:52:21.073953+00:00",
+      "date": "2026-12-13T06:48:16.937768+00:00",
       "module": "DOCUMENTS",
       "origine": "https://collections.hampshireculture.org.uk/object/harlots-progress-i-vi-william-hogarth",
       "pertinence": 1,
@@ -438,12 +523,33 @@
       "pertinence": 3,
       "url": "https://www.acbd.fr/category/prix-comics-acbd-de-la-critique/"
     },
+    "aee08f848d21ead9431ce185": {
+      "date": "2026-12-13T06:48:16.937768+00:00",
+      "module": "ACTUS",
+      "origine": "https://www.manga-news.com/",
+      "pertinence": 2,
+      "url": "https://www.manga-news.com/index.php/actus/2026/12/05/Pika-Edition-lancera-le-label-KASA-avec-trois-series"
+    },
+    "b04ccc750576c1dad3305d90": {
+      "date": "2026-12-13T06:48:16.937768+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://www.institut-goscinny.org/bibliographie/asterix-dans-pilote/",
+      "pertinence": 3,
+      "url": "https://www.institut-goscinny.org/fabienne-blanchut-et-catherine-locandro-laureates-du-prix-rene-goscinny-du-jeune-scenariste-2026/"
+    },
     "b6d8170a7e8279fdc9847d02": {
       "date": "2026-12-12T13:52:21.073953+00:00",
       "module": "MANGA",
       "origine": "https://actualitte.com/thematique/70/meilleures-ventes",
       "pertinence": 1,
       "url": "https://actualitte.com/article/135104/meilleures-ventes/gaston-lagaffe-reste-devant-sarah-knafo-neuf-bd-dans-le-top-20"
+    },
+    "ba1de83503ac33a1241f2fde": {
+      "date": "2026-12-13T06:48:16.937768+00:00",
+      "module": "ACTUS",
+      "origine": "https://www.manga-news.com/",
+      "pertinence": 2,
+      "url": "https://www.manga-news.com/index.php/actus/2026/12/09/Lily-of-the-Valley-tout-premier-girls-love-de-la-collection-Kily"
     },
     "cf35da67642f04752f3a763e": {
       "date": "2026-12-12T13:52:21.073953+00:00",
@@ -458,6 +564,13 @@
       "origine": "https://tezukaosamu.net/en/manga/656.html",
       "pertinence": 3,
       "url": "https://tezukaosamu.net/en/manga/398.html"
+    },
+    "d1b8e1e83345ed3027eeefa1": {
+      "date": "2026-12-13T06:48:16.937768+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://www.institut-goscinny.org/bibliographie/asterix-dans-pilote/",
+      "pertinence": 1,
+      "url": "https://www.institut-goscinny.org/retour-sur-la-ceremonie-dhommage-a-rene-goscinny-a-linstitut-de-france-et-remise-de-prix-rene-goscinny-pour-le-centieme-anniversaire-de-sa-naissance/"
     },
     "d672730542d9f31b93bd9361": {
       "date": "2026-12-12T03:12:52.831985+00:00",
@@ -481,7 +594,7 @@
       "url": "https://actualitte.com/article/135831/meilleures-ventes/le-duel-des-francais-essais-politiques-ou-bande-dessinee"
     },
     "e3636c01d7700bb81f477f90": {
-      "date": "2026-12-12T13:52:21.073953+00:00",
+      "date": "2026-12-13T06:48:16.937768+00:00",
       "module": "ACTUS",
       "origine": "https://www.comicsblog.fr/news",
       "pertinence": 3,
@@ -494,8 +607,15 @@
       "pertinence": 3,
       "url": "https://www.manga-news.com/index.php/actus/2026/12/10/Le-plein-dannonces-aux-editions-Kaze"
     },
+    "ff1247750bcecc41c11de110": {
+      "date": "2026-12-13T06:48:16.937768+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://www.institut-goscinny.org/bibliographie/asterix-dans-pilote/",
+      "pertinence": 1,
+      "url": "https://www.institut-goscinny.org/geo-histoire-hors-serie-celebre-les-100-ans-de-goscinny/"
+    },
     "ff4baf6ae1b1d2317f32603d": {
-      "date": "2026-12-12T13:52:21.073953+00:00",
+      "date": "2026-12-13T06:48:16.937768+00:00",
       "module": "ACTUS",
       "origine": "https://www.comicsblog.fr/news",
       "pertinence": 3,
@@ -504,11 +624,11 @@
   },
   "objectifs": {
     "ACTUS@2026-12-14": "A_PREPARER",
-    "ANECDOTE@2026-12-12": "A_PREPARER",
+    "ACTUS@2026-12-21": "A_PREPARER",
+    "ANECDOTE@2026-12-12": "ECHEANCE_SANS_RECU",
     "ANECDOTE@2026-12-16": "A_PREPARER",
     "ANECDOTE@2026-12-19": "A_PREPARER",
     "ANECDOTE@2026-12-20": "A_PREPARER",
-    "BD@2026-12-11": "ECHEANCE_SANS_RECU",
     "BD@2026-12-18": "A_PREPARER",
     "COMICS_HEBDO@2026-12-17": "A_PREPARER",
     "COMICS_MENSUEL@2026-12-13": "A_PREPARER",
@@ -520,14 +640,13 @@
     "PHOTOS": {
       "autonomes": 0,
       "autonomes_illustres": 0,
-      "besoins_huit_jours": 4,
+      "besoins_huit_jours": 3,
       "faits": 22,
       "manquants": 5,
       "prets": 5
     },
     "REEL@2026-12-16": "A_PREPARER",
-    "STORY@2026-12-11": "ECHEANCE_SANS_RECU",
-    "STORY@2026-12-12": "A_PREPARER",
+    "STORY@2026-12-12": "ECHEANCE_SANS_RECU",
     "STORY@2026-12-13": "A_PREPARER",
     "STORY@2026-12-14": "A_PREPARER",
     "STORY@2026-12-15": "A_PREPARER",
@@ -536,6 +655,18 @@
     "STORY@2026-12-18": "A_PREPARER",
     "STORY@2026-12-19": "A_PREPARER",
     "STORY@2026-12-20": "A_PREPARER",
+    "STORY@2026-12-21": "A_PREPARER",
+    "protection_instagram": {
+      "compte": "INCONNU",
+      "diffusion": false,
+      "motifs": [
+        "SPAM"
+      ],
+      "refus_initial": "2026-12-07",
+      "renvoi": false,
+      "suspension_locale": true,
+      "verification_humaine": true
+    },
     "supervision": {
       "ACTUS@2026-11-30": {
         "calendrier": "RECU_LOCAL",
@@ -550,16 +681,23 @@
         "parent": "ACTUS"
       },
       "ACTUS@2026-12-14": {
+        "alertes_protection": [
+          "TRANSPARENCE_A_VERIFIER"
+        ],
         "calendrier": "A_PREPARER",
-        "controle": "ECHEC",
+        "controle": "DOSSIER_VERIFIE",
+        "diffusion": false,
+        "indicateur": "share",
+        "parent": "ACTUS",
+        "revue": [
+          "droits_a_revoir"
+        ],
+        "simulation": true
+      },
+      "ACTUS@2026-12-21": {
+        "calendrier": "A_PREPARER",
         "indicateur": "share",
         "parent": "ACTUS"
-      },
-      "ANECDOTE@2026-11-28": {
-        "calendrier": "RECU_LOCAL",
-        "controle": "RECONCILIATION_REQUISE_SANS_RENVOI",
-        "indicateur": "share",
-        "parent": "ANECDOTE"
       },
       "ANECDOTE@2026-11-29": {
         "calendrier": "RECU_LOCAL",
@@ -591,18 +729,26 @@
         "parent": "ANECDOTE"
       },
       "ANECDOTE@2026-12-12": {
-        "calendrier": "A_PREPARER",
+        "alertes_protection": [],
+        "calendrier": "ECHEANCE_SANS_RECU",
         "controle": "DOSSIER_VERIFIE",
+        "diffusion": false,
         "indicateur": "share",
         "parent": "ANECDOTE",
         "revue": [],
         "simulation": true
       },
       "ANECDOTE@2026-12-16": {
+        "alertes_protection": [
+          "TRANSPARENCE_A_VERIFIER"
+        ],
         "calendrier": "A_PREPARER",
-        "controle": "ECHEC",
+        "controle": "REVUE_REQUISE",
+        "diffusion": false,
         "indicateur": "share",
-        "parent": "ANECDOTE"
+        "parent": "ANECDOTE",
+        "revue": [],
+        "simulation": true
       },
       "ANECDOTE@2026-12-19": {
         "calendrier": "A_PREPARER",
@@ -647,8 +793,10 @@
         "parent": "COMICS_HEBDO"
       },
       "COMICS_MENSUEL@2026-12-13": {
+        "alertes_protection": [],
         "calendrier": "A_PREPARER",
         "controle": "REVUE_REQUISE",
+        "diffusion": false,
         "indicateur": "save",
         "parent": "COMICS_MENSUEL",
         "revue": [
@@ -668,8 +816,10 @@
         "parent": "MANGA"
       },
       "MANGA@2026-12-15": {
+        "alertes_protection": [],
         "calendrier": "A_PREPARER",
         "controle": "REVUE_REQUISE",
+        "diffusion": false,
         "indicateur": "save",
         "parent": "MANGA",
         "revue": [
@@ -689,16 +839,20 @@
         "parent": "ANECDOTE"
       },
       "REEL@2026-12-16": {
+        "alertes_protection": [
+          "TRANSPARENCE_VOIX_SYNTHETIQUE",
+          "SURLIGNAGE_INCOMPLET"
+        ],
         "calendrier": "A_PREPARER",
-        "controle": "ECHEC",
+        "controle": "REVUE_REQUISE",
+        "diffusion": false,
         "indicateur": "share",
-        "parent": "ANECDOTE"
-      },
-      "STORY@2026-11-28": {
-        "calendrier": "RECU_LOCAL",
-        "controle": "RECONCILIATION_REQUISE_SANS_RENVOI",
-        "indicateur": "reach",
-        "parent": "ANECDOTE"
+        "parent": "ANECDOTE",
+        "revue": [
+          "protection_instagram",
+          "surlignage"
+        ],
+        "simulation": true
       },
       "STORY@2026-11-29": {
         "calendrier": "RECU_LOCAL",
@@ -747,7 +901,9 @@
         "parent": "ANECDOTE"
       },
       "STORY@2026-12-07": {
-        "calendrier": "ECHEANCE_SANS_RECU",
+        "calendrier": "REFUS_SPAM_PARENT",
+        "controle": "REFUS_SPAM_PARENT",
+        "diffusion": false,
         "indicateur": "reach",
         "parent": "ACTUS"
       },
@@ -772,16 +928,20 @@
         "parent": "BD"
       },
       "STORY@2026-12-12": {
-        "calendrier": "A_PREPARER",
+        "alertes_protection": [],
+        "calendrier": "ECHEANCE_SANS_RECU",
         "controle": "DOSSIER_VERIFIE",
+        "diffusion": false,
         "indicateur": "reach",
         "parent": "ANECDOTE",
         "revue": [],
         "simulation": true
       },
       "STORY@2026-12-13": {
+        "alertes_protection": [],
         "calendrier": "A_PREPARER",
         "controle": "REVUE_REQUISE",
+        "diffusion": false,
         "indicateur": "reach",
         "parent": "COMICS_MENSUEL",
         "revue": [
@@ -790,14 +950,24 @@
         "simulation": true
       },
       "STORY@2026-12-14": {
+        "alertes_protection": [
+          "TRANSPARENCE_A_VERIFIER"
+        ],
         "calendrier": "A_PREPARER",
-        "controle": "ECHEC",
+        "controle": "DOSSIER_VERIFIE",
+        "diffusion": false,
         "indicateur": "reach",
-        "parent": "ACTUS"
+        "parent": "ACTUS",
+        "revue": [
+          "droits_a_revoir"
+        ],
+        "simulation": true
       },
       "STORY@2026-12-15": {
+        "alertes_protection": [],
         "calendrier": "A_PREPARER",
         "controle": "REVUE_REQUISE",
+        "diffusion": false,
         "indicateur": "reach",
         "parent": "MANGA",
         "revue": [
@@ -806,10 +976,16 @@
         "simulation": true
       },
       "STORY@2026-12-16": {
+        "alertes_protection": [
+          "TRANSPARENCE_A_VERIFIER"
+        ],
         "calendrier": "A_PREPARER",
-        "controle": "ECHEC",
+        "controle": "REVUE_REQUISE",
+        "diffusion": false,
         "indicateur": "reach",
-        "parent": "ANECDOTE"
+        "parent": "ANECDOTE",
+        "revue": [],
+        "simulation": true
       },
       "STORY@2026-12-17": {
         "calendrier": "A_PREPARER",
@@ -830,6 +1006,11 @@
         "calendrier": "A_PREPARER",
         "indicateur": "reach",
         "parent": "ANECDOTE"
+      },
+      "STORY@2026-12-21": {
+        "calendrier": "A_PREPARER",
+        "indicateur": "reach",
+        "parent": "ACTUS"
       }
     }
   },
@@ -842,9 +1023,13 @@
       "date": "2026-12-12T03:12:52.831985+00:00",
       "historique": "-"
     },
+    "ACTUS:www.bodoi.info": {
+      "date": "2026-12-13T06:48:16.937768+00:00",
+      "historique": "000"
+    },
     "ACTUS:www.comicsblog.fr": {
-      "date": "2026-12-12T13:52:21.073953+00:00",
-      "historique": "++"
+      "date": "2026-12-13T06:48:16.937768+00:00",
+      "historique": "+++"
     },
     "ACTUS:www.lemonde.fr": {
       "date": "2026-12-12T13:52:21.073953+00:00",
@@ -879,36 +1064,36 @@
       "historique": "0"
     },
     "DOCUMENTS:collections.hampshireculture.org.uk": {
-      "date": "2026-12-12T13:52:21.073953+00:00",
-      "historique": "+0+"
+      "date": "2026-12-13T06:48:16.937768+00:00",
+      "historique": "+0+0+"
     },
     "DOCUMENTS:schulzmuseum.org": {
-      "date": "2026-12-12T13:52:21.073953+00:00",
-      "historique": "00"
+      "date": "2026-12-13T06:48:16.937768+00:00",
+      "historique": "000"
     },
     "DOCUMENTS:tezukaosamu.net": {
-      "date": "2026-12-12T13:52:21.073953+00:00",
-      "historique": "0+00"
+      "date": "2026-12-13T06:48:16.937768+00:00",
+      "historique": "0+000"
     },
     "DOCUMENTS:www.bnf.fr": {
-      "date": "2026-12-12T13:52:21.073953+00:00",
-      "historique": "00"
+      "date": "2026-12-13T06:48:16.937768+00:00",
+      "historique": "000"
     },
     "DOCUMENTS:www.cbbd.be": {
-      "date": "2026-12-12T13:52:21.073953+00:00",
-      "historique": "00"
+      "date": "2026-12-13T06:48:16.937768+00:00",
+      "historique": "000"
     },
     "DOCUMENTS:www.citebd.org": {
-      "date": "2026-12-12T13:52:21.073953+00:00",
-      "historique": "00"
+      "date": "2026-12-13T06:48:16.937768+00:00",
+      "historique": "000"
     },
     "DOCUMENTS:www.dupuis.com": {
-      "date": "2026-12-12T13:52:21.073953+00:00",
-      "historique": "0"
+      "date": "2026-12-13T06:48:16.937768+00:00",
+      "historique": "00"
     },
     "DOCUMENTS:www.institut-goscinny.org": {
-      "date": "2026-12-12T13:52:21.073953+00:00",
-      "historique": "00"
+      "date": "2026-12-13T06:48:16.937768+00:00",
+      "historique": "000+"
     },
     "DOCUMENTS:www.loc.gov": {
       "date": "2026-12-12T03:12:52.831985+00:00",
@@ -923,16 +1108,16 @@
       "historique": "++"
     },
     "PHOTOS:api.openverse.org": {
-      "date": "2026-12-12T13:52:21.073953+00:00",
-      "historique": "000000000000"
+      "date": "2026-12-13T06:48:16.937768+00:00",
+      "historique": "0+0000000000"
     },
     "PHOTOS:commons.wikimedia.org": {
-      "date": "2026-12-12T13:52:21.073953+00:00",
-      "historique": "++-+00+000+0"
+      "date": "2026-12-13T06:48:16.937768+00:00",
+      "historique": "+000+00-0+0+"
     },
     "PHOTOS:www.loc.gov": {
-      "date": "2026-12-12T13:52:21.073953+00:00",
-      "historique": "00000000---0"
+      "date": "2026-12-13T06:48:16.937768+00:00",
+      "historique": "-0-000---000"
     }
   }
 }
