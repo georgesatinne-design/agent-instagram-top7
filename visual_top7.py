@@ -252,7 +252,8 @@ def render_top7(data,destination,cover_directory,*,use_watermark=False):
     if data.get('nature_classement')=='RECONSTITUTION_TOP_200_GENERAL':
         caption+='Sélection issue du Top 200 général des livres en France, hors palmarès spécialisé officiel.\n\n'
     if data.get('nature_classement')=='BD_HORS_MANGA_TOP200':
-        caption+='Sélection BD hors mangas identifiés, reconstituée à partir du Top 200 général des livres papier en France.\n\n'
+        caption=f'📚 TOP 7 BD — Classement reconstitué hors mangas\n📅 Ventes {period}\n\n'
+        caption+='Sélection des BD hors mangas identifiés dans le Top 200 général des livres papier en France.\n\n'
     if data["categorie"]=="MANGA" and data.get("certification") in ("A_VERIFIER","TOP7_RECONSTITUE_A_VALIDER"):
         caption+="Sélection des mangas identifiés dans le palmarès général des livres ; classement non exhaustif.\n\n"
     if data.get('perimetre_variations')=='SELECTIONS_TOP7' and move_ok:

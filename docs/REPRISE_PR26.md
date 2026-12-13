@@ -365,3 +365,12 @@ Prochaine action : vérifier les reprises par module et la planification sur l�
   passent la relecture depuis cette extraction. Ce nombre ne mesure pas la nouveauté.
   Le diagnostic BDFugue lit désormais cinq titres en une passe et signale que la
   fenêtre glissante de 30 jours ne prouve aucune vente hebdomadaire.
+
+### 13 décembre 2026 — clarification du deuxième dimanche, PR 42
+Le deuxième dimanche est un jour libre ordinaire. Une anecdote reste soumise aux
+contrôles habituels. Un dossier d’une autre rubrique déjà présent empêche son
+remplacement. Aucun déplacement, aucune programmation. 63 contrôles locaux réussis.
+Rejeu BD hors réseau du 30/11 au 06/12 avec mention de reconstitution dès la
+première ligne. Comparaison des données, légendes et bandeaux des huit pages avec
+les huit pages GfK du 23 au 29/11 réussie. Atelier privé toujours sur e9645b0.
+Prochaine étape après validation GitHub, attendre l’accord de fusion.

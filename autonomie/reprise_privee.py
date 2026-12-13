@@ -15,10 +15,6 @@ def reprendre(m):
     for path in (ROOT/'sorties/validation').glob('*/validation.json'):
         day = dt.date.fromisoformat(path.parent.name)
         key = 'VALIDATION@'+day.isoformat()
-        if reserved_kind(day)=='REPOS':
-            # Les médias historiques restent dans le coffre, hors des objectifs actifs.
-            actions.pop(key,None)
-            continue
         try:
             _dossier(m,path,day)
         except (ValueError,TypeError,KeyError,OSError,RuntimeError,AttributeError,IndexError) as error:
@@ -45,6 +41,10 @@ def _dossier(m,path,day):
     actions=m.data['actions']
     result = load_json(path)
     module = result.get('module','ANECDOTE')
+    # Un ancien dossier mensuel demeure archivé, sans devenir une anecdote à réparer.
+    if module=='COMICS_MENSUEL' and result.get('date')==day.isoformat():
+        actions.pop('VALIDATION@'+day.isoformat(),None)
+        return
     folder = (ROOT/result['dossier']).resolve()
     if (result.get('diffusion') is not False or result['date']!=day.isoformat()
             or module!=(reserved_kind(day) or 'ANECDOTE') or not folder.is_relative_to(ROOT)):

@@ -16,7 +16,7 @@ class CycleTests(unittest.TestCase):
     def test_semaine_avec_deuxieme_dimanche(self):
         monday=dt.date(2026,12,7)
         titles=['📰 LES 5 ACTUS DU 9e ART','TOP 7 MANGA','📚 ANECDOTE BD',
-                'TOP 5 COMICS','TOP 7 BD','📚 ANECDOTE BD']
+                'TOP 5 COMICS','TOP 7 BD','📚 ANECDOTE BD','📚 ANECDOTE BD']
         for index,title in enumerate(titles):
             day=monday+dt.timedelta(days=index)
             with self.subTest(day=day):

@@ -74,8 +74,6 @@ def source_record(post,day):
         return choices[0].relative_to(ROOT).as_posix(),images[-1 if recaps else 0].name
     return None
 def select(posts,day,now):
-    from calendrier_editorial import repos_editorial
-    if repos_editorial(day):return None
     main=[]
     for p in posts:
         if not isinstance(p,dict) or not isinstance(p.get('text'),str):return None

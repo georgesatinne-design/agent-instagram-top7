@@ -9,7 +9,6 @@ def target_date_time(day):return slot_on(day)
 
 def eligible(day,now,scheduled):
     now=aware(now)
-    if reserved_kind(day)=='REPOS':return False,'REPOS'
     if scheduled:return False,'POST_DEJA_DANS_BUFFER'
     if target_date_time(day)-now<=dt.timedelta(minutes=ANECDOTE_MARGIN):
         return False,'CRENEAU_TROP_PROCHE'

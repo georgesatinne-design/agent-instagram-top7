@@ -28,11 +28,7 @@ def parse_due(value):
 def utc(value):
     return aware(value).astimezone(dt.timezone.utc).isoformat(timespec='milliseconds').replace('+00:00','Z')
 
-def repos_editorial(day):
-    return day.weekday()==6 and 8<=day.day<=14
-
 def reserved_kind(day):
-    if repos_editorial(day):return 'REPOS'
     for kind,rule in RULES['regles'].items():
         if day.weekday()!=rule['jour']:continue
         return kind
@@ -40,12 +36,11 @@ def reserved_kind(day):
 
 def slot_on(day):
     kind=reserved_kind(day)
-    clock=RULES['regles'][kind]['heure'] if kind and kind!='REPOS' else RULES['heure_anecdote']
+    clock=RULES['regles'][kind]['heure'] if kind else RULES['heure_anecdote']
     return dt.datetime.combine(day,dt.time.fromisoformat(clock),tzinfo=PARIS)
 
 def validate_slot(kind,value,*,now=None,check_margin=True):
     due=parse_due(value)
-    if repos_editorial(due.date()):raise ValueError("Jour sans publication")
     if due!=slot_on(due.date()):raise ValueError('Heure de publication hors calendrier')
     if kind!='ANECDOTE' and reserved_kind(due.date())!=kind:
         raise ValueError('Catégorie hors de son créneau réservé')

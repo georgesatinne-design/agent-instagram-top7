@@ -62,13 +62,15 @@ def agenda(root,now,past=1,future=8):
     for i in range(-past,future+1):
         day = today+dt.timedelta(days=i)
         primary = reserved_kind(day) or 'ANECDOTE'
-        if primary=='REPOS':continue
+        existing=load(Path(root)/'sorties/validation'/day.isoformat()/'validation.json') if primary=='ANECDOTE' else {}
+        occupied=existing.get('module') not in (None,primary)
         for kind in [primary,'STORY']+(['REEL'] if day.weekday()==2 else []):
             due = dt.datetime.combine(day,dt.time(20),PARIS) if kind=='STORY' else slot_on(day)
             rows = index.get((kind,day),[])
             evidence = rows[0] if len(rows)==1 else {}
             state = 'RECU_LOCAL' if evidence else ('CONFLIT' if rows else 'A_PREPARER')
             if not rows and due<=now:state='ECHEANCE_SANS_RECU'
+            if occupied and not rows and due>now:state='CONFLIT'
             if kind==primary and primary!='ANECDOTE' and index.get(('ANECDOTE',day)):
                 # Même créneau réservé par un remplacement. Ne jamais préparer un doublon.
                 state='CONFLIT'
