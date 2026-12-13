@@ -168,11 +168,15 @@ def render_top7(data,destination,cover_directory,*,use_watermark=False):
         # Bandeau obligatoire et très lisible sur chacune des 8 pages :
         # titre explicite du palmarès et période précise des ventes.
         pill(im,(16,1261,1064,1343),purple,radius=10)
-        d.text((34,1267),f'TOP DES VENTES • {data["categorie"]}',font=font(32,True),fill=yellow)
+        bandeau=('MANGAS • SÉLECTION DU TOP 200 LIVRES'
+                 if data.get('nature_classement')=='RECONSTITUTION_TOP_200_GENERAL'
+                 else f'TOP DES VENTES • {data["categorie"]}')
+        d.text((34,1267),bandeau,font=font(32,True),fill=yellow)
         d.text((35,1308),f'PÉRIODE DES VENTES : {period}',font=font(23,True),fill=yellow)
         d.text((1045,1280),f'{index}/8',font=font(26,True),fill=yellow,anchor='ra')
         if use_watermark:
-            d.text((540,1249),'DÉMONSTRATION • PAS POUR PUBLICATION',font=font(20,True),fill=purple,anchor='mm')
+            notice='ARCHIVE • HORS DIFFUSION' if data.get('catalogue_seul') else 'DÉMONSTRATION • PAS POUR PUBLICATION'
+            d.text((540,1249),notice,font=font(20,True),fill=purple,anchor='mm')
     for idx,book in enumerate(reversed(top),start=1):
         rank=int(book['rang']);im=base_image(background);d=ImageDraw.Draw(im)
         # Titre dans le bandeau violet, blanc de fond conservé ailleurs.
@@ -243,6 +247,8 @@ def render_top7(data,destination,cover_directory,*,use_watermark=False):
     foot(im,8)
     path=target/'08_recapitulatif.png';im.save(path,optimize=True);slides.append(path)
     caption=f'📚 TOP 7 {data["categorie"]} — Les meilleures ventes\n📅 Ventes {period}\n\n'
+    if data.get('nature_classement')=='RECONSTITUTION_TOP_200_GENERAL':
+        caption+='Sélection issue du Top 200 général des livres en France, hors palmarès spécialisé officiel.\n\n'
     if data["categorie"]=="MANGA" and data.get("certification") in ("A_VERIFIER","TOP7_RECONSTITUE_A_VALIDER"):
         caption+="Sélection des mangas identifiés dans le palmarès général des livres ; classement non exhaustif.\n\n"
     if data.get('perimetre_variations')=='SELECTIONS_TOP7' and move_ok:

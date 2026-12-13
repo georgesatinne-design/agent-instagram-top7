@@ -21,17 +21,17 @@ def norm(value):
 
 def fetch(url, *, session=None, timeout=25):
     parsed=urlparse(url)
-    if parsed.scheme!='https' or parsed.hostname not in {'www.bdzoom.com','bdzoom.com','www.bede.fr','bede.fr','mdcu-comics.fr','www.mdcu-comics.fr','www.mdcu.fr','mdcu.fr'}:
+    if parsed.scheme!='https' or parsed.hostname not in {'www.livreshebdo.fr','www.bdzoom.com','bdzoom.com','www.bede.fr','bede.fr','mdcu-comics.fr','www.mdcu-comics.fr','www.mdcu.fr','mdcu.fr'}:
         raise SourceError(f'Domaine de collecte non autorisé: {url}')
     response=(session or requests).get(url,headers=HEADERS,timeout=timeout)
     response.raise_for_status()
     final=urlparse(getattr(response,'url',url))
-    if final.scheme!='https' or final.hostname not in {'www.bdzoom.com','bdzoom.com','www.bede.fr','bede.fr','mdcu-comics.fr','www.mdcu-comics.fr','www.mdcu.fr','mdcu.fr'} or final.username or final.password:
+    if final.scheme!='https' or final.hostname not in {'www.livreshebdo.fr','www.bdzoom.com','bdzoom.com','www.bede.fr','bede.fr','mdcu-comics.fr','www.mdcu-comics.fr','www.mdcu.fr','mdcu.fr'} or final.username or final.password:
         raise SourceError('Redirection de collecte non autorisée')
     if len(response.content)>8_000_000: raise SourceError('Page HTML trop volumineuse')
     return response.text
 
-def latest_bdzoom_url(html):
+def bdzoom_urls(html):
     soup=BeautifulSoup(html,'html.parser')
     links=[]
     for a in soup.select('a[href]'):
@@ -49,8 +49,11 @@ def latest_bdzoom_url(html):
                 links.append((published,href))
     if not links: raise SourceError('Aucun lien vers le dernier classement BD sur la page source')
     dated=[(date,url) for date,url in links if date is not None and date<=dt.date.today()]
-    if dated:return max(dated,key=lambda item:item[0])[1]
-    return links[0][1]
+    return [url for _,url in (sorted(dated,key=lambda item:item[0],reverse=True) or links)]
+
+
+def latest_bdzoom_url(html):
+    return bdzoom_urls(html)[0]
 
 def dates_semaine(s):
     """Cherche une période de VENTES explicite, jamais la date de publication.
@@ -234,14 +237,91 @@ def top_par_genre_bede(index, *, fetcher=fetch, limite=110, maximum=10):
     return groupes,checks
 
 
-def collect_bd(*,fetcher=fetch):
+def collect_bd(*,fetcher=fetch,periode_attendue=None):
     from autonomie.memoire import Memory
     try:
-        url=latest_bdzoom_url(fetcher(BDZOOM))
+        urls=bdzoom_urls(fetcher(BDZOOM))
     except (SourceError, requests.RequestException) as exc:
         # L'index peut changer de forme. Relire le classement, jamais les anciens rangs.
         if getattr(getattr(exc,'response',None),'status_code',0) in (401,402,403,429):raise
         leads=Memory().leads('BD',36)
         if not leads:raise
-        url=leads[0]
-    return parse_bdzoom(fetcher(url),url)
+        urls=leads
+    if not periode_attendue:return parse_bdzoom(fetcher(urls[0]),urls[0])
+    from calendrier_editorial import PeriodeIndisponible
+    for url in urls[:4]:
+        try:data=parse_bdzoom(fetcher(url),url)
+        except SourceError:continue
+        dates=[data['debut_ventes'],data['fin_ventes']]
+        if dates==periode_attendue:return data
+    raise PeriodeIndisponible('Semaine BD non vérifiée')
+
+
+LIVRES_HEBDO='https://www.livreshebdo.fr/meilleuresVentes'
+
+
+def releve_livres_hebdo(html):
+    """Le Top 20 général voisin ne donne ni la date ni les rangs de la rubrique BD."""
+    section=BeautifulSoup(html,'html.parser').select_one('section#bd')
+    if not section:raise SourceError('Livres Hebdo sans rubrique BD')
+    text=norm(section.get_text(' ',strip=True))
+    if not re.search(r'gfk\s*/\s*livres hebdo',text) or re.search(r'mangas?|comics',text[:80]):
+        raise SourceError('Panel ou période BD non documenté')
+    start,end=dates_semaine('Top 20 BD '+text)
+    rows=[]
+    for card in section.select('article.article-classed'):
+        title=card.select_one('a[href^="/livres/"]:not(:has(img))')
+        rank=re.search(r'(?:^|\s)(\d{1,2})\.\s',card.get_text(' ',strip=True))
+        author=card.select_one('[class*="author"]')
+        publisher=card.select_one('[class*="publisher"], [class*="editor"]')
+        if not all((rank,title,author,publisher)):continue
+        rows.append(dict(rang=int(rank[1]),titre=title.get_text(' ',strip=True),
+                         auteurs=author.get_text(' ',strip=True),editeur=publisher.get_text(' ',strip=True),
+                         mouvement='NON DOCUMENTÉ'))
+    if [r['rang'] for r in rows[:7]]!=list(range(1,8)):raise SourceError('Aperçu BD incomplet')
+    return dict(categorie='BD',source='GfK / Livres Hebdo',perimetre='Top BD GfK / Livres Hebdo France',
+                debut_ventes=start,fin_ventes=end,url_source=LIVRES_HEBDO,variations_verifiees=False,titres=rows[:7])
+
+
+def bd_disponible(today,archive,*,fetcher=fetch):
+    """Cycle de préparation, jamais de recyclage d'une archive comme nouveau relevé."""
+    from media_integrite import atomic_bytes
+    from calendrier_editorial import PeriodeIndisponible
+    from surveillance_bd import identifier_edition
+    from hashlib import sha256
+    observations=[]
+    errors=[]
+    archive.mkdir(parents=True,exist_ok=True)
+    def accept(data,html):
+        end=dt.date.fromisoformat(data['fin_ventes'])
+        if end.weekday()!=6 or not 0<(today-end).days<=28:raise SourceError('Relevé hors fenêtre')
+        identifier_edition(data,now=dt.datetime.combine(today,dt.time(12),dt.timezone.utc))
+        obj=html.encode()
+        data['page_sha256']=sha256(obj).hexdigest()
+        data['observe_le']=today.isoformat()
+        dest=archive/data['fin_ventes']/data['page_sha256']
+        atomic_bytes(dest/'page.bin',obj)
+        atomic_bytes(dest/'releve.json',json.dumps(data,ensure_ascii=False).encode())
+        observations.append(data)
+    try:
+        for url in bdzoom_urls(fetcher(BDZOOM))[:3]:
+            html=fetcher(url)
+            try:
+                data=parse_bdzoom(html,url)
+                if not re.search(r'gfk\s*/\s*livres? hebdo',norm(BeautifulSoup(html,'html.parser').get_text(' ',strip=True))):
+                    raise SourceError('Panel BDZoom absent')
+                accept(data,html)
+                break
+            except SourceError as e:errors.append(str(e))
+    except (requests.RequestException,SourceError,ValueError) as e:errors.append(str(e))
+    try:
+        html=fetcher(LIVRES_HEBDO)
+        accept(releve_livres_hebdo(html),html)
+    except (requests.RequestException,SourceError,ValueError) as e:errors.append(str(e))
+    if not observations:raise PeriodeIndisponible(' / '.join(errors))
+    best=max(observations,key=lambda x:x['fin_ventes'])
+    if len({tuple(norm(t['titre']) for t in x['titres'][:7]) for x in observations
+            if x['fin_ventes']==best['fin_ventes']})>1:
+        raise SourceError('Divergence entre relevés du même panel')
+    best['limites_collecte']=errors
+    return best

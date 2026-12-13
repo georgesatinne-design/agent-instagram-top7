@@ -73,9 +73,9 @@ def theme(title,host):
     if not broad_interest(title):return None
     if re.search(r'\b(rumeur|leak|scoop|pourrait|suppose|teaser|bande-annonce|critique de|chronique|promo|concours|meilleures ventes|top 10|top 100|trailer|disparition|accuse|scandale)\b',s) or '?' in s:return None
     if host not in ('www.acbd.fr','www.citebd.org','www.actuabd.com','www.comicsblog.fr','www.manga-news.com') and not re.search(r'\b(bd|bande dessinee|manga|mangas|comics|roman graphique)\b',s):return None
-    if 'selection officielle' in s and 'angouleme' in s:return 'FESTIVAL'
+    if 'angouleme' in s and 'selection' in s:return 'FESTIVAL'
     if host=='www.manga-news.com' and re.search(r'\b(fin|acheve|achevement|termine|s.acheve|prend fin|fini|nouveau manga|nouvelle serie|licence|annonce)\b',s):return 'MANGA'
-    if host=='www.comicsblog.fr' and re.search(r'\b(crossover|marvel|dc comics|batman|spider-man|star wars|superman|avengers)\b',s):return 'COMICS'
+    if host=='www.comicsblog.fr' and re.search(r'\b(spawn|invincible|x-men|wonder woman|serie|adaptation|crossover|marvel|dc comics|batman|spider-man|star wars|superman|avengers)\b',s):return 'COMICS'
     for name,pattern in [
         ('PRIX',r'\b(prix|laureat|laureate|finalistes|recompense|palmares)\b'),
         ('EXPOSITION',r'\b(exposition|retrospective|musee)\b'),
@@ -99,7 +99,8 @@ def links(html,base):
     for a in soup.select(selector):
         url=urldefrag(urljoin(base,a['href']))[0]
         if host=='www.comicsblog.fr' and not re.match(r'^/[0-9]+-',urlparse(url).path):continue
-        t=clean(a.get_text(' ',strip=True))
+        heading=a.select_one('h2,h3,h4')
+        t=clean((heading or a).get_text(' ',strip=True))
         if allowed(url) and urlparse(url).hostname==urlparse(base).hostname and url!=base and 20<=len(t)<=170 and theme(t,urlparse(url).hostname):
             if url not in out:out.append(url)
     return out[:20]
@@ -169,6 +170,12 @@ def article(html,url,fallback_date=None):
                 if fold(date_text).lstrip('0')!=suffix:return None
                 title=before
                 day=stamp
+    if host=='www.palais-portedoree.fr' and h:
+        stamp=re.search(r'publie le (\d{1,2}) ([a-z]+) (20\d\d)',fold(soup.get_text(' ',strip=True)))
+        if stamp:
+            from sources.collecte import MONTHS
+            day=dt.date(int(stamp[3]),MONTHS[stamp[2]],int(stamp[1]))
+            title=h.get_text(' ',strip=True)
     day=day or fallback_date
     kind=theme(title,host)
     if not kind or not day or not 18<=len(title)<=145 or len(title.split())>22:return None
@@ -185,8 +192,34 @@ def article(html,url,fallback_date=None):
                     and fold(winner) in fold(title) and fold(award.split(' 20')[0].rstrip('.')) in fold(title)):
                 title=sentence
                 break
+    if host=='www.palais-portedoree.fr' and kind=='PRIX' and paragraphs:
+        winner=re.search(r'et à ([^,()]{3,48}) pour ([^,()]{3,60}) \([^)]+\) en bande dessinée[.]',paragraphs[0])
+        if winner and 'ont été décernés' in paragraphs[0] and winner[1] in title:
+            title='Prix BD de la Porte Dorée décerné à '+winner[1]
+            text='Le prix BD de la Porte Dorée distingue '+winner[1]+' pour '+winner[2]+'.'
+            return dict(title=title,body=text,theme=kind,source=SOURCES[host][0],url=url,
+                        date=day.isoformat(),official=True,redaction=dict(text=text,evidence=[paragraphs[0]]))
     if not important(title):return None
+    if host=='www.acbd.fr':
+        paragraphs=[p.get_text(' ',strip=True) for p in soup.select_one('article').select('p')] if soup.select_one('article') else paragraphs
+        description=''
     rédaction=rewrite_brief(title,description,paragraphs)
+    if host=='www.comicsblog.fr':
+        for paragraph in paragraphs:
+            releases=re.fullmatch(r"Rendez-vous le (\d{1,2} [a-zéû]+ 20\d{2}) pour (.{5,78}) en version originale, et le (\d{1,2} [a-zéû]+ 20\d{2}) pour le même numéro en version française[.]",paragraph)
+            if releases:
+                vo,work,vf=releases.groups()
+                text=f'{work} est annoncé le {vo} en version originale et le {vf} en français.'
+                rédaction=dict(text=text,evidence=[paragraph],method='dates de parution comparées')
+                break
+        series=re.fullmatch(r"(.{3,42}) : une nouvelle mini-série annoncée chez (.{3,30}) par (.{3,40}) en ([a-zéû]+ 20[0-9]{2})",title)
+        if series:
+            work,publisher,author,month=series.groups()
+            proof=next((x for x in paragraphs if work in x and month in x and 'est attendu' in x),None)
+            if proof:
+                text=f'La mini-série de {author} est annoncée chez {publisher} pour {month}.'
+                rédaction=dict(text=text,evidence=[title,proof],method='auteur et échéance attestés')
+                title=f'{work} : une nouvelle mini-série chez {publisher}'
     if not rédaction:return None
     body=rédaction['text']
     if len(rédaction['evidence'])==2 and body.startswith(title.rstrip('.')):
@@ -196,6 +229,10 @@ def article(html,url,fallback_date=None):
             rédaction={**rédaction,'text':body,'evidence':[detail]}
     if len(title)>85:
         short=re.split(r'\s+[–—|]\s+',title)[0]
+        if host=='www.comicsblog.fr' and len(short)>85:
+            short=re.sub(r'\s+\([^()]+\)$','',short)
+            if len(short)>85:
+                short=re.split(r' avec une série de | dans les premières pages | en un seul album$',short)[0]
         if host=='www.comicsblog.fr' and len(short)>85 and ' collection pour ' in fold(short):
             prefix,sep,details=short.partition(' chez ')
             if sep and 18<=len(prefix)<=85 and len(details)<=68 and re.search(r'20[0-9]{2}',details):
@@ -212,7 +249,34 @@ def article(html,url,fallback_date=None):
                     rédaction={'text':body,'evidence':[title],'method':'crédits et date du titre original'}
         if 18<=len(short)<=85 and important(short) and theme(short,host)==kind:title=short
         else:return None
-    return dict(title=title,body=body,theme=kind,source=SOURCES[host][0],url=url,date=day.isoformat(),official=SOURCES[host][1],quote=True,redaction=rédaction)
+    item=dict(title=title,body=body,theme=kind,source=SOURCES[host][0],url=url,date=day.isoformat(),official=SOURCES[host][1],quote=True,redaction=rédaction)
+    if host=='www.acbd.fr' and ',' in title:
+        item['image_anchors']=[title.split(',')[0]]
+    return item
+
+def regrouper(items):
+    """Une nouvelle, plusieurs témoignages. La similarité ne prouve pas l’indépendance."""
+    groups=[]
+    def signature(x):
+        text=fold(x['title'])
+        words=set(re.findall(r'[a-z]{4,}',text))-set('avec pour dans cette annonce manga comics prix grand selection finale festival nouvelle nouvelles serie recoit lance edition devoile bande dessinee'.split())
+        phase=next((k for k,rx in [('finale',r'finalistes?|selection'),('resultat',r'remporte|laureat|recoit|recompens') ] if re.search(rx,text)),None)
+        return words,phase
+    for x in sorted(items,key=lambda row:(-editorial_score(row)[0],row['url'])):
+        words,phase=signature(x)
+        for group in groups:
+            a,b=signature(group[0])
+            if phase and b and phase!=b:continue
+            if len(words&a)>=2 and len(words&a)>=.65*min(len(words),len(a)):
+                group.append(x)
+                break
+        else:groups.append([x])
+    for group in groups:
+        head=group[0]
+        refs=[{k:x[k] for k in ('url','title','date','source')} for x in group[1:]
+              if x['source']!=head['source']]
+        yield dict(head,recoupements=refs) if refs else head
+
 
 def select(items,day,used=(),seed_compat=False):
     chosen=[];counts={};themes={};seen=set(used)
@@ -228,7 +292,9 @@ def select(items,day,used=(),seed_compat=False):
             if item.get('event'):dt.date.fromisoformat(item['event'])
             return allowed(item['url'])
         except (ValueError,TypeError):return False
-    remaining=sorted(filter(valid,items),key=rank)
+    pool=[x for x in filter(valid,items) if x['url'] not in seen and important(x['title'])
+          and 0<=(day-dt.date.fromisoformat(x['date'])).days<=(14 if seed_compat else 7)]
+    remaining=sorted(regrouper(pool),key=rank)
     while remaining:
         x=min(remaining,key=lambda item:(-editorial_score(item)[0]+5*themes.get(item['theme'],0)+3*counts.get(item['source'],0),rank(item)))
         remaining.remove(x)
@@ -236,7 +302,7 @@ def select(items,day,used=(),seed_compat=False):
         age=(day-dt.date.fromisoformat(x['date'])).days
         if age<0 or age>(14 if seed_compat else 7):continue
         if x.get('event') and dt.date.fromisoformat(x['event'])<day:continue
-        if counts.get(x['source'],0)>=2 or themes.get(x['theme'],0)>=2:continue
+        if counts.get(x['source'],0)>=2 or themes.get(x['theme'],0)>=3:continue
         w=words(x['title'])
         if any(len(w&words(y['title']))>=2 and len(w&words(y['title']))/max(1,min(len(w),len(words(y['title']))))>=0.65 for y in chosen):continue
         chosen.append({**x,'importance':editorial_score(x)[0],'criteres_importance':editorial_score(x)[1]});seen.add(x['url']);counts[x['source']]=counts.get(x['source'],0)+1;themes[x['theme']]=themes.get(x['theme'],0)+1
@@ -288,13 +354,24 @@ def collect(day,*,used=(),session=None,eligible=None):
             try:
                 for url in links(fetch(alternative,session),alternative):candidates.setdefault(url,None)
             except (requests.RequestException,ValueError):pass
+        if host=='www.comicsblog.fr':
+            for n in (2,3):
+                page=index+'/all/'+str(n)
+                try:
+                    for url in links(fetch(page,session),page):candidates.setdefault(url,None)
+                except (requests.RequestException,ValueError):pass
         before=len(items)
         failures=0
         for url,day_hint in list(candidates.items())[:24]:
             if url in used or (day_hint and not 0<=(day-day_hint).days<=14):continue
             try:
                 attempted.add(url)
-                item=article(fetch(url,session),url,day_hint)
+                raw=fetch(url,session)
+                item=article(raw,url,day_hint)
+                if item and 1<=(day-dt.date.fromisoformat(item['date'])).days<=7:
+                    from .recoupement import recouper,lire
+                    refs=recouper(item,raw,lambda u:lire(u,session))
+                    if refs:item['documents_concordants']=refs
                 if item:items.append(item)
             except (requests.RequestException,ValueError,KeyError):failures+=1
         print('ACTUS_SOURCE',host,'pistes',len(candidates),'erreurs',failures,'articles',len(items)-before,flush=True)

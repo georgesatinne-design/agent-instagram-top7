@@ -241,3 +241,40 @@ Essai privé sur les neuf dossiers et leurs 56 pages. Programmation fictive à h
 BD et manga restent en revue pour décalage de période, manga également pour le genre. Les cinq actualités du 14 sont illustrées mais nécessitent encore la dernière collecte du lundi. Deux anecdotes anciennes ne présentent pas deux preuves reconnues. Avec une horloge d’essai, le moteur a remplacé celle du 20 par les cinq pages existantes du dossier Schulz, sans nouvelle découverte. L’ancienne composition a été archivée dans la copie isolée. Le dossier vidéo du 16 reste en revue. Sauvegarde et restauration locales de la copie d’essai dans un autre répertoire, 1 010 fichiers vérifiés. Aucune donnée fictive injectée dans le dépôt privé. 37 tests locaux ciblés réussis.
 
 Action suivante, mesurer les créations du premier cycle planifié par comparaison des identifiants et empreintes à eabb3580. La nouvelle livraison reste à autoriser. Avant toute diffusion il manque un transfert des seuls médias finaux lisible par Buffer, la qualification du canal et de ses quotas, une lecture indépendante de publication Instagram et la décision humaine sur le statut du compte. Aucun accès Buffer ou Instagram en production. Maintenir le refus définitif de Doré.
+
+## 13 décembre 2026 — après intégration de la PR 39
+
+Objectif en cours — faire fonctionner le coordinateur privé jusqu’à la preuve de publication, en maintenant les envois interdits. PR 39 fusionnée en f2775b640044786b88fd5e865709722d8c0ccdb6 après contrôle des deux validations et des verrous. Validation main 49051196338 réussie. Atelier privé synchronisé en 5f28096e7ba850224e0dbf4af2d4ebb3bbb31397, VERSION relue. À 01 h 34 UTC le dernier cycle observé est manuel (48991534307), le déclenchement de 06 h 17 UTC reste à constater.
+
+Branche de livraison suivante — sélection des relevés BD et manga par dates de ventes avant rendu, attente de clôture sans épuiser les reprises, collecte du lundi sur les sept jours achevés. Préparation sans réseau du transfert de chaque PNG final par identifiant Buffer et rapprochement avec une lecture Instagram distincte. 47 tests ciblés réussis. Épreuve locale sur neuf dossiers existants, 56 pages, réponses fictives uniquement. Aucun nouveau contenu revendiqué. Aucun envoi, aucun changement des workflows de diffusion.
+
+Prochaine action — vérifier la pagination et les refus sur données simulées, puis le cycle schedule sur GitHub en comparant l’index privé à eabb3580c78057b7e077a13d8978165b43833963. Les classements restent décalés et le manga incertain. L’édition du 14 doit être rafraîchie lundi. Ni les permissions des API ni une publication réelle ne sont établies.
+
+### Livraison groupée PR 40 — branche uniquement
+
+Suite des commits cd71537 et 64c2b32. Le rapprochement traite les erreurs métier sous HTTP 200, refuse les reçus incohérents et ne propose aucune réémission. Contrat de transfert selon https://developers.buffer.com/guides/hosting-media.md — les seuls PNG finaux sont préparés en mémoire. Aucun secret, aucune URL des originaux et aucun transport. La lecture indépendante attend le compte Meta configuré, le permalien concordant, les heures, la légende et les enfants du carrousel. Ce contrôle ne compare pas les pixels recompressés par Instagram.
+
+81 tests ciblés réussis. Rejeu hors ligne final sur 9 dossiers et 56 PNG existants avec réponses fictives, aucune publication. Projection de l’agenda sur mémoire restaurée au 14 décembre à 06 h 17 UTC — ACTUS puis MANGA. Recalcul local de la semaine du 30 novembre au 6 décembre avec les notices Dialogues réelles conservées, 15 des 16 incertitudes levées, sept titres inchangés. Le classement reste A_VERIFIER pour 9782266363709. La semaine du 7 au 13 n’est pas encore close. Le dépôt privé conserve son état et sa version PR 39.
+
+Prochaine action — constater l’événement schedule du 13 et les changements de l’index. Ne synchroniser la PR 40 qu’après accord de fusion. Avant toute diffusion il restera à vérifier l’état du compte, les habilitations Buffer et Meta, le canal, les quotas et à qualifier le transport sous autorisation explicite. Maintenir le refus définitif du carrousel Doré.
+
+## 13 décembre — reprise exclusive BD, manga et actualités, PR 40
+
+Point de sauvegarde après interruption. Trois BDZoom relus (semaines finissant les 15, 22 et 29 novembre), 21 couvertures et 24 pages. Livres Hebdo propose trois rangs BD en accès public, la page complète renvoie 403. Aucun assemblage avec Edistat. Nouvelle sélection par date de disponibilité, archivage du tableau et recoupement des ISBN. Rejeu de quatre Top 200 ActuaLitté avec sept couvertures chacun, encore 1, 1, 22 et 1 classements de genre à préciser respectivement. Deux numéros illustrés des actualités (7 et 14 décembre) en préparation, 30 novembre incomplet. Les 66 tests ciblés du dernier lot sont passés. Aucune qualification globale.
+Prochaine action — réutiliser les notices ISBN concordantes, compléter la recherche historique du 30 novembre et conserver un rejeu vérifiable de chaque édition. Aucun changement de main.
+
+### Trois séries réelles enregistrées — PR 40 sans fusion
+
+[Corpus et index des éditions dans l’atelier privé](https://github.com/georgesatinne-design/illyadera-atelier-prive/tree/b0a0265d63da080a0ce35ba97824cbe55eedd490). Branche isolée qualification/editions-2026-12-13, hors de la mémoire quotidienne. Arbre distant relu, dix dossiers, 64 illustrations et couvertures, 74 pages. L’index donne les dates, liens des articles, titres, visuels et chemins par édition.
+
+- BDZoom, semaines terminées les 15, 22 et 29 novembre. Tableaux et couvertures des sept premiers rangs vérifiés. Dernier article le 9 décembre. Livres Hebdo, trois rangs publics seulement, accès au tableau complet refusé (403). La fenêtre d’interruption reste sans source gratuite complète de substitution. Ne pas compléter avec un autre panel.
+- ActuaLitté, Top 200 général Edistat, ventes terminées les 15, 22, 29 novembre et 6 décembre. Vérification des sept positions et de leurs ISBN par série et zéro genre encore indéterminé avant le septième selon les notices collectées. Le catalogue Bédé.fr actuel ne confirme pas historiquement les trois premiers palmarès. Visuels d’archives signalés, sans prétention de classement spécialisé officiel. Le dernier Top 200 est paru le 11 décembre.
+- Actualités des lundis 30 novembre, 7 et 14 décembre. Créneaux de sept jours, cinq sources datées et cinq illustrations par numéro. La dernière édition reste provisoire. Deux articles ont des documents cités concordants, sans preuve d’indépendance. La majorité des événements n’a pas encore deux confirmations.
+- Rejeu hors ligne terminé sur les dix dossiers avec les pages web et visuels archivés. 77 tests ciblés réussis dont quatre contrôles sur le corpus privé. Le test négatif enlève délibérément une preuve de genre en mémoire et vérifie le refus. Le rejeu ne mesure pas la disponibilité future des sites.
+
+Depuis le dépôt de code, ARCHIVE étant une extraction du commit privé et SORTIE un chemin neuf :
+
+    python -m qualification_editions "$ARCHIVE" "$SORTIE"
+    ILLYADERA_ARCHIVES_EDITIONS="$ARCHIVE" python -m unittest discover -s tests -p test_editions_reelles.py
+
+Action suivante — comparer la collecte du lundi 14 à la préparation du dimanche et étendre les recoupements des événements. Conserver l’arrêt sur tout Top 7 incomplet. Aucune fusion ni diffusion.

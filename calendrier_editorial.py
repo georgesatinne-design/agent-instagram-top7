@@ -91,3 +91,13 @@ def frozen_slot(kind,computed,*,now=None):
     # Une correction avec reçu peut ne pas avoir d'arbitrage ; la création
     # reste interdite par assert_arbitrated.
     return computed
+
+
+class PeriodeIndisponible(ValueError):
+    """Semaine encore ouverte ou relevé exact absent. Relecture au prochain cycle."""
+
+
+def semaine_close(day):
+    import datetime as dt
+    end=day-dt.timedelta(days=day.weekday()+1)
+    return [(end-dt.timedelta(days=6)).isoformat(),end.isoformat()]

@@ -91,7 +91,7 @@ def verifier_couvertures(data:dict, folder:Path, *, downloader=download_cover,
         if not success:
             success,info=ol(row,folder)
             attempts.append({'source':'Open Library ISBN','ok':bool(success),'raison':str(info)[:180]})
-        if not success and os.environ.get('ILLYADERA_MULTI_COVER_ON') == '1':
+        if not success and os.environ.get('ILLYADERA_MULTI_COVER_ON','1' if prive.active() else '0') == '1':
             result=resolve_cover(row,folder)
             attempts.extend(result.get('essais',[]))
             if result['ok']:
@@ -140,7 +140,7 @@ def produire(*,root=ROOT, sortie=Path('sorties/manga_production'),
              precedent=Path('manga_history/dernier_classement.json'),
              cache=Path('manga_history/genres_ebooks.json'),
              article_url=None, html_actualitte=None, html_bede=None, html_annuel=None,
-             resolver=None, covers=None, skip_finalized=False, periode_attendue=None) -> Path:
+             resolver=None, covers=None, skip_finalized=False, periode_attendue=None, archive_documentaire=False) -> Path:
     root=Path(root);sortie=Path(sortie)
     previous=None
     if Path(precedent).exists():
@@ -169,7 +169,9 @@ def produire(*,root=ROOT, sortie=Path('sorties/manga_production'),
     if periode_attendue:
         sortie=sortie/('releve_'+periode_attendue[1])
     dest=collect(root,sortie,article_url=article_url,actualitte_html=html_actualitte,
-                 bede_html=html_bede,annual_html=html_annuel,previous_file=None)
+                 bede_html=html_bede,annual_html=html_annuel,previous_file=None,
+                 **(dict(archive_documentaire=True) if archive_documentaire else {}),
+                 **(dict(periode_attendue=periode_attendue) if periode_attendue else {}))
     data=json.loads((dest/'classement_manga.json').read_text(encoding='utf8'))
     if periode_attendue and [data['debut_ventes'],data['fin_ventes']]!=periode_attendue:
         raise ValueError('Période manga indisponible')
@@ -177,7 +179,18 @@ def produire(*,root=ROOT, sortie=Path('sorties/manga_production'),
         reason=finalized('MANGA_'+data['fin_ventes'],root=root,version=VERSION_PUBLIQUE)
         if reason:return skipped(data,reason)
     proofs=json.loads((dest/'preuves_manga.json').read_text(encoding='utf8'))
-    kwargs={'cache':read_cache(cache)}
+    catalogue=read_cache(cache)
+    if prive.active() or archive_documentaire:
+        for directory in {root/'sorties/manga_production',sortie}:
+            for file in sorted(directory.glob('**/cache_genre_a_conserver.json')):
+                for isbn,proof in read_cache(file).items():
+                    if proof.get('statut') not in ('MANGA','NON_MANGA'):continue
+                    old=catalogue.get(isbn,{})
+                    if old.get('statut') in ('MANGA','NON_MANGA') and old['statut']!=proof['statut']:
+                        catalogue[isbn]={'statut':'INCERTAIN','conflit':True}
+                    elif not old.get('conflit') and proof.get('verifie_le','')>=old.get('verifie_le',''):
+                        catalogue[isbn]=proof
+    kwargs={'cache':catalogue}
     if resolver is not None:kwargs['resolver']=resolver
     data,proofs,new_cache=auditer(data,proofs,**kwargs)
     # L'audit conserve ses incertitudes : il n'est JAMAIS converti en « certifié ».
@@ -219,7 +232,10 @@ def produire(*,root=ROOT, sortie=Path('sorties/manga_production'),
     m['certification_manga']=data['certification']
     m['qualite_editoriale']=score
     m['mode_publication']=score['mode']
-    m['ready_to_stage']=bool(score['autorise_publication'] and not visual['missing_covers'])
+    m['nature_classement']='RECONSTITUTION_TOP_200_GENERAL'
+    m['ready_to_stage']=bool(score['autorise_publication'] and not visual['missing_covers']
+                             and data.get('controle_genre_complet') and not archive_documentaire)
+    if not m['ready_to_stage']:m['status']='ARCHIVE' if archive_documentaire else 'REVUE_REQUISE'
     # « source_validated » signifie ici que le palmarès source est vérifié,
     # et non que tous les genres des 200 ouvrages ont été certifiés.
     m['source_validated']=score['source_ok']

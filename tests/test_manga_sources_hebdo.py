@@ -113,6 +113,14 @@ class MangaSourcesTests(unittest.TestCase):
         with patch('manga_sources_hebdo.get_html',side_effect=lambda u: pages[u]):
             folder=collect(self.root,self.root/'sorties',annual_html='')
         self.assertEqual(folder.name,'MANGA_2026-11-22')
+    def test_periode_cible_avant_ecriture(self):
+        from calendrier_editorial import PeriodeIndisponible
+        dest=self.root/'hors_periode'
+        with self.assertRaises(PeriodeIndisponible):
+            collect(self.root,dest,actualitte_html=article(),bede_html=bede(),annual_html='',
+                    periode_attendue=['2026-11-16','2026-11-22'])
+        self.assertFalse(list(dest.rglob('classement_manga.json')))
+
     def test_ne_pas_inventer_la_progression_premiere_semaine(self):
         d,_=source_report(article(),bede(),root=self.root,source_url='https://actualitte.com/article/135341/meilleures-ventes/test')
         self.assertEqual([x['mouvement'] for x in d['titres']],['NON DOCUMENTÉ']*7)

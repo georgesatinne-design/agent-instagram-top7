@@ -146,8 +146,8 @@ def catalog_status(row: dict, *, google=google_isbn,
     b=bnf(ean)
     c=openlibrary(ean)
     if all(x['statut']=='INCERTAIN' for x in (a,b,c)) and (google,openlibrary,bnf)==(google_isbn,openlibrary_isbn,bnf_isbn):
-        from manga_rayons import chercher
-        extra=chercher(ean)
+        from manga_rayons import chercher,editeur_isbn
+        extra=chercher(ean,row.get('catalogue_albums',())) or editeur_isbn(row)
         if extra:return merger(ean,[a,b,c,extra])
     return merger(ean,[a,b,c])
 
@@ -191,7 +191,7 @@ def auditer(classement: dict, preuves: dict, *, cache: dict | None=None,
     cache=dict(cache or {})
     bede_rows=preuves.get('bede_lignes') or []
     unknown=preuves.get('titres_anterieurs_sans_preuve_genre') or []
-    if len(unknown)>limite_en_ligne:
+    if len(unknown)>199:
         raise EvidenceError('Nombre d ouvrages non qualifiés anormal')
     details=[]
     now=dt.date.today()
@@ -209,7 +209,7 @@ def auditer(classement: dict, preuves: dict, *, cache: dict | None=None,
         if fresh:
             result=dict(cached)
         else:
-            resolved=resolver(book)
+            resolved=resolver(dict(book,catalogue_albums=bede_rows)) if resolver is catalog_status else resolver(book)
             result=merger(ean,[bede_evidence,resolved]) if bede_evidence else resolved
             if isinstance(result,dict):
                 result={**result,'verifie_le':now.isoformat()}
@@ -219,7 +219,17 @@ def auditer(classement: dict, preuves: dict, *, cache: dict | None=None,
                 'titre_article':book['titre_article'],'ean':ean, **result}
     # Les requêtes Google/Open Library sont indépendantes; borne stricte.
     with ThreadPoolExecutor(max_workers=5) as workers:
-        details=list(workers.map(resolve_one, unknown))
+        # Arrêter dès que le septième est situé et tous ses prédécesseurs examinés.
+        positions=[x['rang_general_livres'] for x in classement['titres']]
+        ordered=sorted(unknown,key=lambda b:b['rang_general_livres'])
+        for i in range(0,len(ordered),10):
+            boundary=sorted(positions)[6]
+            batch=[b for b in ordered[i:i+10] if b['rang_general_livres']<boundary]
+            if not batch:break
+            if len(details)+len(batch)>limite_en_ligne:raise EvidenceError('Limite d audit ISBN atteinte')
+            rows=list(workers.map(resolve_one,batch))
+            details.extend(rows)
+            positions.extend(r['rang_general_livres'] for r in rows if r['statut']=='MANGA')
     for item in details:
         cache[item['ean']]={key:value for key,value in item.items()
                             if key not in ('rang_general_livres','titre_article','ean')}

@@ -303,14 +303,21 @@ def palmares_correspond(published, sales_end, date_palmares):
         and (published-end).days==5 and (observed-published).days==1
     )
 
-def source_report(article_html,bede_html,annual_html='', *, root=Path('.'),source_url='',previous=None, min_books=200):
+def source_report(article_html,bede_html,annual_html='', *, root=Path('.'),source_url='',previous=None, min_books=200,archive_documentaire=False):
     published=pub_date(article_html)
     start,end=_period_for_article(article_html,published)
     books=parse_top200(article_html,min_required=min_books)
     current=parse_bede_current(bede_html)
-    if not palmares_correspond(published,end,current['date_palmares']):
+    concordant=palmares_correspond(published,end,current['date_palmares'])
+    if not concordant and not archive_documentaire:
         raise EvidenceError('Le palmarès Bédé.fr ne correspond pas à la publication ActuaLitté')
     known=_load_known_editions(root)
+    if archive_documentaire:
+        # Seule la correspondance ISBN peut être réutilisée, jamais le rang ancien.
+        for notice in sorted((root/'manga_history/semaines').glob('*.json')):
+            for book in json.loads(notice.read_text())['titres']:
+                if book.get('preuve_genre') in ('isbn_manga_confirme','bede_categorie_manga','ean_identifie'):
+                    known.setdefault(book['ean'],book)
     annual=annual_titles_from_html(annual_html) if annual_html else []
     candidates=[];unconfirmed=[]
     for row in books:
@@ -364,9 +371,17 @@ def source_report(article_html,bede_html,annual_html='', *, root=Path('.'),sourc
                          'Classification manga hors catalogue parfois incertaine',
                          'Pas de volume de ventes individuel de chaque ouvrage dans les 200 fiches',
                          'Bédé.fr et ActuaLitté reprennent une même source Edistat, non deux panels indépendants']}
+    data['nature_classement']='RECONSTITUTION_TOP_200_GENERAL'
+    if not concordant:
+        data.update(catalogue_seul=True,date_palmares_bede=None,source='ActuaLitté / Edistat',
+                    methode='Rangs du Top 200 général. Catalogue Bédé.fr utilisé uniquement pour les genres.')
+        for book in data['titres']:book.pop('rang_bd_manga_comics',None)
+        evidence.update(date_catalogue_bede=current['date_palmares'],date_palmares_bede=None,
+                        catalogue_seul=True)
+        evidence['sources_supplementaires']=[dict(nom='Bédé.fr',url=BEDE,role='Catalogue uniquement')]
     return data,evidence
 
-def collect(root, dest, *, article_url=None, actualitte_html=None,bede_html=None,annual_html=None,previous_file=None, min_books=200):
+def collect(root, dest, *, article_url=None, actualitte_html=None,bede_html=None,annual_html=None,previous_file=None, min_books=200,periode_attendue=None,archive_documentaire=False):
     dest=Path(dest);dest.mkdir(parents=True,exist_ok=True)
     if actualitte_html is not None and not article_url:
         article_url='https://actualitte.com/article/000000/meilleures-ventes/test-local'
@@ -381,18 +396,28 @@ def collect(root, dest, *, article_url=None, actualitte_html=None,bede_html=None
         urls=list(dict.fromkeys(urls+Memory().leads('MANGA',48)))[:6]
         if not urls:raise EvidenceError('Aucun nouvel article de classement identifié')
         errors=[]
+        other_period=False
         for url in urls:
             try:
                 html=get_html(url)
-                dates=pub_date(html);_,end=_period_for_article(html,dates)
+                dates=pub_date(html);start,end=_period_for_article(html,dates)
+                if periode_attendue and [start,end]!=periode_attendue:
+                    other_period=True
+                    continue
                 parse_top200(html,min_required=min_books)
                 if not palmares_correspond(dates,end,expected_date):
                     raise EvidenceError('Date incompatible avec le palmarès Bédé.fr')
                 article_url=url;actualitte_html=html;break
             except EvidenceError as exc:errors.append(f'{url}: {exc}')
             except (requests.RequestException,ValueError,TypeError) as exc:errors.append(f'{url}: {type(exc).__name__}')
+        if article_url is None and other_period:
+            from calendrier_editorial import PeriodeIndisponible
+            raise PeriodeIndisponible('Semaine manga non vérifiée')
         if article_url is None:raise EvidenceError('Aucun article avec Top 200 complet: '+' | '.join(errors))
     if actualitte_html is None:actualitte_html=get_html(article_url)
+    if periode_attendue and list(_period_for_article(actualitte_html,pub_date(actualitte_html)))!=periode_attendue:
+        from calendrier_editorial import PeriodeIndisponible
+        raise PeriodeIndisponible('Article hors période')
     if annual_html is None:
         # Année de publication réelle, afin de ne pas réutiliser le catalogue 2026
         # pour classifier automatiquement les titres en 2027 et au-delà.
@@ -402,7 +427,7 @@ def collect(root, dest, *, article_url=None, actualitte_html=None,bede_html=None
     previous=None
     if previous_file and Path(previous_file).is_file():
         previous=json.loads(Path(previous_file).read_text(encoding='utf8'))
-    data,evidence=source_report(actualitte_html,bede_html,annual_html or '',root=Path(root),source_url=article_url,previous=previous,min_books=min_books)
+    data,evidence=source_report(actualitte_html,bede_html,annual_html or '',root=Path(root),source_url=article_url,previous=previous,min_books=min_books,archive_documentaire=archive_documentaire)
     if previous and previous.get('fin_ventes') == data['fin_ventes']:
         old_order=[(x.get('rang'),x.get('ean')) for x in previous.get('titres',[])]
         new_order=[(x['rang'],x['ean']) for x in data['titres']]
@@ -448,3 +473,22 @@ def main(argv=None):
     print(folder)
 
 if __name__=='__main__':main()
+
+
+def dernier_releve(today,*,reader=get_html):
+    """Sélectionner la dernière semaine réellement documentée à la date d'observation."""
+    from calendrier_editorial import PeriodeIndisponible
+    bede=reader(BEDE)
+    stamp=parse_bede_current(bede)['date_palmares']
+    if dt.datetime.strptime(stamp,'%d/%m/%Y').date()>today:raise PeriodeIndisponible('Palmarès futur')
+    for url in latest_article_urls(reader(ACTUALITTE_INDEX)):
+        try:
+            html=reader(url)
+            pub=pub_date(html)
+            start,end=_period_for_article(html,pub)
+            sunday=dt.date.fromisoformat(end)
+            if not (sunday<pub<=today and (today-sunday).days<=14 and palmares_correspond(pub,end,stamp)):continue
+            if len(parse_top200(html))!=200:continue
+            return dict(article_url=url,html_actualitte=html,html_bede=bede,periode_attendue=[start,end])
+        except EvidenceError:continue
+    raise PeriodeIndisponible('Aucun relevé récent Edistat de 200 titres recoupé')

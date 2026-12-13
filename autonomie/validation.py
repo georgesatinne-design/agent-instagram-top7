@@ -1,5 +1,6 @@
 """Préparation de dossiers hors diffusion, dans une copie de travail isolée."""
 import preparation_privee as prive
+from calendrier_editorial import PeriodeIndisponible,aware
 import hashlib
 import json
 from reel_review import surlignage_incomplet
@@ -126,8 +127,8 @@ def inspect_parent(kind,day,folder):
             result['edition_source']=data['edition']
             result['date_releve']=data.get('date_releve') or data.get('date_article')
             result['glissant']=data.get('mode_interne') in ('BDFUGUE_30J','BDFUGUE_HEBDO_30J')
-        if kind=='BD':
-            result['periode_a_confirmer']=True
+        observation=folder.parent/'observation.json'
+        if kind in ('BD','MANGA') and observation.exists():result['releve']=load_json(observation)
         if kind=='MANGA':
             state=load_json(folder.parent/'ETAT.json')
             result['genres_incertains']=state['genres_incertains']
@@ -146,9 +147,19 @@ def inspect_parent(kind,day,folder):
     return result
 
 
+def verifier_nouveaute(kind,day,end):
+    for file in (ROOT/'sorties/validation').glob('*/validation.json'):
+        if file.parent.name==day.isoformat():continue
+        row=load_json(file)
+        if row.get('module')==kind and row.get('periode_source') and row['periode_source'][1]>=end:
+            raise PeriodeIndisponible('Édition identique ou plus récente déjà préparée')
+
+
 def produce(kind,day,now,exclude=(),expected=None):
     if (ROOT/'.git').exists():raise RuntimeError('Copie isolée requise pour la préparation')
     output=ROOT/'sorties'
+    observation_source=None
+    today=aware(now).date()
     if kind=='ANECDOTE':
         folder=output/'validation'/day.isoformat()
         if prive.active() and (folder/'validation.json').exists():
@@ -161,7 +172,17 @@ def produce(kind,day,now,exclude=(),expected=None):
         if prive.active() or expected:
             dest=dest/day.isoformat()/('actualise' if expected else 'initial')
         snapshot=(dest if prive.active() or expected else output)/'snapshot_bd_verifie.json'
-        observation=probe(output=snapshot,now=now)
+        from sources.collecte import collect_bd
+        options={'collect':lambda:collect_bd(periode_attendue=expected)} if expected else {}
+        if prive.active():
+            from sources.collecte import bd_disponible
+            raw=bd_disponible(today,output/'hebdomadaire/releves')
+            expected=[raw['debut_ventes'],raw['fin_ventes']]
+            verifier_nouveaute(kind,day,expected[1])
+            options={'collect':lambda:raw}
+            observation_source=dict(periode=expected,url=raw['url_source'],observe_le=today.isoformat(),
+                                    limites=raw['limites_collecte'])
+        observation=probe(output=snapshot,now=now,**options)
         if expected and [observation['debut_ventes'],observation['fin_ventes']]!=expected:raise ValueError('Période BD indisponible')
         if not observation['nouveau']:raise ValueError('Édition BD déjà traitée')
         summary=run(dest,snapshot,verified_snapshot=True)
@@ -170,7 +191,14 @@ def produce(kind,day,now,exclude=(),expected=None):
     elif kind=='MANGA':
         from manga_pipeline_auto import produire
         opts={'periode_attendue':expected} if expected else {}
-        if prive.active():opts['sortie']=output/'manga_production'/day.isoformat()
+        if prive.active():
+            from manga_sources_hebdo import dernier_releve,pub_date
+            opts=dernier_releve(today)
+            expected=opts['periode_attendue']
+            verifier_nouveaute(kind,day,expected[1])
+            opts['sortie']=output/'manga_production'/day.isoformat()
+            observation_source=dict(periode=expected,url=opts['article_url'],observe_le=today.isoformat(),
+                                    publie_le=pub_date(opts['html_actualitte']).isoformat())
         folder=produire(skip_finalized=True,**opts)/'MANGA'
     elif kind.startswith('COMICS_'):
         from comics_pipeline_periodique import run_one
@@ -190,6 +218,8 @@ def produce(kind,day,now,exclude=(),expected=None):
         prepare('georgesatinne-design/agent-instagram-top7',now=now)
         folder=OUT
     else:raise ValueError('Mission non reconnue')
+    if observation_source:
+        atomic_bytes(folder.parent/'observation.json',json.dumps(observation_source).encode())
     return inspect_parent(kind,day,folder)
 
 
@@ -207,6 +237,7 @@ def upcoming(memory):
         if prive.active() and kind=='ANECDOTE' and day.weekday()!=2:lead=192
         if kind=='ACTUS' and prive.active():lead=42
         if not 0<hours<=lead:continue
+        if prive.active() and kind in ('BD','MANGA') and hours>72:continue
         key='VALIDATION@'+day.isoformat()
         prior=records.get(key,{})
         if prior.get('etat') in ('DOSSIER_VERIFIE','REVUE_REQUISE'):
@@ -214,13 +245,18 @@ def upcoming(memory):
             if kind=='ACTUS' and prive.active() and aware(memory.now).date()==day:
                 from calendrier_editorial import parse_due
                 collected=details.get('collecte')
-                if (not collected or parse_due(collected).date()!=day) and age(memory.now,prior.get('date'))>=6:
+                if not collected or parse_due(collected).date()!=day:
                     yield key,kind,day
                 continue
             from .livraison import corrobore
             if (kind=='ANECDOTE' and details.get('sujet') and (prive.active() or (ROOT/'.preparation-privee').exists())
                     and not corrobore(details['sujet'])):
                 if age(memory.now,prior.get('date'))>=6:yield key,kind,day
+                continue
+            if (prive.active() and kind in ('BD','MANGA') and day==aware(memory.now).date()
+                    and (details.get('releve') or {}).get('observe_le')!=day.isoformat()
+                    and age(memory.now,prior.get('date'))>=6):
+                yield key,kind,day
                 continue
             if not (prive.active() and details.get('periode_a_confirmer')
                     and details.get('periode_attendue') and prior.get('module')==kind
@@ -247,7 +283,8 @@ def cycle(memory,limit=2,seconds=540):
     deadline=time.monotonic()+seconds
     used={r.get('details',{}).get('sujet') for k,r in records.items()
           if k.startswith('VALIDATION@') and isinstance(r.get('details'),dict) and age(memory.now,r.get('date'))<168}
-    for key,kind,day in list(upcoming(memory))[:limit]:
+    pending=sorted(upcoming(memory),key=lambda job:(job[2],job[1]!='ACTUS'))
+    for key,kind,day in pending[:limit]:
         remaining=deadline-time.monotonic()
         if remaining<30:break
         prior=records.get(key,{})
@@ -281,6 +318,11 @@ def cycle(memory,limit=2,seconds=540):
                     if valid('DOCUMENTS',url):
                         weight=editorial_priority(item.get('title',''),url)
                         if weight:memory.remember('DOCUMENTS',url,url,weight)
+        except PeriodeIndisponible:
+            entry.update(etat='ATTENTE_SOURCE',tentatives=prior.get('tentatives',0))
+            if refresh:
+                records[key].update(derniere_verification={'cause':'ATTENTE_SOURCE'},
+                                    tentatives=entry['tentatives'])
         except (TaskTimeout,Exception) as exc:
             import traceback
             frame=traceback.extract_tb(exc.__traceback__)[-1]
@@ -333,6 +375,15 @@ def qualifier_periode(result, day):
             source = [first.isoformat(),last.isoformat()]
         except (AttributeError,ValueError):
             pass
+    obs=result.get('releve')
+    if kind in ('BD','MANGA') and source and obs and obs.get('periode')==source:
+        observed=date.fromisoformat(obs['observe_le'])
+        first,last=map(date.fromisoformat,source)
+        if (first.weekday()==0 and (last-first).days==6 and last<observed<=day
+                and (day-last).days<=(28 if kind=='BD' else 14)
+                and (kind!='MANGA' or last<date.fromisoformat(obs['publie_le'])<=observed)):
+            result['periode_calendaire']=result['periode_attendue']
+            result['periode_attendue']=source
     result['periode_source'] = source
     result['periode_a_confirmer'] = source != result['periode_attendue']
     result['controle_periode'] = ('GLISSANTE' if result.get('glissant') else
