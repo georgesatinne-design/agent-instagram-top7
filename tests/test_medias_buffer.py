@@ -91,3 +91,22 @@ class LivraisonPrivee(unittest.TestCase):
                 self.assertEqual(len(list(upcoming(m))),1)
                 row['details']['collecte']=self.due
                 self.assertFalse(list(upcoming(m)))
+
+    def test_recu_sans_repetition(self):
+        from autonomie.medias_buffer import accuser
+        spam=accuser(self.body,200,dict(errors=[dict(message='potential spam')]))
+        self.assertEqual(rapprocher(self.body,spam,'org',[],self.now,'42'),'SPAM')
+        self.assertFalse(spam['renvoi'])
+        self.assertEqual(accuser(self.body,None,None,erreur=TimeoutError())['etat'],'CONNEXION')
+        self.assertEqual(accuser(self.body,200,dict(data={}))['etat'],'AMBIGU')
+
+    def test_collection_et_rayon_concordants(self):
+        from manga_rayons import rubrique
+        html="""<table><tr><th>EAN13</th><td>9782344074398</td></tr>
+        <tr><th>Éditeur</th><td>Glénat</td></tr><tr><th>Collection</th><td>Tchô !</td></tr></table>
+        <ul class="breadcrumb"><li>Accueil</li><li>Livres</li><li>BD</li><li>BD jeunesse</li><li>Titre</li></ul>"""
+        def classify(raw):return rubrique(raw,'9782344074398','https://www.librairiedialogues.fr/livre/test')
+        self.assertEqual(classify(html)['statut'],'NON_MANGA')
+        self.assertIsNone(classify(html.replace('Tchô !','Autre')))
+        self.assertIsNone(classify(html.replace('9782344074398','9782344058817')))
+        self.assertIsNone(classify(html+html.replace('>BD<','>Mangas<')))

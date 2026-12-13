@@ -134,6 +134,8 @@ def verifier_meta(payload,post,compte,pages,now):
 def rapprocher(payload,registre,organisation,pages,now,compte,lectures=()):
     """Réconcilier même sans reçu. Une lecture partielle ne permet jamais de réémettre."""
     from .livraison import rapprocher_intention
+    if registre.get('etat') in ('SPAM','RESTRICTION','REFUS','MEDIA','AUTHENTIFICATION'):
+        return registre['etat']
     cursor=None
     seen=set()
     posts=[]
@@ -157,3 +159,21 @@ def rapprocher(payload,registre,organisation,pages,now,compte,lectures=()):
     state,key=rapprocher_intention(payload,registre,posts,now)
     if state!='ENVOI_BUFFER_SEUL' or not lectures:return state
     return verifier_meta(payload,next(p for p in posts if p['id']==key),compte,lectures,now)
+
+
+def accuser(payload,code,body,*,erreur=None):
+    """Un reçu fixe l'identifiant à relire. Aucun retour n'autorise une répétition."""
+    from protection_instagram import analyser_reponse
+    from .livraison import identite
+    state=classer(code,erreur=erreur) if erreur else analyser_reponse(code,body)
+    trace=dict(empreinte=identite(payload),etat=state,renvoi=False)
+    if state=='RECU_BUFFER':
+        try:
+            row=body['data']['createPost']
+            post=row['post']
+            if row['__typename']!='PostActionSuccess' or parse_due(post['dueAt'])!=parse_due(payload['dueAt']):
+                raise ValueError()
+            trace['id']=ident(post['id'])
+        except (KeyError,ValueError,TypeError,AttributeError):
+            trace['etat']='AMBIGU'
+    return trace

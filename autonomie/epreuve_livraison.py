@@ -142,8 +142,7 @@ def auditer(root):
 def native(version,files):
     """Octets réels locaux et réponses intégralement fictives, sans client HTTP."""
     import json
-    from .medias_buffer import fichier,reception,mutation,suivi,lecture_meta,rapprocher
-    from .livraison import identite
+    from .medias_buffer import fichier,reception,mutation,suivi,lecture_meta,rapprocher,accuser
     org,canal,compte='organisation-test','canal-test','000'
     receipts=[]
     for i,(path,h) in enumerate(zip(files,version['pages'],strict=True)):
@@ -152,7 +151,9 @@ def native(version,files):
                          status='ready',image=dict(width=1080,height=1350),size=len(req.body)),req))
     payload=json.loads(mutation(version,canal,receipts).body)['variables']['input']
     due=parse_due(payload['dueAt'])
-    journal=dict(empreinte=identite(payload))
+    journal=accuser(payload,200,dict(data=dict(createPost=dict(
+        __typename='PostActionSuccess',post=dict(id='test',status='scheduled',dueAt=payload['dueAt'])))))
+    if journal.get('id')!='test':raise ValueError('SIMULATION_RECU_INVALIDE')
     post=dict(id='test',channelId=canal,dueAt=payload['dueAt'],text=payload['text'],
               status='scheduled',metadata=dict(type='post'),
               assets=[dict(id=r['id'],mimeType='image/png',status='ready') for r in receipts])
