@@ -149,14 +149,14 @@ def native(version,files):
     for i,(path,h) in enumerate(zip(files,version['pages'],strict=True)):
         req=fichier(path,h,org)
         receipts.append(reception(201,dict(id=f'page-{i}',type='image',mimeType='image/png',
-                         status='ready',size=len(req.body)),req))
+                         status='ready',image=dict(width=1080,height=1350),size=len(req.body)),req))
     payload=json.loads(mutation(version,canal,receipts).body)['variables']['input']
     due=parse_due(payload['dueAt'])
     journal=dict(empreinte=identite(payload))
     post=dict(id='test',channelId=canal,dueAt=payload['dueAt'],text=payload['text'],
               status='scheduled',metadata=dict(type='post'),
               assets=[dict(id=r['id'],mimeType='image/png',status='ready') for r in receipts])
-    pages=[(suivi(org,canal),200,dict(data=dict(posts=dict(pageInfo=dict(hasNextPage=False),
+    pages=[(suivi(org,canal,due),200,dict(data=dict(posts=dict(pageInfo=dict(hasNextPage=False),
                                                         edges=[dict(node=post)]))))]
     before=rapprocher(payload,journal,org,pages,due-dt.timedelta(hours=1),compte)
     post.update(status='sent',externalLink='https://www.instagram.com/p/TEST/',sentAt=payload['dueAt'])

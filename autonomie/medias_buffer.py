@@ -3,10 +3,11 @@ from base64 import b64encode
 from hashlib import sha256
 from io import BytesIO
 import re
+from datetime import timedelta
 from urllib.parse import urlparse
 from PIL import Image
 from requests import Request
-from calendrier_editorial import parse_due
+from calendrier_editorial import parse_due,utc
 from protection_instagram import classer
 from anecdotes_auto.buffer import CREATE
 
@@ -14,9 +15,9 @@ UPLOAD='https://uploads.buffer.com/uploads'
 API='https://api.buffer.com'
 IDENT=re.compile(r'[A-Za-z0-9_-]{1,128}')
 # Lien externe de Buffer et permalien Meta doivent désigner le même carrousel.
-SUIVI="""query Livraison($organizationId: OrganizationId!, $channelId: ChannelId!, $cursor: String) {
+SUIVI="""query Livraison($organizationId: OrganizationId!, $channelId: ChannelId!, $cursor: String, $start: DateTime!, $end: DateTime!) {
  posts(first: 80, after: $cursor, input: {organizationId: $organizationId,
- filter: {channelIds: [$channelId], status: [scheduled, sending, sent, error, needs_approval]}}) {
+ filter: {dueAt: {start: $start, end: $end}, channelIds: [$channelId], status: [scheduled, sending, sent, error, needs_approval]}}) {
  pageInfo {hasNextPage endCursor}
  edges {node {id channelId status dueAt sentAt text externalLink error {message}
  assets {id mimeType status} metadata {... on InstagramPostMetadata {type}}}}
@@ -49,9 +50,9 @@ def reception(code,body,requete):
         raise ValueError(classer(code,body.get('message','') if isinstance(body,dict) else ''))
     if body.get('status')!='ready':raise ValueError('MEDIA_NON_PRET')
     if body.get('mimeType')!='image/png' or body.get('type')!='image':raise ValueError('MEDIA')
-    if body.get('size',len(requete.body))!=len(requete.body):raise ValueError('MEDIA_TRONQUE')
+    if body.get('size')!=len(requete.body):raise ValueError('MEDIA_TRONQUE')
     image=body.get('image')
-    if image is not None and (not isinstance(image,dict) or (image.get('width'),image.get('height'))!=(1080,1350)):
+    if (not isinstance(image,dict) or (image.get('width'),image.get('height'))!=(1080,1350)):
         raise ValueError('MEDIA_DIMENSIONS')
     return dict(id=ident(body.get('id')),sha256=sha256(requete.body).hexdigest())
 
@@ -67,9 +68,11 @@ def mutation(version,canal,receipts):
     return Request('POST',API,json={'query':CREATE,'variables':{'input':payload}}).prepare()
 
 
-def suivi(org,canal,curseur=None):
+def suivi(org,canal,echeance,curseur=None):
+    due=parse_due(echeance)
     return Request('POST',API,json={'query':SUIVI,'variables':{
-        'organizationId':ident(org),'channelId':ident(canal),'cursor':curseur}}).prepare()
+        'organizationId':ident(org),'channelId':ident(canal),'cursor':curseur,
+        'start':utc(due-timedelta(hours=24)),'end':utc(due+timedelta(hours=24))}}).prepare()
 
 
 def lecture_meta(compte,curseur=None):
@@ -80,7 +83,9 @@ def lecture_meta(compte,curseur=None):
 
 
 def code_post(url):
-    p=urlparse(url or '')
+    if not isinstance(url,str):return None
+    try:p=urlparse(url)
+    except ValueError:return None
     if p.scheme!='https' or p.netloc not in ('instagram.com','www.instagram.com'):return None
     match=re.fullmatch(r'/(?:[A-Za-z0-9_.]+/)?p/([a-zA-Z0-9_-]+)/?',p.path)
     return match[1] if match else None
@@ -133,16 +138,17 @@ def rapprocher(payload,registre,organisation,pages,now,compte,lectures=()):
     seen=set()
     posts=[]
     for req,code,body in pages:
-        expected=suivi(organisation,payload['channelId'],cursor)
+        expected=suivi(organisation,payload['channelId'],payload['dueAt'],cursor)
         if req.url!=expected.url or req.method!='POST' or req.body!=expected.body:
             return 'LECTURE_INCOHERENTE'
         if code!=200 or not isinstance(body,dict) or body.get('errors'):
-            return classer(code,str(body))
+            return classer(code,body.get('errors','') if isinstance(body,dict) else '')
         try:
             result=body['data']['posts']
             info=result['pageInfo']
             posts.extend(edge['node'] for edge in result['edges'])
             if info['hasNextPage'] is False:break
+            if info['hasNextPage'] is not True:return 'FILE_INCOMPLETE'
             cursor=info['endCursor']
             if not isinstance(cursor,str) or not cursor or cursor in seen:return 'FILE_INCOMPLETE'
             seen.add(cursor)
