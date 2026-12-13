@@ -45,7 +45,10 @@ def reprendre(m):
             caption=folder/'legende_instagram.txt'
             text=caption.read_text() if caption.is_file() else ''
             if module=='ACTUS':
-                plan=load_json(ROOT/'sorties/actus_9e_art/plan.json')
+                snapshot=path.parent/'edition.json'
+                dated=path.parent/'actualites.json'
+                plan=(load_json(dated) if dated.exists() else load_json(snapshot)['plan']
+                      if snapshot.is_file() else load_json(ROOT/'sorties/actus_9e_art/plan.json'))
                 if plan.get('date')==result['date']:text=plan['text']
             auditer(ROOT,result,[files[h] for h in hashes],text)
         if result!=load_json(path):

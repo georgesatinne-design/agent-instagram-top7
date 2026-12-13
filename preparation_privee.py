@@ -111,7 +111,10 @@ def main():
     m=Memory()
     from autonomie.reprise_privee import reprendre
     reprendre(m)
-    if args.mission=='REPRISE':return
+    from autonomie.livraison import superviser
+    if args.mission=='REPRISE':
+        superviser(m,ROOT)
+        return
     if args.mission in ('CYCLE','DOCUMENTS'):
         if relier(m):m.save()
     if args.mission=='CYCLE':
@@ -120,7 +123,12 @@ def main():
         try:
             cycle()
         finally:
-            dossiers(Memory())
+            try:
+                dossiers(Memory())
+            finally:
+                # Contrôler aussi les échéances si une collecte s'est interrompue.
+                bilan=superviser(Memory(),ROOT,epreuves=True)
+                print('LIVRAISON_SANS_DIFFUSION',{day:r['etat'] for day,r in bilan.items()})
         return
     if args.mission in ('PHOTOS','DOCUMENTS'):
         result=perform(m,args.mission,8 if args.mission=='PHOTOS' else 4)
