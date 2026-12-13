@@ -1,5 +1,6 @@
 """Préparation de dossiers hors diffusion, dans une copie de travail isolée."""
 import preparation_privee as prive
+from calendrier_editorial import semaine_close,PeriodeIndisponible,aware
 import hashlib
 import json
 from reel_review import surlignage_incomplet
@@ -149,6 +150,9 @@ def inspect_parent(kind,day,folder):
 def produce(kind,day,now,exclude=(),expected=None):
     if (ROOT/'.git').exists():raise RuntimeError('Copie isolée requise pour la préparation')
     output=ROOT/'sorties'
+    if prive.active() and kind in ('BD','MANGA'):
+        expected=semaine_close(day)
+        if aware(now).date().isoformat()<=expected[1]:raise PeriodeIndisponible('Semaine ouverte')
     if kind=='ANECDOTE':
         folder=output/'validation'/day.isoformat()
         if prive.active() and (folder/'validation.json').exists():
@@ -161,7 +165,9 @@ def produce(kind,day,now,exclude=(),expected=None):
         if prive.active() or expected:
             dest=dest/day.isoformat()/('actualise' if expected else 'initial')
         snapshot=(dest if prive.active() or expected else output)/'snapshot_bd_verifie.json'
-        observation=probe(output=snapshot,now=now)
+        from sources.collecte import collect_bd
+        options={'collect':lambda:collect_bd(periode_attendue=expected)} if expected else {}
+        observation=probe(output=snapshot,now=now,**options)
         if expected and [observation['debut_ventes'],observation['fin_ventes']]!=expected:raise ValueError('Période BD indisponible')
         if not observation['nouveau']:raise ValueError('Édition BD déjà traitée')
         summary=run(dest,snapshot,verified_snapshot=True)
@@ -207,6 +213,8 @@ def upcoming(memory):
         if prive.active() and kind=='ANECDOTE' and day.weekday()!=2:lead=192
         if kind=='ACTUS' and prive.active():lead=42
         if not 0<hours<=lead:continue
+        if (prive.active() and kind in ('BD','MANGA')
+                and aware(memory.now).date().isoformat()<=semaine_close(day)[1]):continue
         key='VALIDATION@'+day.isoformat()
         prior=records.get(key,{})
         if prior.get('etat') in ('DOSSIER_VERIFIE','REVUE_REQUISE'):
@@ -214,7 +222,7 @@ def upcoming(memory):
             if kind=='ACTUS' and prive.active() and aware(memory.now).date()==day:
                 from calendrier_editorial import parse_due
                 collected=details.get('collecte')
-                if (not collected or parse_due(collected).date()!=day) and age(memory.now,prior.get('date'))>=6:
+                if not collected or parse_due(collected).date()!=day:
                     yield key,kind,day
                 continue
             from .livraison import corrobore
@@ -247,7 +255,8 @@ def cycle(memory,limit=2,seconds=540):
     deadline=time.monotonic()+seconds
     used={r.get('details',{}).get('sujet') for k,r in records.items()
           if k.startswith('VALIDATION@') and isinstance(r.get('details'),dict) and age(memory.now,r.get('date'))<168}
-    for key,kind,day in list(upcoming(memory))[:limit]:
+    pending=sorted(upcoming(memory),key=lambda job:(job[2],job[1]!='ACTUS'))
+    for key,kind,day in pending[:limit]:
         remaining=deadline-time.monotonic()
         if remaining<30:break
         prior=records.get(key,{})
@@ -281,6 +290,11 @@ def cycle(memory,limit=2,seconds=540):
                     if valid('DOCUMENTS',url):
                         weight=editorial_priority(item.get('title',''),url)
                         if weight:memory.remember('DOCUMENTS',url,url,weight)
+        except PeriodeIndisponible:
+            entry.update(etat='ATTENTE_SOURCE',tentatives=prior.get('tentatives',0))
+            if refresh:
+                records[key].update(derniere_verification={'cause':'ATTENTE_SOURCE'},
+                                    tentatives=entry['tentatives'])
         except (TaskTimeout,Exception) as exc:
             import traceback
             frame=traceback.extract_tb(exc.__traceback__)[-1]

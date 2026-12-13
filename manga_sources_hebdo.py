@@ -366,7 +366,7 @@ def source_report(article_html,bede_html,annual_html='', *, root=Path('.'),sourc
                          'Bédé.fr et ActuaLitté reprennent une même source Edistat, non deux panels indépendants']}
     return data,evidence
 
-def collect(root, dest, *, article_url=None, actualitte_html=None,bede_html=None,annual_html=None,previous_file=None, min_books=200):
+def collect(root, dest, *, article_url=None, actualitte_html=None,bede_html=None,annual_html=None,previous_file=None, min_books=200,periode_attendue=None):
     dest=Path(dest);dest.mkdir(parents=True,exist_ok=True)
     if actualitte_html is not None and not article_url:
         article_url='https://actualitte.com/article/000000/meilleures-ventes/test-local'
@@ -381,18 +381,28 @@ def collect(root, dest, *, article_url=None, actualitte_html=None,bede_html=None
         urls=list(dict.fromkeys(urls+Memory().leads('MANGA',48)))[:6]
         if not urls:raise EvidenceError('Aucun nouvel article de classement identifié')
         errors=[]
+        other_period=False
         for url in urls:
             try:
                 html=get_html(url)
-                dates=pub_date(html);_,end=_period_for_article(html,dates)
+                dates=pub_date(html);start,end=_period_for_article(html,dates)
+                if periode_attendue and [start,end]!=periode_attendue:
+                    other_period=True
+                    continue
                 parse_top200(html,min_required=min_books)
                 if not palmares_correspond(dates,end,expected_date):
                     raise EvidenceError('Date incompatible avec le palmarès Bédé.fr')
                 article_url=url;actualitte_html=html;break
             except EvidenceError as exc:errors.append(f'{url}: {exc}')
             except (requests.RequestException,ValueError,TypeError) as exc:errors.append(f'{url}: {type(exc).__name__}')
+        if article_url is None and other_period:
+            from calendrier_editorial import PeriodeIndisponible
+            raise PeriodeIndisponible('Semaine manga non vérifiée')
         if article_url is None:raise EvidenceError('Aucun article avec Top 200 complet: '+' | '.join(errors))
     if actualitte_html is None:actualitte_html=get_html(article_url)
+    if periode_attendue and list(_period_for_article(actualitte_html,pub_date(actualitte_html)))!=periode_attendue:
+        from calendrier_editorial import PeriodeIndisponible
+        raise PeriodeIndisponible('Article hors période')
     if annual_html is None:
         # Année de publication réelle, afin de ne pas réutiliser le catalogue 2026
         # pour classifier automatiquement les titres en 2027 et au-delà.

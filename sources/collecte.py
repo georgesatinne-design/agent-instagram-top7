@@ -31,7 +31,7 @@ def fetch(url, *, session=None, timeout=25):
     if len(response.content)>8_000_000: raise SourceError('Page HTML trop volumineuse')
     return response.text
 
-def latest_bdzoom_url(html):
+def bdzoom_urls(html):
     soup=BeautifulSoup(html,'html.parser')
     links=[]
     for a in soup.select('a[href]'):
@@ -49,8 +49,11 @@ def latest_bdzoom_url(html):
                 links.append((published,href))
     if not links: raise SourceError('Aucun lien vers le dernier classement BD sur la page source')
     dated=[(date,url) for date,url in links if date is not None and date<=dt.date.today()]
-    if dated:return max(dated,key=lambda item:item[0])[1]
-    return links[0][1]
+    return [url for _,url in (sorted(dated,key=lambda item:item[0],reverse=True) or links)]
+
+
+def latest_bdzoom_url(html):
+    return bdzoom_urls(html)[0]
 
 def dates_semaine(s):
     """Cherche une période de VENTES explicite, jamais la date de publication.
@@ -234,14 +237,21 @@ def top_par_genre_bede(index, *, fetcher=fetch, limite=110, maximum=10):
     return groupes,checks
 
 
-def collect_bd(*,fetcher=fetch):
+def collect_bd(*,fetcher=fetch,periode_attendue=None):
     from autonomie.memoire import Memory
     try:
-        url=latest_bdzoom_url(fetcher(BDZOOM))
+        urls=bdzoom_urls(fetcher(BDZOOM))
     except (SourceError, requests.RequestException) as exc:
         # L'index peut changer de forme. Relire le classement, jamais les anciens rangs.
         if getattr(getattr(exc,'response',None),'status_code',0) in (401,402,403,429):raise
         leads=Memory().leads('BD',36)
         if not leads:raise
-        url=leads[0]
-    return parse_bdzoom(fetcher(url),url)
+        urls=leads
+    if not periode_attendue:return parse_bdzoom(fetcher(urls[0]),urls[0])
+    from calendrier_editorial import PeriodeIndisponible
+    for url in urls[:4]:
+        try:data=parse_bdzoom(fetcher(url),url)
+        except SourceError:continue
+        dates=[data['debut_ventes'],data['fin_ventes']]
+        if dates==periode_attendue:return data
+    raise PeriodeIndisponible('Semaine BD non vérifiée')

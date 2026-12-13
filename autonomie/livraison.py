@@ -50,7 +50,7 @@ def edition(root, dossier):
         if (len(items)!=5 or len(set(urls))!=5 or urls!=plan['urls']
                 or [p['article'] for p in plan['preuves_images']]!=urls
                 or len({p['sha256'] for p in plan['preuves_images']})!=5
-                or any(not 0<=(day-dt.date.fromisoformat(i['date'])).days<=7 for i in items)):
+                or any(not 1<=(day-dt.date.fromisoformat(i['date'])).days<=7 for i in items)):
             raise ValueError('ACTUS_SOURCES_OU_DATES')
         caption=plan['text']
         names=plan['names']
@@ -107,6 +107,14 @@ def contrat(version):
                 metadata={'instagram':{'type':'post','shouldShareToFeed':True}})
 
 
+def memes_medias(expected,actual):
+    if any('id' in a['image'] for a in expected):
+        keys=[a['image']['id'] for a in expected]
+        return (all(keys) and len(set(keys))==len(keys) and
+                keys==[a['id'] for a in actual] and all(a['status']=='ready' for a in actual))
+    return [x['source'] for x in actual]==[x['image']['url'] for x in expected]
+
+
 def confirmer(payload, ident, posts, now, instagram=None):
     """Distinguer programmation, déclaration d'envoi et preuve indépendante de publication."""
     due=parse_due(payload['dueAt'])
@@ -124,7 +132,7 @@ def confirmer(payload, ident, posts, now, instagram=None):
     try:
         if (parse_due(item['dueAt'])!=due or item['text']!=payload['text']
                 or item['metadata']['type']!='post'
-                or [x['source'] for x in item['assets']]!=[x['image']['url'] for x in payload['assets']]
+                or not memes_medias(payload['assets'],item['assets'])
                 or not all(a['mimeType'].startswith('image/') for a in item['assets'])):
             return 'DISCORDANCE'
     except (ValueError,TypeError,KeyError,AttributeError):return 'INVERIFIABLE'
@@ -175,14 +183,15 @@ def superviser(memory, root, *, epreuves=False):
             if state=='A_PREPARER':
                 row['etat']='REVUE_REQUISE' if set(reasons)-{'TRANSPARENCE_A_VERIFIER'} else 'DOSSIER_CONTROLE'
                 if epreuves and row['etat']=='DOSSIER_CONTROLE':
-                    from .epreuve_livraison import simulation
+                    from .epreuve_livraison import simulation,native
                     record=file.parent/'epreuve_hors_ligne.json'
                     result=load_json(record) if record.exists() else {}
-                    if result.get('edition')!=row['edition'] or result.get('simulation') is not True:
+                    if result.get('edition')!=row['edition'] or not result.get('native') or result.get('simulation') is not True:
                         result=simulation(version,files)
-                        result.update(edition=row['edition'],diffusion=False)
+                        result.update(native=native(version,files),edition=row['edition'],diffusion=False)
                         sauver(record,result)
                     row['epreuve_hors_ligne']=('VALIDE' if result.get('instagram')=='PUBLICATION_CONFIRMEE'
+                         and result['native']['file']=='FILE_CONFIRMEE' and result['native']['instagram']=='PUBLICATION_CONFIRMEE'
                          and result.get('mutations_fictives')==1 else 'ECHEC')
         except (ValueError,KeyError,TypeError,OSError,RuntimeError,AttributeError) as error:
             row.update(etat='DOSSIER_INVERIFIABLE',incident=type(error).__name__)

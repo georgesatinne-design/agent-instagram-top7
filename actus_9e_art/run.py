@@ -91,6 +91,8 @@ def prepare(repo,*,now=None,buffer=None):
         session.headers.update({'User-Agent':'Illyadera/1.0 (editorial image verification)'})
         cache={};seen=set()
         def eligible(item):
+            if prive.active() and not 1<=(day-dt.date.fromisoformat(item['date'])).days<=7:
+                return False
             if item['url'] not in cache:
                 try:cache[item['url']]=resolve(item,Path(tmp),session,seen)
                 except RuntimeError as exc:

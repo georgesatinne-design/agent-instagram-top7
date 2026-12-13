@@ -169,7 +169,8 @@ def produire(*,root=ROOT, sortie=Path('sorties/manga_production'),
     if periode_attendue:
         sortie=sortie/('releve_'+periode_attendue[1])
     dest=collect(root,sortie,article_url=article_url,actualitte_html=html_actualitte,
-                 bede_html=html_bede,annual_html=html_annuel,previous_file=None)
+                 bede_html=html_bede,annual_html=html_annuel,previous_file=None,
+                 **(dict(periode_attendue=periode_attendue) if periode_attendue else {}))
     data=json.loads((dest/'classement_manga.json').read_text(encoding='utf8'))
     if periode_attendue and [data['debut_ventes'],data['fin_ventes']]!=periode_attendue:
         raise ValueError('Période manga indisponible')
