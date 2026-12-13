@@ -74,7 +74,6 @@ def theme(title,host):
     if re.search(r'\b(rumeur|leak|scoop|pourrait|suppose|teaser|bande-annonce|critique de|chronique|promo|concours|meilleures ventes|top 10|top 100|trailer|disparition|accuse|scandale)\b',s) or '?' in s:return None
     if host not in ('www.acbd.fr','www.citebd.org','www.actuabd.com','www.comicsblog.fr','www.manga-news.com') and not re.search(r'\b(bd|bande dessinee|manga|mangas|comics|roman graphique)\b',s):return None
     if 'angouleme' in s and 'selection' in s:return 'FESTIVAL'
-    if 'selection officielle' in s and 'angouleme' in s:return 'FESTIVAL'
     if host=='www.manga-news.com' and re.search(r'\b(fin|acheve|achevement|termine|s.acheve|prend fin|fini|nouveau manga|nouvelle serie|licence|annonce)\b',s):return 'MANGA'
     if host=='www.comicsblog.fr' and re.search(r'\b(spawn|invincible|x-men|wonder woman|serie|adaptation|crossover|marvel|dc comics|batman|spider-man|star wars|superman|avengers)\b',s):return 'COMICS'
     for name,pattern in [
@@ -205,6 +204,22 @@ def article(html,url,fallback_date=None):
         paragraphs=[p.get_text(' ',strip=True) for p in soup.select_one('article').select('p')] if soup.select_one('article') else paragraphs
         description=''
     rédaction=rewrite_brief(title,description,paragraphs)
+    if host=='www.comicsblog.fr':
+        for paragraph in paragraphs:
+            releases=re.fullmatch(r"Rendez-vous le (\d{1,2} [a-zéû]+ 20\d{2}) pour (.{5,78}) en version originale, et le (\d{1,2} [a-zéû]+ 20\d{2}) pour le même numéro en version française[.]",paragraph)
+            if releases:
+                vo,work,vf=releases.groups()
+                text=f'{work} est annoncé le {vo} en version originale et le {vf} en français.'
+                rédaction=dict(text=text,evidence=[paragraph],method='dates de parution comparées')
+                break
+        series=re.fullmatch(r"(.{3,42}) : une nouvelle mini-série annoncée chez (.{3,30}) par (.{3,40}) en ([a-zéû]+ 20[0-9]{2})",title)
+        if series:
+            work,publisher,author,month=series.groups()
+            proof=next((x for x in paragraphs if work in x and month in x and 'est attendu' in x),None)
+            if proof:
+                text=f'La mini-série de {author} est annoncée chez {publisher} pour {month}.'
+                rédaction=dict(text=text,evidence=[title,proof],method='auteur et échéance attestés')
+                title=f'{work} : une nouvelle mini-série chez {publisher}'
     if not rédaction:return None
     body=rédaction['text']
     if len(rédaction['evidence'])==2 and body.startswith(title.rstrip('.')):
@@ -351,7 +366,12 @@ def collect(day,*,used=(),session=None,eligible=None):
             if url in used or (day_hint and not 0<=(day-day_hint).days<=14):continue
             try:
                 attempted.add(url)
-                item=article(fetch(url,session),url,day_hint)
+                raw=fetch(url,session)
+                item=article(raw,url,day_hint)
+                if item and 1<=(day-dt.date.fromisoformat(item['date'])).days<=7:
+                    from .recoupement import recouper,lire
+                    refs=recouper(item,raw,lambda u:lire(u,session))
+                    if refs:item['documents_concordants']=refs
                 if item:items.append(item)
             except (requests.RequestException,ValueError,KeyError):failures+=1
         print('ACTUS_SOURCE',host,'pistes',len(candidates),'erreurs',failures,'articles',len(items)-before,flush=True)

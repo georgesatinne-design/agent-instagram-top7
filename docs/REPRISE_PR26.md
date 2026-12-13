@@ -262,3 +262,19 @@ Prochaine action — constater l’événement schedule du 13 et les changements
 
 Point de sauvegarde après interruption. Trois BDZoom relus (semaines finissant les 15, 22 et 29 novembre), 21 couvertures et 24 pages. Livres Hebdo propose trois rangs BD en accès public, la page complète renvoie 403. Aucun assemblage avec Edistat. Nouvelle sélection par date de disponibilité, archivage du tableau et recoupement des ISBN. Rejeu de quatre Top 200 ActuaLitté avec sept couvertures chacun, encore 1, 1, 22 et 1 classements de genre à préciser respectivement. Deux numéros illustrés des actualités (7 et 14 décembre) en préparation, 30 novembre incomplet. Les 66 tests ciblés du dernier lot sont passés. Aucune qualification globale.
 Prochaine action — réutiliser les notices ISBN concordantes, compléter la recherche historique du 30 novembre et conserver un rejeu vérifiable de chaque édition. Aucun changement de main.
+
+### Trois séries réelles enregistrées — PR 40 sans fusion
+
+[Corpus et index des éditions dans l’atelier privé](https://github.com/georgesatinne-design/illyadera-atelier-prive/tree/b0a0265d63da080a0ce35ba97824cbe55eedd490). Branche isolée qualification/editions-2026-12-13, hors de la mémoire quotidienne. Arbre distant relu, dix dossiers, 64 illustrations et couvertures, 74 pages. L’index donne les dates, liens des articles, titres, visuels et chemins par édition.
+
+- BDZoom, semaines terminées les 15, 22 et 29 novembre. Tableaux et couvertures des sept premiers rangs vérifiés. Dernier article le 9 décembre. Livres Hebdo, trois rangs publics seulement, accès au tableau complet refusé (403). La fenêtre d’interruption reste sans source gratuite complète de substitution. Ne pas compléter avec un autre panel.
+- ActuaLitté, Top 200 général Edistat, ventes terminées les 15, 22, 29 novembre et 6 décembre. Vérification des sept positions et de leurs ISBN par série et zéro genre encore indéterminé avant le septième selon les notices collectées. Le catalogue Bédé.fr actuel ne confirme pas historiquement les trois premiers palmarès. Visuels d’archives signalés, sans prétention de classement spécialisé officiel. Le dernier Top 200 est paru le 11 décembre.
+- Actualités des lundis 30 novembre, 7 et 14 décembre. Créneaux de sept jours, cinq sources datées et cinq illustrations par numéro. La dernière édition reste provisoire. Deux articles ont des documents cités concordants, sans preuve d’indépendance. La majorité des événements n’a pas encore deux confirmations.
+- Rejeu hors ligne terminé sur les dix dossiers avec les pages web et visuels archivés. 77 tests ciblés réussis dont quatre contrôles sur le corpus privé. Le test négatif enlève délibérément une preuve de genre en mémoire et vérifie le refus. Le rejeu ne mesure pas la disponibilité future des sites.
+
+Depuis le dépôt de code, ARCHIVE étant une extraction du commit privé et SORTIE un chemin neuf :
+
+    python -m qualification_editions "$ARCHIVE" "$SORTIE"
+    ILLYADERA_ARCHIVES_EDITIONS="$ARCHIVE" python -m unittest discover -s tests -p test_editions_reelles.py
+
+Action suivante — comparer la collecte du lundi 14 à la préparation du dimanche et étendre les recoupements des événements. Conserver l’arrêt sur tout Top 7 incomplet. Aucune fusion ni diffusion.

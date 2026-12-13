@@ -232,7 +232,10 @@ def produire(*,root=ROOT, sortie=Path('sorties/manga_production'),
     m['certification_manga']=data['certification']
     m['qualite_editoriale']=score
     m['mode_publication']=score['mode']
-    m['ready_to_stage']=bool(score['autorise_publication'] and not visual['missing_covers'])
+    m['nature_classement']='RECONSTITUTION_TOP_200_GENERAL'
+    m['ready_to_stage']=bool(score['autorise_publication'] and not visual['missing_covers']
+                             and data.get('controle_genre_complet') and not archive_documentaire)
+    if not m['ready_to_stage']:m['status']='ARCHIVE' if archive_documentaire else 'REVUE_REQUISE'
     # « source_validated » signifie ici que le palmarès source est vérifié,
     # et non que tous les genres des 200 ouvrages ont été certifiés.
     m['source_validated']=score['source_ok']

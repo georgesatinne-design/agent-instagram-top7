@@ -146,8 +146,8 @@ def catalog_status(row: dict, *, google=google_isbn,
     b=bnf(ean)
     c=openlibrary(ean)
     if all(x['statut']=='INCERTAIN' for x in (a,b,c)) and (google,openlibrary,bnf)==(google_isbn,openlibrary_isbn,bnf_isbn):
-        from manga_rayons import chercher
-        extra=chercher(ean)
+        from manga_rayons import chercher,editeur_isbn
+        extra=chercher(ean,row.get('catalogue_albums',())) or editeur_isbn(row)
         if extra:return merger(ean,[a,b,c,extra])
     return merger(ean,[a,b,c])
 
@@ -209,7 +209,7 @@ def auditer(classement: dict, preuves: dict, *, cache: dict | None=None,
         if fresh:
             result=dict(cached)
         else:
-            resolved=resolver(book)
+            resolved=resolver(dict(book,catalogue_albums=bede_rows)) if resolver is catalog_status else resolver(book)
             result=merger(ean,[bede_evidence,resolved]) if bede_evidence else resolved
             if isinstance(result,dict):
                 result={**result,'verifie_le':now.isoformat()}

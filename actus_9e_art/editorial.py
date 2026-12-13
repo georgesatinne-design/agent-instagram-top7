@@ -2,7 +2,7 @@
 import re,unicodedata
 def normal(s):
     return ''.join(c for c in unicodedata.normalize('NFKD',s.lower()) if not unicodedata.combining(c))
-MAJOR=re.compile(r'\b(confirme|confirmee? pour|annoncee? pour|nomme a la tete|edition inaugurale|collection pour (?:publier|reunir|reediter)|recoit le prix|en lice pour le prix|selection officielle devoile[es]*|fin annoncee|laureat[e]?s?|remporte|vient de recevoir le prix|recompens\w*|decerne|couronne|finalistes?|selection finale|grand prix|crossover|s.acheve|prend fin|se termine|c.est fini|dernier chapitre|nouvelle serie|annonce|devoile|revele|lance|publiera|ouvre|ouverture|exposition|entre au musee|acquisition|adaptation annoncee|record|fermeture|disparition|deces)\b')
+MAJOR=re.compile(r'\b(confirme|confirmee? pour|annoncee? pour|nomme a la tete|edition inaugurale|collection pour (?:publier|reunir|reediter)|recoit le prix|en lice pour le prix|selection officielle devoile[es]*|fin annoncee|laureat[e]?s?|remporte|vient de recevoir le prix|recompens\w*|decerne|couronne|finalistes?|selection finale|grand prix|crossover|s.acheve|prend fin|se termine|c.est fini|dernier chapitre|nouvelle (?:mini-)?serie|annonce|devoile|revele|lance|publiera|ouvre|ouverture|exposition|entre au musee|acquisition|adaptation annoncee|record|fermeture|disparition|deces)\b')
 REJECT=re.compile(r'\b(interview|entretien|portrait|reportage|le defi de|rencontre avec|president du jury|notre avis|chronique|critique de|selection de lectures|a lire|bon plan|dedicace)\b')
 def important(title):
     t=normal(title)
@@ -30,13 +30,14 @@ def editorial_score(item):
     rules=[
       ('distinction majeure',35,r'\b(grand prix|laureat\w*|remporte|recompens\w*|palmares)\b'),
       ('fin de serie',35,r'\b(fin annoncee|s.acheve|prend fin|se termine|c.est fini|dernier chapitre)\b'),
-      ('evenement de creation',27,r'\b(crossover|nouvelle serie|adaptation annoncee|acquisition)\b'),
+      ('evenement de creation',27,r'\b(crossover|nouvelle (?:mini-)?serie|adaptation annoncee|acquisition)\b'),
       ('actualite structurelle',32,r'\b(record|fermeture|fusion|rachat|deces|disparition|loi|reforme)\b'),
       ('selection nationale',30,r'\b(selection officielle|selection finale|finalistes?)\b'),
       ('institution culturelle',18,r'\b(exposition|retrospective|entre au musee|festival|patrimoine)\b'),
       ('annonce concrete',12,r'\b(annonce|devoile|revele|lance|publiera|ouvre|ouverture)\b')]
     for label,points,pattern in rules:
         if re.search(pattern,t):reasons[label]=points
+    if item.get('documents_concordants'):reasons['document cité concordant']=6
     if item.get('recoupements'):reasons['plusieurs rédactions']=5
     if item.get('official'):reasons['source primaire']=6
     if item.get('corroboration_verified'):reasons['confirmation independante']=9
@@ -67,12 +68,14 @@ def compose_brief(title,description,paragraphs):
             if not 55<=len(sentence)<=230 or not 9<=len(sentence.split())<=38:continue
             if sentence[-1]!='.' or sentence.endswith('...') or sentence==title:continue
             if re.match(r'^(il|elle|ils|elles|ce dernier|cette derniere|celui-ci|celle-ci|en effet|par ailleurs|pour rappel)\b',normal(sentence)):continue
-            if not re.search(r'\b(a|ont|est|sont|sera|seront|ouvre|retrace|vient de recevoir|annonce|devoile|remporte|publie|parait|sort|termine|acheve|reunit|presente|accueille|prendra fin|se terminera|sera remis|se tiendra|figurent|compte|succede|devient|distingu\w*|reten\w*)\b',normal(sentence)):continue
+            if not re.search(r'\b(a|ont|est|sont|sera|seront|ouvre|retrace|vient de recevoir|annonce|devoile|remporte|publie|parait|sort|termine|acheve|reunit|presente|accueille|vient de prendre fin|prendra fin|se terminera|sera remis|se tiendra|figurent|compte|succede|devient|distingu\w*|reten\w*)\b',normal(sentence)):continue
             if re.search(r'\b(incroyable|incontournable|ne manquez pas|decouvrez|on vous|nous vous|immanquable)\b',normal(sentence)):continue
             overlap=len(keywords(title)&keywords(sentence))
             if not overlap:continue
             detail=len(keywords(sentence)-keywords(title))
             rank=3*min(overlap,5)+min(detail,12)+3*bool(re.search(r'\d',sentence))-abs(len(sentence)-140)/50
+            if re.search(r'vient de prendre fin|prendra fin|dernier chapitre',normal(sentence)):rank+=25
+            if re.search(r'frapper fort|pure experience|au programme|a ne pas manquer',normal(sentence)):continue
             pool.append((rank,sentence,raw))
     if not pool:return None
     _,sentence,raw=max(pool,key=lambda x:x[0])
@@ -85,6 +88,19 @@ def compose_brief(title,description,paragraphs):
 def rewrite_brief(title,description,paragraphs):
     """Brève sans LLM payant : fait central + détail autonome attesté.
     Chaque segment est lié à une phrase source, sans déduction de dates."""
+    # Privilégier la décision ou la date annoncée, avant le synopsis et les rappels.
+    for block in paragraphs[:3]:
+        for raw in re.split(r'(?<=[.!?])\s+',block):
+            sentence=re.sub(r'^En effet, (le |la )',lambda m:m[1].capitalize(),raw.strip())
+            if not 54<=len(sentence)<=195 or not sentence.endswith(('.', '!')):continue
+            if re.search(r'\b(synopsis|peut-etre|pourrait|rumeur)\b',normal(sentence)):continue
+            title_terms=keywords(title)&keywords(sentence)
+            ending=re.search(r'vient de prendre fin|va se conclure',normal(sentence))
+            date_fin=('fin' in normal(title) and 'viendra achever la serie' in normal(sentence)
+                      and re.search(r'\d+ [a-z]+',normal(sentence)))
+            remise='prix' in normal(title) and 'sera remis' in normal(sentence)
+            if (title_terms and (ending or remise)) or date_fin:
+                return dict(text=sentence.rstrip(' !')+'.',evidence=[raw],method='fait et échéance')
     first=compose_brief(title,description,paragraphs)
     if not first:return None
     text=first['text']

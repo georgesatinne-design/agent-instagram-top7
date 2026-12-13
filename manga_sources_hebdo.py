@@ -373,7 +373,7 @@ def source_report(article_html,bede_html,annual_html='', *, root=Path('.'),sourc
                          'Bédé.fr et ActuaLitté reprennent une même source Edistat, non deux panels indépendants']}
     data['nature_classement']='RECONSTITUTION_TOP_200_GENERAL'
     if not concordant:
-        data.update(date_palmares_bede=None,source='ActuaLitté / Edistat',
+        data.update(catalogue_seul=True,date_palmares_bede=None,source='ActuaLitté / Edistat',
                     methode='Rangs du Top 200 général. Catalogue Bédé.fr utilisé uniquement pour les genres.')
         for book in data['titres']:book.pop('rang_bd_manga_comics',None)
         evidence.update(date_catalogue_bede=current['date_palmares'],date_palmares_bede=None,
