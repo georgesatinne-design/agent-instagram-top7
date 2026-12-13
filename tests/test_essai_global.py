@@ -47,14 +47,14 @@ class Verrous(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp,patch.object(v,'ROOT',Path(tmp).resolve()):
             folder=Path('sorties/comics/COMICS')
             (v.ROOT/folder).mkdir(parents=True)
-            (v.ROOT/folder/'post_manifest.json').write_text('{"ready_to_stage":true,"source_validated":true,"category":"COMICS","cadence":"MENSUEL","pages":[]}')
-            (v.ROOT/folder.parent/'classement_comics.json').write_text('{"edition":"test","mode_interne":"BDFUGUE_30J"}')
-            with patch.object(v,'verify_pages',return_value=[Path('page')]*8),patch.object(v,'digest',return_value='sha'),patch.object(v,'story',return_value={}):
-                result=v.inspect_parent('COMICS_MENSUEL',dt.date(2026,12,13),folder)
+            (v.ROOT/folder/'post_manifest.json').write_text('{"ready_to_stage":true,"source_validated":true,"category":"COMICS","cadence":"HEBDO","pages":[]}')
+            (v.ROOT/folder.parent/'classement_comics.json').write_text('{"edition":"test","mode_interne":"BDFUGUE_HEBDO_30J"}')
+            with patch.object(v,'verify_pages',return_value=[Path('page')]*6),patch.object(v,'digest',return_value='sha'),patch.object(v,'story',return_value={}):
+                result=v.inspect_parent('COMICS_HEBDO',dt.date(2026,12,13),folder)
                 self.assertEqual(result['dossier'],str(folder))
                 self.assertTrue(result['glissant'])
                 with self.assertRaisesRegex(ValueError,'hors de la copie'):
-                    v.inspect_parent('COMICS_MENSUEL',dt.date(2026,12,13),Path('../ailleurs'))
+                    v.inspect_parent('COMICS_HEBDO',dt.date(2026,12,13),Path('../ailleurs'))
 
     def test_supervision_sans_recu_et_sans_perte_du_calendrier(self):
         import datetime as dt

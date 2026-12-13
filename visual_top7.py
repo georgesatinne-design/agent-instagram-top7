@@ -171,6 +171,8 @@ def render_top7(data,destination,cover_directory,*,use_watermark=False):
         bandeau=('TOP 7 RECONSTITUÉ • MANGAS DU TOP 200 LIVRES'
                  if data.get('nature_classement')=='RECONSTITUTION_TOP_200_GENERAL'
                  else f'TOP DES VENTES • {data["categorie"]}')
+        if data.get('nature_classement')=='BD_HORS_MANGA_TOP200':
+            bandeau='BD HORS MANGA • TOP 7 RECONSTITUÉ'
         d.text((34,1267),bandeau,font=font(32,True),fill=yellow)
         d.text((35,1308),f'PÉRIODE DES VENTES : {period}',font=font(23,True),fill=yellow)
         d.text((1045,1280),f'{index}/8',font=font(26,True),fill=yellow,anchor='ra')
@@ -249,6 +251,9 @@ def render_top7(data,destination,cover_directory,*,use_watermark=False):
     caption=f'📚 TOP 7 {data["categorie"]} — Les meilleures ventes\n📅 Ventes {period}\n\n'
     if data.get('nature_classement')=='RECONSTITUTION_TOP_200_GENERAL':
         caption+='Sélection issue du Top 200 général des livres en France, hors palmarès spécialisé officiel.\n\n'
+    if data.get('nature_classement')=='BD_HORS_MANGA_TOP200':
+        caption=f'📚 TOP 7 BD — Classement reconstitué hors mangas\n📅 Ventes {period}\n\n'
+        caption+='Sélection des BD hors mangas identifiés dans le Top 200 général des livres papier en France.\n\n'
     if data["categorie"]=="MANGA" and data.get("certification") in ("A_VERIFIER","TOP7_RECONSTITUE_A_VALIDER"):
         caption+="Sélection des mangas identifiés dans le palmarès général des livres ; classement non exhaustif.\n\n"
     if data.get('perimetre_variations')=='SELECTIONS_TOP7' and move_ok:
@@ -263,7 +268,7 @@ def render_top7(data,destination,cover_directory,*,use_watermark=False):
             caption+=f' ({mv})'
         caption+='\n'
     from marketing_illyadera import cta,tags
-    kind=data['categorie'] if data['categorie'] in ('BD','MANGA') else 'COMICS_MENSUEL'
+    kind=data['categorie'] if data['categorie'] in ('BD','MANGA') else 'COMICS_HEBDO'
     caption+='\n'+cta(kind)+' 👇\n\n'+tags(kind)
     (target/'legende_instagram.txt').write_text(caption,encoding='utf-8')
     # Dossier de publication : aucune référence bibliographique ou URL n'est exposée.

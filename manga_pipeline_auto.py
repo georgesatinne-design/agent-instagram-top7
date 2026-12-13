@@ -196,6 +196,9 @@ def produire(*,root=ROOT, sortie=Path('sorties/manga_production'),
     if prive.active() or archive_documentaire:
         from manga_qualite import verifier_rangs
         verifier_rangs(data,proofs)
+        if prive.active() and not archive_documentaire:
+            from sources.edistat import completer_manga
+            completer_manga(data,proofs)
     # L'audit conserve ses incertitudes : il n'est JAMAIS converti en « certifié ».
     write_json(dest/'preuves_manga.json',proofs)
     write_json(dest/'cache_genre_a_conserver.json',new_cache)

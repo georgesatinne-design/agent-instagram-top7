@@ -315,3 +315,62 @@ Prochaine action le 14 décembre après le cycle programmé. Comparer les objets
 index à 88a797bf, vérifier collecte en heure de Paris, cinq sources, six empreintes et
 version chargée. Ne jamais assimiler la préparation du dimanche à l’actualisation du lundi.
 La nouvelle livraison reste soumise à autorisation de fusion et de synchronisation.
+
+## Après PR 41 — branche illyadera/autonomie-hebdo
+Base e9645b09 validée, atelier privé f6679921 inchangé. Cycle du 13 antérieur à cette version.
+Suppression du palmarès mensuel, retrait de ses tâches, deuxième dimanche sans remplacement.
+Les dossiers historiques restent dans le coffre et ne sont plus réactivés à la restauration.
+Premier passage de 658 tests dont sept ignorés et une attente obsolète du dimanche.
+Test hebdomadaire corrigé et rejoué avec succès sur six jours actifs et aucune réservation le septième.
+Prochaine étape : qualification des sources, coordination des recherches et contrôle des dossiers restaurés.
+Conserver les observations naturelles des 14, 15 et 16, aucune diffusion.
+
+### Contrôles en copie isolée le 13 décembre
+- Comics, MDCU/BDFugue semaine 50, article 42634. Premier rendu bloqué à quatre
+  couvertures. Le serveur a livré le WebP du rang 4 sans type MIME. Décodage
+  borné, cinq couvertures, six pages puis relecture du classement réussie.
+  Perte de la Story simulée, régénération depuis le parent réel à empreinte identique.
+- Edistat, semaine 49 du 30 novembre au 6 décembre. L’ordre des 200 ISBN correspond
+  à ActuaLitté. Sept égalités de rang, la première au rang 62. Vérification des sept
+  mangas et sélection séparée BD hors mangas aux positions 3, 6, 7, 10, 16, 19, 27.
+  Essai réel du producteur BD, sept couvertures et huit pages relues. Ce palmarès
+  reconstitué ne remplace ni les données GfK ni leur date dans les archives.
+- Contrôles locaux des pièces Actus, manga et comics réussis. Une citation DC concorde
+  sur six termes. La page Bananas ne suffit pas à confirmer le prix séparément.
+  Aucun de ces essais ne prouve une exécution planifiée de cette branche.
+Prochaine action : vérifier les reprises par module et la planification sur l’ensemble de la suite.
+
+### 13 décembre 2026 — qualification groupée, branche autonomie-hebdo
+- 02be94b et 00f1503 sauvegardés. Suite locale avec archives privées réussie
+  (658 tests). Dernier contrôle ciblé de six modules réussi (52 tests).
+- Producteur manga relancé en atelier local isolé sur la même édition du 30/11 au
+  06/12. 200 ISBN recoupés, sept couvertures réutilisées, zéro genre incertain,
+  huit pages. Edistat et ActuaLitté décrivent le même panel.
+- Nouvelle collecte du dimanche pour le 14/12. Trois URL communes à la précédente
+  préparation, deux différentes. Six pages et cinq illustrations. Articles relus
+  sur Angoulême, Kemono Incidents, Bananas, Crazy Quilt et l'exposition Lucky Luke.
+  Les deux flux complémentaires ont fourni 22 titres datés et aucune concordance
+  supplémentaire. Recherche par paire de noms sans résultat exploitable, aucun
+  nouveau récit corroboré. Une erreur de recherche ne prouve pas l'absence de source.
+- Les quatre dossiers passent la relecture locale. Transparence à vérifier pour
+  tous, proximité visuelle à examiner pour les comics, Actualités à rafraîchir le
+  lundi. Aucun transport. Le rejeu privé utilise ILLYADERA_ESSAI_HEBDO pointant sur
+  la racine isolée et tests/test_livraison_hebdo.py. Médias non versés au dépôt public.
+- Suite attendue sur la version 41 inchangée, comparer les résultats naturels
+  des 14, 15 et 16 aux justificatifs précédents. Ne pas confondre les préparations
+  locales avec une exécution GitHub ou une conservation distante de ces résultats.
+- PR 42, contrôle complémentaire du coffre dans un espace privé temporaire.
+  1 832 fichiers sauvegardés puis restaurés dans une extraction vide, dont de
+  nombreuses archives. Les 28 pages des quatre éditions et leurs justificatifs
+  passent la relecture depuis cette extraction. Ce nombre ne mesure pas la nouveauté.
+  Le diagnostic BDFugue lit désormais cinq titres en une passe et signale que la
+  fenêtre glissante de 30 jours ne prouve aucune vente hebdomadaire.
+
+### 13 décembre 2026 — clarification du deuxième dimanche, PR 42
+Le deuxième dimanche est un jour libre ordinaire. Une anecdote reste soumise aux
+contrôles habituels. Un dossier d’une autre rubrique déjà présent empêche son
+remplacement. Aucun déplacement, aucune programmation. 63 contrôles locaux réussis.
+Rejeu BD hors réseau du 30/11 au 06/12 avec mention de reconstitution dès la
+première ligne. Comparaison des données, légendes et bandeaux des huit pages avec
+les huit pages GfK du 23 au 29/11 réussie. Atelier privé toujours sur e9645b0.
+Prochaine étape après validation GitHub, attendre l’accord de fusion.

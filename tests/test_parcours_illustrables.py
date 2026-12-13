@@ -35,23 +35,3 @@ class ParcoursTests(unittest.TestCase):
         self.assertTrue(independent_proofs(result))
         result['preuves_independantes'][1]['contexte_bd']='Aucun recoupement'
         self.assertFalse(independent_proofs(result))
-
-    def test_pagination_mensuelle_et_rang_manquant(self):
-        from comics_sources_periodiques import MDCU_NEWS,collect_one,SourceError
-        from autonomie.validation import qualifier_periode
-        reads=[]
-        def fetch(url):
-            reads.append(url)
-            if url==MDCU_NEWS:
-                return ''.join(f'<a href="?page={n}">page</a>' for n in (2,3,4))
-            if url==MDCU_NEWS+'?page=4':
-                return '<a href="/news/123-meilleures-ventes-comics-bdfugue-novembre-2026#comments">article</a>'
-            is_listing=url.startswith(MDCU_NEWS+'?')
-            if is_listing:return ''
-            raise SourceError('Données absentes')
-        with self.assertRaises(SourceError):
-            collect_one('MENSUEL',now=self.now,fetcher=fetch)
-        self.assertIn(MDCU_NEWS+'/123-meilleures-ventes-comics-bdfugue-novembre-2026',reads)
-        result=dict(module='COMICS_HEBDO',edition_source='COMICS_HEBDO_2026_W49',periode='SEMAINE 49 • 2026')
-        qualifier_periode(result,self.now.date())
-        self.assertEqual(result['controle_periode'],'CONFORME')

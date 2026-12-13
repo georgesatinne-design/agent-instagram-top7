@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
-from calendrier_editorial import (PARIS,reserved_kind,slot_on,next_weekly,monthly_slot,
+from calendrier_editorial import (PARIS,reserved_kind,slot_on,next_weekly,
     validate_slot,frozen_slot,assert_arbitrated)
 from anecdotes_auto.calendrier import target_date_time,eligible
 from manga_buffer_auto import mardi_suivant
@@ -16,10 +16,33 @@ class CalendrierEditorialTests(unittest.TestCase):
     def test_semaine_complete(self):
         first=dt.date(2026,12,7)
         self.assertEqual([reserved_kind(first+dt.timedelta(days=i)) for i in range(7)],
-                         ['ACTUS','MANGA',None,'COMICS_HEBDO','BD',None,'COMICS_MENSUEL'])
+                         ['ACTUS','MANGA',None,'COMICS_HEBDO','BD',None,None])
         self.assertEqual([slot_on(first+dt.timedelta(days=i)).hour for i in range(7)],
                          [18,18,18,18,17,18,18])
         self.assertIsNone(reserved_kind(dt.date(2026,12,20)))
+
+    def test_dimanche_libre_sans_deplacement(self):
+        from autonomie.controle import agenda
+        for day in (dt.date(2026,12,13),dt.date(2027,7,11)):
+            due=slot_on(day)
+            now=due.replace(hour=8)
+            self.assertIsNone(reserved_kind(day))
+            self.assertEqual(eligible(day,now,[]),(True,'JOUR_LIBRE'))
+            self.assertFalse(eligible(day,now,[{'id':'occupe'}])[0])
+            self.assertFalse(eligible(day,due-dt.timedelta(minutes=30),[])[0])
+            validate_slot('ANECDOTE',due,now=now)
+            with self.assertRaises(ValueError):validate_slot('COMICS_HEBDO',due,now=now)
+            with tempfile.TemporaryDirectory() as td:
+                root=Path(td)
+                self.assertEqual([(k,s) for k,_,s,_ in agenda(root,now,0,0)],
+                                 [('ANECDOTE','A_PREPARER'),('STORY','A_PREPARER')])
+                self.assertFalse(list(root.iterdir()))
+                path=root/'sorties/validation'/day.isoformat()/'validation.json'
+                path.parent.mkdir(parents=True)
+                old=json.dumps(dict(module='COMICS_MENSUEL',date=day.isoformat()))
+                path.write_text(old)
+                self.assertEqual([s for _,_,s,_ in agenda(root,now,0,0)],['CONFLIT','CONFLIT'])
+                self.assertEqual(path.read_text(),old)
 
     def test_hiver_ete(self):
         for day,utc_hour in [(dt.date(2026,11,27),16),(dt.date(2027,7,2),15)]:
@@ -31,13 +54,6 @@ class CalendrierEditorialTests(unittest.TestCase):
         now=dt.datetime(2026,11,27,16,20,tzinfo=PARIS)
         self.assertEqual(planned_slots('BD',now),['2026-12-04T16:00:00.000Z'])
 
-    def test_mensuel_pas_de_troisieme_dimanche(self):
-        self.assertEqual(monthly_slot(2026,11,dt.datetime(2026,12,1,tzinfo=PARIS)),
-                         '2026-12-13T17:00:00.000Z')
-        with self.assertRaises(ValueError):
-            monthly_slot(2026,11,dt.datetime(2026,12,14,tzinfo=PARIS))
-        self.assertEqual(next_slot({'cadence':'MENSUEL','annee':2026,'mois':12},
-                         now=dt.datetime(2027,1,2,tzinfo=PARIS)), '2027-01-10T17:00:00.000Z')
 
     def test_categorie_et_heure_refusees(self):
         now=dt.datetime(2026,12,1,9,tzinfo=PARIS)

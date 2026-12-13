@@ -113,7 +113,6 @@ class Protection(unittest.TestCase):
                 ('BD','DU 28/12 AU 03/01/2027',False,'CONFORME'),
                 ('MANGA','DU 21/12 AU 27/12/2026',False,'DECALAGE'),
                 ('COMICS_HEBDO','COMICS_HEBDO_2026_W53',False,'CONFORME'),
-                ('COMICS_MENSUEL','COMICS_MENSUEL_2026_12',False,'CONFORME'),
                 ('COMICS_HEBDO','COMICS_HEBDO_2026_W53',True,'GLISSANTE')]:
             result=dict(module=kind,periode=label,glissant=rolling)
             qualifier_periode(result,datetime(2027,1,7).date())

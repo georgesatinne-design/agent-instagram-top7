@@ -31,7 +31,6 @@ def utc(value):
 def reserved_kind(day):
     for kind,rule in RULES['regles'].items():
         if day.weekday()!=rule['jour']:continue
-        if rule['frequence']=='mensuelle' and (day.day-1)//7+1!=rule['occurrence']:continue
         return kind
     return None
 
@@ -58,15 +57,6 @@ def next_weekly(kind,now=None):
         if reserved_kind(day)==kind and slot_on(day)>local+dt.timedelta(minutes=TOP_MARGIN):
             return utc(slot_on(day))
     raise RuntimeError('Aucun créneau hebdomadaire')
-
-def monthly_slot(year,month,now=None):
-    # Bilan du mois précédent : deuxième dimanche uniquement.
-    year,month=year+month//12,month%12+1
-    for day in range(8,15):
-        date=dt.date(year,month,day)
-        if reserved_kind(date)=='COMICS_MENSUEL':
-            return validate_slot('COMICS_MENSUEL',slot_on(date),now=now)
-    raise RuntimeError('Dimanche mensuel absent')
 
 def assert_arbitrated(kind,due,*,now=None):
     """En production, une nouvelle mutation doit viser le créneau arbitré.

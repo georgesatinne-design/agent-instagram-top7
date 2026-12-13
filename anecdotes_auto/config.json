@@ -13,8 +13,7 @@
   "reservations": {
     "mardi": "MANGA",
     "jeudi": "COMICS_HEBDOMADAIRE",
-    "vendredi": "BD",
-    "deuxieme_dimanche": "COMICS_MENSUEL"
+    "vendredi": "BD"
   },
   "collecte": {
     "actif": true,

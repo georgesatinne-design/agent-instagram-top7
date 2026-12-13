@@ -15,7 +15,7 @@ PLAN=OUT/'PLAN_BUFFER.json'
 def available():
     for folder in sorted(OUT.glob('COMICS_*')):
         state=load(folder/'ETAT.json') or {}
-        if state.get('pret_buffer') and (folder/'COMICS'/'post_manifest.json').is_file():yield folder,state
+        if state.get('cadence')=='HEBDO' and state.get('pret_buffer') and (folder/'COMICS'/'post_manifest.json').is_file():yield folder,state
 
 def prepare(repo):
     ready=list(available())
@@ -35,7 +35,7 @@ def prepare(repo):
             if parse_due(previous['date_programmee_utc'])<=dt.datetime.now(dt.timezone.utc)+dt.timedelta(minutes=10):continue
             caption=(folder/'COMICS'/'legende_instagram.txt').read_text(encoding='utf8').strip()
             if previous.get('version_contenu')==VERSION and previous.get('texte_public')==caption:continue
-        required=manifest['pages'];n=5 if state['cadence']=='HEBDO' else 7
+        required=manifest['pages'];n=5
         if len(required)!=n+1 or len(set(required))!=n+1:raise RuntimeError('Liste pages non valide')
         h=hashlib.sha256()
         for filename in required:
@@ -68,6 +68,7 @@ def send(*,arbitrate=False,buffer=None,now=None):
     old_plan=os.environ.get('ILLYADERA_SLOT_PLAN')
     slot_plan=OUT/'ARBITRAGE_COMICS.json'
     for item in plan:
+        if item.get('cadence')!='HEBDO':raise ValueError('Cadence inconnue')
         try:
             data=load(Path(item['folder']).parent/'classement_comics.json')
             receipt_file=Path('comics_buffer_receipts')/(item['edition']+'.json')
@@ -96,7 +97,7 @@ def send(*,arbitrate=False,buffer=None,now=None):
                 if not receipt_file.exists() and not lookup(edition):
                     current=now or dt.datetime.now(dt.timezone.utc)
                     payload=construire(dest,item['base_url'],os.environ.get('BUFFER_CHANNEL_ID',''),now=current)
-                    kind='COMICS_HEBDO' if item['cadence']=='HEBDO' else 'COMICS_MENSUEL'
+                    kind='COMICS_HEBDO'
                     slot=validate_slot(kind,due,now=current)
                     if payload['dueAt']!=slot:raise RuntimeError('Créneau modifié depuis le plan')
                     verify_public_assets(payload['assets'])

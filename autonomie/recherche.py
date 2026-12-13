@@ -116,9 +116,9 @@ def explore(memory, kind, budget, fetch=read_public):
 
 def fallback_comics(memory,kind,fetch=None):
     """Réserver au maximum deux lectures aux relevés glissants, jamais à une semaine fictive."""
-    from comics_sources_periodiques import rolling_chart,parse_monthly_bdfugue,SourceError
+    from comics_sources_periodiques import rolling_chart,SourceError
     from comics_sources_periodiques import fetch as standard
-    count=7 if kind=='COMICS_MENSUEL' else 5
+    count=5
     def observed(url):
         try:return (fetch or standard)(url)
         except (ValueError,SourceError,requests.RequestException):
@@ -126,8 +126,6 @@ def fallback_comics(memory,kind,fetch=None):
             raise
     try:
         html,rows,url=rolling_chart(observed,count=count)
-        if count==7:
-            parse_monthly_bdfugue(html,as_of=memory.now.date())
     except (ValueError,SourceError,requests.RequestException):
         return {'statut':'RELEVE_INDISPONIBLE'}
     memory.observe(kind,url,'+')
@@ -212,4 +210,40 @@ def seek_relations(memory, search):
         if editorial_priority(title,url)<3:continue
         memory.remember('DOCUMENTS',url,roots[host],9)
         found.add(url)
+    return len(found)
+
+
+def suivre_indice(memory,visites,search):
+    """Chercher les deux personnes ensemble hors de l'organisme initial.
+    Une cooccurrence peut orienter un prochain contrôle, jamais confirmer la relation.
+    """
+    from anecdotes_auto.catalogue import normalized,source_organization
+    from anecdotes_auto.decouverte import documentary_link
+    from .memoire import age
+    from hashlib import sha256
+    pending=[]
+    for url,row in visites.items():
+        if not valid('DOCUMENTS',url) or not isinstance(row,dict):continue
+        for hint in (row.get('indices') or [])[:3]:
+            names=hint.get('noms') if isinstance(hint,dict) else None
+            if (not isinstance(names,list) or len(names)!=2 or names[0]==names[1]
+                    or not all(isinstance(n,str) and n.strip() and re.fullmatch(r"[\w ’'.-]{4,64}",n) for n in names)):continue
+            key='indice:'+sha256('|'.join(sorted(normalized(n) for n in names)).encode()).hexdigest()
+            if age(memory.now,memory.data['sources'].get(key,{}).get('date'))<168:continue
+            pending.append((key,url,names))
+    if not pending:return None
+    key,origin,names=sorted(pending)[0]
+    query=' '.join('"'+n+'"' for n in names)
+    results=search(query)[:8]
+    found=set()
+    for url,title in results:
+        if not isinstance(title,str) or not valid('DOCUMENTS',url):continue
+        link=documentary_link(origin,url)
+        if not valid('DOCUMENTS',link) or source_organization(link)==source_organization(origin):continue
+        label=normalized(title+' '+urlparse(link).path.replace('-',' '))
+        if not all(normalized(n.split()[-1]) in re.findall(r'\w+',label) for n in names):continue
+        memory.remember('DOCUMENTS',link,origin,10)
+        found.add(link)
+    memory.data['sources'][key]=dict(date=memory.now.isoformat(),origine=origin,
+                                    methode='NOMS_CROISES',resultats=len(results),retenus=len(found))
     return len(found)

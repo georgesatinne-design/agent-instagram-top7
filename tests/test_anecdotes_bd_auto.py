@@ -4,7 +4,7 @@ from pathlib import Path
 from unittest.mock import patch
 from zoneinfo import ZoneInfo
 from anecdotes_auto.catalogue import bank,valid_fact,valid_url,topic,select
-from anecdotes_auto.calendrier import PARIS,eligible,reserved_kind,target_date_time,is_second_sunday
+from anecdotes_auto.calendrier import PARIS,eligible,reserved_kind,target_date_time
 from anecdotes_auto.visuels import page,caption
 from anecdotes_auto.decouverte import structured_fact,candidate_links
 from anecdotes_auto.buffer import is_top,is_anecdote,Buffer,utc
@@ -35,7 +35,7 @@ class TestsAncd(unittest.TestCase):
         self.assertEqual(reserved_kind(dt.date(2026,11,24)),'MANGA')
         self.assertEqual(reserved_kind(dt.date(2026,11,26)),'COMICS_HEBDO')
         self.assertEqual(reserved_kind(dt.date(2026,11,27)),'BD')
-        self.assertEqual(reserved_kind(dt.date(2026,12,13)),'COMICS_MENSUEL')
+        self.assertIsNone(reserved_kind(dt.date(2026,12,13)))
         self.assertEqual(reserved_kind(dt.date(2026,12,14)),'ACTUS')
     def test_top_future_protected(self):
         now=dt.datetime(2026,11,24,8,tzinfo=PARIS)

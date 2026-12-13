@@ -72,29 +72,6 @@
       "medianes_par_portee": {},
       "mediane_portee": null
     },
-    "COMICS_MENSUEL": {
-      "cohortes_age": {},
-      "cta": "save",
-      "echantillon": 0,
-      "preuve": "REGLE_EDITORIALE",
-      "mesures_comparables": {
-        "likes": 0,
-        "save": 0,
-        "share": 0,
-        "comment": 0,
-        "sends": 0,
-        "follows": 0,
-        "profile_visits": 0,
-        "nonfollowers_reach": 0,
-        "reach": 0,
-        "views": 0,
-        "plays": 0,
-        "watch_time": 0,
-        "completion": 0
-      },
-      "medianes_par_portee": {},
-      "mediane_portee": null
-    },
     "ACTUS": {
       "cohortes_age": {},
       "cta": "share",
@@ -826,15 +803,6 @@
       },
       "COMICS_HEBDO": {
         "objectif": "sélection hebdomadaire et diversité des titres",
-        "indicateur": "save",
-        "effectif": 0,
-        "etat": "MESURER",
-        "cohortes_disponibles": [],
-        "abonnements_mesures": 0,
-        "decision": "PAS_DE_CHANGEMENT_AUTOMATIQUE_DE_CADENCE"
-      },
-      "COMICS_MENSUEL": {
-        "objectif": "bilan mensuel et repères de lecture",
         "indicateur": "save",
         "effectif": 0,
         "etat": "MESURER",

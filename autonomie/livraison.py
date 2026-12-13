@@ -11,7 +11,7 @@ from media_integrite import atomic_bytes, verify_pages
 from protection_instagram import REFUS, prevol
 from .validation import digest, load_json, qualifier_periode
 
-PAGES = dict(BD=8, MANGA=8, ACTUS=6, ANECDOTE=5, COMICS_HEBDO=6, COMICS_MENSUEL=8)
+PAGES = dict(BD=8, MANGA=8, ACTUS=6, ANECDOTE=5, COMICS_HEBDO=6)
 CANAL = 'canal-simulation'
 ORIGINE = 'https://medias.invalid/'
 
@@ -63,6 +63,9 @@ def edition(root, dossier):
             if not (manifest.get('source_validated') is True and manifest.get('ready_to_stage') is True):
                 raise ValueError('CLASSEMENT_NON_VALIDE')
             names=manifest['pages']
+    if dossier.get('concordance')==1:
+        from .concordance import verifier
+        verifier(root,dossier,plan if kind=='ACTUS' else None)
     files=verify_pages(folder,names,count=PAGES[kind])
     hashes=[digest(f) for f in files]
     if hashes!=dossier['empreintes'] or len(set(hashes))!=PAGES[kind]:
@@ -77,7 +80,12 @@ def edition(root, dossier):
     if kind=='ACTUS':version['plan']=plan
     if same and previous!=version:
         def stable(v):
-            return {**v,'plan':{k:x for k,x in v.get('plan',{}).items() if k!='collecte'}}
+            data={k:x for k,x in v.get('plan',{}).items() if k!='collecte'}
+            # Ignorer le HTML variable uniquement après relecture du texte.
+            if dossier.get('concordance')==1:
+                data['sujets']=[{k:x for k,x in item.items() if k!='page_sha256'}
+                                for item in data['sujets']]
+            return {**v,'plan':data}
         if kind!='ACTUS' or stable(previous)!=stable(version):raise ValueError('EDITION_MODIFIEE')
     if previous!=version:sauver(snapshot,version)
     reasons=list(guard['alertes'])
@@ -165,6 +173,13 @@ def superviser(memory, root, *, epreuves=False):
         row=report[day]=dict(module=kind,creneau=utc(due),etat=state,diffusion=False,renvoi=False)
         if state=='RECU_LOCAL':
             row['etat']='RECU_A_RECONCILIER'
+            continue
+        if memory.data.get('actions',{}).get('VALIDATION@'+day,{}).get('incident_reprise'):
+            row['etat']='DOSSIER_A_REPARER'
+            continue
+        archive=memory.data.get('actions',{}).get('VALIDATION@'+day,{}).get('archive_bd')
+        if kind=='BD' and archive:
+            row.update(etat='ARCHIVE_DATEE',periode=archive.get('periode'),nouveau=False)
             continue
         if not file.exists():
             if state=='A_PREPARER' and (due-memory.now)<=dt.timedelta(days=1):

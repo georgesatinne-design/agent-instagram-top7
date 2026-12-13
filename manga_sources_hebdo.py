@@ -490,5 +490,5 @@ def dernier_releve(today,*,reader=get_html):
             if not (sunday<pub<=today and (today-sunday).days<=14 and palmares_correspond(pub,end,stamp)):continue
             if len(parse_top200(html))!=200:continue
             return dict(article_url=url,html_actualitte=html,html_bede=bede,periode_attendue=[start,end])
-        except EvidenceError:continue
+        except (EvidenceError,requests.RequestException,OSError):continue
     raise PeriodeIndisponible('Aucun relevé récent Edistat de 200 titres recoupé')

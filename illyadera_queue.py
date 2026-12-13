@@ -98,7 +98,7 @@ def free_capacity_for_priority(due_at, *, buffer, registry=None, registry_path=R
                   p['text'].lstrip('📚 ').upper().startswith(('TOP 7 BD','TOP 7 MANGA','TOP 5 COMICS','TOP 7 COMICS'))]
     if existing_top:
         prefixes={'BD':('TOP 7 BD',),'MANGA':('TOP 7 MANGA',),'COMICS':('TOP 5 COMICS','TOP 7 COMICS'),
-                  'COMICS_HEBDO':('TOP 5 COMICS',),'COMICS_MENSUEL':('TOP 7 COMICS',)}
+                  'COMICS_HEBDO':('TOP 5 COMICS',)}
         same_day=[p for p in posts if not is_story(p) and _dt(p['dueAt']).astimezone(PARIS).date().isoformat()==target]
         if len(same_day)!=1 or len(existing_top)!=1 or priority=='REMPLISSAGE' or (priority in prefixes and not existing_top[0]['text'].lstrip('📚 ').upper().startswith(prefixes[priority])):
             raise RuntimeError('Créneau occupé par un autre classement : arbitrage interdit')
@@ -223,7 +223,7 @@ def main():
         for slot in slots:
             category=reserved_kind(parse_due(slot).date())
             if args.kind=='COMICS':
-                if category not in ('COMICS_HEBDO','COMICS_MENSUEL'):raise RuntimeError('Créneau Comics invalide')
+                if category not in ('COMICS_HEBDO',):raise RuntimeError('Créneau Comics invalide')
             elif category!=args.kind:raise RuntimeError('Créneau incompatible')
             validate_slot(category,slot)
             out['actions'].append(free_capacity_for_priority(slot,buffer=buf,max_posts=args.max_posts,priority=args.kind))

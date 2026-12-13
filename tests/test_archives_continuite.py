@@ -4,7 +4,7 @@ from unittest.mock import patch
 from anecdotes_auto import archives_institutionnelles as a
 from anecdotes_auto.catalogue import bank,curated_proofs
 from comics_sources_periodiques import probe_rolling_chart,SourceError,BDFUGUE_CHART_ALTERNATE
-from comics_pipeline_periodique import _enrich_monthly
+from comics_pipeline_periodique import _enrich_rolling
 
 class ArchiveContinuityTests(unittest.TestCase):
     def test_met_checks_identity_rights_and_exact_plate(self):
@@ -32,7 +32,7 @@ class ArchiveContinuityTests(unittest.TestCase):
             if 'www.bdfugue.com' in book['url_produit']:raise SourceError('403')
             book['editeur']='Urban Comics';book['ean']='9782749958200'
         with patch('comics_pipeline_auto.enrich_product',side_effect=enrich):
-            _enrich_monthly(data)
+            _enrich_rolling(data)
         self.assertEqual(data['titres'][0]['editeur'],'Urban Comics')
         self.assertIn('api.bdfugue.com',data['titres'][0]['url_produit'])
 

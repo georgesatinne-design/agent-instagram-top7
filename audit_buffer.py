@@ -9,7 +9,7 @@ def category(text):
     m=re.match(r'^\s*(?:📚\s*)?TOP\s*(5|7)\s*(BD|MANGA|COMICS)\b',text,re.I)
     if m:
         n,k=m.groups();k=k.upper()
-        if k=='COMICS':return 'COMICS_HEBDO' if n=='5' else 'COMICS_MENSUEL'
+        if k=='COMICS':return 'COMICS_HEBDO' if n=='5' else 'AUTRE'
         return k if n=='7' else 'AUTRE'
     if text.startswith(('📚 ANECDOTE BD','📚 ANECDOTE DU 9e ART')):return 'ANECDOTE'
     if text.startswith('📰 LES 5 ACTUS DU 9e ART'):return 'ACTUS'

@@ -13,9 +13,9 @@ from buffer_client import _graphql,_mutation_result,_parse_due,MUTATION,EDIT_MUT
 from comics_score_periodique import calculer,SEUIL
 from comics_visual_periodique import ordered_names
 from comics_pipeline_periodique import VERSION
-from calendrier_editorial import next_weekly,monthly_slot,frozen_slot,assert_arbitrated,validate_slot
+from calendrier_editorial import next_weekly,frozen_slot,assert_arbitrated,validate_slot
 
-HEADER=re.compile(r'^\s*(?:📚\s*)?TOP\s*(?:5|7)\s*COMICS\b',re.I)
+HEADER=re.compile(r'^\s*(?:📚\s*)?TOP\s*5\s*COMICS\b',re.I)
 PUBLIC_SOURCE=re.compile(r'(?i)(?:edistat|actualitt[ée]|nielseniq|\bbnf\b|b[ée]d[ée]\.fr|fnac|bdfugue|mdcu|reconstitu[ée]|reconstitution)')
 
 def utc(t):return t.astimezone(dt.timezone.utc).isoformat(timespec='milliseconds').replace('+00:00','Z')
@@ -23,8 +23,6 @@ def utc(t):return t.astimezone(dt.timezone.utc).isoformat(timespec='milliseconds
 def next_slot(data,*,now=None):
     if data['cadence']=='HEBDO':
         return next_weekly('COMICS_HEBDO',now)
-    if data['cadence']=='MENSUEL':
-        return monthly_slot(data['annee'],data['mois'],now)
     raise ValueError('Cadence Comics inconnue')
 
 def construire(folder,base_url,channel_id,*,now=None):
@@ -33,7 +31,8 @@ def construire(folder,base_url,channel_id,*,now=None):
     data=json.loads((folder.parent/'classement_comics.json').read_text(encoding='utf8'))
     proof=json.loads((folder.parent/'preuves_comics.json').read_text(encoding='utf8'))
     audit=json.loads((folder/'AUDIT_COUVERTURES.json').read_text(encoding='utf8'))
-    n=5 if data.get('cadence')=='HEBDO' else 7
+    if data.get('cadence')!='HEBDO':raise ValueError('Cadence inconnue')
+    n=5
     files=ordered_names(n)
     if manifest.get('category')!='COMICS' or manifest.get('version_contenu')!=VERSION or not manifest.get('ready_to_stage'):
         raise ValueError('Carrousel non prêt')
@@ -55,7 +54,7 @@ def construire(folder,base_url,channel_id,*,now=None):
         raise ValueError('Légende publique interdite ou incomplète')
     if not channel_id:raise ValueError('Identifiant canal Buffer manquant')
     return {'text':text,'channelId':channel_id,'schedulingType':'automatic',
-            'mode':'customScheduled','dueAt':frozen_slot('COMICS_HEBDO' if n==5 else 'COMICS_MENSUEL',next_slot(data,now=now),now=now),'needsApproval':False,
+            'mode':'customScheduled','dueAt':frozen_slot('COMICS_HEBDO',next_slot(data,now=now),now=now),'needsApproval':False,
             'assets':assets,'metadata':{'instagram':{'type':'post','shouldShareToFeed':True}}}
 
 def _listed(api_key,channel_id,due,*,post=requests.post,now=None):
@@ -151,21 +150,21 @@ def transmettre(folder,base_url,*,api_key,channel_id,send=False,now=None,
         if _parse_due(old['dueAt'])<=now+dt.timedelta(minutes=10):raise RuntimeError('Post imminent; non modifiable')
         effective=old['dueAt']
         if os.environ.get('ILLYADERA_SLOT_PLAN'):
-            validate_slot('COMICS_HEBDO' if cadence=='HEBDO' else 'COMICS_MENSUEL',effective,now=now,check_margin=False)
+            validate_slot('COMICS_HEBDO',effective,now=now,check_margin=False)
             if _parse_due(effective)!=_parse_due(prior['date_programmee_utc']):raise RuntimeError('Créneau modifié depuis le reçu : édition non autorisée')
         fields={'id':old['id'],'text':payload['text'],'assets':payload['assets'],
                 'metadata':payload['metadata'],'schedulingType':'automatic',
                 'mode':'customScheduled','dueAt':effective}
         if os.environ.get('ILLYADERA_SLOT_PLAN'):
             from controle_file import final_guard
-            final_guard('COMICS_HEBDO' if cadence=='HEBDO' else 'COMICS_MENSUEL',effective,api_key=api_key,channel_id=channel_id,post=post,expected_id=old['id'])
+            final_guard('COMICS_HEBDO',effective,api_key=api_key,channel_id=channel_id,post=post,expected_id=old['id'])
         ans=_graphql(post,api_key,EDIT_MUTATION,{'input':fields})
         ident,status=_mutation_result(api_key,ans,'editPost',effective,expected_id=old['id'])
         action='MISE_A_JOUR'
     else:
         if os.environ.get('ILLYADERA_SLOT_PLAN'):
             from controle_file import final_guard
-            kind='COMICS_HEBDO' if cadence=='HEBDO' else 'COMICS_MENSUEL'
+            kind='COMICS_HEBDO'
             assert_arbitrated(kind,payload['dueAt'])
             final_guard(kind,payload['dueAt'],api_key=api_key,channel_id=channel_id,post=post)
         from intentions_tops import enabled,reserve

@@ -143,7 +143,7 @@ def affinities(links,visited,state):
         if not isinstance(row.get('medias'),list):continue
         for media in row['medias'][:5]:
             p=media.get('preuve') if isinstance(media,dict) else None
-            if not isinstance(p,dict) or not p.get('licence') or not p.get('url_commons'):continue
+            if not isinstance(p,dict) or not p.get('url_commons'):continue
             for word in tokens(str(p.get('titre_commons',''))):visual[word].add(str(p['url_commons']))
     labels={}
     for link in links:

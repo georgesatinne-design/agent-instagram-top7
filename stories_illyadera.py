@@ -56,7 +56,7 @@ def source_record(post,day):
         r=read(ROOT/'actus_state'/(d+'.json'),{}) or {}
         if r.get('etat')!='PROGRAMME' or r.get('id_buffer')!=pid or r.get('text','').strip()!=post['text'].strip():return None
         return r['folder'],r['names'][0]
-    roots={'BD':'buffer_receipts','MANGA':'manga_buffer_receipts','COMICS_HEBDO':'comics_buffer_receipts','COMICS_MENSUEL':'comics_buffer_receipts'}
+    roots={'BD':'buffer_receipts','MANGA':'manga_buffer_receipts','COMICS_HEBDO':'comics_buffer_receipts'}
     if k not in roots:return None
     for file in (ROOT/roots[k]).glob('*.json'):
         r=read(file,{})
@@ -94,7 +94,7 @@ def title(post):
         lines=[x.strip() for x in post['text'].splitlines() if x.strip()]
         return ('ANECDOTE DU 9e ART',lines[1] if len(lines)>1 else 'Le savais-tu ?')
     if k=='ACTUS':return ('LES 5 ACTUS DU 9e ART','Cinq informations à découvrir')
-    return ({'BD':'TOP 7 BD','MANGA':'TOP 7 MANGA','COMICS_HEBDO':'TOP 5 COMICS','COMICS_MENSUEL':'TOP 7 COMICS'}[k],'Les meilleures ventes')
+    return ({'BD':'TOP 7 BD','MANGA':'TOP 7 MANGA','COMICS_HEBDO':'TOP 5 COMICS'}[k],'Les meilleures ventes')
 def original_media(source):
     # Source verified; adaptation only scales and centres the original.
     if not source[0] or not source[1]:raise RuntimeError('Visuel original non identifié')

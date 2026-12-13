@@ -1,4 +1,4 @@
-name: Comics - TOP 5 hebdomadaire + TOP 7 mensuel vers Buffer
+name: Comics - TOP 5 hebdomadaire vers Buffer
 
 on:
   workflow_dispatch:
@@ -11,9 +11,6 @@ on:
     - cron: '27 15 * * 3'
       timezone: 'Europe/Paris'
     - cron: '27 10,15 * * 4'
-      timezone: 'Europe/Paris'
-    # Le mensuel a sa propre fenêtre, jusqu'au deuxième dimanche seulement.
-    - cron: '47 10 1-14 * *'
       timezone: 'Europe/Paris'
 
 permissions:
@@ -58,8 +55,6 @@ jobs:
           ILLYADERA_ISBN_DYNAMIC: '1'
         run: |
           CADENCE=HEBDO
-          if [ "${{ github.event_name }}" = workflow_dispatch ]; then CADENCE=TOUS; fi
-          if [ "${{ github.event.schedule }}" = '47 10 1-14 * *' ]; then CADENCE=MENSUEL; fi
           python comics_pipeline_periodique.py --cadence "$CADENCE" --skip-finalized \
             --sortie sorties/comics_periodique --historique comics_history
       - name: Préparer les médias HTTPS avant de contacter Buffer
@@ -70,7 +65,7 @@ jobs:
           python comics_deployer_periodique.py prepare --repo "$GITHUB_REPOSITORY"
           if [ -d public_media ]; then git add public_media; fi
           if ! git diff --cached --quiet; then
-            git commit -m 'Comics - visuels hebdo et mensuels vérifiés'
+            git commit -m 'Comics - visuels hebdo vérifiés'
             python -m journal_publication
           fi
       - name: Programmer les éditions dans l'ordre et arbitrer une place à la fois
@@ -99,7 +94,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: dossier-comics-hebdo-mensuel
+          name: dossier-comics-hebdo
           path: sorties/comics_periodique/
           retention-days: 1
           if-no-files-found: warn

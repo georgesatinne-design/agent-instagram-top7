@@ -16,7 +16,7 @@ class CycleTests(unittest.TestCase):
     def test_semaine_avec_deuxieme_dimanche(self):
         monday=dt.date(2026,12,7)
         titles=['📰 LES 5 ACTUS DU 9e ART','TOP 7 MANGA','📚 ANECDOTE BD',
-                'TOP 5 COMICS','TOP 7 BD','📚 ANECDOTE BD','TOP 7 COMICS']
+                'TOP 5 COMICS','TOP 7 BD','📚 ANECDOTE BD','📚 ANECDOTE BD']
         for index,title in enumerate(titles):
             day=monday+dt.timedelta(days=index)
             with self.subTest(day=day):
@@ -157,7 +157,6 @@ class CycleTests(unittest.TestCase):
 
     def test_comics_grille_et_interruption(self):
         from comics_sources_hebdo import parse_bdfugue,CollectError
-        from comics_sources_periodiques import parse_monthly_bdfugue
         cards=['<div><h3><a href="/livre-%d">Livre %d</a></h3>'
                '<img class="product-image-photo" alt="Livre %d" src="https://www.bdfugue.com/%d.jpg"></div>'
                % (i,i,i,i) for i in range(1,9)]
@@ -166,8 +165,6 @@ class CycleTests(unittest.TestCase):
               '<div>Promotion</div>'.join(cards)+'</div></section></main>')
         rows=parse_bdfugue(html)
         self.assertEqual([x['titre'] for x in rows],['Livre '+str(i) for i in range(1,9)])
-        data=parse_monthly_bdfugue(html,as_of=dt.date(2026,12,11))
-        self.assertEqual(data['periode_label'].upper(),'30 DERNIERS JOURS • RELEVÉ LE 11/12/2026')
         for broken in (html.replace('alt="Livre 2"','alt="Livre 4"'),
                        html.replace('/livre-3','/livre-2'),html.replace('30 derniers jours','7 jours')):
             with self.assertRaises(CollectError):parse_bdfugue(broken)

@@ -100,7 +100,7 @@ class Autonomie(unittest.TestCase):
         goals,tasks=plan(self.root,NOW,dict(prets=0,faits=0,autonomes=0))
         self.assertEqual(goals['BD@2026-12-11'],'ECHEANCE_SANS_RECU')
         self.assertEqual(tasks[0][0],'PHOTOS')
-        self.assertIn('COMICS_MENSUEL',[t[0] for t in tasks])
+        self.assertEqual(goals['ANECDOTE@2026-12-13'],'A_PREPARER')
         self.assertNotIn('BD',[t[0] for t in tasks])
         self.assertFalse(any('send' in t[0].lower() for t in tasks))
 
@@ -221,7 +221,7 @@ class Autonomie(unittest.TestCase):
         from autonomie.pilote import perform
         result={'statut':'RELEVE_LU','fenetre':'30_JOURS_GLISSANTS','periode_calendaire_confirmee':False}
         with patch('autonomie.pilote.explore',return_value={'pistes':0}),patch('autonomie.recherche.fallback_comics',return_value=result):
-            status,details=perform(self.mem,'COMICS_MENSUEL',4)
+            status,details=perform(self.mem,'COMICS_HEBDO',4)
         self.assertEqual(status,'RELEVE_GLISSANT')
         self.assertFalse(details['secours']['periode_calendaire_confirmee'])
 
@@ -263,7 +263,7 @@ class Autonomie(unittest.TestCase):
             'BD':('buffer_receipts','BD_2026-12-06','TOP 7 BD'),
             'MANGA':('manga_buffer_receipts','MANGA_2026-12-06','TOP 7 MANGA'),
             'COMICS_HEBDO':('comics_buffer_receipts','COMICS_HEBDO_2026_W49','TOP 5 COMICS'),
-            'COMICS_MENSUEL':('comics_buffer_receipts','COMICS_MENSUEL_2026_11','TOP 7 COMICS')}
+            }
         def save(folder,name,value):
             d=self.root/folder
             d.mkdir(exist_ok=True)

@@ -273,8 +273,20 @@ def regrouper(items,*,version=4):
         else:groups.append([x])
     for group in groups:
         head=group[0]
-        refs=[{k:x[k] for k in ('url','title','date','source')} for x in group[1:]
-              if x['source']!=head['source']]
+        refs=[]
+        def origines(item):
+            return {r['url'].split('?')[0].rstrip('/') for r in item.get('documents_concordants',[])}
+        known=origines(head)
+        bodies={fold(head.get('body',''))}
+        sources={head['source']}
+        for x in group[1:]:
+            body=fold(x.get('body',''))
+            if x['source'] in sources:continue
+            if version>=4 and (known&origines(x) or (body and body in bodies)):continue
+            refs.append({k:x[k] for k in ('url','title','date','source')})
+            known.update(origines(x))
+            sources.add(x['source'])
+            bodies.add(body)
         yield dict(head,recoupements=refs) if refs else head
 
 
@@ -319,7 +331,7 @@ def choose_illustrated(items,day,used,eligible,*,seed_compat=False):
         if not rejected:return chosen
         pool=[x for x in pool if x['url'] not in rejected]
 
-def collect(day,*,used=(),session=None,eligible=None):
+def collect(day,*,used=(),session=None,eligible=None,memory=None):
     session=session or requests.Session()
     seed=json.loads((ROOT/'premier_numero.json').read_text(encoding='utf8'))
     items=[]
@@ -336,7 +348,9 @@ def collect(day,*,used=(),session=None,eligible=None):
             items.extend(seed['items'])
     errors=[]
     from autonomie.memoire import Memory
-    memory=Memory()
+    from autonomie.references import Veille
+    memory=memory or Memory()
+    veille=Veille(memory,limit=3)
     leads=memory.leads('ACTUS',72)
     def documenter(raw,url,hint=None):
         item=article(raw,url,hint)
@@ -344,6 +358,13 @@ def collect(day,*,used=(),session=None,eligible=None):
             return
         from .recoupement import recouper,lire
         refs=recouper(item,raw,lambda u:lire(u,session))
+        if prive.active():
+            from .recoupement import autorise
+            from autonomie.references import candidats
+            connus=[u for u in candidats(raw,url) if autorise(u)]
+            if not refs and editorial_score(item)[0]>=15:
+                refs.extend(veille.verifier('ACTUS',item,raw,ignore=connus))
+            item['page_sha256']=prive.conserver(raw.encode(),url,nature='source_actualites')
         if refs:item['documents_concordants']=refs
         items.append(item)
 
@@ -379,6 +400,9 @@ def collect(day,*,used=(),session=None,eligible=None):
                 documenter(fetch(url,session),url,day_hint)
             except (requests.RequestException,ValueError,KeyError):failures+=1
         print('ACTUS_SOURCE',host,'pistes',len(candidates),'erreurs',failures,'articles',len(items)-before,flush=True)
+    if prive.active() and veille.remaining:
+        from autonomie.references import panorama
+        print('ACTUS_VEILLE',panorama(items,day,veille),flush=True)
     # Comparer les événements avant toute recherche d’image. Une simple
     # annonce parmi les cinq justifie de consulter les autres rubriques.
     try:

@@ -51,7 +51,7 @@ def audit_receipts(root,posts,now):
             if obj is None or obj.get('statut')!='POST_PROGRAMME':continue
             try:kind,_=edition_key(obj.get('edition',path.stem))
             except (TypeError,ValueError):kind=default
-            if kind not in ('BD','MANGA','COMICS_HEBDO','COMICS_MENSUEL'):
+            if kind not in ('BD','MANGA','COMICS_HEBDO'):
                 counts[default]['edition_ancienne_non_classee']+=1;continue
             check(kind,obj,'date_programmee_utc','texte_public')
     registry=root/'anecdotes_state'/'programmes.json'

@@ -9,7 +9,7 @@ from .memoire import Memory,ROOT,age
 from .recherche import explore
 from calendrier_editorial import aware
 
-RANKINGS = ('BD','MANGA','COMICS_HEBDO','COMICS_MENSUEL')
+RANKINGS = ('BD','MANGA','COMICS_HEBDO')
 
 
 def plan(root, now, inventory, target=10, goal=30):
@@ -67,6 +67,11 @@ def plan(root, now, inventory, target=10, goal=30):
     return goals,sorted(((k,*v) for k,v in tasks.items()),key=lambda row:(-row[1],row[0]))
 
 
+def inventory_ok(stock):
+    return (isinstance(stock,dict) and stock.get('prets',0)>=max(1,stock.get('besoins_huit_jours',0))
+            and stock.get('autonomes_illustres',0)>=stock.get('besoins_huit_jours',0))
+
+
 def eligible(record, now):
     # Même cycle ou interruption récente : ne pas lancer une seconde copie.
     status=record.get('etat')
@@ -120,6 +125,9 @@ def execute(memory,tasks,worker,*,budget=20,seconds=1100,clock=time.monotonic):
             if status not in ('PISTES','PREPARATION_VERIFIEE','INSUFFISANT','ATTENTE_SOURCE','RELEVE_GLISSANT'):
                 raise ValueError('Résultat non vérifiable')
             current.update(etat=status,details=details,echecs=0)
+            if current['reprise'] and status not in ('INSUFFISANT','ATTENTE_SOURCE'):
+                current['reprise_verifiee']=dict(cause=rec.get('cause',rec.get('etat')),echecs=failures)
+                memory.data.setdefault('historique_atelier',{}).setdefault(kind,[]).append(dict(current))
         except (TaskTimeout,Exception) as exc:
             # Isolation des modules, sans journaliser de réponse, clé ou légende.
             current.update(etat='ECHEC',cause=type(exc).__name__,echecs=min(6,failures+1))
@@ -232,7 +240,11 @@ def perform(memory,kind,n):
                     evidence['recoupement']={}
                     evidence['pistes_ciblees']=seek_confirmation(memory,pending,search,evidence['recoupement'])
                 else:
-                    evidence['pistes_ciblees']=seek_relations(memory,search)
+                    from .recherche import suivre_indice
+                    visits=load(STATE/'collecte_directe_etat.json').get('visites',{})
+                    n_links=suivre_indice(memory,visits,search)
+                    evidence['methode']='NOMS_CROISES' if n_links is not None else 'EXPLORATION'
+                    evidence['pistes_ciblees']=seek_relations(memory,search) if n_links is None else n_links
             n-=2
         evidence.update(explore(memory,kind,min(n,3)))
         evidence['pistes']+=evidence.get('pistes_ciblees',0)
@@ -289,7 +301,18 @@ def cycle():
         tasks.insert(0,('REPRISE_ARCHIVES',135,1))
     # Réaffecter le budget des parents déjà contrôlés, sans changer les reçus.
     def utile(kind):
+        if kind=='MARKETING':
+            return age(mem.now,mem.data['actions'].get(kind,{}).get('date'))>=24*3
+        if kind=='DOCUMENTS':
+            recent=mem.data['actions'].get(kind,{})
+            reserve_ok=inventory_ok(goals.get('PHOTOS'))
+            if reserve_ok and recent.get('etat')=='INSUFFISANT' and age(mem.now,recent.get('date'))<48:return False
         if kind not in (*RANKINGS,'ACTUS','STORY','REEL'):return True
+        if kind in (*RANKINGS,'ACTUS'):
+            horizon=42 if kind=='ACTUS' else 72
+            if not any(k==kind and state=='A_PREPARER' and 0<(due-now).total_seconds()<=3600*horizon
+                       for k,due,state,_ in agenda(ROOT,now)):return False
+            if mem.leads(kind,12):return False
         rows=[v for k,v in supervision.items() if k.startswith(kind+'@') and v['calendrier']=='A_PREPARER']
         return not rows or not rows[0].get('simulation')
     execute(mem,[t for t in tasks if utile(t[0])],lambda kind,n:perform(mem,kind,n),budget=28)

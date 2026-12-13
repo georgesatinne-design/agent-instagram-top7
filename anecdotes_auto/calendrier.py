@@ -4,7 +4,6 @@ import datetime as dt
 from .catalogue import CONFIG
 from calendrier_editorial import PARIS,aware,reserved_kind,slot_on,ANECDOTE_MARGIN
 
-def is_second_sunday(date):return reserved_kind(date)=='COMICS_MENSUEL'
 
 def target_date_time(day):return slot_on(day)
 

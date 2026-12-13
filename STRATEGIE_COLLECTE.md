@@ -12,7 +12,6 @@ Ce sont des habitudes observées, pas des garanties d'heure ou de disponibilité
 | BD | mercredi 13/19h, jeudi 10h, vendredi 10/14h, samedi 10h | édition nouvelle seulement |
 | Manga | vendredi 13/19h, samedi/lundi 10h, mardi 10/15h, mercredi 10h | date Bédé.fr + reçu avant qualification et rendu |
 | Comics hebdo | dimanche 11/17h, lundi/mercredi 10h, jeudi 10/15h | pas de nouveau rendu si reçu finalisé |
-| Comics mensuel | 1–14 du mois 10h47, seulement jusqu'au deuxième dimanche | cadence séparée ; pas de collecte après échéance |
 | Audit Manga | vendredi léger, lundi complet | automatique |
 | Anecdotes | matin quotidien + secours jours de Top | horizon 14 jours, 4 plans max/run, 10 posts Buffer max |
 | Photothèque | quotidienne | 10 faits inutilisés prêts, preuves revérifiées à l'usage |
