@@ -359,3 +359,9 @@ Prochaine action : vérifier les reprises par module et la planification sur l�
 - Suite attendue sur la version 41 inchangée, comparer les résultats naturels
   des 14, 15 et 16 aux justificatifs précédents. Ne pas confondre les préparations
   locales avec une exécution GitHub ou une conservation distante de ces résultats.
+- PR 42, contrôle complémentaire du coffre dans un espace privé temporaire.
+  1 832 fichiers sauvegardés puis restaurés dans une extraction vide, dont de
+  nombreuses archives. Les 28 pages des quatre éditions et leurs justificatifs
+  passent la relecture depuis cette extraction. Ce nombre ne mesure pas la nouveauté.
+  Le diagnostic BDFugue lit désormais cinq titres en une passe et signale que la
+  fenêtre glissante de 30 jours ne prouve aucune vente hebdomadaire.

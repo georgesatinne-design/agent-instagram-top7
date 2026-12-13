@@ -27,14 +27,14 @@ class RankIntegrityTests(unittest.TestCase):
         data,proof,covers=jeu()
         self.assertTrue(evaluer(data,proof,covers)['autorise_publication'])
 
-    def test_comics_partial_source(self):
+    def test_comics_observation_sans_semaine(self):
         from unittest.mock import patch
-        from comics_sources_periodiques import probe_rolling_chart, SourceError
+        from comics_sources_periodiques import probe_rolling_chart
         def rolling(fetcher, *, count):
-            if count == 7:
-                raise SourceError('Seulement cinq titres')
+            self.assertEqual(count,5)
             return '<html></html>', [{'titre': str(i)} for i in range(5)], 'https://www.bdfugue.com/meilleures-ventes/comics'
-        with patch('comics_sources_periodiques.rolling_chart', side_effect=rolling):
+        with patch('comics_sources_periodiques.rolling_chart', side_effect=rolling) as probe:
             result=probe_rolling_chart()
-        self.assertEqual(result['etat'],'SOURCE_PARTIELLE')
-        self.assertTrue(result['hebdomadaire_possible'])
+        probe.assert_called_once()
+        self.assertEqual(result['etat'],'SOURCE_ACCESSIBLE')
+        self.assertFalse(result['hebdomadaire_possible'])

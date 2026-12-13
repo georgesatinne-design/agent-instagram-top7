@@ -200,19 +200,12 @@ def rolling_chart(fetcher,*,count):
 def probe_rolling_chart(fetcher=fetch):
     """Diagnostic réel, sans réservation de publication ni classement fabriqué."""
     try:
-        _,rows,url=rolling_chart(fetcher,count=7)
-        return {'etat':'SOURCE_ACCESSIBLE','source':url,'titres_reconnus':len(rows),'fenetre':'30 jours glissants'}
+        _,rows,url=rolling_chart(fetcher,count=5)
     except SourceError as exc:
-        # Ne pas confondre une source partielle avec une panne totale.
-        try:
-            _,rows,url=rolling_chart(fetcher,count=5)
-            return {'etat':'SOURCE_PARTIELLE','source':url,'titres_reconnus':len(rows),
-                    'fenetre':'30 jours glissants','releve_30_jours_possible':True,
-                    'hebdomadaire_possible':True, # cadence de préparation uniquement
-                    'ventes_sur_7_jours':False,
-                    'cause':str(exc)}
-        except SourceError:
-            return {'etat':'SOURCE_INDISPONIBLE','cause':str(exc)}
+        return {'etat':'SOURCE_INDISPONIBLE','cause':str(exc)}
+    return {'etat':'SOURCE_ACCESSIBLE','source':url,'titres_reconnus':len(rows),
+            'fenetre':'30 jours glissants','releve_30_jours_possible':True,
+            'hebdomadaire_possible':False,'ventes_sur_7_jours':False}
 
 def collect_one(cadence,*,now=None,fetcher=fetch):
     if cadence!='HEBDO':raise ValueError('cadence inconnue')
