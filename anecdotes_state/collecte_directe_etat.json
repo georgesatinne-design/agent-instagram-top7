@@ -1,5 +1,5 @@
 {
-  "position_annuaire": 8,
+  "position_annuaire": 12,
   "visites": {
     "https://www.institut-goscinny.org/bibliographie/asterix-dans-pilote/": {
       "date": "2026-11-29T14:04:28.557231+00:00",
@@ -502,9 +502,151 @@
       "parcours": 1,
       "pistes": 6,
       "motif": "sans_texte"
+    },
+    "https://libguides.mnhs.org/schulz/primary": {
+      "date": "2026-12-14T06:44:43.532220+00:00",
+      "erreur": false,
+      "phrases": 24,
+      "signaux": {
+        "LETTRE": 2
+      },
+      "rejets": {
+        "sans_relation_datee": 1
+      },
+      "indices": [],
+      "parcours": 1,
+      "pistes": 2,
+      "candidat": true
+    },
+    "https://schulzmuseum.org/collection-item/charles-m-schulz-art-collection/": {
+      "date": "2026-12-14T06:44:43.532220+00:00",
+      "erreur": false,
+      "phrases": 13,
+      "signaux": {
+        "CREATION": 2,
+        "ARCHIVES": 1
+      },
+      "rejets": {
+        "sans_relation_datee": 2
+      },
+      "indices": [],
+      "parcours": 1,
+      "pistes": 8,
+      "motif": "signal_incomplet"
+    },
+    "https://tezukaosamu.net/en/character/601.html": {
+      "date": "2026-12-14T06:44:43.532220+00:00",
+      "erreur": false,
+      "phrases": 4,
+      "signaux": {},
+      "rejets": {},
+      "indices": [],
+      "parcours": 1,
+      "pistes": 5,
+      "motif": "sans_signal"
+    },
+    "https://www.nasa.gov/humans-in-space/astronaut-selection-timeline/": {
+      "date": "2026-12-14T06:44:43.532220+00:00",
+      "erreur": false,
+      "phrases": 11,
+      "signaux": {},
+      "rejets": {},
+      "indices": [],
+      "parcours": 1,
+      "pistes": 2,
+      "motif": "sans_signal"
+    },
+    "https://www.cbbd.be/fr/expositions/les-grandes-expositions-temporaires/mangatopia": {
+      "date": "2026-12-14T06:44:43.532220+00:00",
+      "erreur": false,
+      "phrases": 39,
+      "signaux": {
+        "ARCHIVES": 1
+      },
+      "rejets": {
+        "incertitude_ou_negation": 1
+      },
+      "indices": [],
+      "parcours": 1,
+      "pistes": 8,
+      "motif": "signal_incomplet"
+    },
+    "https://collections.soane.org/results?mi_adv_search=yes&ci_search_type=ARCI&mi_search_type=adv&tn=Sketchbooks&sort=7": {
+      "date": "2026-12-14T06:44:43.532220+00:00",
+      "erreur": false,
+      "phrases": 0,
+      "signaux": {},
+      "rejets": {},
+      "indices": [],
+      "parcours": 1,
+      "pistes": 8,
+      "motif": "sans_texte"
+    },
+    "https://guides.loc.gov/sb.php?subject_id=159908": {
+      "date": "2026-12-14T06:44:43.532220+00:00",
+      "erreur": false,
+      "phrases": 4,
+      "signaux": {},
+      "rejets": {},
+      "indices": [],
+      "parcours": 1,
+      "pistes": 0,
+      "motif": "sans_signal"
+    },
+    "https://collections.hampshireculture.org.uk/topic/short-history-lithophanes-0": {
+      "date": "2026-12-14T06:44:43.532220+00:00",
+      "erreur": false,
+      "phrases": 27,
+      "signaux": {
+        "TECHNIQUE": 3
+      },
+      "rejets": {
+        "incertitude_ou_negation": 2,
+        "sans_relation_datee": 1
+      },
+      "indices": [],
+      "parcours": 1,
+      "pistes": 3,
+      "motif": "signal_incomplet"
     }
   },
   "liens": [
+    "https://libguides.mnhs.org/schulz",
+    "https://libguides.mnhs.org/schulz/primary",
+    "https://schulzmuseum.org/collection-item/archives-and-special-collections/",
+    "https://schulzmuseum.org/collection-highlights/",
+    "https://schulzmuseum.org/collection-item/charles-m-schulz-art-collection/",
+    "https://schulzmuseum.org/collection-item/charles-m-schulz-personal-effects-collection/",
+    "https://schulzmuseum.org/explore/exhibits/",
+    "https://schulzmuseum.org/explore/exhibits/past-exhibitions/",
+    "https://schulzmuseum.org/explore/permanent-exhibition/",
+    "https://schulzmuseum.org/explore/research-center/collections-faq/",
+    "https://tezukaosamu.net/en/character/647.html",
+    "https://tezukaosamu.net/en/character/a.html",
+    "https://tezukaosamu.net/jp/character/601.html",
+    "https://tezukaosamu.net/en/anime/123.html",
+    "https://tezukaosamu.net/en/manga/438.html",
+    "https://www.nasa.gov/nasa-newsletters/",
+    "https://www.nasa.gov/humans-in-space/astronaut-selection-timeline/",
+    "https://www.cbbd.be/fr/expositions/les-expositions-permanentes/l-invention-de-la-bande-dessinee",
+    "https://www.cbbd.be/fr/expositions/les-expositions-permanentes/un-siecle-de-bd-belge",
+    "https://www.cbbd.be/uploads/images/expos_les_grandes_expositions/photo-daniel-fouss-15-10-2026-1.jpg",
+    "https://www.cbbd.be/uploads/images/expos_les_grandes_expositions/photo-daniel-fouss-15-10-2026-2.jpg",
+    "https://www.cbbd.be/uploads/images/expos_les_grandes_expositions/photo-daniel-fouss-15-10-2026-3.jpg",
+    "https://www.cbbd.be/uploads/images/expos_les_grandes_expositions/photo-daniel-fouss-15-10-2026-5.jpg",
+    "https://www.cbbd.be/uploads/images/expos_les_grandes_expositions/photo-daniel-fouss-15-10-2026-9.jpg",
+    "https://www.cbbd.be/fr/",
+    "https://collections.soane.org/SKETCH25",
+    "https://collections.soane.org/drawings?ci_search_type=ARCI&mi_search_type=adv&sort=7&tn=Sketchbooks&t=SKETCH13",
+    "https://collections.soane.org/drawings?ci_search_type=ARCI&mi_search_type=adv&sort=7&tn=Sketchbooks&t=SKETCH14",
+    "https://collections.soane.org/drawings?ci_search_type=ARCI&mi_search_type=adv&sort=7&tn=Sketchbooks&t=SKETCH15",
+    "https://collections.soane.org/drawings?ci_search_type=ARCI&mi_search_type=adv&sort=7&tn=Sketchbooks&t=SKETCH17",
+    "https://collections.soane.org/drawings?ci_search_type=ARCI&mi_search_type=adv&sort=7&tn=Sketchbooks&t=SKETCH18",
+    "https://collections.soane.org/drawings?ci_search_type=ARCI&mi_search_type=adv&sort=7&tn=Sketchbooks&t=SKETCH19",
+    "https://collections.soane.org/drawings?ci_search_type=ARCI&mi_search_type=adv&sort=7&tn=Sketchbooks&t=SKETCH20",
+    "https://collections.hampshireculture.org.uk/collections-search?identity_number=&keywords=&category=4",
+    "https://collections.hampshireculture.org.uk/our-collections",
+    "https://collections.hampshireculture.org.uk/topics",
     "https://www.nasa.gov/feature/snoopy-to-fly-on-nasas-artemis-i-moon-mission/",
     "https://schulzmuseum.org/timeline/",
     "https://schulzmuseum.org/celebrating-peanuts-online/",
@@ -523,20 +665,8 @@
     "https://tezukaosamu.net/en/manga/310.html",
     "https://tezukaosamu.net/en/manga/index.html",
     "https://tezukaosamu.net/en/anime/37.html",
-    "https://www.nasa.gov/nasa-newsletters/",
-    "https://www.nasa.gov/humans-in-space/astronaut-selection-timeline/",
-    "https://schulzmuseum.org/collection-highlights/",
-    "https://schulzmuseum.org/explore/exhibits/",
-    "https://schulzmuseum.org/explore/exhibits/past-exhibitions/",
-    "https://schulzmuseum.org/explore/permanent-exhibition/",
-    "https://schulzmuseum.org/explore/research-center/collections-faq/",
     "https://schulzmuseum.org/traveling-exhibitions/",
     "https://schulzmuseum.org/visit/adult-tours/research-center-tour/",
-    "https://libguides.mnhs.org/schulz",
-    "https://libguides.mnhs.org/schulz/primary",
-    "https://www.cbbd.be/fr/expositions/les-expositions-permanentes/l-invention-de-la-bande-dessinee",
-    "https://www.cbbd.be/fr/expositions/les-expositions-permanentes/un-siecle-de-bd-belge",
-    "https://www.cbbd.be/fr/",
     "https://www.cbbd.be/fr/a-propos/quelques-liens-bd",
     "https://www.cbbd.be/fr/animations/les-ateliers-bd-du-samedi",
     "https://www.cbbd.be/fr/animations/les-stages-d-initiation-a-la-bande-dessinee",
@@ -548,7 +678,6 @@
     "https://www.citebd.org/venir-a-la-cite/le-musee-de-la-bande-dessinee",
     "https://www.citebd.org/collections-numerisees",
     "https://tezukaosamu.net/en/character/144.html",
-    "https://tezukaosamu.net/en/character/a.html",
     "https://www.bnf.fr/fr/pour-une-histoire-de-la-bande-dessinee",
     "https://www.bnf.fr/fr/agenda/la-bande-dessinee-entre-la-presse-et-le-livre-2",
     "https://www.bnf.fr/fr/departement-sciences-et-techniques",
@@ -557,12 +686,9 @@
     "https://www.bnf.fr/fr/agenda/le-livre-chinois-et-loccident-au-xviie-siecle-naissance-des-collections-chinoises-de-berlin",
     "https://www.bnf.fr/fr/bnf-archives-et-manuscrits",
     "https://www.bnf.fr/fr/agenda/expositions",
-    "https://collections.hampshireculture.org.uk/collections-search?identity_number=&keywords=&category=4",
-    "https://collections.hampshireculture.org.uk/our-collections",
     "https://collections.hampshireculture.org.uk/topic/burrows-family-collection",
     "https://collections.hampshireculture.org.uk/topic/mike-peart-locomotive-image-collection",
     "https://collections.hampshireculture.org.uk/topic/short-history-lithophanes-0",
-    "https://collections.hampshireculture.org.uk/topics",
     "https://schulzmuseum.org/timeline/2030/",
     "https://www.cbbd.be/uploads/images/pages/affiche-bd-belge-fr.jpeg",
     "https://tezukaosamu.net/en/manga/12.html",
@@ -593,10 +719,7 @@
     "https://www.bnf.fr/fr/departement-decouverte-collections-accompagnement-recherche",
     "https://www.bnf.fr/fr/departement-philosophie-histoire-sciences-homme",
     "https://schulzmuseum.org/collection-item/original-peanuts-comic-strip-collection/",
-    "https://schulzmuseum.org/collection-item/archives-and-special-collections/",
     "https://schulzmuseum.org/collection",
-    "https://schulzmuseum.org/collection-item/charles-m-schulz-art-collection/",
-    "https://schulzmuseum.org/collection-item/charles-m-schulz-personal-effects-collection/",
     "https://schulzmuseum.org/collection-item/library-collection/",
     "https://schulzmuseum.org/collection-item/multimedia-collection/",
     "https://www.tintin.com/fr/collectors",

@@ -5,8 +5,8 @@
       "apres_echec": 15
     },
     "echecs_tentatives": {
-      "delai": 1,
-      "droits": 1
+      "http": 1,
+      "pertinence": 1
     },
     "images_utilisables_en_stock": 18,
     "dossiers_restaures": 6,
@@ -14,7 +14,7 @@
     "images_du_dernier_lot": 0
   },
   "entrees_invalides": [],
-  "date": "2026-12-13T14:50:57.740443+00:00",
+  "date": "2026-12-14T06:44:43.532220+00:00",
   "fichiers_cache_purges": 0,
   "nouveaux_recoupes_editorialement": 11,
   "nouveaux_decouverts_automatiquement": 1,
@@ -26,18 +26,13 @@
   "tentatives": [
     {
       "fait": "evt-2f06fe2aa98b4b2f6426bd67",
-      "statut": "A_REPORTER",
-      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour evt-2f06fe2aa98b4b2f6426bd67 (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour evt-2f06fe2aa98b4b2f6426bd67: 0/3 photographies distinctes ; loc p1: ReadTimeout | p1: image pertinente introuvable"
+      "statut": "INDISPONIBLE",
+      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour evt-2f06fe2aa98b4b2f6426bd67 (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour evt-2f06fe2aa98b4b2f6426bd67: 0/3 photographies distinctes ; loc p1: HTTPError | p1: image pertinente introuvable"
     },
     {
       "fait": "peanuts-nom-refuse",
-      "statut": "A_REPORTER",
-      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour peanuts-nom-refuse (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour peanuts-nom-refuse: 2/3 photographies distinctes ; commons p1: PhotosIndisponibles Statut de réutilisation non établi : public domain | commons p1: PhotosIndisponibles Statut de réutilisation non établi : public domain | commons p1: PhotosIndisponibles Statut de réutilisation non établi : public domain | loc p3: ReadTimeout | p3: image pertinente introuvable | openverse p4: PhotosIndisponibles Licence à"
-    },
-    {
-      "fait": "peanuts-woodstock-festival",
-      "statut": "PRET",
-      "photos": 3
+      "statut": "INDISPONIBLE",
+      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour peanuts-nom-refuse (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour peanuts-nom-refuse: 0/3 photographies distinctes ; openverse p1: PhotosIndisponibles Origine image hors liste autorisée | loc p1: ConnectionError | p1: image pertinente introuvable"
     }
   ]
 }

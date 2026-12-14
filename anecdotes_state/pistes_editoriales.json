@@ -58,6 +58,13 @@
       "date_detection": "2026-12-12T13:52:21.073953+00:00"
     },
     {
+      "url": "https://collections.soane.org/results?mi_adv_search=yes&ci_search_type=ARCI&mi_search_type=adv&tn=Sketchbooks&sort=7",
+      "titre": "Soane's sketchbooks",
+      "priorite": 3,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-14T06:44:43.532220+00:00"
+    },
+    {
       "url": "https://libguides.mnhs.org/schulz",
       "titre": "Charles M. Schulz: Cartoonist & Creator of \"Peanuts\"",
       "priorite": 3,
@@ -287,6 +294,34 @@
       "priorite": 2,
       "statut": "A_VERIFIER",
       "date_detection": "2026-11-28T02:14:20.586946+00:00"
+    },
+    {
+      "url": "https://collections.hampshireculture.org.uk/collections-search?identity_number=&keywords=&category=4",
+      "titre": "Archaeology (all)",
+      "priorite": 1,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-14T06:44:43.532220+00:00"
+    },
+    {
+      "url": "https://collections.hampshireculture.org.uk/our-collections",
+      "titre": "Our Collections",
+      "priorite": 1,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-14T06:44:43.532220+00:00"
+    },
+    {
+      "url": "https://collections.hampshireculture.org.uk/topics",
+      "titre": "Collections Topics",
+      "priorite": 1,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-14T06:44:43.532220+00:00"
+    },
+    {
+      "url": "https://collections.soane.org/highlights",
+      "titre": "Collection Highlights",
+      "priorite": 1,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-14T06:44:43.532220+00:00"
     },
     {
       "url": "https://guides.loc.gov/american-women-serials",

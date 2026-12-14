@@ -27,5 +27,33 @@
         "contexte_bd": "Upon returning to St. Paul after the war, Schulz resumed living with his father above The Family Barber Shop. He was soon hired as an instructor at his alma mater, Art Instruction Schools, Inc"
       }
     }
+  ],
+  "evt-928a5e0e9072b012f783aef3": [
+    {
+      "id": "evt-928a5e0e9072b012f783aef3",
+      "topic": "charles m. schulz",
+      "theme": "COULISSES",
+      "hook": "Que se passe-t-il en 1954 pour Charles M. Schulz ?",
+      "fait": "Charles M. Schulz a écrit à Walt Kelly.",
+      "contexte": "Les deux correspondants exercent le métier de dessinateur.",
+      "detail": "Cet épisode concernant Charles M. Schulz remonte à 1954.",
+      "question": "Quel autre épisode de cette histoire aimerais-tu découvrir ?",
+      "url_source": "https://libguides.mnhs.org/schulz/primary",
+      "preuve_courte": "Correspondence with Walt Kelly, 1954 Two personal autograph letters (October 20, 1954 and November 15, 1954) written by cartoonist Charles M. Schulz to fellow cartoonist Walt Kelly, creator of the Pogo comic strip, and a response from Kelly (November 2, 1954), discussing Kelly's Pogo books",
+      "type_preuve": "SOURCE_INSTITUTIONNELLE_CORROBOREE",
+      "controle_editorial": "DIRECT_CANDIDAT",
+      "controle_date_utc": "2026-12-14T06:44:43.532220+00:00",
+      "empreinte_page_sha256": "041b5d36c3034d907b5a3a975b680c5bfdb6b91eef4187ceea489503853c17b8",
+      "preuve_structuree": {
+        "mode": "EVENEMENT",
+        "propriete": "LETTRE",
+        "subject_label": "Charles M. Schulz",
+        "target_label": "Walt Kelly",
+        "complement": "dessinateurs",
+        "annee": 1954,
+        "empreinte_assertions": "b587dc6e805b29b33e9fc1656ea9b6f9c5f3b8dd0d38c936ba62c591f21184a8",
+        "extrait": "Correspondence with Walt Kelly, 1954 Two personal autograph letters (October 20, 1954 and November 15, 1954) written by cartoonist Charles M. Schulz to fellow cartoonist Walt Kelly, creator of the Pogo comic strip, and a response from Kelly (November 2, 1954), discussing Kelly's Pogo books"
+      }
+    }
   ]
 }

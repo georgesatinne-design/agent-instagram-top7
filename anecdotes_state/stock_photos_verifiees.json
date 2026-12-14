@@ -215,10 +215,10 @@
     "scenario_sha256": null
   },
   "peanuts-nom-refuse": {
-    "statut": "A_REPORTER",
-    "date_controle": "2026-12-13T14:50:57.740443+00:00",
-    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour peanuts-nom-refuse (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour peanuts-nom-refuse: 2/3 photographies distinctes ; commons p1: PhotosIndisponibles Statut de réutilisation non établi : public domain | commons p1: PhotosIndisponibles Statut de réutilisation non établi : public domain | ",
-    "echecs": 0,
+    "statut": "INDISPONIBLE",
+    "date_controle": "2026-12-14T06:44:43.532220+00:00",
+    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour peanuts-nom-refuse (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour peanuts-nom-refuse: 0/3 photographies distinctes ; openverse p1: PhotosIndisponibles Origine image hors liste autorisée | loc p1: ConnectionError | p1: image pertinente introuvable",
+    "echecs": 1,
     "scenario_sha256": null
   },
   "wonderwoman-psychologue": {
@@ -587,10 +587,10 @@
     "scenario_sha256": "baae7c4672d5919cda48ee9ccc51d086bc9e69b93c27f1f2c1a1b02d346dae5d"
   },
   "evt-2f06fe2aa98b4b2f6426bd67": {
-    "statut": "A_REPORTER",
-    "date_controle": "2026-12-13T14:50:57.740443+00:00",
-    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour evt-2f06fe2aa98b4b2f6426bd67 (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour evt-2f06fe2aa98b4b2f6426bd67: 0/3 photographies distinctes ; loc p1: ReadTimeout | p1: image pertinente introuvable",
-    "echecs": 0,
+    "statut": "INDISPONIBLE",
+    "date_controle": "2026-12-14T06:44:43.532220+00:00",
+    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour evt-2f06fe2aa98b4b2f6426bd67 (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour evt-2f06fe2aa98b4b2f6426bd67: 0/3 photographies distinctes ; loc p1: HTTPError | p1: image pertinente introuvable",
+    "echecs": 1,
     "scenario_sha256": null
   }
 }
