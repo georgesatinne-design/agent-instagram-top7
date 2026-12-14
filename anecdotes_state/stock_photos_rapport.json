@@ -2,11 +2,10 @@
   "creations_inedites": [],
   "parcours": {
     "dossiers_differes": {
-      "apres_echec": 15
+      "apres_echec": 16
     },
     "echecs_tentatives": {
-      "http": 1,
-      "pertinence": 1
+      "delai": 1
     },
     "images_utilisables_en_stock": 18,
     "dossiers_restaures": 6,
@@ -14,7 +13,7 @@
     "images_du_dernier_lot": 0
   },
   "entrees_invalides": [],
-  "date": "2026-12-14T06:44:43.532220+00:00",
+  "date": "2026-12-14T15:35:26.974157+00:00",
   "fichiers_cache_purges": 0,
   "nouveaux_recoupes_editorialement": 11,
   "nouveaux_decouverts_automatiquement": 1,
@@ -25,14 +24,9 @@
   "stock_cible": 10,
   "tentatives": [
     {
-      "fait": "evt-2f06fe2aa98b4b2f6426bd67",
-      "statut": "INDISPONIBLE",
-      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour evt-2f06fe2aa98b4b2f6426bd67 (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour evt-2f06fe2aa98b4b2f6426bd67: 0/3 photographies distinctes ; loc p1: HTTPError | p1: image pertinente introuvable"
-    },
-    {
-      "fait": "peanuts-nom-refuse",
-      "statut": "INDISPONIBLE",
-      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour peanuts-nom-refuse (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour peanuts-nom-refuse: 0/3 photographies distinctes ; openverse p1: PhotosIndisponibles Origine image hors liste autorisée | loc p1: ConnectionError | p1: image pertinente introuvable"
+      "fait": "peanuts-spike-snoopy",
+      "statut": "A_REPORTER",
+      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour peanuts-spike-snoopy (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour peanuts-spike-snoopy: 0/3 photographies distinctes ; openverse p1: PhotosIndisponibles Origine image hors liste autorisée | loc p1: ReadTimeout | p1: image pertinente introuvable"
     }
   ]
 }

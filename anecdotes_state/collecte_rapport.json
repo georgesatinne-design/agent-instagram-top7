@@ -7,9 +7,9 @@
     "portails_accessibles": 3,
     "index_reutilise": false,
     "pages_tentees": 8,
-    "pages_accessibles": 8,
-    "pages_avec_signaux_directs": 4,
-    "candidats": 1,
+    "pages_accessibles": 7,
+    "pages_avec_signaux_directs": 2,
+    "candidats": 0,
     "recoupements": 0,
     "nouveaux_verifies": 0,
     "rejets_editoriaux": 0,
@@ -19,30 +19,33 @@
     "etat": "TERMINE",
     "nouveaux": 0,
     "pages": 8,
-    "candidats": 1,
+    "candidats": 0,
     "reserve_initiale": 12,
-    "erreurs": [],
+    "erreurs": [
+      "tezukaosamu.net: ConnectionError"
+    ],
     "automatiques_initiaux": 1,
     "renvois_institutionnels": 0,
     "annuaires": [],
-    "accessibles": 8,
-    "pages_avec_signaux": 4,
-    "phrases": 122,
+    "accessibles": 7,
+    "pages_avec_signaux": 2,
+    "phrases": 161,
     "recoupements": 0,
-    "candidats_evenements": 1,
+    "candidats_evenements": 0,
     "organismes_consultes": 8,
-    "pistes_croisees_lues": 5,
+    "pistes_croisees_lues": 2,
     "rejets": {
-      "signal_incomplet": 3,
-      "sans_signal": 3,
+      "sans_signal": 4,
+      "ConnectionError": 1,
       "sans_texte": 1,
+      "signal_incomplet": 2,
       "seconde_source_absente": 2
     },
     "pistes_a_recouper": 2
   },
   "decouverte_structuree": {
     "jour": "2026-12-14",
-    "tentative_utc": "2026-12-14T06:44:43.532220+00:00",
+    "tentative_utc": "2026-12-14T15:35:26.974157+00:00",
     "nouveaux": 0,
     "pages": 0,
     "offset_suivant": 0,
@@ -50,18 +53,18 @@
     "nouveaux_doublement_confirmes_inutilises": 1,
     "objectif_nouveaux": 30,
     "nouveaux_recoupes_editorialement_inutilises": 11,
-    "requete": "ENSEMBLE",
+    "requete": "P138",
     "accessibles": 0,
     "candidats": 0,
     "rejets": {},
-    "statut": "INDEX_INDISPONIBLE",
-    "cause_index": "ReadTimeout"
+    "pistes_en_attente": 0,
+    "statut": "TERMINE"
   },
-  "nouvelles_pistes": 5,
+  "nouvelles_pistes": 0,
   "total_pistes": 63,
-  "portail_suivant": 1,
+  "portail_suivant": 5,
   "erreurs": [
-    "www.metmuseum.org: HTTPError"
+    "www.loc.gov: HTTPError"
   ],
-  "controle_date_utc": "2026-12-14T06:44:43.532220+00:00"
+  "controle_date_utc": "2026-12-14T15:35:26.974157+00:00"
 }

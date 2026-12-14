@@ -7,10 +7,10 @@
     "scenario_sha256": null
   },
   "peanuts-spike-snoopy": {
-    "statut": "INDISPONIBLE",
-    "date_controle": "2026-12-12T13:52:21.073953+00:00",
-    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour peanuts-spike-snoopy (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour peanuts-spike-snoopy: 2/3 photographies distinctes ; commons p1: PhotosIndisponibles Statut de réutilisation non établi : public domain | commons p1: PhotosIndisponibles Statut de réutilisation non établi : public domai",
-    "echecs": 1,
+    "statut": "A_REPORTER",
+    "date_controle": "2026-12-14T15:35:26.974157+00:00",
+    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour peanuts-spike-snoopy (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour peanuts-spike-snoopy: 0/3 photographies distinctes ; openverse p1: PhotosIndisponibles Origine image hors liste autorisée | loc p1: ReadTimeout | p1: image pertinente introuvable",
+    "echecs": 0,
     "scenario_sha256": null
   },
   "astro-figurant-vedette": {
