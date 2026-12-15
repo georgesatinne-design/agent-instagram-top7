@@ -18,7 +18,7 @@ def read_request(request,*args,attempts=2,pause=time.sleep,**kwargs):
         except (requests.Timeout,requests.ConnectionError):
             if i+1==attempts:raise
             pause(1+i);continue
-        if getattr(response,'status_code',200) not in TRANSIENT or i+1==attempts:
+        if getattr(response,'status_code',200)==429 or getattr(response,'status_code',200) not in TRANSIENT or i+1==attempts:
             return response
         delay=(getattr(response,'headers',{}) or {}).get('Retry-After')
         if delay is not None:
