@@ -14,21 +14,21 @@
       "reprise": false
     },
     "DOCUMENTS": {
-      "date": "2026-12-15T06:22:21.310213+00:00",
+      "date": "2026-12-15T15:17:43.647796+00:00",
       "details": {
         "autonomes": 1,
         "creations_inedites": [],
         "faits_verifies_supplementaires": 0,
-        "indisponibles": 0,
+        "indisponibles": 1,
         "lectures": 2,
-        "pistes": 4,
+        "pistes": 2,
         "pistes_ciblees": 0,
         "recoupement": {
-          "candidat": "evt-928a5e0e9072b012f783aef3",
+          "candidat": "evt-2b55b8664d6f373df0e4c2e6",
           "rejets": {
             "hors_perimetre": 8
           },
-          "requete": "\"Charles Schulz\" \"Walt Kelly\" 1954",
+          "requete": "\"Charles Schulz\" \"Art Instruction Schools\"",
           "resultats": 8,
           "retenus": 0
         }
@@ -65,7 +65,7 @@
       "reprise": false
     },
     "PHOTOS": {
-      "date": "2026-12-15T06:22:21.310213+00:00",
+      "date": "2026-12-15T15:17:43.647796+00:00",
       "details": {
         "autonomes": 1,
         "autonomes_illustres": 0,
@@ -513,7 +513,7 @@
       "url": "https://www.bnf.fr/fr/agenda/la-bande-dessinee-entre-la-presse-et-le-livre-1"
     },
     "340a30ec96db75848887a330": {
-      "date": "2026-12-15T06:22:21.310213+00:00",
+      "date": "2026-12-15T15:17:43.647796+00:00",
       "module": "DOCUMENTS",
       "origine": "https://libguides.mnhs.org/schulz",
       "pertinence": 3,
@@ -632,7 +632,7 @@
       "url": "https://www.manga-news.com/index.php/actus/2026/12/11/Fin-annoncee-pour-Kemono-Incidents"
     },
     "89aba1c92fee61e4c816d4db": {
-      "date": "2026-12-15T06:22:21.310213+00:00",
+      "date": "2026-12-15T15:17:43.647796+00:00",
       "module": "DOCUMENTS",
       "origine": "https://libguides.mnhs.org/schulz",
       "pertinence": 1,
@@ -1299,52 +1299,52 @@
       "historique": "00"
     },
     "DOCUMENTS:guides.loc.gov": {
-      "date": "2026-12-15T06:22:21.310213+00:00",
-      "historique": "00"
+      "date": "2026-12-15T15:17:43.647796+00:00",
+      "historique": "000"
     },
     "DOCUMENTS:libguides.mnhs.org": {
-      "date": "2026-12-15T06:22:21.310213+00:00",
-      "historique": "0++++"
+      "date": "2026-12-15T15:17:43.647796+00:00",
+      "historique": "0+++++"
     },
     "DOCUMENTS:schulzmuseum.org": {
-      "date": "2026-12-15T06:22:21.310213+00:00",
-      "historique": "000+000"
+      "date": "2026-12-15T15:17:43.647796+00:00",
+      "historique": "000+0000"
     },
     "DOCUMENTS:tezukaosamu.net": {
-      "date": "2026-12-15T06:22:21.310213+00:00",
-      "historique": "0+00000-0"
+      "date": "2026-12-15T15:17:43.647796+00:00",
+      "historique": "0+00000-00"
     },
     "DOCUMENTS:www.bnf.fr": {
-      "date": "2026-12-14T15:35:26.974157+00:00",
-      "historique": "00000+"
+      "date": "2026-12-15T15:17:43.647796+00:00",
+      "historique": "00000+0"
     },
     "DOCUMENTS:www.cbbd.be": {
-      "date": "2026-12-15T06:22:21.310213+00:00",
-      "historique": "0000000"
+      "date": "2026-12-15T15:17:43.647796+00:00",
+      "historique": "00000000"
     },
     "DOCUMENTS:www.citebd.org": {
-      "date": "2026-12-15T06:22:21.310213+00:00",
-      "historique": "000000"
+      "date": "2026-12-15T15:17:43.647796+00:00",
+      "historique": "0000000"
     },
     "DOCUMENTS:www.dargaud.com": {
       "date": "2026-12-15T06:22:21.310213+00:00",
       "historique": "0"
     },
     "DOCUMENTS:www.dupuis.com": {
-      "date": "2026-12-15T06:22:21.310213+00:00",
-      "historique": "00+"
+      "date": "2026-12-15T15:17:43.647796+00:00",
+      "historique": "00+0"
     },
     "DOCUMENTS:www.institut-goscinny.org": {
       "date": "2026-12-13T06:48:16.937768+00:00",
       "historique": "000+"
     },
     "DOCUMENTS:www.loc.gov": {
-      "date": "2026-12-14T06:44:43.532220+00:00",
-      "historique": "--"
+      "date": "2026-12-15T15:17:43.647796+00:00",
+      "historique": "---"
     },
     "DOCUMENTS:www.nasa.gov": {
-      "date": "2026-12-14T15:35:26.974157+00:00",
-      "historique": "+00"
+      "date": "2026-12-15T15:17:43.647796+00:00",
+      "historique": "+00+"
     },
     "DOCUMENTS:www.tintin.com": {
       "date": "2026-12-12T03:12:52.831985+00:00",
@@ -1355,16 +1355,16 @@
       "historique": "++"
     },
     "PHOTOS:api.openverse.org": {
-      "date": "2026-12-15T06:22:21.310213+00:00",
-      "historique": "00000+++0000"
+      "date": "2026-12-15T15:17:43.647796+00:00",
+      "historique": "000000000000"
     },
     "PHOTOS:commons.wikimedia.org": {
-      "date": "2026-12-15T06:22:21.310213+00:00",
-      "historique": "+0+000+00000"
+      "date": "2026-12-15T15:17:43.647796+00:00",
+      "historique": "0000+000+000"
     },
     "PHOTOS:www.loc.gov": {
-      "date": "2026-12-15T06:22:21.310213+00:00",
-      "historique": "---000------"
+      "date": "2026-12-15T15:17:43.647796+00:00",
+      "historique": "-----00--0--"
     }
   }
 }

@@ -4,12 +4,12 @@
   "nouveaux_faits": 0,
   "parcours": {
     "portails_tentes": 4,
-    "portails_accessibles": 4,
+    "portails_accessibles": 2,
     "index_reutilise": false,
     "pages_tentees": 8,
     "pages_accessibles": 8,
-    "pages_avec_signaux_directs": 5,
-    "candidats": 0,
+    "pages_avec_signaux_directs": 3,
+    "candidats": 1,
     "recoupements": 0,
     "nouveaux_verifies": 0,
     "rejets_editoriaux": 0,
@@ -19,32 +19,33 @@
     "etat": "TERMINE",
     "nouveaux": 0,
     "pages": 8,
-    "candidats": 0,
+    "candidats": 1,
     "reserve_initiale": 12,
     "erreurs": [],
     "automatiques_initiaux": 1,
-    "renvois_institutionnels": 3,
+    "renvois_institutionnels": 6,
     "annuaires": [
-      "https://fr.wikipedia.org/wiki/Charles_Schulz"
+      "https://fr.wikipedia.org/wiki/Charles_M._Schulz",
+      "https://fr.wikipedia.org/wiki/Snoopy"
     ],
     "accessibles": 8,
-    "pages_avec_signaux": 5,
-    "phrases": 354,
+    "pages_avec_signaux": 3,
+    "phrases": 183,
     "recoupements": 0,
-    "candidats_evenements": 0,
+    "candidats_evenements": 1,
     "organismes_consultes": 8,
-    "pistes_croisees_lues": 3,
+    "pistes_croisees_lues": 2,
     "rejets": {
-      "sans_signal": 2,
-      "signal_incomplet": 5,
-      "sans_texte": 1,
+      "deja_connu": 1,
+      "signal_incomplet": 2,
+      "sans_signal": 5,
       "seconde_source_absente": 2
     },
     "pistes_a_recouper": 2
   },
   "decouverte_structuree": {
     "jour": "2026-12-15",
-    "tentative_utc": "2026-12-15T06:22:21.310213+00:00",
+    "tentative_utc": "2026-12-15T15:17:43.647796+00:00",
     "nouveaux": 0,
     "pages": 0,
     "offset_suivant": 0,
@@ -52,16 +53,19 @@
     "nouveaux_doublement_confirmes_inutilises": 1,
     "objectif_nouveaux": 30,
     "nouveaux_recoupes_editorialement_inutilises": 11,
-    "requete": "ENSEMBLE",
+    "requete": "P138",
     "accessibles": 0,
     "candidats": 0,
     "rejets": {},
-    "statut": "INDEX_INDISPONIBLE",
-    "cause_index": "ReadTimeout"
+    "pistes_en_attente": 0,
+    "statut": "TERMINE"
   },
-  "nouvelles_pistes": 1,
+  "nouvelles_pistes": 0,
   "total_pistes": 64,
-  "portail_suivant": 9,
-  "erreurs": [],
-  "controle_date_utc": "2026-12-15T06:22:21.310213+00:00"
+  "portail_suivant": 13,
+  "erreurs": [
+    "www.loc.gov: HTTPError",
+    "www.loc.gov: HTTPError"
+  ],
+  "controle_date_utc": "2026-12-15T15:17:43.647796+00:00"
 }

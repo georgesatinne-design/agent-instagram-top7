@@ -1,5 +1,5 @@
 {
-  "when": "2026-11-29T05:40:27.768332+00:00",
+  "when": "2026-12-15T15:18:17.752010+00:00",
   "results": [
     {
       "provider": "openverse",
@@ -52,19 +52,6 @@
       "creator": "Rijksmuseum",
       "source": "wikimedia",
       "id": "02a01993-9013-4ae7-8a8d-936d0fbbb835"
-    },
-    {
-      "provider": "openverse",
-      "title": "Fenyves Szálló",
-      "description": "",
-      "meta_text": "Fenyves Szálló ",
-      "url": "https://mandadb.hu/common/file-servlet/document/583741/default/doc_url/kistelegdi_vidk_pcs_lgifotok_pecs_fenyves_szallo_01.jpg",
-      "page_url": "https://mandadb.hu/tetel/358715/Fenyves_Szallo",
-      "license_label": "cc0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "creator": "",
-      "source": "europeana",
-      "id": "6ceb52e8-e141-4698-a4d1-86259917479a"
     }
   ]
 }
