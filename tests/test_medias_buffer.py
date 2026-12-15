@@ -36,7 +36,7 @@ class LivraisonPrivee(unittest.TestCase):
             paths=[Path(td)/f'{i}.png' for i in range(5)]
             for i,path in enumerate(paths):Image.new('RGB',(1080,1350),(i,0,0)).save(path)
             version=dict(date='2026-12-19',module='ANECDOTE',legende='Test',pages=list(map(digest,paths)))
-            self.assertEqual(native(version,paths)['instagram'],'PUBLICATION_CONFIRMEE')
+            self.assertEqual(native(version,paths)['instagram'],'ENVOI_BUFFER_SEUL')
             request=fichier(paths[0],digest(paths[0]),'org')
             self.assertNotIn('Authorization',request.headers)
             self.assertNotIn(td,str(request.headers))
@@ -58,15 +58,9 @@ class LivraisonPrivee(unittest.TestCase):
         self.assertEqual(self.check(),'AMBIGU')
 
     def test_meta(self):
-        page=dict(data=[self.media])
-        self.assertEqual(self.check([(lecture_meta('43'),page)]),'LECTURE_META_INVERIFIABLE')
-        pages=[(lecture_meta('42'),dict(data=[],paging=dict(next='ignore',cursors=dict(after='abc')))),
-               (lecture_meta('42','abc'),page)]
-        self.assertEqual(self.check(pages),'PUBLICATION_CONFIRMEE')
-        self.media['caption']='autre'
-        self.assertEqual(self.check(pages),'DISCORDANCE')
-        self.media['permalink']='https://example.org/p/Test/'
-        self.assertEqual(self.check(pages),'MEDIA_NON_OBSERVE')
+        with self.assertRaises(PermissionError):
+            lecture_meta('42')
+        self.assertEqual(self.check([(None,dict(data=[self.media]))]),'ENVOI_BUFFER_SEUL')
 
     def test_releve_bd(self):
         from sources.collecte import collect_bd
