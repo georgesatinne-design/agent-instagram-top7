@@ -4,11 +4,11 @@
   "nouveaux_faits": 0,
   "parcours": {
     "portails_tentes": 4,
-    "portails_accessibles": 3,
+    "portails_accessibles": 4,
     "index_reutilise": false,
     "pages_tentees": 8,
-    "pages_accessibles": 7,
-    "pages_avec_signaux_directs": 2,
+    "pages_accessibles": 8,
+    "pages_avec_signaux_directs": 5,
     "candidats": 0,
     "recoupements": 0,
     "nouveaux_verifies": 0,
@@ -21,31 +21,30 @@
     "pages": 8,
     "candidats": 0,
     "reserve_initiale": 12,
-    "erreurs": [
-      "tezukaosamu.net: ConnectionError"
-    ],
+    "erreurs": [],
     "automatiques_initiaux": 1,
-    "renvois_institutionnels": 0,
-    "annuaires": [],
-    "accessibles": 7,
-    "pages_avec_signaux": 2,
-    "phrases": 161,
+    "renvois_institutionnels": 3,
+    "annuaires": [
+      "https://fr.wikipedia.org/wiki/Charles_Schulz"
+    ],
+    "accessibles": 8,
+    "pages_avec_signaux": 5,
+    "phrases": 354,
     "recoupements": 0,
     "candidats_evenements": 0,
     "organismes_consultes": 8,
-    "pistes_croisees_lues": 2,
+    "pistes_croisees_lues": 3,
     "rejets": {
-      "sans_signal": 4,
-      "ConnectionError": 1,
+      "sans_signal": 2,
+      "signal_incomplet": 5,
       "sans_texte": 1,
-      "signal_incomplet": 2,
       "seconde_source_absente": 2
     },
     "pistes_a_recouper": 2
   },
   "decouverte_structuree": {
-    "jour": "2026-12-14",
-    "tentative_utc": "2026-12-14T15:35:26.974157+00:00",
+    "jour": "2026-12-15",
+    "tentative_utc": "2026-12-15T06:22:21.310213+00:00",
     "nouveaux": 0,
     "pages": 0,
     "offset_suivant": 0,
@@ -53,18 +52,16 @@
     "nouveaux_doublement_confirmes_inutilises": 1,
     "objectif_nouveaux": 30,
     "nouveaux_recoupes_editorialement_inutilises": 11,
-    "requete": "P138",
+    "requete": "ENSEMBLE",
     "accessibles": 0,
     "candidats": 0,
     "rejets": {},
-    "pistes_en_attente": 0,
-    "statut": "TERMINE"
+    "statut": "INDEX_INDISPONIBLE",
+    "cause_index": "ReadTimeout"
   },
-  "nouvelles_pistes": 0,
-  "total_pistes": 63,
-  "portail_suivant": 5,
-  "erreurs": [
-    "www.loc.gov: HTTPError"
-  ],
-  "controle_date_utc": "2026-12-14T15:35:26.974157+00:00"
+  "nouvelles_pistes": 1,
+  "total_pistes": 64,
+  "portail_suivant": 9,
+  "erreurs": [],
+  "controle_date_utc": "2026-12-15T06:22:21.310213+00:00"
 }

@@ -1,6 +1,6 @@
 {
-  "jour": "2026-12-14",
-  "tentative_utc": "2026-12-14T15:35:26.974157+00:00",
+  "jour": "2026-12-15",
+  "tentative_utc": "2026-12-15T06:22:21.310213+00:00",
   "nouveaux": 0,
   "pages": 0,
   "offset_suivant": 0,
@@ -8,10 +8,10 @@
   "nouveaux_doublement_confirmes_inutilises": 1,
   "objectif_nouveaux": 30,
   "nouveaux_recoupes_editorialement_inutilises": 11,
-  "requete": "P138",
+  "requete": "ENSEMBLE",
   "accessibles": 0,
   "candidats": 0,
   "rejets": {},
-  "pistes_en_attente": 0,
-  "statut": "TERMINE"
+  "statut": "INDEX_INDISPONIBLE",
+  "cause_index": "ReadTimeout"
 }

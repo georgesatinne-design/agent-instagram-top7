@@ -8,7 +8,7 @@
   },
   "peanuts-spike-snoopy": {
     "statut": "A_REPORTER",
-    "date_controle": "2026-12-14T15:35:26.974157+00:00",
+    "date_controle": "2026-12-15T06:22:21.310213+00:00",
     "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour peanuts-spike-snoopy (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour peanuts-spike-snoopy: 0/3 photographies distinctes ; openverse p1: PhotosIndisponibles Origine image hors liste autorisée | loc p1: ReadTimeout | p1: image pertinente introuvable",
     "echecs": 0,
     "scenario_sha256": null

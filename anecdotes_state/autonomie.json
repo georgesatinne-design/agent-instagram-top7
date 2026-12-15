@@ -14,22 +14,22 @@
       "reprise": false
     },
     "DOCUMENTS": {
-      "date": "2026-12-14T15:35:26.974157+00:00",
+      "date": "2026-12-15T06:22:21.310213+00:00",
       "details": {
         "autonomes": 1,
         "creations_inedites": [],
         "faits_verifies_supplementaires": 0,
         "indisponibles": 0,
         "lectures": 2,
-        "pistes": 14,
+        "pistes": 4,
         "pistes_ciblees": 0,
         "recoupement": {
-          "candidat": "evt-2b55b8664d6f373df0e4c2e6",
+          "candidat": "evt-928a5e0e9072b012f783aef3",
           "rejets": {
-            "hors_perimetre": 7
+            "hors_perimetre": 8
           },
-          "requete": "\"Charles Schulz\" \"Art Instruction Schools\"",
-          "resultats": 7,
+          "requete": "\"Charles Schulz\" \"Walt Kelly\" 1954",
+          "resultats": 8,
           "retenus": 0
         }
       },
@@ -65,7 +65,7 @@
       "reprise": false
     },
     "PHOTOS": {
-      "date": "2026-12-14T15:35:26.974157+00:00",
+      "date": "2026-12-15T06:22:21.310213+00:00",
       "details": {
         "autonomes": 1,
         "autonomes_illustres": 0,
@@ -376,6 +376,55 @@
       "reprise": false,
       "stock": null,
       "tentatives": 1
+    },
+    "VALIDATION@2026-12-18": {
+      "date": "2026-12-15T06:23:20.534129+00:00",
+      "details": {
+        "controle_periode": "DECALAGE",
+        "date": "2026-12-18",
+        "diffusion": false,
+        "dossier": "sorties/hebdomadaire/BD",
+        "empreintes": [
+          "e926dc7da0b1d4c7dc4a719d8472c01de7c76627e483d77ff948db2723357b24",
+          "b8d6e462eea4adf7ecd17454fb6c70f8cfb77836aaac2c68232d14aa931c8f79",
+          "794411bef48a08dad5ff457134ddc2751b1963edcb1345c38b41daab0d7c9060",
+          "d47a1e040f2dc71245013880f03f179bfa86bc7d3f3e206af73cf0ef68eb3da1",
+          "869c85ccc5785cf627776ddc822c1d9f7eb90106678f4b71c1bffc207ceb7ed2",
+          "e97d2214d62083f6cdd51df89061c6a15e589e84c59a5a6720c750e09659b1a4",
+          "94421269f6142c49c64e276734408948f8395ecbe5a23a2a4d59e265737b78cb",
+          "bd9dbbdd692612363121ee216c03ecdd6daacb0d14e1fa351d3886071353fe7d"
+        ],
+        "module": "BD",
+        "pages": 8,
+        "periode": "DU 23/11 AU 29/11/2026",
+        "periode_a_confirmer": true,
+        "periode_attendue": [
+          "2026-12-07",
+          "2026-12-13"
+        ],
+        "periode_source": [
+          "2026-11-23",
+          "2026-11-29"
+        ],
+        "protection": {
+          "parent": [
+            "TRANSPARENCE_A_VERIFIER"
+          ],
+          "story": [
+            "TRANSPARENCE_A_VERIFIER"
+          ]
+        },
+        "revision_protection": 2,
+        "story": {
+          "parent_sha256": "e926dc7da0b1d4c7dc4a719d8472c01de7c76627e483d77ff948db2723357b24",
+          "story_sha256": "b2d3757381bc741bbe77f191870017a7092185a90810d95582bb6aa58cdf9847"
+        }
+      },
+      "etat": "REVUE_REQUISE",
+      "module": "BD",
+      "reprise": false,
+      "stock": null,
+      "tentatives": 1
     }
   },
   "liens": {
@@ -399,6 +448,13 @@
       "origine": "https://collections.hampshireculture.org.uk/object/harlots-progress-i-vi-william-hogarth",
       "pertinence": 1,
       "url": "https://collections.hampshireculture.org.uk/topics"
+    },
+    "0f5bf3cfa821e454b2385481": {
+      "date": "2026-12-15T06:22:21.310213+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://www.dupuis.com/",
+      "pertinence": 3,
+      "url": "https://www.dupuis.com/et-si-un-ticket-dor-se-cachait-dans-votre-prochaine-bd/"
     },
     "1c375d1e671e47995a6836be": {
       "date": "2026-12-12T03:12:52.831985+00:00",
@@ -457,7 +513,7 @@
       "url": "https://www.bnf.fr/fr/agenda/la-bande-dessinee-entre-la-presse-et-le-livre-1"
     },
     "340a30ec96db75848887a330": {
-      "date": "2026-12-14T15:35:26.974157+00:00",
+      "date": "2026-12-15T06:22:21.310213+00:00",
       "module": "DOCUMENTS",
       "origine": "https://libguides.mnhs.org/schulz",
       "pertinence": 3,
@@ -469,6 +525,13 @@
       "origine": "https://tezukaosamu.net/en/manga/656.html",
       "pertinence": 3,
       "url": "https://tezukaosamu.net/en/manga/12.html"
+    },
+    "49b99f2bfd48ae4f6fd79a6b": {
+      "date": "2026-12-15T06:22:21.310213+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://www.dupuis.com/",
+      "pertinence": 1,
+      "url": "https://www.dupuis.com/collection/les-ondes-marcinelle/"
     },
     "49dd674dee4f0672426d0e0e": {
       "date": "2026-12-13T06:48:16.937768+00:00",
@@ -569,7 +632,7 @@
       "url": "https://www.manga-news.com/index.php/actus/2026/12/11/Fin-annoncee-pour-Kemono-Incidents"
     },
     "89aba1c92fee61e4c816d4db": {
-      "date": "2026-12-14T15:35:26.974157+00:00",
+      "date": "2026-12-15T06:22:21.310213+00:00",
       "module": "DOCUMENTS",
       "origine": "https://libguides.mnhs.org/schulz",
       "pertinence": 1,
@@ -773,12 +836,12 @@
     }
   },
   "objectifs": {
-    "ACTUS@2026-12-14": "A_PREPARER",
+    "ACTUS@2026-12-14": "ECHEANCE_SANS_RECU",
     "ACTUS@2026-12-21": "A_PREPARER",
-    "ANECDOTE@2026-12-13": "ECHEANCE_SANS_RECU",
     "ANECDOTE@2026-12-16": "A_PREPARER",
     "ANECDOTE@2026-12-19": "A_PREPARER",
     "ANECDOTE@2026-12-20": "A_PREPARER",
+    "ANECDOTE@2026-12-23": "A_PREPARER",
     "BD@2026-12-18": "A_PREPARER",
     "COMICS_HEBDO@2026-12-17": "A_PREPARER",
     "DOCUMENTS": {
@@ -790,14 +853,14 @@
     "PHOTOS": {
       "autonomes": 1,
       "autonomes_illustres": 0,
-      "besoins_huit_jours": 3,
+      "besoins_huit_jours": 4,
       "faits": 23,
       "manquants": 4,
       "prets": 6
     },
     "REEL@2026-12-16": "A_PREPARER",
-    "STORY@2026-12-13": "ECHEANCE_SANS_RECU",
-    "STORY@2026-12-14": "A_PREPARER",
+    "REEL@2026-12-23": "A_PREPARER",
+    "STORY@2026-12-14": "ECHEANCE_SANS_RECU",
     "STORY@2026-12-15": "A_PREPARER",
     "STORY@2026-12-16": "A_PREPARER",
     "STORY@2026-12-17": "A_PREPARER",
@@ -806,6 +869,7 @@
     "STORY@2026-12-20": "A_PREPARER",
     "STORY@2026-12-21": "A_PREPARER",
     "STORY@2026-12-22": "A_PREPARER",
+    "STORY@2026-12-23": "A_PREPARER",
     "protection_instagram": {
       "compte": "INCONNU",
       "diffusion": false,
@@ -818,12 +882,6 @@
       "verification_humaine": true
     },
     "supervision": {
-      "ACTUS@2026-11-30": {
-        "calendrier": "RECU_LOCAL",
-        "controle": "RECONCILIATION_REQUISE_SANS_RENVOI",
-        "indicateur": "share",
-        "parent": "ACTUS"
-      },
       "ACTUS@2026-12-07": {
         "calendrier": "CONFLIT",
         "controle": "RECONCILIATION_REQUISE_SANS_RENVOI",
@@ -834,7 +892,7 @@
         "alertes_protection": [
           "TRANSPARENCE_A_VERIFIER"
         ],
-        "calendrier": "A_PREPARER",
+        "calendrier": "ECHEANCE_SANS_RECU",
         "controle": "DOSSIER_VERIFIE",
         "diffusion": false,
         "indicateur": "share",
@@ -916,6 +974,11 @@
         "indicateur": "share",
         "parent": "ANECDOTE"
       },
+      "ANECDOTE@2026-12-23": {
+        "calendrier": "A_PREPARER",
+        "indicateur": "share",
+        "parent": "ANECDOTE"
+      },
       "BD@2026-12-04": {
         "calendrier": "CONFLIT",
         "controle": "RECONCILIATION_REQUISE_SANS_RENVOI",
@@ -928,9 +991,18 @@
         "parent": "BD"
       },
       "BD@2026-12-18": {
+        "alertes_protection": [
+          "TRANSPARENCE_A_VERIFIER"
+        ],
         "calendrier": "A_PREPARER",
+        "controle": "REVUE_REQUISE",
+        "diffusion": false,
         "indicateur": "save",
-        "parent": "BD"
+        "parent": "BD",
+        "revue": [
+          "periode_a_confirmer"
+        ],
+        "simulation": true
       },
       "COMICS_HEBDO@2026-12-03": {
         "calendrier": "RECU_LOCAL",
@@ -1010,11 +1082,10 @@
         ],
         "simulation": true
       },
-      "STORY@2026-11-30": {
-        "calendrier": "RECU_LOCAL",
-        "controle": "RECONCILIATION_REQUISE_SANS_RENVOI",
-        "indicateur": "reach",
-        "parent": "ACTUS"
+      "REEL@2026-12-23": {
+        "calendrier": "A_PREPARER",
+        "indicateur": "share",
+        "parent": "ANECDOTE"
       },
       "STORY@2026-12-01": {
         "calendrier": "RECU_LOCAL",
@@ -1103,7 +1174,7 @@
         "alertes_protection": [
           "TRANSPARENCE_A_VERIFIER"
         ],
-        "calendrier": "A_PREPARER",
+        "calendrier": "ECHEANCE_SANS_RECU",
         "controle": "DOSSIER_VERIFIE",
         "diffusion": false,
         "indicateur": "reach",
@@ -1150,9 +1221,18 @@
         "simulation": true
       },
       "STORY@2026-12-18": {
+        "alertes_protection": [
+          "TRANSPARENCE_A_VERIFIER"
+        ],
         "calendrier": "A_PREPARER",
+        "controle": "REVUE_REQUISE",
+        "diffusion": false,
         "indicateur": "reach",
-        "parent": "BD"
+        "parent": "BD",
+        "revue": [
+          "periode_a_confirmer"
+        ],
+        "simulation": true
       },
       "STORY@2026-12-19": {
         "calendrier": "A_PREPARER",
@@ -1173,6 +1253,11 @@
         "calendrier": "A_PREPARER",
         "indicateur": "reach",
         "parent": "MANGA"
+      },
+      "STORY@2026-12-23": {
+        "calendrier": "A_PREPARER",
+        "indicateur": "reach",
+        "parent": "ANECDOTE"
       }
     }
   },
@@ -1201,45 +1286,53 @@
       "date": "2026-12-12T13:52:21.073953+00:00",
       "historique": "++"
     },
+    "DOCUMENTS:catalogue.bnf.fr": {
+      "date": "2026-12-15T06:22:21.310213+00:00",
+      "historique": "0"
+    },
     "DOCUMENTS:collections.hampshireculture.org.uk": {
-      "date": "2026-12-14T15:35:26.974157+00:00",
-      "historique": "+0+0+000"
+      "date": "2026-12-15T06:22:21.310213+00:00",
+      "historique": "+0+0+0000"
     },
     "DOCUMENTS:collections.soane.org": {
       "date": "2026-12-14T15:35:26.974157+00:00",
       "historique": "00"
     },
     "DOCUMENTS:guides.loc.gov": {
-      "date": "2026-12-14T06:44:43.532220+00:00",
-      "historique": "0"
+      "date": "2026-12-15T06:22:21.310213+00:00",
+      "historique": "00"
     },
     "DOCUMENTS:libguides.mnhs.org": {
-      "date": "2026-12-14T15:35:26.974157+00:00",
-      "historique": "0+++"
+      "date": "2026-12-15T06:22:21.310213+00:00",
+      "historique": "0++++"
     },
     "DOCUMENTS:schulzmuseum.org": {
-      "date": "2026-12-14T15:35:26.974157+00:00",
-      "historique": "000+00"
+      "date": "2026-12-15T06:22:21.310213+00:00",
+      "historique": "000+000"
     },
     "DOCUMENTS:tezukaosamu.net": {
-      "date": "2026-12-14T15:35:26.974157+00:00",
-      "historique": "0+00000-"
+      "date": "2026-12-15T06:22:21.310213+00:00",
+      "historique": "0+00000-0"
     },
     "DOCUMENTS:www.bnf.fr": {
       "date": "2026-12-14T15:35:26.974157+00:00",
       "historique": "00000+"
     },
     "DOCUMENTS:www.cbbd.be": {
-      "date": "2026-12-14T15:35:26.974157+00:00",
-      "historique": "000000"
+      "date": "2026-12-15T06:22:21.310213+00:00",
+      "historique": "0000000"
     },
     "DOCUMENTS:www.citebd.org": {
-      "date": "2026-12-14T15:35:26.974157+00:00",
-      "historique": "00000"
+      "date": "2026-12-15T06:22:21.310213+00:00",
+      "historique": "000000"
+    },
+    "DOCUMENTS:www.dargaud.com": {
+      "date": "2026-12-15T06:22:21.310213+00:00",
+      "historique": "0"
     },
     "DOCUMENTS:www.dupuis.com": {
-      "date": "2026-12-13T06:48:16.937768+00:00",
-      "historique": "00"
+      "date": "2026-12-15T06:22:21.310213+00:00",
+      "historique": "00+"
     },
     "DOCUMENTS:www.institut-goscinny.org": {
       "date": "2026-12-13T06:48:16.937768+00:00",
@@ -1262,16 +1355,16 @@
       "historique": "++"
     },
     "PHOTOS:api.openverse.org": {
-      "date": "2026-12-14T15:35:26.974157+00:00",
-      "historique": "000000+++000"
+      "date": "2026-12-15T06:22:21.310213+00:00",
+      "historique": "00000+++0000"
     },
     "PHOTOS:commons.wikimedia.org": {
-      "date": "2026-12-14T15:35:26.974157+00:00",
-      "historique": "0+0+000+0000"
+      "date": "2026-12-15T06:22:21.310213+00:00",
+      "historique": "+0+000+00000"
     },
     "PHOTOS:www.loc.gov": {
-      "date": "2026-12-14T15:35:26.974157+00:00",
-      "historique": "0---000-----"
+      "date": "2026-12-15T06:22:21.310213+00:00",
+      "historique": "---000------"
     }
   }
 }

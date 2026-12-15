@@ -1,5 +1,5 @@
 {
-  "position_annuaire": 16,
+  "position_annuaire": 20,
   "visites": {
     "https://www.institut-goscinny.org/bibliographie/asterix-dans-pilote/": {
       "date": "2026-11-29T14:04:28.557231+00:00",
@@ -621,9 +621,15 @@
       "motif": "sans_signal"
     },
     "https://tezukaosamu.net/en/character/647.html": {
-      "date": "2026-12-14T15:35:26.974157+00:00",
-      "erreur": true,
-      "motif": "ConnectionError"
+      "date": "2026-12-15T06:22:21.310213+00:00",
+      "erreur": false,
+      "phrases": 22,
+      "signaux": {},
+      "rejets": {},
+      "indices": [],
+      "parcours": 1,
+      "pistes": 4,
+      "motif": "sans_signal"
     },
     "https://collections.soane.org/highlights": {
       "date": "2026-12-14T15:35:26.974157+00:00",
@@ -699,9 +705,136 @@
       "parcours": 1,
       "pistes": 3,
       "motif": "sans_signal"
+    },
+    "https://catalogue.bnf.fr/ark:/12148/cb390852481.public": {
+      "date": "2026-12-15T06:22:21.310213+00:00",
+      "erreur": false,
+      "phrases": 33,
+      "signaux": {},
+      "rejets": {},
+      "indices": [],
+      "parcours": 1,
+      "pistes": 0,
+      "motif": "sans_signal"
+    },
+    "https://www.dargaud.com/auteurs/schulz-charles": {
+      "date": "2026-12-15T06:22:21.310213+00:00",
+      "erreur": false,
+      "phrases": 153,
+      "signaux": {
+        "CORRESPONDANCE": 2,
+        "LETTRE": 1
+      },
+      "rejets": {
+        "relation_incomplete": 1,
+        "sans_relation_datee": 1
+      },
+      "indices": [],
+      "parcours": 1,
+      "pistes": 0,
+      "motif": "signal_incomplet"
+    },
+    "https://www.citebd.org/agenda/le-lezard-noir-le-manga-dans-les-marges": {
+      "date": "2026-12-15T06:22:21.310213+00:00",
+      "erreur": false,
+      "phrases": 60,
+      "signaux": {
+        "TECHNIQUE": 2,
+        "COLLABORATION": 2,
+        "INFLUENCE": 1
+      },
+      "rejets": {
+        "sans_relation_datee": 5
+      },
+      "indices": [],
+      "parcours": 1,
+      "pistes": 4,
+      "motif": "signal_incomplet"
+    },
+    "https://www.cbbd.be/fr/animations/les-ateliers-bd-du-samedi": {
+      "date": "2026-12-15T06:22:21.310213+00:00",
+      "erreur": false,
+      "phrases": 34,
+      "signaux": {
+        "TECHNIQUE": 1
+      },
+      "rejets": {
+        "sans_relation_datee": 1
+      },
+      "indices": [],
+      "parcours": 1,
+      "pistes": 8,
+      "motif": "signal_incomplet"
+    },
+    "https://schulzmuseum.org/celebrating-peanuts-online/": {
+      "date": "2026-12-15T06:22:21.310213+00:00",
+      "erreur": false,
+      "phrases": 0,
+      "signaux": {},
+      "rejets": {},
+      "indices": [],
+      "parcours": 1,
+      "pistes": 0,
+      "motif": "sans_texte"
+    },
+    "https://guides.loc.gov/american-women-serials": {
+      "date": "2026-12-15T06:22:21.310213+00:00",
+      "erreur": false,
+      "phrases": 23,
+      "signaux": {
+        "INFLUENCE": 1
+      },
+      "rejets": {
+        "incertitude_ou_negation": 1
+      },
+      "indices": [],
+      "parcours": 1,
+      "pistes": 3,
+      "motif": "signal_incomplet"
+    },
+    "https://collections.hampshireculture.org.uk/topic/burrows-family-collection": {
+      "date": "2026-12-15T06:22:21.310213+00:00",
+      "erreur": false,
+      "phrases": 29,
+      "signaux": {
+        "CREATION": 4
+      },
+      "rejets": {
+        "sans_relation_datee": 2,
+        "relation_incomplete": 2
+      },
+      "indices": [],
+      "parcours": 1,
+      "pistes": 3,
+      "motif": "signal_incomplet"
     }
   },
   "liens": [
+    "https://catalogue.bnf.fr/ark:/12148/cb390852481.public",
+    "https://schulzmuseum.org/timeline/",
+    "https://www.dargaud.com/auteurs/schulz-charles",
+    "https://tezukaosamu.net/en/character/601.html",
+    "https://tezukaosamu.net/en/character/a.html",
+    "https://tezukaosamu.net/en/anime/123.html",
+    "https://tezukaosamu.net/en/manga/438.html",
+    "https://www.citebd.org/agenda/lgbtqomics-lettres-damour-la-bande-dessinee",
+    "https://www.citebd.org/les-collections-de-la-cite-internationale-de-la-bande-dessinee-et-de-limage",
+    "https://www.citebd.org/venir-a-la-cite/le-musee-de-la-bande-dessinee",
+    "https://www.citebd.org/collections-numerisees",
+    "https://www.cbbd.be/fr/expositions/les-expositions-permanentes/l-invention-de-la-bande-dessinee",
+    "https://www.cbbd.be/fr/expositions/les-expositions-permanentes/un-siecle-de-bd-belge",
+    "https://www.cbbd.be/fr/",
+    "https://www.cbbd.be/fr/a-propos/quelques-liens-bd",
+    "https://www.cbbd.be/fr/animations/les-ateliers-bd-du-samedi",
+    "https://www.cbbd.be/fr/animations/les-stages-d-initiation-a-la-bande-dessinee",
+    "https://www.cbbd.be/fr/animations/package-visite-guidee-atelier-bd",
+    "https://www.cbbd.be/fr/expositions/les-expositions-a-venir",
+    "https://guides.loc.gov/american-women-serials",
+    "https://guides.loc.gov/american-women-serials/women-in-periodicals/using-periodical-collections",
+    "https://guides.loc.gov/sb.php?subject_id=159908",
+    "https://collections.hampshireculture.org.uk/collections-search?identity_number=&keywords=&category=4",
+    "https://collections.hampshireculture.org.uk/our-collections",
+    "https://collections.hampshireculture.org.uk/topics",
     "https://schulzmuseum.org/collection-highlights/",
     "https://schulzmuseum.org/collection-item/charles-m-schulz-art-collection/",
     "https://schulzmuseum.org/collection-item/charles-m-schulz-personal-effects-collection/",
@@ -722,32 +855,14 @@
     "https://www.bnf.fr/fr/les-centres-techniques-de-conservation",
     "https://www.bnf.fr/fr/les-fonds-particuliers-du-departement-des-sciences-et-techniques",
     "https://www.bnf.fr/fr/ressources-du-departement-sciences-et-techniques",
-    "https://www.citebd.org/agenda/lgbtqomics-lettres-damour-la-bande-dessinee",
-    "https://www.citebd.org/les-collections-de-la-cite-internationale-de-la-bande-dessinee-et-de-limage",
     "https://www.citebd.org/venir-a-la-cite/la-bibliotheque-de-la-bande-dessinee",
-    "https://www.citebd.org/venir-a-la-cite/le-musee-de-la-bande-dessinee",
-    "https://www.citebd.org/collections-numerisees",
-    "https://www.cbbd.be/fr/expositions/les-expositions-permanentes/l-invention-de-la-bande-dessinee",
-    "https://www.cbbd.be/fr/expositions/les-expositions-permanentes/un-siecle-de-bd-belge",
-    "https://www.cbbd.be/fr/",
-    "https://www.cbbd.be/fr/a-propos/quelques-liens-bd",
-    "https://www.cbbd.be/fr/animations/les-ateliers-bd-du-samedi",
-    "https://www.cbbd.be/fr/animations/les-stages-d-initiation-a-la-bande-dessinee",
-    "https://www.cbbd.be/fr/animations/package-visite-guidee-atelier-bd",
-    "https://www.cbbd.be/fr/expositions/les-expositions-a-venir",
     "https://www.nasa.gov/nasa-newsletters/",
     "https://www.nasa.gov/humans-in-space/astronaut-selection-timeline/",
-    "https://collections.hampshireculture.org.uk/collections-search?identity_number=&keywords=&category=4",
-    "https://collections.hampshireculture.org.uk/our-collections",
-    "https://collections.hampshireculture.org.uk/topics",
     "https://libguides.mnhs.org/schulz",
     "https://libguides.mnhs.org/schulz/primary",
     "https://schulzmuseum.org/collection-item/archives-and-special-collections/",
     "https://tezukaosamu.net/en/character/647.html",
-    "https://tezukaosamu.net/en/character/a.html",
     "https://tezukaosamu.net/jp/character/601.html",
-    "https://tezukaosamu.net/en/anime/123.html",
-    "https://tezukaosamu.net/en/manga/438.html",
     "https://www.cbbd.be/uploads/images/expos_les_grandes_expositions/photo-daniel-fouss-15-10-2026-1.jpg",
     "https://www.cbbd.be/uploads/images/expos_les_grandes_expositions/photo-daniel-fouss-15-10-2026-2.jpg",
     "https://www.cbbd.be/uploads/images/expos_les_grandes_expositions/photo-daniel-fouss-15-10-2026-3.jpg",
@@ -762,7 +877,6 @@
     "https://collections.soane.org/drawings?ci_search_type=ARCI&mi_search_type=adv&sort=7&tn=Sketchbooks&t=SKETCH19",
     "https://collections.soane.org/drawings?ci_search_type=ARCI&mi_search_type=adv&sort=7&tn=Sketchbooks&t=SKETCH20",
     "https://www.nasa.gov/feature/snoopy-to-fly-on-nasas-artemis-i-moon-mission/",
-    "https://schulzmuseum.org/timeline/",
     "https://schulzmuseum.org/celebrating-peanuts-online/",
     "https://schulzmuseum.org/nte-2/it-was-a-dark-and-stormy-night/",
     "https://tezukaosamu.net/en/about/1960.html",

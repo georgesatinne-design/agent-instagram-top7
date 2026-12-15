@@ -401,6 +401,13 @@
       "date_detection": "2026-11-28T02:14:20.586946+00:00"
     },
     {
+      "url": "https://www.bnf.fr/fr/agenda/expositions",
+      "titre": "Liste des expositions",
+      "priorite": 1,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-15T06:22:21.310213+00:00"
+    },
+    {
       "url": "https://www.bnf.fr/fr/departement-philosophie-histoire-sciences-homme",
       "titre": "Philosophie, histoire, sciences de l'homme",
       "priorite": 1,
