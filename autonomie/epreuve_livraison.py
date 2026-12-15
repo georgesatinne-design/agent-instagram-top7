@@ -142,7 +142,7 @@ def auditer(root):
 def native(version,files):
     """Octets réels locaux et réponses intégralement fictives, sans client HTTP."""
     import json
-    from .medias_buffer import fichier,reception,mutation,suivi,lecture_meta,rapprocher,accuser
+    from .medias_buffer import fichier,reception,mutation,suivi,rapprocher,accuser
     org,canal,compte='organisation-test','canal-test','000'
     receipts=[]
     for i,(path,h) in enumerate(zip(files,version['pages'],strict=True)):
@@ -161,10 +161,7 @@ def native(version,files):
                                                         edges=[dict(node=post)]))))]
     before=rapprocher(payload,journal,org,pages,due-dt.timedelta(hours=1),compte)
     post.update(status='sent',externalLink='https://www.instagram.com/p/TEST/',sentAt=payload['dueAt'])
-    media=dict(id='000',permalink=post['externalLink'],caption=payload['text'],timestamp=post['sentAt'],
-               media_type='CAROUSEL_ALBUM',children=dict(data=[
-                   dict(id=str(i),media_type='IMAGE') for i in range(len(files))]))
-    after=rapprocher(payload,journal,org,pages,due,compte,[(lecture_meta(compte),dict(data=[media]))])
+    after=rapprocher(payload,journal,org,pages,due,compte)
     return dict(simulation=True,diffusion=False,pages=len(files),file=before,instagram=after)
 
 
