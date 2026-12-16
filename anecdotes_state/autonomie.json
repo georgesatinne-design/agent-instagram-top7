@@ -14,22 +14,22 @@
       "reprise": false
     },
     "DOCUMENTS": {
-      "date": "2026-12-16T05:20:09.373111+00:00",
+      "date": "2026-12-16T14:27:27.273812+00:00",
       "details": {
         "autonomes": 1,
         "creations_inedites": [],
         "faits_verifies_supplementaires": 0,
         "indisponibles": 0,
         "lectures": 2,
-        "pistes": 5,
+        "pistes": 9,
         "pistes_ciblees": 0,
         "recoupement": {
           "candidat": "evt-2b55b8664d6f373df0e4c2e6",
           "rejets": {
-            "hors_perimetre": 8
+            "hors_perimetre": 7
           },
           "requete": "\"Charles Schulz\" \"Art Instruction Schools\"",
-          "resultats": 8,
+          "resultats": 7,
           "retenus": 0
         }
       },
@@ -53,10 +53,10 @@
       "reprise": false
     },
     "MARKETING": {
-      "date": "2026-12-13T06:48:16.937768+00:00",
+      "date": "2026-12-16T14:27:27.273812+00:00",
       "details": {
-        "indicateurs": 8,
-        "liens_partages": 6
+        "indicateurs": 7,
+        "liens_partages": 1
       },
       "echecs": 0,
       "etat": "ATTENTE_SOURCE",
@@ -65,7 +65,7 @@
       "reprise": false
     },
     "PHOTOS": {
-      "date": "2026-12-16T05:20:09.373111+00:00",
+      "date": "2026-12-16T14:27:27.273812+00:00",
       "details": {
         "autonomes": 1,
         "autonomes_illustres": 0,
@@ -500,6 +500,13 @@
       "pertinence": 3,
       "url": "https://www.dupuis.com/et-si-un-ticket-dor-se-cachait-dans-votre-prochaine-bd/"
     },
+    "114d5fe20610393be7c59139": {
+      "date": "2026-12-16T14:27:27.273812+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://tezukaosamu.net/en/manga/438.html",
+      "pertinence": 3,
+      "url": "https://tezukaosamu.net/en/manga/14.html"
+    },
     "1c375d1e671e47995a6836be": {
       "date": "2026-12-12T03:12:52.831985+00:00",
       "module": "DOCUMENTS",
@@ -557,11 +564,18 @@
       "url": "https://www.bnf.fr/fr/agenda/la-bande-dessinee-entre-la-presse-et-le-livre-1"
     },
     "340a30ec96db75848887a330": {
-      "date": "2026-12-16T05:20:09.373111+00:00",
+      "date": "2026-12-16T14:27:27.273812+00:00",
       "module": "DOCUMENTS",
       "origine": "https://libguides.mnhs.org/schulz",
       "pertinence": 3,
       "url": "https://libguides.mnhs.org/schulz"
+    },
+    "365546a86c849c02221a1508": {
+      "date": "2026-12-16T14:27:27.273812+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://tezukaosamu.net/en/manga/438.html",
+      "pertinence": 3,
+      "url": "https://tezukaosamu.net/en/manga/a.html"
     },
     "3d6172d8d901542603577794": {
       "date": "2026-12-16T05:20:09.373111+00:00",
@@ -576,6 +590,13 @@
       "origine": "https://tezukaosamu.net/en/manga/656.html",
       "pertinence": 3,
       "url": "https://tezukaosamu.net/en/manga/12.html"
+    },
+    "48f6c7c86b364db3ce66a67e": {
+      "date": "2026-12-16T14:27:27.273812+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://tezukaosamu.net/en/manga/438.html",
+      "pertinence": 4,
+      "url": "https://tezukaosamu.net/en/character/647.html"
     },
     "49b99f2bfd48ae4f6fd79a6b": {
       "date": "2026-12-15T06:22:21.310213+00:00",
@@ -640,6 +661,13 @@
       "pertinence": 1,
       "url": "https://www.bnf.fr/fr/les-expositions"
     },
+    "62761a9e88783e32bbc102a3": {
+      "date": "2026-12-16T14:27:27.273812+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://tezukaosamu.net/en/manga/438.html",
+      "pertinence": 4,
+      "url": "https://tezukaosamu.net/en/character/288.html"
+    },
     "6ac850bfb91c7f3a01e9daa2": {
       "date": "2026-12-13T06:48:16.937768+00:00",
       "module": "ACTUS",
@@ -690,11 +718,18 @@
       "url": "https://www.manga-news.com/index.php/actus/2026/12/11/Fin-annoncee-pour-Kemono-Incidents"
     },
     "89aba1c92fee61e4c816d4db": {
-      "date": "2026-12-16T05:20:09.373111+00:00",
+      "date": "2026-12-16T14:27:27.273812+00:00",
       "module": "DOCUMENTS",
       "origine": "https://libguides.mnhs.org/schulz",
       "pertinence": 1,
       "url": "https://libguides.mnhs.org/schulz/primary"
+    },
+    "8d8e730dfed040e4cc2ea4ba": {
+      "date": "2026-12-16T14:27:27.273812+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://tezukaosamu.net/en/manga/438.html",
+      "pertinence": 4,
+      "url": "https://tezukaosamu.net/en/character/601.html"
     },
     "8dbe3f00c2b48d31b5dfa53d": {
       "date": "2026-12-12T03:12:52.831985+00:00",
@@ -717,6 +752,13 @@
       "pertinence": 2,
       "url": "https://www.manga-news.com/index.php/actus/2026/11/13/Le-tarot-Berserk-arrive-aux-editions-Glenat"
     },
+    "a38d1fb9160253e3b8b03498": {
+      "date": "2026-12-16T14:27:27.273812+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://tezukaosamu.net/en/manga/438.html",
+      "pertinence": 3,
+      "url": "https://tezukaosamu.net/en/anime/123.html"
+    },
     "a42640e05a26a9986df1f5ff": {
       "date": "2026-12-14T15:35:26.974157+00:00",
       "module": "DOCUMENTS",
@@ -737,6 +779,13 @@
       "origine": "https://collections.hampshireculture.org.uk/object/harlots-progress-i-vi-william-hogarth",
       "pertinence": 1,
       "url": "https://collections.hampshireculture.org.uk/collections-search?identity_number=&keywords=&category=4"
+    },
+    "a5e67891214c9adb9ecc1323": {
+      "date": "2026-12-16T14:27:27.273812+00:00",
+      "module": "ACTUS",
+      "origine": "https://www.bubblebd.com/9emeart/mangas",
+      "pertinence": 2,
+      "url": "https://www.bubblebd.com/9emeart/bd/actualites/angouleme-bd-2027-les-44-albums-de-la-selection-officielle-devoiles"
     },
     "a70d070668e816efb47be226": {
       "date": "2026-12-12T13:52:21.073953+00:00",
@@ -772,6 +821,13 @@
       "origine": "https://www.institut-goscinny.org/bibliographie/asterix-dans-pilote/",
       "pertinence": 3,
       "url": "https://www.institut-goscinny.org/fabienne-blanchut-et-catherine-locandro-laureates-du-prix-rene-goscinny-du-jeune-scenariste-2026/"
+    },
+    "b3895f10657bcd109284ff39": {
+      "date": "2026-12-16T14:27:27.273812+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://tezukaosamu.net/en/manga/438.html",
+      "pertinence": 3,
+      "url": "https://tezukaosamu.net/en/manga/480.html"
     },
     "b638d230765a10a3441f336a": {
       "date": "2026-12-16T05:20:09.373111+00:00",
@@ -1371,32 +1427,32 @@
       "historique": "0"
     },
     "DOCUMENTS:collections.hampshireculture.org.uk": {
-      "date": "2026-12-16T05:20:09.373111+00:00",
-      "historique": "+0+0+00000"
+      "date": "2026-12-16T14:27:27.273812+00:00",
+      "historique": "+0+0+000000"
     },
     "DOCUMENTS:collections.soane.org": {
-      "date": "2026-12-14T15:35:26.974157+00:00",
-      "historique": "00"
+      "date": "2026-12-16T14:27:27.273812+00:00",
+      "historique": "000"
     },
     "DOCUMENTS:gallica.bnf.fr": {
-      "date": "2026-12-16T05:20:09.373111+00:00",
-      "historique": "-"
+      "date": "2026-12-16T14:27:27.273812+00:00",
+      "historique": "--"
     },
     "DOCUMENTS:guides.loc.gov": {
       "date": "2026-12-16T05:20:09.373111+00:00",
       "historique": "000+"
     },
     "DOCUMENTS:libguides.mnhs.org": {
-      "date": "2026-12-16T05:20:09.373111+00:00",
-      "historique": "0++++++"
+      "date": "2026-12-16T14:27:27.273812+00:00",
+      "historique": "0+++++++"
     },
     "DOCUMENTS:schulzmuseum.org": {
-      "date": "2026-12-16T05:20:09.373111+00:00",
-      "historique": "000+00000"
+      "date": "2026-12-16T14:27:27.273812+00:00",
+      "historique": "000+000000"
     },
     "DOCUMENTS:tezukaosamu.net": {
-      "date": "2026-12-16T05:20:09.373111+00:00",
-      "historique": "0+00000-000"
+      "date": "2026-12-16T14:27:27.273812+00:00",
+      "historique": "+00000-0000+"
     },
     "DOCUMENTS:www.bnf.fr": {
       "date": "2026-12-15T15:17:43.647796+00:00",
@@ -1407,8 +1463,8 @@
       "historique": "000000000"
     },
     "DOCUMENTS:www.citebd.org": {
-      "date": "2026-12-16T05:20:09.373111+00:00",
-      "historique": "00000000"
+      "date": "2026-12-16T14:27:27.273812+00:00",
+      "historique": "000000000"
     },
     "DOCUMENTS:www.dargaud.com": {
       "date": "2026-12-15T06:22:21.310213+00:00",
@@ -1426,29 +1482,33 @@
       "date": "2026-12-16T05:20:09.373111+00:00",
       "historique": "----"
     },
+    "DOCUMENTS:www.metmuseum.org": {
+      "date": "2026-12-16T14:27:27.273812+00:00",
+      "historique": "-"
+    },
     "DOCUMENTS:www.nasa.gov": {
       "date": "2026-12-15T15:17:43.647796+00:00",
       "historique": "+00+"
     },
     "DOCUMENTS:www.tintin.com": {
-      "date": "2026-12-12T03:12:52.831985+00:00",
-      "historique": "0"
+      "date": "2026-12-16T14:27:27.273812+00:00",
+      "historique": "00"
     },
     "MANGA:actualitte.com": {
       "date": "2026-12-12T13:52:21.073953+00:00",
       "historique": "++"
     },
     "PHOTOS:api.openverse.org": {
-      "date": "2026-12-16T05:20:09.373111+00:00",
-      "historique": "000000000000"
+      "date": "2026-12-16T14:27:27.273812+00:00",
+      "historique": "0000+0+00000"
     },
     "PHOTOS:commons.wikimedia.org": {
-      "date": "2026-12-16T05:20:09.373111+00:00",
-      "historique": "++000+00+000"
+      "date": "2026-12-16T14:27:27.273812+00:00",
+      "historique": "0000000-+--0"
     },
     "PHOTOS:www.loc.gov": {
-      "date": "2026-12-16T05:20:09.373111+00:00",
-      "historique": "-0--00000000"
+      "date": "2026-12-16T14:27:27.273812+00:00",
+      "historique": "000000-00000"
     }
   }
 }
