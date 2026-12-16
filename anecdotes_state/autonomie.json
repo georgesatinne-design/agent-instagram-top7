@@ -14,14 +14,14 @@
       "reprise": false
     },
     "DOCUMENTS": {
-      "date": "2026-12-15T15:17:43.647796+00:00",
+      "date": "2026-12-16T05:20:09.373111+00:00",
       "details": {
         "autonomes": 1,
         "creations_inedites": [],
         "faits_verifies_supplementaires": 0,
-        "indisponibles": 1,
+        "indisponibles": 0,
         "lectures": 2,
-        "pistes": 2,
+        "pistes": 5,
         "pistes_ciblees": 0,
         "recoupement": {
           "candidat": "evt-2b55b8664d6f373df0e4c2e6",
@@ -65,7 +65,7 @@
       "reprise": false
     },
     "PHOTOS": {
-      "date": "2026-12-15T15:17:43.647796+00:00",
+      "date": "2026-12-16T05:20:09.373111+00:00",
       "details": {
         "autonomes": 1,
         "autonomes_illustres": 0,
@@ -425,6 +425,50 @@
       "reprise": false,
       "stock": null,
       "tentatives": 1
+    },
+    "VALIDATION@2026-12-19": {
+      "date": "2026-12-16T05:22:10.534792+00:00",
+      "details": {
+        "date": "2026-12-19",
+        "diffusion": false,
+        "dossier": "public_media/anecdotes_bd/2026-12-19/peanuts-woodstock-festival_f5572f01bf10ae27b2",
+        "empreintes": [
+          "bea0753249067f7074d8de9989f74d08fde9f3b841c99d2e5e2b5f981e1f7550",
+          "20157786f6b1c041efbc2008f71ae6ff79cb308cb79eaa67fff3d80b82735918",
+          "8b53cb4cf2cfb469f447dfed872811fc5e71f4b5e0a5374b46370a4c8cde3f85",
+          "1f1be626569ef450dad5c4858b9c8d6c96b7ecb1851dfae9e692ee86a517fc9b",
+          "0ba6604772b2ac747c7dbbdcafbd16ddc0be8e13b6b32db96f14556366a483c6"
+        ],
+        "pages": 5,
+        "protection": {
+          "parent": [
+            "MENTION_OU_LIEN_A_VERIFIER",
+            "TRANSPARENCE_A_VERIFIER"
+          ],
+          "story": [
+            "TRANSPARENCE_A_VERIFIER"
+          ]
+        },
+        "revision_protection": 2,
+        "source": "https://schulzmuseum.org/celebrating-peanuts-online/",
+        "story": {
+          "parent_sha256": "bea0753249067f7074d8de9989f74d08fde9f3b841c99d2e5e2b5f981e1f7550",
+          "story_sha256": "baa9904d43f2699868bc393fed5394ed1221f989f86b2f8adc358bc3acb3ad16"
+        },
+        "sujet": "peanuts-woodstock-festival"
+      },
+      "etat": "DOSSIER_VERIFIE",
+      "module": "ANECDOTE",
+      "reprise": false,
+      "stock": {
+        "autonomes": 1,
+        "autonomes_illustres": 0,
+        "besoins_huit_jours": 4,
+        "faits": 23,
+        "manquants": 4,
+        "prets": 6
+      },
+      "tentatives": 1
     }
   },
   "liens": {
@@ -513,11 +557,18 @@
       "url": "https://www.bnf.fr/fr/agenda/la-bande-dessinee-entre-la-presse-et-le-livre-1"
     },
     "340a30ec96db75848887a330": {
-      "date": "2026-12-15T15:17:43.647796+00:00",
+      "date": "2026-12-16T05:20:09.373111+00:00",
       "module": "DOCUMENTS",
       "origine": "https://libguides.mnhs.org/schulz",
       "pertinence": 3,
       "url": "https://libguides.mnhs.org/schulz"
+    },
+    "3d6172d8d901542603577794": {
+      "date": "2026-12-16T05:20:09.373111+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://guides.loc.gov/american-women-serials/popular-culture/comic-books",
+      "pertinence": 1,
+      "url": "https://guides.loc.gov/american-women-serials"
     },
     "435fee150707138de0386b8b": {
       "date": "2026-12-12T03:12:52.831985+00:00",
@@ -546,6 +597,13 @@
       "origine": "https://www.bnf.fr/fr/pour-une-histoire-de-la-bande-dessinee",
       "pertinence": 3,
       "url": "https://www.bnf.fr/fr/departement-sciences-et-techniques"
+    },
+    "4e84182f9a3394d927dfff2b": {
+      "date": "2026-12-16T05:20:09.373111+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://guides.loc.gov/american-women-serials/popular-culture/comic-books",
+      "pertinence": 1,
+      "url": "https://guides.loc.gov/american-women-serials/women-in-periodicals/using-periodical-collections"
     },
     "50e1d08f924ab7ae757b066a": {
       "date": "2026-12-14T15:35:26.974157+00:00",
@@ -632,7 +690,7 @@
       "url": "https://www.manga-news.com/index.php/actus/2026/12/11/Fin-annoncee-pour-Kemono-Incidents"
     },
     "89aba1c92fee61e4c816d4db": {
-      "date": "2026-12-15T15:17:43.647796+00:00",
+      "date": "2026-12-16T05:20:09.373111+00:00",
       "module": "DOCUMENTS",
       "origine": "https://libguides.mnhs.org/schulz",
       "pertinence": 1,
@@ -714,6 +772,13 @@
       "origine": "https://www.institut-goscinny.org/bibliographie/asterix-dans-pilote/",
       "pertinence": 3,
       "url": "https://www.institut-goscinny.org/fabienne-blanchut-et-catherine-locandro-laureates-du-prix-rene-goscinny-du-jeune-scenariste-2026/"
+    },
+    "b638d230765a10a3441f336a": {
+      "date": "2026-12-16T05:20:09.373111+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://guides.loc.gov/american-women-serials/popular-culture/comic-books",
+      "pertinence": 1,
+      "url": "https://guides.loc.gov/sb.php?subject_id=159908"
     },
     "b6d8170a7e8279fdc9847d02": {
       "date": "2026-12-12T13:52:21.073953+00:00",
@@ -836,7 +901,6 @@
     }
   },
   "objectifs": {
-    "ACTUS@2026-12-14": "ECHEANCE_SANS_RECU",
     "ACTUS@2026-12-21": "A_PREPARER",
     "ANECDOTE@2026-12-16": "A_PREPARER",
     "ANECDOTE@2026-12-19": "A_PREPARER",
@@ -844,10 +908,11 @@
     "ANECDOTE@2026-12-23": "A_PREPARER",
     "BD@2026-12-18": "A_PREPARER",
     "COMICS_HEBDO@2026-12-17": "A_PREPARER",
+    "COMICS_HEBDO@2026-12-24": "A_PREPARER",
     "DOCUMENTS": {
       "manquants": 29
     },
-    "MANGA@2026-12-15": "A_PREPARER",
+    "MANGA@2026-12-15": "ECHEANCE_SANS_RECU",
     "MANGA@2026-12-22": "A_PREPARER",
     "MARKETING": "MESURES_ABSENTES_OU_ANCIENNES",
     "PHOTOS": {
@@ -860,8 +925,7 @@
     },
     "REEL@2026-12-16": "A_PREPARER",
     "REEL@2026-12-23": "A_PREPARER",
-    "STORY@2026-12-14": "ECHEANCE_SANS_RECU",
-    "STORY@2026-12-15": "A_PREPARER",
+    "STORY@2026-12-15": "ECHEANCE_SANS_RECU",
     "STORY@2026-12-16": "A_PREPARER",
     "STORY@2026-12-17": "A_PREPARER",
     "STORY@2026-12-18": "A_PREPARER",
@@ -870,6 +934,7 @@
     "STORY@2026-12-21": "A_PREPARER",
     "STORY@2026-12-22": "A_PREPARER",
     "STORY@2026-12-23": "A_PREPARER",
+    "STORY@2026-12-24": "A_PREPARER",
     "protection_instagram": {
       "compte": "INCONNU",
       "diffusion": false,
@@ -965,9 +1030,19 @@
         "simulation": true
       },
       "ANECDOTE@2026-12-19": {
+        "alertes_protection": [
+          "MENTION_OU_LIEN_A_VERIFIER",
+          "TRANSPARENCE_A_VERIFIER"
+        ],
         "calendrier": "A_PREPARER",
+        "controle": "REVUE_REQUISE",
+        "diffusion": false,
         "indicateur": "share",
-        "parent": "ANECDOTE"
+        "parent": "ANECDOTE",
+        "revue": [
+          "protection_instagram"
+        ],
+        "simulation": true
       },
       "ANECDOTE@2026-12-20": {
         "calendrier": "A_PREPARER",
@@ -1027,11 +1102,10 @@
         "revue": [],
         "simulation": true
       },
-      "MANGA@2026-12-01": {
-        "calendrier": "RECU_LOCAL",
-        "controle": "RECONCILIATION_REQUISE_SANS_RENVOI",
+      "COMICS_HEBDO@2026-12-24": {
+        "calendrier": "A_PREPARER",
         "indicateur": "save",
-        "parent": "MANGA"
+        "parent": "COMICS_HEBDO"
       },
       "MANGA@2026-12-08": {
         "calendrier": "ECHEANCE_SANS_RECU",
@@ -1040,7 +1114,7 @@
       },
       "MANGA@2026-12-15": {
         "alertes_protection": [],
-        "calendrier": "A_PREPARER",
+        "calendrier": "ECHEANCE_SANS_RECU",
         "controle": "REVUE_REQUISE",
         "diffusion": false,
         "indicateur": "save",
@@ -1086,12 +1160,6 @@
         "calendrier": "A_PREPARER",
         "indicateur": "share",
         "parent": "ANECDOTE"
-      },
-      "STORY@2026-12-01": {
-        "calendrier": "RECU_LOCAL",
-        "controle": "RECONCILIATION_REQUISE_SANS_RENVOI",
-        "indicateur": "reach",
-        "parent": "MANGA"
       },
       "STORY@2026-12-02": {
         "calendrier": "RECU_LOCAL",
@@ -1186,7 +1254,7 @@
       },
       "STORY@2026-12-15": {
         "alertes_protection": [],
-        "calendrier": "A_PREPARER",
+        "calendrier": "ECHEANCE_SANS_RECU",
         "controle": "REVUE_REQUISE",
         "diffusion": false,
         "indicateur": "reach",
@@ -1235,9 +1303,16 @@
         "simulation": true
       },
       "STORY@2026-12-19": {
+        "alertes_protection": [
+          "TRANSPARENCE_A_VERIFIER"
+        ],
         "calendrier": "A_PREPARER",
+        "controle": "DOSSIER_VERIFIE",
+        "diffusion": false,
         "indicateur": "reach",
-        "parent": "ANECDOTE"
+        "parent": "ANECDOTE",
+        "revue": [],
+        "simulation": true
       },
       "STORY@2026-12-20": {
         "calendrier": "A_PREPARER",
@@ -1258,6 +1333,11 @@
         "calendrier": "A_PREPARER",
         "indicateur": "reach",
         "parent": "ANECDOTE"
+      },
+      "STORY@2026-12-24": {
+        "calendrier": "A_PREPARER",
+        "indicateur": "reach",
+        "parent": "COMICS_HEBDO"
       }
     }
   },
@@ -1291,40 +1371,44 @@
       "historique": "0"
     },
     "DOCUMENTS:collections.hampshireculture.org.uk": {
-      "date": "2026-12-15T06:22:21.310213+00:00",
-      "historique": "+0+0+0000"
+      "date": "2026-12-16T05:20:09.373111+00:00",
+      "historique": "+0+0+00000"
     },
     "DOCUMENTS:collections.soane.org": {
       "date": "2026-12-14T15:35:26.974157+00:00",
       "historique": "00"
     },
+    "DOCUMENTS:gallica.bnf.fr": {
+      "date": "2026-12-16T05:20:09.373111+00:00",
+      "historique": "-"
+    },
     "DOCUMENTS:guides.loc.gov": {
-      "date": "2026-12-15T15:17:43.647796+00:00",
-      "historique": "000"
+      "date": "2026-12-16T05:20:09.373111+00:00",
+      "historique": "000+"
     },
     "DOCUMENTS:libguides.mnhs.org": {
-      "date": "2026-12-15T15:17:43.647796+00:00",
-      "historique": "0+++++"
+      "date": "2026-12-16T05:20:09.373111+00:00",
+      "historique": "0++++++"
     },
     "DOCUMENTS:schulzmuseum.org": {
-      "date": "2026-12-15T15:17:43.647796+00:00",
-      "historique": "000+0000"
+      "date": "2026-12-16T05:20:09.373111+00:00",
+      "historique": "000+00000"
     },
     "DOCUMENTS:tezukaosamu.net": {
-      "date": "2026-12-15T15:17:43.647796+00:00",
-      "historique": "0+00000-00"
+      "date": "2026-12-16T05:20:09.373111+00:00",
+      "historique": "0+00000-000"
     },
     "DOCUMENTS:www.bnf.fr": {
       "date": "2026-12-15T15:17:43.647796+00:00",
       "historique": "00000+0"
     },
     "DOCUMENTS:www.cbbd.be": {
-      "date": "2026-12-15T15:17:43.647796+00:00",
-      "historique": "00000000"
+      "date": "2026-12-16T05:20:09.373111+00:00",
+      "historique": "000000000"
     },
     "DOCUMENTS:www.citebd.org": {
-      "date": "2026-12-15T15:17:43.647796+00:00",
-      "historique": "0000000"
+      "date": "2026-12-16T05:20:09.373111+00:00",
+      "historique": "00000000"
     },
     "DOCUMENTS:www.dargaud.com": {
       "date": "2026-12-15T06:22:21.310213+00:00",
@@ -1335,12 +1419,12 @@
       "historique": "00+0"
     },
     "DOCUMENTS:www.institut-goscinny.org": {
-      "date": "2026-12-13T06:48:16.937768+00:00",
-      "historique": "000+"
+      "date": "2026-12-16T05:20:09.373111+00:00",
+      "historique": "000+0"
     },
     "DOCUMENTS:www.loc.gov": {
-      "date": "2026-12-15T15:17:43.647796+00:00",
-      "historique": "---"
+      "date": "2026-12-16T05:20:09.373111+00:00",
+      "historique": "----"
     },
     "DOCUMENTS:www.nasa.gov": {
       "date": "2026-12-15T15:17:43.647796+00:00",
@@ -1355,16 +1439,16 @@
       "historique": "++"
     },
     "PHOTOS:api.openverse.org": {
-      "date": "2026-12-15T15:17:43.647796+00:00",
+      "date": "2026-12-16T05:20:09.373111+00:00",
       "historique": "000000000000"
     },
     "PHOTOS:commons.wikimedia.org": {
-      "date": "2026-12-15T15:17:43.647796+00:00",
-      "historique": "0000+000+000"
+      "date": "2026-12-16T05:20:09.373111+00:00",
+      "historique": "++000+00+000"
     },
     "PHOTOS:www.loc.gov": {
-      "date": "2026-12-15T15:17:43.647796+00:00",
-      "historique": "-----00--0--"
+      "date": "2026-12-16T05:20:09.373111+00:00",
+      "historique": "-0--00000000"
     }
   }
 }

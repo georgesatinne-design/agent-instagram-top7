@@ -1,4 +1,15 @@
 {
-  "when": "2026-11-29T08:31:58.426259+00:00",
-  "results": []
+  "when": "2026-12-16T05:20:50.084529+00:00",
+  "results": [
+    {
+      "provider": "commons",
+      "title": "Colored Statues.JPG",
+      "description": "Colored statues of Astro Boy's physique in Shanghai's 1APM Mall.",
+      "meta_text": "File:Colored Statues.JPG Colored statues of Astro Boy's physique in Shanghai's 1APM Mall.",
+      "license_label": "cc by-sa 4.0 creative commons attribution-share alike 4.0",
+      "creator": "Ominae",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Colored_Statues.JPG/1920px-Colored_Statues.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Colored_Statues.JPG"
+    }
+  ]
 }

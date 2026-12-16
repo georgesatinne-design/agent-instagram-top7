@@ -15,23 +15,23 @@
   },
   "astro-figurant-vedette": {
     "statut": "INDISPONIBLE",
-    "date_controle": "2026-12-12T03:12:52.831985+00:00",
-    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour astro-figurant-vedette (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour astro-figurant-vedette: 0/3 photographies distinctes ; commons p1: HTTPError 429 Client Error: Too Many Requests for url: https://commons.wiki | commons p1: HTTPError 429 Client Error: Too Many Requests for url: https",
-    "echecs": 2,
+    "date_controle": "2026-12-16T05:20:09.373111+00:00",
+    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour astro-figurant-vedette (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour astro-figurant-vedette: 2/3 photographies distinctes ; p4: image pertinente introuvable",
+    "echecs": 3,
     "scenario_sha256": null
   },
   "tintin-chromos-savoirs": {
     "statut": "INDISPONIBLE",
-    "date_controle": "2026-12-12T03:12:52.831985+00:00",
-    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour tintin-chromos-savoirs (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour tintin-chromos-savoirs: 0/3 photographies distinctes ; commons p1: HTTPError | p1: image pertinente introuvable",
-    "echecs": 2,
+    "date_controle": "2026-12-16T05:20:09.373111+00:00",
+    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour tintin-chromos-savoirs (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour tintin-chromos-savoirs: 0/3 photographies distinctes ; commons p1: PhotosIndisponibles Statut de réutilisation non établi : public domain | p1: image pertinente introuvable",
+    "echecs": 3,
     "scenario_sha256": null
   },
   "zigpuce-reprise-greg": {
-    "statut": "A_REPORTER",
-    "date_controle": "2026-12-15T15:17:43.647796+00:00",
-    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour zigpuce-reprise-greg (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour zigpuce-reprise-greg: 0/3 photographies distinctes ; loc p1: ReadTimeout | p1: image pertinente introuvable",
-    "echecs": 0,
+    "statut": "INDISPONIBLE",
+    "date_controle": "2026-12-16T05:20:09.373111+00:00",
+    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour zigpuce-reprise-greg (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour zigpuce-reprise-greg: 0/3 photographies distinctes ; p1: image pertinente introuvable",
+    "echecs": 1,
     "scenario_sha256": null
   },
   "asterix-cachets-pilote": {
@@ -118,9 +118,9 @@
   },
   "blackjack-cinq-chapitres": {
     "statut": "INDISPONIBLE",
-    "date_controle": "2026-12-12T03:12:52.831985+00:00",
-    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour blackjack-cinq-chapitres (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour blackjack-cinq-chapitres: 0/3 photographies distinctes ; commons p1: HTTPError 429 Client Error: Too Many Requests for url: https://commons.wiki | commons p1: HTTPError 429 Client Error: Too Many Requests for url: h",
-    "echecs": 2,
+    "date_controle": "2026-12-16T05:20:09.373111+00:00",
+    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour blackjack-cinq-chapitres (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour blackjack-cinq-chapitres: 0/3 photographies distinctes ; p1: image pertinente introuvable",
+    "echecs": 3,
     "scenario_sha256": null
   },
   "peanuts-niche-incendie": {
@@ -132,9 +132,9 @@
   },
   "superman-avant-action": {
     "statut": "INDISPONIBLE",
-    "date_controle": "2026-12-12T03:12:52.831985+00:00",
-    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour superman-avant-action (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour superman-avant-action: 0/3 photographies distinctes ; openverse p1: PhotosIndisponibles Origine image hors liste autorisée | commons p1: HTTPError | p1: image pertinente introuvable",
-    "echecs": 2,
+    "date_controle": "2026-12-16T05:20:09.373111+00:00",
+    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour superman-avant-action (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour superman-avant-action: 1/3 photographies distinctes ; p3: image pertinente introuvable | p4: image pertinente introuvable",
+    "echecs": 3,
     "scenario_sha256": null
   },
   "little-nemo-reves-journal": {
@@ -222,10 +222,10 @@
     "scenario_sha256": null
   },
   "wonderwoman-psychologue": {
-    "statut": "A_REPORTER",
-    "date_controle": "2026-12-15T15:17:43.647796+00:00",
-    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour wonderwoman-psychologue (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour wonderwoman-psychologue: 1/3 photographies distinctes ; p3: image pertinente introuvable | loc p4: ReadTimeout | p4: image pertinente introuvable",
-    "echecs": 0,
+    "statut": "INDISPONIBLE",
+    "date_controle": "2026-12-16T05:20:09.373111+00:00",
+    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour wonderwoman-psychologue (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour wonderwoman-psychologue: 1/3 photographies distinctes ; p3: image pertinente introuvable | p4: image pertinente introuvable",
+    "echecs": 1,
     "scenario_sha256": null
   },
   "tintin-reportage-naissance": {
