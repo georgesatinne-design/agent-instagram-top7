@@ -14,14 +14,14 @@
       "reprise": false
     },
     "DOCUMENTS": {
-      "date": "2026-12-17T05:22:36.413145+00:00",
+      "date": "2026-12-17T14:26:01.253554+00:00",
       "details": {
         "autonomes": 1,
         "creations_inedites": [],
         "faits_verifies_supplementaires": 0,
         "indisponibles": 0,
         "lectures": 2,
-        "pistes": 3,
+        "pistes": 4,
         "pistes_ciblees": 0,
         "recoupement": {
           "candidat": "evt-2b55b8664d6f373df0e4c2e6",
@@ -65,7 +65,7 @@
       "reprise": false
     },
     "PHOTOS": {
-      "date": "2026-12-17T05:22:36.413145+00:00",
+      "date": "2026-12-17T14:26:01.253554+00:00",
       "details": {
         "autonomes": 1,
         "autonomes_illustres": 0,
@@ -551,6 +551,13 @@
       "pertinence": 3,
       "url": "https://tezukaosamu.net/en/manga/14.html"
     },
+    "130c0206711d15bd40e04056": {
+      "date": "2026-12-17T14:26:01.253554+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://collections.soane.org/object-p47",
+      "pertinence": 3,
+      "url": "https://collections.soane.org/results?mi_adv_search=yes&ci_search_type=ARCI&mi_search_type=adv&tn=Sketchbooks&sort=7"
+    },
     "1c375d1e671e47995a6836be": {
       "date": "2026-12-12T03:12:52.831985+00:00",
       "module": "DOCUMENTS",
@@ -571,6 +578,13 @@
       "origine": "https://collections.hampshireculture.org.uk/object/harlots-progress-i-vi-william-hogarth",
       "pertinence": 1,
       "url": "https://collections.hampshireculture.org.uk/our-collections"
+    },
+    "20b497b24d6246f247f065d2": {
+      "date": "2026-12-17T14:26:01.253554+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://collections.soane.org/object-p47",
+      "pertinence": 1,
+      "url": "https://collections.soane.org/highlights"
     },
     "20b6e4dd817334fbd6427aa7": {
       "date": "2026-12-12T13:52:21.073953+00:00",
@@ -608,7 +622,7 @@
       "url": "https://www.bnf.fr/fr/agenda/la-bande-dessinee-entre-la-presse-et-le-livre-1"
     },
     "340a30ec96db75848887a330": {
-      "date": "2026-12-17T05:22:36.413145+00:00",
+      "date": "2026-12-17T14:26:01.253554+00:00",
       "module": "DOCUMENTS",
       "origine": "https://libguides.mnhs.org/schulz",
       "pertinence": 3,
@@ -762,7 +776,7 @@
       "url": "https://www.manga-news.com/index.php/actus/2026/12/11/Fin-annoncee-pour-Kemono-Incidents"
     },
     "89aba1c92fee61e4c816d4db": {
-      "date": "2026-12-17T05:22:36.413145+00:00",
+      "date": "2026-12-17T14:26:01.253554+00:00",
       "module": "DOCUMENTS",
       "origine": "https://libguides.mnhs.org/schulz",
       "pertinence": 1,
@@ -1487,12 +1501,12 @@
       "historique": "0"
     },
     "DOCUMENTS:collections.hampshireculture.org.uk": {
-      "date": "2026-12-17T05:22:36.413145+00:00",
-      "historique": "+0+0+0000000"
+      "date": "2026-12-17T14:26:01.253554+00:00",
+      "historique": "0+0+00000000"
     },
     "DOCUMENTS:collections.soane.org": {
-      "date": "2026-12-17T05:22:36.413145+00:00",
-      "historique": "0000"
+      "date": "2026-12-17T14:26:01.253554+00:00",
+      "historique": "0000+"
     },
     "DOCUMENTS:gallica.bnf.fr": {
       "date": "2026-12-16T14:27:27.273812+00:00",
@@ -1503,36 +1517,36 @@
       "historique": "000+0"
     },
     "DOCUMENTS:libguides.mnhs.org": {
-      "date": "2026-12-17T05:22:36.413145+00:00",
-      "historique": "0++++++++"
+      "date": "2026-12-17T14:26:01.253554+00:00",
+      "historique": "0+++++++++"
     },
     "DOCUMENTS:schulzmuseum.org": {
-      "date": "2026-12-17T05:22:36.413145+00:00",
-      "historique": "000+0000000"
+      "date": "2026-12-17T14:26:01.253554+00:00",
+      "historique": "000+00000000"
     },
     "DOCUMENTS:tezukaosamu.net": {
-      "date": "2026-12-17T05:22:36.413145+00:00",
-      "historique": "00000-0000+0"
+      "date": "2026-12-17T14:26:01.253554+00:00",
+      "historique": "0000-0000+00"
     },
     "DOCUMENTS:www.bnf.fr": {
-      "date": "2026-12-17T05:22:36.413145+00:00",
-      "historique": "00000+00"
+      "date": "2026-12-17T14:26:01.253554+00:00",
+      "historique": "00000+000"
     },
     "DOCUMENTS:www.cbbd.be": {
       "date": "2026-12-16T05:20:09.373111+00:00",
       "historique": "000000000"
     },
     "DOCUMENTS:www.citebd.org": {
-      "date": "2026-12-17T05:22:36.413145+00:00",
-      "historique": "0000000000"
+      "date": "2026-12-17T14:26:01.253554+00:00",
+      "historique": "00000000000"
     },
     "DOCUMENTS:www.dargaud.com": {
       "date": "2026-12-15T06:22:21.310213+00:00",
       "historique": "0"
     },
     "DOCUMENTS:www.dupuis.com": {
-      "date": "2026-12-15T15:17:43.647796+00:00",
-      "historique": "00+0"
+      "date": "2026-12-17T14:26:01.253554+00:00",
+      "historique": "00+00"
     },
     "DOCUMENTS:www.institut-goscinny.org": {
       "date": "2026-12-16T05:20:09.373111+00:00",
@@ -1543,32 +1557,32 @@
       "historique": "----"
     },
     "DOCUMENTS:www.metmuseum.org": {
-      "date": "2026-12-17T05:22:36.413145+00:00",
-      "historique": "--"
+      "date": "2026-12-17T14:26:01.253554+00:00",
+      "historique": "---"
     },
     "DOCUMENTS:www.nasa.gov": {
       "date": "2026-12-15T15:17:43.647796+00:00",
       "historique": "+00+"
     },
     "DOCUMENTS:www.tintin.com": {
-      "date": "2026-12-17T05:22:36.413145+00:00",
-      "historique": "00+"
+      "date": "2026-12-17T14:26:01.253554+00:00",
+      "historique": "00+0"
     },
     "MANGA:actualitte.com": {
       "date": "2026-12-12T13:52:21.073953+00:00",
       "historique": "++"
     },
     "PHOTOS:api.openverse.org": {
-      "date": "2026-12-17T05:22:36.413145+00:00",
-      "historique": "000+0+000000"
+      "date": "2026-12-17T14:26:01.253554+00:00",
+      "historique": "000000+00000"
     },
     "PHOTOS:commons.wikimedia.org": {
-      "date": "2026-12-17T05:22:36.413145+00:00",
-      "historique": "000000-+--00"
+      "date": "2026-12-17T14:26:01.253554+00:00",
+      "historique": "+--000000+0+"
     },
     "PHOTOS:www.loc.gov": {
-      "date": "2026-12-17T05:22:36.413145+00:00",
-      "historique": "00000-00000-"
+      "date": "2026-12-17T14:26:01.253554+00:00",
+      "historique": "-00000--0--0"
     }
   }
 }
