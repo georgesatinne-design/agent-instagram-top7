@@ -588,7 +588,7 @@
   },
   "evt-2f06fe2aa98b4b2f6426bd67": {
     "statut": "A_REPORTER",
-    "date_controle": "2026-12-16T14:27:27.273812+00:00",
+    "date_controle": "2026-12-17T05:22:36.413145+00:00",
     "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour evt-2f06fe2aa98b4b2f6426bd67 (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour evt-2f06fe2aa98b4b2f6426bd67: 0/3 photographies distinctes ; loc p1: ReadTimeout | p1: image pertinente introuvable",
     "echecs": 0,
     "scenario_sha256": null

@@ -7,8 +7,8 @@
     "portails_accessibles": 3,
     "index_reutilise": false,
     "pages_tentees": 8,
-    "pages_accessibles": 6,
-    "pages_avec_signaux_directs": 0,
+    "pages_accessibles": 7,
+    "pages_avec_signaux_directs": 4,
     "candidats": 0,
     "recoupements": 0,
     "nouveaux_verifies": 0,
@@ -22,33 +22,33 @@
     "candidats": 0,
     "reserve_initiale": 12,
     "erreurs": [
-      "metmuseum.org: HTTPError_429",
-      "bnf.fr: HTTPError_403"
+      "metmuseum.org: HTTPError_429"
     ],
     "automatiques_initiaux": 1,
-    "renvois_institutionnels": 3,
+    "renvois_institutionnels": 15,
     "annuaires": [
-      "https://fr.wikipedia.org/wiki/William_Hogarth"
+      "https://en.wikipedia.org/wiki/Osamu_Tezuka",
+      "https://en.wikipedia.org/wiki/Peanuts"
     ],
-    "accessibles": 6,
-    "pages_avec_signaux": 0,
-    "phrases": 57,
+    "accessibles": 7,
+    "pages_avec_signaux": 4,
+    "phrases": 310,
     "recoupements": 0,
     "candidats_evenements": 0,
     "organismes_consultes": 8,
-    "pistes_croisees_lues": 6,
+    "pistes_croisees_lues": 5,
     "rejets": {
-      "HTTPError_429": 1,
-      "HTTPError_403": 1,
-      "sans_signal": 5,
+      "signal_incomplet": 4,
+      "sans_signal": 2,
       "sans_texte": 1,
+      "HTTPError_429": 1,
       "seconde_source_absente": 2
     },
     "pistes_a_recouper": 2
   },
   "decouverte_structuree": {
-    "jour": "2026-12-16",
-    "tentative_utc": "2026-12-16T14:27:27.273812+00:00",
+    "jour": "2026-12-17",
+    "tentative_utc": "2026-12-17T05:22:36.413145+00:00",
     "nouveaux": 0,
     "pages": 0,
     "offset_suivant": 0,
@@ -56,18 +56,18 @@
     "nouveaux_doublement_confirmes_inutilises": 1,
     "objectif_nouveaux": 30,
     "nouveaux_recoupes_editorialement_inutilises": 11,
-    "requete": "P138",
+    "requete": "ENSEMBLE",
     "accessibles": 0,
     "candidats": 0,
     "rejets": {},
-    "pistes_en_attente": 0,
-    "statut": "TERMINE"
+    "statut": "INDEX_INDISPONIBLE",
+    "cause_index": "ReadTimeout"
   },
   "nouvelles_pistes": 0,
   "total_pistes": 64,
-  "portail_suivant": 2,
+  "portail_suivant": 6,
   "erreurs": [
-    "www.metmuseum.org: HTTPError"
+    "www.loc.gov: HTTPError"
   ],
-  "controle_date_utc": "2026-12-16T14:27:27.273812+00:00"
+  "controle_date_utc": "2026-12-17T05:22:36.413145+00:00"
 }
