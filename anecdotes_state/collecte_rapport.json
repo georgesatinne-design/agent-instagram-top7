@@ -8,7 +8,7 @@
     "index_reutilise": false,
     "pages_tentees": 8,
     "pages_accessibles": 7,
-    "pages_avec_signaux_directs": 2,
+    "pages_avec_signaux_directs": 1,
     "candidats": 0,
     "recoupements": 0,
     "nouveaux_verifies": 0,
@@ -25,29 +25,27 @@
       "metmuseum.org: HTTPError_429"
     ],
     "automatiques_initiaux": 1,
-    "renvois_institutionnels": 18,
-    "annuaires": [
-      "https://en.wikipedia.org/wiki/Snoopy",
-      "https://en.wikipedia.org/wiki/Tezuka"
-    ],
+    "renvois_institutionnels": 0,
+    "annuaires": [],
     "accessibles": 7,
-    "pages_avec_signaux": 2,
-    "phrases": 104,
+    "pages_avec_signaux": 1,
+    "phrases": 126,
     "recoupements": 0,
     "candidats_evenements": 0,
     "organismes_consultes": 8,
     "pistes_croisees_lues": 5,
     "rejets": {
-      "signal_incomplet": 2,
       "sans_signal": 5,
+      "signal_incomplet": 1,
       "HTTPError_429": 1,
+      "sans_texte": 1,
       "seconde_source_absente": 2
     },
     "pistes_a_recouper": 2
   },
   "decouverte_structuree": {
-    "jour": "2026-12-17",
-    "tentative_utc": "2026-12-17T14:26:01.253554+00:00",
+    "jour": "2026-12-18",
+    "tentative_utc": "2026-12-18T05:21:19.754749+00:00",
     "nouveaux": 0,
     "pages": 0,
     "offset_suivant": 0,
@@ -55,18 +53,18 @@
     "nouveaux_doublement_confirmes_inutilises": 1,
     "objectif_nouveaux": 30,
     "nouveaux_recoupes_editorialement_inutilises": 11,
-    "requete": "P138",
+    "requete": "ENSEMBLE",
     "accessibles": 0,
     "candidats": 0,
     "rejets": {},
-    "pistes_en_attente": 0,
-    "statut": "TERMINE"
+    "statut": "INDEX_INDISPONIBLE",
+    "cause_index": "ReadTimeout"
   },
   "nouvelles_pistes": 0,
   "total_pistes": 64,
-  "portail_suivant": 10,
+  "portail_suivant": 14,
   "erreurs": [
     "www.loc.gov: HTTPError"
   ],
-  "controle_date_utc": "2026-12-17T14:26:01.253554+00:00"
+  "controle_date_utc": "2026-12-18T05:21:19.754749+00:00"
 }
