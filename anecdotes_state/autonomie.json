@@ -14,22 +14,22 @@
       "reprise": false
     },
     "DOCUMENTS": {
-      "date": "2026-12-18T05:21:19.754749+00:00",
+      "date": "2026-12-18T14:26:09.550464+00:00",
       "details": {
         "autonomes": 1,
         "creations_inedites": [],
         "faits_verifies_supplementaires": 0,
         "indisponibles": 0,
         "lectures": 2,
-        "pistes": 5,
+        "pistes": 9,
         "pistes_ciblees": 0,
         "recoupement": {
           "candidat": "evt-2b55b8664d6f373df0e4c2e6",
           "rejets": {
-            "hors_perimetre": 7
+            "hors_perimetre": 8
           },
           "requete": "\"Charles Schulz\" \"Art Instruction Schools\"",
-          "resultats": 7,
+          "resultats": 8,
           "retenus": 0
         }
       },
@@ -65,7 +65,7 @@
       "reprise": false
     },
     "PHOTOS": {
-      "date": "2026-12-18T05:21:19.754749+00:00",
+      "date": "2026-12-18T14:26:09.550464+00:00",
       "details": {
         "autonomes": 1,
         "autonomes_illustres": 0,
@@ -516,14 +516,14 @@
     },
     "VALIDATION@2026-12-21": {
       "cause": "RuntimeError",
-      "date": "2026-12-18T05:22:28.854356+00:00",
+      "date": "2026-12-18T14:26:49.363451+00:00",
       "etat": "ECHEC",
       "index_complementaires": true,
       "module": "ACTUS",
       "origine": "collecte.py:323",
-      "reprise": false,
+      "reprise": true,
       "stock": null,
-      "tentatives": 1
+      "tentatives": 2
     }
   },
   "liens": {
@@ -604,6 +604,13 @@
       "pertinence": 3,
       "url": "https://www.acbd.fr/category/grand-prix-de-la-critique/"
     },
+    "24a6bc449c023c2f16e33f28": {
+      "date": "2026-12-18T14:26:09.550464+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://schulzmuseum.org/timeline/",
+      "pertinence": 1,
+      "url": "https://schulzmuseum.org/explore/exhibits/"
+    },
     "2509b3a8d002b8bc4fd6affc": {
       "date": "2026-12-12T13:52:21.073953+00:00",
       "module": "MANGA",
@@ -617,6 +624,13 @@
       "origine": "https://www.bnf.fr/fr/pour-une-histoire-de-la-bande-dessinee",
       "pertinence": 3,
       "url": "https://www.bnf.fr/fr/jai-toujours-ete-favorable-une-definition-poreuse-de-la-bande-dessinee-entretien-avec-benoit"
+    },
+    "28befdc880ca18881f61e8db": {
+      "date": "2026-12-18T14:26:09.550464+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://schulzmuseum.org/timeline/",
+      "pertinence": 1,
+      "url": "https://schulzmuseum.org/visit/adult-tours/research-center-tour/"
     },
     "2ac8697f2d680be415785a34": {
       "date": "2026-12-12T03:12:52.831985+00:00",
@@ -633,7 +647,7 @@
       "url": "https://www.bnf.fr/fr/agenda/la-bande-dessinee-entre-la-presse-et-le-livre-1"
     },
     "340a30ec96db75848887a330": {
-      "date": "2026-12-18T05:21:19.754749+00:00",
+      "date": "2026-12-18T14:26:09.550464+00:00",
       "module": "DOCUMENTS",
       "origine": "https://libguides.mnhs.org/schulz",
       "pertinence": 3,
@@ -737,6 +751,20 @@
       "pertinence": 4,
       "url": "https://tezukaosamu.net/en/character/288.html"
     },
+    "689818f9858b2a93646bf955": {
+      "date": "2026-12-18T14:26:09.550464+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://schulzmuseum.org/timeline/",
+      "pertinence": 1,
+      "url": "https://schulzmuseum.org/explore/permanent-exhibition/"
+    },
+    "69ba732e5f2a10ceaaa23b6e": {
+      "date": "2026-12-18T14:26:09.550464+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://schulzmuseum.org/timeline/",
+      "pertinence": 1,
+      "url": "https://schulzmuseum.org/traveling-exhibitions/"
+    },
     "6ac850bfb91c7f3a01e9daa2": {
       "date": "2026-12-13T06:48:16.937768+00:00",
       "module": "ACTUS",
@@ -751,6 +779,13 @@
       "pertinence": 3,
       "url": "https://www.comicsblog.fr/53169-avengers__Secret_Wars_deemarrera_son_tournage_en_janvier_2027_mais_Kevin_Feige_assure_que_la_sortie_ne_sera_pas_deecaleee"
     },
+    "6edde2a5c756782bc77af36b": {
+      "date": "2026-12-18T14:26:09.550464+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://schulzmuseum.org/timeline/",
+      "pertinence": 1,
+      "url": "https://schulzmuseum.org/collection-highlights/"
+    },
     "6f5a6037911dc8c8763ab51c": {
       "date": "2026-12-12T03:12:52.831985+00:00",
       "module": "DOCUMENTS",
@@ -764,6 +799,13 @@
       "origine": "https://www.lemonde.fr/bande-dessinee/",
       "pertinence": 3,
       "url": "https://www.lemonde.fr/collection-histoire-de-france-en-bd/"
+    },
+    "705fbe54271e41c5abb36a82": {
+      "date": "2026-12-18T14:26:09.550464+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://schulzmuseum.org/timeline/",
+      "pertinence": 1,
+      "url": "https://schulzmuseum.org/explore/exhibits/past-exhibitions/"
     },
     "7bab616672d4101d394539fd": {
       "date": "2026-12-12T13:52:21.073953+00:00",
@@ -787,7 +829,7 @@
       "url": "https://www.manga-news.com/index.php/actus/2026/12/11/Fin-annoncee-pour-Kemono-Incidents"
     },
     "89aba1c92fee61e4c816d4db": {
-      "date": "2026-12-18T05:21:19.754749+00:00",
+      "date": "2026-12-18T14:26:09.550464+00:00",
       "module": "DOCUMENTS",
       "origine": "https://libguides.mnhs.org/schulz",
       "pertinence": 1,
@@ -1016,6 +1058,13 @@
       "origine": "https://www.bnf.fr/fr/pour-une-histoire-de-la-bande-dessinee",
       "pertinence": 3,
       "url": "https://www.bnf.fr/fr/les-centres-techniques-de-conservation"
+    },
+    "fbe555e504b11413578598dc": {
+      "date": "2026-12-18T14:26:09.550464+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://schulzmuseum.org/timeline/",
+      "pertinence": 1,
+      "url": "https://schulzmuseum.org/explore/research-center/collections-faq/"
     },
     "ff1247750bcecc41c11de110": {
       "date": "2026-12-18T05:21:19.754749+00:00",
@@ -1511,12 +1560,12 @@
       "historique": "0"
     },
     "DOCUMENTS:collections.hampshireculture.org.uk": {
-      "date": "2026-12-18T05:21:19.754749+00:00",
-      "historique": "+0+000000000"
+      "date": "2026-12-18T14:26:09.550464+00:00",
+      "historique": "0+0000000000"
     },
     "DOCUMENTS:collections.soane.org": {
-      "date": "2026-12-18T05:21:19.754749+00:00",
-      "historique": "0000+0"
+      "date": "2026-12-18T14:26:09.550464+00:00",
+      "historique": "0000+0-"
     },
     "DOCUMENTS:gallica.bnf.fr": {
       "date": "2026-12-16T14:27:27.273812+00:00",
@@ -1527,28 +1576,28 @@
       "historique": "000+0"
     },
     "DOCUMENTS:libguides.mnhs.org": {
-      "date": "2026-12-18T05:21:19.754749+00:00",
-      "historique": "0++++++++++"
+      "date": "2026-12-18T14:26:09.550464+00:00",
+      "historique": "0+++++++++++"
     },
     "DOCUMENTS:schulzmuseum.org": {
-      "date": "2026-12-18T05:21:19.754749+00:00",
-      "historique": "00+000000000"
+      "date": "2026-12-18T14:26:09.550464+00:00",
+      "historique": "+0000000000+"
     },
     "DOCUMENTS:tezukaosamu.net": {
-      "date": "2026-12-18T05:21:19.754749+00:00",
-      "historique": "000-0000+000"
+      "date": "2026-12-18T14:26:09.550464+00:00",
+      "historique": "00-0000+0000"
     },
     "DOCUMENTS:www.bnf.fr": {
-      "date": "2026-12-18T05:21:19.754749+00:00",
-      "historique": "00000+0000"
+      "date": "2026-12-18T14:26:09.550464+00:00",
+      "historique": "00000+00000"
     },
     "DOCUMENTS:www.cbbd.be": {
-      "date": "2026-12-16T05:20:09.373111+00:00",
-      "historique": "000000000"
+      "date": "2026-12-18T14:26:09.550464+00:00",
+      "historique": "000000000-"
     },
     "DOCUMENTS:www.citebd.org": {
-      "date": "2026-12-18T05:21:19.754749+00:00",
-      "historique": "000000000000"
+      "date": "2026-12-18T14:26:09.550464+00:00",
+      "historique": "00000000000-"
     },
     "DOCUMENTS:www.dargaud.com": {
       "date": "2026-12-15T06:22:21.310213+00:00",
@@ -1567,8 +1616,8 @@
       "historique": "----"
     },
     "DOCUMENTS:www.metmuseum.org": {
-      "date": "2026-12-18T05:21:19.754749+00:00",
-      "historique": "----"
+      "date": "2026-12-18T14:26:09.550464+00:00",
+      "historique": "-----"
     },
     "DOCUMENTS:www.nasa.gov": {
       "date": "2026-12-15T15:17:43.647796+00:00",

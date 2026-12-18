@@ -7,7 +7,7 @@
     "portails_accessibles": 3,
     "index_reutilise": false,
     "pages_tentees": 8,
-    "pages_accessibles": 7,
+    "pages_accessibles": 4,
     "pages_avec_signaux_directs": 1,
     "candidats": 0,
     "recoupements": 0,
@@ -22,30 +22,35 @@
     "candidats": 0,
     "reserve_initiale": 12,
     "erreurs": [
-      "metmuseum.org: HTTPError_429"
+      "citebd.org: HTTPError_403",
+      "metmuseum.org: HTTPError_429",
+      "collections.soane.org: ReadTimeout",
+      "cbbd.be: ValueError"
     ],
     "automatiques_initiaux": 1,
     "renvois_institutionnels": 0,
     "annuaires": [],
-    "accessibles": 7,
+    "accessibles": 4,
     "pages_avec_signaux": 1,
-    "phrases": 126,
+    "phrases": 90,
     "recoupements": 0,
     "candidats_evenements": 0,
     "organismes_consultes": 8,
     "pistes_croisees_lues": 5,
     "rejets": {
-      "sans_signal": 5,
       "signal_incomplet": 1,
+      "sans_signal": 3,
+      "HTTPError_403": 1,
       "HTTPError_429": 1,
-      "sans_texte": 1,
+      "ReadTimeout": 1,
+      "ValueError": 1,
       "seconde_source_absente": 2
     },
     "pistes_a_recouper": 2
   },
   "decouverte_structuree": {
     "jour": "2026-12-18",
-    "tentative_utc": "2026-12-18T05:21:19.754749+00:00",
+    "tentative_utc": "2026-12-18T14:26:09.550464+00:00",
     "nouveaux": 0,
     "pages": 0,
     "offset_suivant": 0,
@@ -53,18 +58,18 @@
     "nouveaux_doublement_confirmes_inutilises": 1,
     "objectif_nouveaux": 30,
     "nouveaux_recoupes_editorialement_inutilises": 11,
-    "requete": "ENSEMBLE",
+    "requete": "P138",
     "accessibles": 0,
     "candidats": 0,
     "rejets": {},
-    "statut": "INDEX_INDISPONIBLE",
-    "cause_index": "ReadTimeout"
+    "pistes_en_attente": 0,
+    "statut": "TERMINE"
   },
   "nouvelles_pistes": 0,
   "total_pistes": 64,
-  "portail_suivant": 14,
+  "portail_suivant": 18,
   "erreurs": [
-    "www.loc.gov: HTTPError"
+    "collections.soane.org: ReadTimeout"
   ],
-  "controle_date_utc": "2026-12-18T05:21:19.754749+00:00"
+  "controle_date_utc": "2026-12-18T14:26:09.550464+00:00"
 }

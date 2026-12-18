@@ -1,5 +1,5 @@
 {
-  "position_annuaire": 12,
+  "position_annuaire": 16,
   "visites": {
     "https://www.institut-goscinny.org/bibliographie/asterix-dans-pilote/": {
       "date": "2026-12-16T05:20:09.373111+00:00",
@@ -1010,7 +1010,7 @@
       "motif": "sans_signal"
     },
     "https://www.metmuseum.org/art/collection/search/399146": {
-      "date": "2026-12-18T05:21:19.754749+00:00",
+      "date": "2026-12-18T14:26:09.550464+00:00",
       "erreur": true,
       "motif": "HTTPError_429"
     },
@@ -1329,34 +1329,106 @@
       "parcours": 1,
       "pistes": 2,
       "motif": "sans_signal"
+    },
+    "https://tezukaosamu.net/en/manga/395.html": {
+      "date": "2026-12-18T14:26:09.550464+00:00",
+      "erreur": false,
+      "phrases": 18,
+      "signaux": {
+        "TECHNIQUE": 2,
+        "PARUTION": 1
+      },
+      "rejets": {
+        "sans_relation_datee": 3
+      },
+      "indices": [],
+      "parcours": 1,
+      "pistes": 5,
+      "motif": "signal_incomplet"
+    },
+    "https://collections.hampshireculture.org.uk/index%2ephp/collections-search?category=4&identity_number=&keywords=&page=1": {
+      "date": "2026-12-18T14:26:09.550464+00:00",
+      "erreur": false,
+      "phrases": 14,
+      "signaux": {},
+      "rejets": {},
+      "indices": [],
+      "parcours": 1,
+      "pistes": 6,
+      "motif": "sans_signal"
+    },
+    "https://www.bnf.fr/fr/agenda/visite-guidee-du-musee-chefs-doeuvre-et-tresors-des-collections-decembre": {
+      "date": "2026-12-18T14:26:09.550464+00:00",
+      "erreur": false,
+      "phrases": 47,
+      "signaux": {},
+      "rejets": {},
+      "indices": [],
+      "parcours": 1,
+      "pistes": 8,
+      "motif": "sans_signal"
+    },
+    "https://schulzmuseum.org/timeline/november-1922/": {
+      "date": "2026-12-18T14:26:09.550464+00:00",
+      "erreur": false,
+      "phrases": 11,
+      "signaux": {},
+      "rejets": {},
+      "indices": [],
+      "parcours": 1,
+      "pistes": 8,
+      "motif": "sans_signal"
+    },
+    "https://www.citebd.org/agenda/exposition-permanente-le-musee-de-la-bande-dessinee-fait-peau-neuve-du-27-mars-2024-au-30": {
+      "date": "2026-12-18T14:26:09.550464+00:00",
+      "erreur": true,
+      "motif": "HTTPError_403"
+    },
+    "https://collections.soane.org/SKETCH25": {
+      "date": "2026-12-18T14:26:09.550464+00:00",
+      "erreur": true,
+      "motif": "ReadTimeout"
+    },
+    "https://www.cbbd.be/uploads/images/expos_les_grandes_expositions/photo-daniel-fouss-15-10-2026-1.jpg": {
+      "date": "2026-12-18T14:26:09.550464+00:00",
+      "erreur": true,
+      "motif": "ValueError"
     }
   },
   "liens": [
     "https://tezukaosamu.net/en/manga/391.html",
+    "https://tezukaosamu.net/en/manga/392.html",
     "https://tezukaosamu.net/en/manga/393.html",
-    "https://tezukaosamu.net/en/manga/394.html",
-    "https://tezukaosamu.net/en/manga/403.html",
     "https://tezukaosamu.net/en/manga/a.html",
     "https://tezukaosamu.net/en/manga/science-fiction/",
     "https://collections.hampshireculture.org.uk/collections-search?identity_number=&keywords=&category=4",
-    "https://collections.hampshireculture.org.uk/index%2ephp/collections-search?category=4&identity_number=&keywords=&page=1",
-    "https://collections.hampshireculture.org.uk/index%2ephp/collections-search?category=4&identity_number=&keywords=&page=51",
+    "https://collections.hampshireculture.org.uk/index%2ephp/collections-search?identity_number=&keywords=&category=4&page=0",
+    "https://collections.hampshireculture.org.uk/index%2ephp/collections-search?identity_number=&keywords=&category=4&page=2",
+    "https://collections.hampshireculture.org.uk/index%2ephp/collections-search?identity_number=&keywords=&category=4&page=51",
     "https://collections.hampshireculture.org.uk/our-collections",
     "https://collections.hampshireculture.org.uk/topics",
     "https://www.bnf.fr/fr/departement-sciences-et-techniques",
     "https://www.bnf.fr/fr/les-centres-techniques-de-conservation",
     "https://www.bnf.fr/fr/bnf-archives-et-manuscrits",
     "https://www.bnf.fr/fr/agenda/expositions",
+    "https://www.bnf.fr/fr/agenda/visite-guidee-du-musee-chefs-doeuvre-et-tresors-des-collections-decembre",
+    "https://www.bnf.fr/fr/agenda/visite-guidee-musee-chefs-doeuvre-et-tresors-des-collections",
     "https://www.bnf.fr/fr/departement-decouverte-collections-accompagnement-recherche",
     "https://www.bnf.fr/fr/departement-philosophie-histoire-sciences-homme",
-    "https://www.bnf.fr/fr/les-expositions",
-    "https://www.bnf.fr/fr/prets-aux-expositions",
     "https://schulzmuseum.org/collection-highlights/",
     "https://schulzmuseum.org/explore/exhibits/",
     "https://schulzmuseum.org/explore/exhibits/past-exhibitions/",
     "https://schulzmuseum.org/explore/permanent-exhibition/",
     "https://schulzmuseum.org/explore/research-center/collections-faq/",
     "https://schulzmuseum.org/timeline/",
+    "https://schulzmuseum.org/timeline/1990/",
+    "https://schulzmuseum.org/timeline/november-26-1922/",
+    "https://tezukaosamu.net/en/manga/394.html",
+    "https://tezukaosamu.net/en/manga/403.html",
+    "https://collections.hampshireculture.org.uk/index%2ephp/collections-search?category=4&identity_number=&keywords=&page=1",
+    "https://collections.hampshireculture.org.uk/index%2ephp/collections-search?category=4&identity_number=&keywords=&page=51",
+    "https://www.bnf.fr/fr/les-expositions",
+    "https://www.bnf.fr/fr/prets-aux-expositions",
     "https://schulzmuseum.org/timeline/1925-1926/",
     "https://schulzmuseum.org/timeline/november-1922/",
     "https://www.citebd.org/agenda/lgbtqomics-lettres-damour-la-bande-dessinee",
@@ -1388,11 +1460,7 @@
     "https://tezukaosamu.net/en/character/459.html",
     "https://www.bnf.fr/fr/lorigine-de-lexpression-la-treve-des-confiseurs",
     "https://www.bnf.fr/fr/agenda/salle-ovale-visite-decouverte-des-collections",
-    "https://www.bnf.fr/fr/agenda/visite-guidee-du-musee-chefs-doeuvre-et-tresors-des-collections-decembre",
     "https://www.bnf.fr/fr/agenda/visite-guidee-du-musee-histoire-architecture-et-patrimoine",
-    "https://collections.hampshireculture.org.uk/index%2ephp/collections-search?identity_number=&keywords=&category=4&page=0",
-    "https://collections.hampshireculture.org.uk/index%2ephp/collections-search?identity_number=&keywords=&category=4&page=2",
-    "https://collections.hampshireculture.org.uk/index%2ephp/collections-search?identity_number=&keywords=&category=4&page=51",
     "https://www.tintin.com/fr/collectors",
     "https://schulzmuseum.org/timeline/2030/",
     "https://tezukaosamu.net/en/manga/282.html",
@@ -1403,7 +1471,6 @@
     "https://tezukaosamu.net/en/anime/70.html",
     "https://collections.hampshireculture.org.uk/index%2ephp/collections-search?identity_number=&keywords=&category=4&page=1",
     "https://schulzmuseum.org/timeline/1922-1925-football/",
-    "https://schulzmuseum.org/timeline/november-26-1922/",
     "https://www.citebd.org/actualites/don-au-musee-de-la-bande-dessinee-le-fonds-annie-goetzinger",
     "https://www.citebd.org/la-carte-de-la-cite",
     "https://www.citebd.org/expositions",
@@ -1413,7 +1480,6 @@
     "https://gallica.bnf.fr/ark:/12148/bpt6k108389g",
     "https://www.metmuseum.org/art/collection/search/399146",
     "https://www.metmuseum.org/art/collection/search/436656?searchField=All&sortBy=relevance&ft=William+Hogarth&offset=0&rpp=20&pos=1",
-    "https://tezukaosamu.net/en/manga/392.html",
     "https://tezukaosamu.net/en/manga/adventure-fantasy/",
     "https://collections.hampshireculture.org.uk/index%2ephp/collections-search?identity_number=&keywords=&category=4",
     "https://collections.hampshireculture.org.uk/index%2ephp/our-collections",
