@@ -14,14 +14,14 @@
       "reprise": false
     },
     "DOCUMENTS": {
-      "date": "2026-12-19T05:12:54.434136+00:00",
+      "date": "2026-12-19T14:08:57.396093+00:00",
       "details": {
         "autonomes": 1,
         "creations_inedites": [],
         "faits_verifies_supplementaires": 0,
-        "indisponibles": 1,
+        "indisponibles": 0,
         "lectures": 2,
-        "pistes": 2,
+        "pistes": 14,
         "pistes_ciblees": 0,
         "recoupement": {
           "candidat": "evt-2b55b8664d6f373df0e4c2e6",
@@ -65,7 +65,7 @@
       "reprise": false
     },
     "PHOTOS": {
-      "date": "2026-12-19T05:12:54.434136+00:00",
+      "date": "2026-12-19T14:08:57.396093+00:00",
       "details": {
         "autonomes": 1,
         "autonomes_illustres": 0,
@@ -527,13 +527,13 @@
     },
     "VALIDATION@2026-12-22": {
       "cause": "EvidenceError",
-      "date": "2026-12-19T05:14:20.085913+00:00",
+      "date": "2026-12-19T14:09:51.391594+00:00",
       "etat": "ECHEC",
       "module": "MANGA",
       "origine": "manga_sources_hebdo.py:416",
-      "reprise": false,
+      "reprise": true,
       "stock": null,
-      "tentatives": 1
+      "tentatives": 2
     },
     "VALIDATION@2026-12-23": {
       "date": "2026-12-19T05:14:20.085913+00:00",
@@ -717,6 +717,13 @@
       "pertinence": 3,
       "url": "https://tezukaosamu.net/en/manga/403.html"
     },
+    "2adb7ad6c245bd1bcf6f617d": {
+      "date": "2026-12-19T14:08:57.396093+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://www.citebd.org/",
+      "pertinence": 3,
+      "url": "https://www.citebd.org/actualites/olivier-stucky-laureat-de-la-premiere-bourse-de-recherche-cite-de-la-bd-bnf"
+    },
     "2c02b3fd92f9c552772b1218": {
       "date": "2026-12-14T15:35:26.974157+00:00",
       "module": "DOCUMENTS",
@@ -724,8 +731,15 @@
       "pertinence": 3,
       "url": "https://www.bnf.fr/fr/agenda/la-bande-dessinee-entre-la-presse-et-le-livre-1"
     },
+    "2fc18329d3725930f0404a37": {
+      "date": "2026-12-19T14:08:57.396093+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://www.citebd.org/",
+      "pertinence": 3,
+      "url": "https://www.citebd.org/venir-a-la-cite/le-musee-de-la-bande-dessinee"
+    },
     "340a30ec96db75848887a330": {
-      "date": "2026-12-19T05:12:54.434136+00:00",
+      "date": "2026-12-19T14:08:57.396093+00:00",
       "module": "DOCUMENTS",
       "origine": "https://libguides.mnhs.org/schulz",
       "pertinence": 3,
@@ -751,6 +765,13 @@
       "origine": "https://tezukaosamu.net/en/manga/656.html",
       "pertinence": 3,
       "url": "https://tezukaosamu.net/en/manga/12.html"
+    },
+    "46306b51f9293eab168f7277": {
+      "date": "2026-12-19T14:08:57.396093+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://www.citebd.org/",
+      "pertinence": 3,
+      "url": "https://www.citebd.org/agenda/atelier-decouverte-ma-premiere-bande-dessinee"
     },
     "48f6c7c86b364db3ce66a67e": {
       "date": "2026-12-16T14:27:27.273812+00:00",
@@ -822,6 +843,13 @@
       "pertinence": 1,
       "url": "https://www.bnf.fr/fr/les-expositions"
     },
+    "61e6330df651d6a512f8a813": {
+      "date": "2026-12-19T14:08:57.396093+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://www.citebd.org/",
+      "pertinence": 7,
+      "url": "https://www.citebd.org/agenda/lgbtqomics-lettres-damour-la-bande-dessinee"
+    },
     "62761a9e88783e32bbc102a3": {
       "date": "2026-12-16T14:27:27.273812+00:00",
       "module": "DOCUMENTS",
@@ -857,6 +885,13 @@
       "pertinence": 3,
       "url": "https://www.comicsblog.fr/53169-avengers__Secret_Wars_deemarrera_son_tournage_en_janvier_2027_mais_Kevin_Feige_assure_que_la_sortie_ne_sera_pas_deecaleee"
     },
+    "6da1ba059e07877582aa018b": {
+      "date": "2026-12-19T14:08:57.396093+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://www.citebd.org/",
+      "pertinence": 3,
+      "url": "https://www.citebd.org/agenda/rallyes-bd-decouverte-de-la-salle-de-lecture"
+    },
     "6edde2a5c756782bc77af36b": {
       "date": "2026-12-18T14:26:09.550464+00:00",
       "module": "DOCUMENTS",
@@ -885,12 +920,33 @@
       "pertinence": 1,
       "url": "https://schulzmuseum.org/explore/exhibits/past-exhibitions/"
     },
+    "7b04d8c17e1d39bfe7f3a478": {
+      "date": "2026-12-19T14:08:57.396093+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://www.citebd.org/",
+      "pertinence": 1,
+      "url": "https://www.citebd.org/agenda/maison-des-auteurs"
+    },
     "7bab616672d4101d394539fd": {
       "date": "2026-12-12T13:52:21.073953+00:00",
       "module": "ACTUS",
       "origine": "https://www.acbd.fr/category/actualites/",
       "pertinence": 3,
       "url": "https://www.acbd.fr/category/prix-asie-de-la-critique-acbd/"
+    },
+    "8169c0fb2ca0ad43c5626ea8": {
+      "date": "2026-12-19T14:08:57.396093+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://www.citebd.org/",
+      "pertinence": 3,
+      "url": "https://www.citebd.org/agenda/la-peche-aux-bd-de-noel"
+    },
+    "83e8a65bf973ed4bd34211da": {
+      "date": "2026-12-19T14:08:57.396093+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://www.citebd.org/",
+      "pertinence": 3,
+      "url": "https://www.citebd.org/agenda/metamorphoses-heroiques-quand-les-heros-de-la-bd-prennent-corps"
     },
     "85284c58aa459ca01591e2d8": {
       "date": "2026-12-12T03:12:52.831985+00:00",
@@ -907,7 +963,7 @@
       "url": "https://www.manga-news.com/index.php/actus/2026/12/11/Fin-annoncee-pour-Kemono-Incidents"
     },
     "89aba1c92fee61e4c816d4db": {
-      "date": "2026-12-19T05:12:54.434136+00:00",
+      "date": "2026-12-19T14:08:57.396093+00:00",
       "module": "DOCUMENTS",
       "origine": "https://libguides.mnhs.org/schulz",
       "pertinence": 1,
@@ -926,6 +982,13 @@
       "origine": "https://tezukaosamu.net/en/manga/656.html",
       "pertinence": 3,
       "url": "https://tezukaosamu.net/en/manga/396.html"
+    },
+    "93daf12ffdc80487811e78c2": {
+      "date": "2026-12-19T14:08:57.396093+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://www.citebd.org/",
+      "pertinence": 4,
+      "url": "https://www.citebd.org/les-collections-de-la-cite-internationale-de-la-bande-dessinee-et-de-limage"
     },
     "996af7050c8d912173eb67ef": {
       "date": "2026-12-12T03:12:52.831985+00:00",
@@ -1003,6 +1066,13 @@
       "origine": "https://www.acbd.fr/category/actualites/",
       "pertinence": 3,
       "url": "https://www.acbd.fr/category/prix-comics-acbd-de-la-critique/"
+    },
+    "ae15e3d30c5bb9e7bb6cede2": {
+      "date": "2026-12-19T14:08:57.396093+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://www.citebd.org/",
+      "pertinence": 3,
+      "url": "https://www.citebd.org/agenda/le-lezard-noir-le-manga-dans-les-marges"
     },
     "aee08f848d21ead9431ce185": {
       "date": "2026-12-13T06:48:16.937768+00:00",
@@ -1116,6 +1186,13 @@
       "pertinence": 1,
       "url": "https://www.bnf.fr/fr/agenda/expositions"
     },
+    "f1c5e8930772d8c8120c6c46": {
+      "date": "2026-12-19T14:08:57.396093+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://www.citebd.org/",
+      "pertinence": 3,
+      "url": "https://www.citebd.org/venir-a-la-cite/la-librairie-de-la-bande-dessinee"
+    },
     "f4edeab889bcc06ff8930219": {
       "date": "2026-12-12T13:52:21.073953+00:00",
       "module": "ACTUS",
@@ -1129,6 +1206,13 @@
       "origine": "https://www.bnf.fr/fr/pour-une-histoire-de-la-bande-dessinee",
       "pertinence": 1,
       "url": "https://www.bnf.fr/fr/departement-decouverte-collections-accompagnement-recherche"
+    },
+    "f9f22d0bb8c0b3cdf9e4f98d": {
+      "date": "2026-12-19T14:08:57.396093+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://www.citebd.org/",
+      "pertinence": 3,
+      "url": "https://www.citebd.org/agenda/les-cours-de-bande-dessinee"
     },
     "fa8f19611afa3c2164ae5caf": {
       "date": "2026-12-14T15:35:26.974157+00:00",
@@ -1657,12 +1741,12 @@
       "historique": "0"
     },
     "DOCUMENTS:collections.hampshireculture.org.uk": {
-      "date": "2026-12-19T05:12:54.434136+00:00",
-      "historique": "+00000000000"
+      "date": "2026-12-19T14:08:57.396093+00:00",
+      "historique": "000000000000"
     },
     "DOCUMENTS:collections.soane.org": {
-      "date": "2026-12-18T14:26:09.550464+00:00",
-      "historique": "0000+0-"
+      "date": "2026-12-19T14:08:57.396093+00:00",
+      "historique": "0000+0-0"
     },
     "DOCUMENTS:gallica.bnf.fr": {
       "date": "2026-12-16T14:27:27.273812+00:00",
@@ -1673,28 +1757,28 @@
       "historique": "000+0"
     },
     "DOCUMENTS:libguides.mnhs.org": {
-      "date": "2026-12-19T05:12:54.434136+00:00",
+      "date": "2026-12-19T14:08:57.396093+00:00",
       "historique": "++++++++++++"
     },
     "DOCUMENTS:schulzmuseum.org": {
-      "date": "2026-12-19T05:12:54.434136+00:00",
-      "historique": "0000000000+0"
+      "date": "2026-12-19T14:08:57.396093+00:00",
+      "historique": "000000000+00"
     },
     "DOCUMENTS:tezukaosamu.net": {
-      "date": "2026-12-19T05:12:54.434136+00:00",
-      "historique": "0-0000+00000"
+      "date": "2026-12-19T14:08:57.396093+00:00",
+      "historique": "-0000+000000"
     },
     "DOCUMENTS:www.bnf.fr": {
-      "date": "2026-12-19T05:12:54.434136+00:00",
-      "historique": "00000+000000"
+      "date": "2026-12-19T14:08:57.396093+00:00",
+      "historique": "0000+0000000"
     },
     "DOCUMENTS:www.cbbd.be": {
-      "date": "2026-12-19T05:12:54.434136+00:00",
-      "historique": "000000000-0"
+      "date": "2026-12-19T14:08:57.396093+00:00",
+      "historique": "000000000-00"
     },
     "DOCUMENTS:www.citebd.org": {
-      "date": "2026-12-19T05:12:54.434136+00:00",
-      "historique": "0000000000-0"
+      "date": "2026-12-19T14:08:57.396093+00:00",
+      "historique": "00000000-00+"
     },
     "DOCUMENTS:www.dargaud.com": {
       "date": "2026-12-15T06:22:21.310213+00:00",
@@ -1713,8 +1797,8 @@
       "historique": "-----"
     },
     "DOCUMENTS:www.metmuseum.org": {
-      "date": "2026-12-19T05:12:54.434136+00:00",
-      "historique": "------"
+      "date": "2026-12-19T14:08:57.396093+00:00",
+      "historique": "-------"
     },
     "DOCUMENTS:www.nasa.gov": {
       "date": "2026-12-15T15:17:43.647796+00:00",
@@ -1729,16 +1813,16 @@
       "historique": "++"
     },
     "PHOTOS:api.openverse.org": {
-      "date": "2026-12-19T05:12:54.434136+00:00",
-      "historique": "000000+00000"
+      "date": "2026-12-19T14:08:57.396093+00:00",
+      "historique": "000+00000000"
     },
     "PHOTOS:commons.wikimedia.org": {
-      "date": "2026-12-19T05:12:54.434136+00:00",
-      "historique": "0+0+00+00000"
+      "date": "2026-12-19T14:08:57.396093+00:00",
+      "historique": "00+00000+000"
     },
     "PHOTOS:www.loc.gov": {
-      "date": "2026-12-19T05:12:54.434136+00:00",
-      "historique": "-0--0000000-"
+      "date": "2026-12-19T14:08:57.396093+00:00",
+      "historique": "-0000000-000"
     }
   }
 }

@@ -8,7 +8,7 @@
     "index_reutilise": false,
     "pages_tentees": 8,
     "pages_accessibles": 7,
-    "pages_avec_signaux_directs": 4,
+    "pages_avec_signaux_directs": 3,
     "candidats": 0,
     "recoupements": 0,
     "nouveaux_verifies": 0,
@@ -25,20 +25,21 @@
       "metmuseum.org: HTTPError_429"
     ],
     "automatiques_initiaux": 1,
-    "renvois_institutionnels": 3,
+    "renvois_institutionnels": 6,
     "annuaires": [
-      "https://fr.wikipedia.org/wiki/Charles_Schulz"
+      "https://fr.wikipedia.org/wiki/Charles_M._Schulz",
+      "https://fr.wikipedia.org/wiki/Snoopy"
     ],
     "accessibles": 7,
-    "pages_avec_signaux": 4,
-    "phrases": 230,
+    "pages_avec_signaux": 3,
+    "phrases": 194,
     "recoupements": 0,
     "candidats_evenements": 0,
     "organismes_consultes": 8,
-    "pistes_croisees_lues": 5,
+    "pistes_croisees_lues": 3,
     "rejets": {
-      "signal_incomplet": 4,
-      "sans_signal": 3,
+      "signal_incomplet": 3,
+      "sans_signal": 4,
       "HTTPError_429": 1,
       "seconde_source_absente": 2
     },
@@ -46,7 +47,7 @@
   },
   "decouverte_structuree": {
     "jour": "2026-12-19",
-    "tentative_utc": "2026-12-19T05:12:54.434136+00:00",
+    "tentative_utc": "2026-12-19T14:08:57.396093+00:00",
     "nouveaux": 0,
     "pages": 0,
     "offset_suivant": 0,
@@ -54,18 +55,18 @@
     "nouveaux_doublement_confirmes_inutilises": 1,
     "objectif_nouveaux": 30,
     "nouveaux_recoupes_editorialement_inutilises": 11,
-    "requete": "ENSEMBLE",
+    "requete": "P138",
     "accessibles": 0,
     "candidats": 0,
     "rejets": {},
-    "statut": "INDEX_INDISPONIBLE",
-    "cause_index": "ReadTimeout"
+    "pistes_en_attente": 0,
+    "statut": "TERMINE"
   },
   "nouvelles_pistes": 0,
   "total_pistes": 64,
-  "portail_suivant": 3,
+  "portail_suivant": 7,
   "erreurs": [
-    "www.metmuseum.org: HTTPError"
+    "www.loc.gov: HTTPError"
   ],
-  "controle_date_utc": "2026-12-19T05:12:54.434136+00:00"
+  "controle_date_utc": "2026-12-19T14:08:57.396093+00:00"
 }

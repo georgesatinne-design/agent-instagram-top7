@@ -1,5 +1,5 @@
 {
-  "when": "2026-11-28T02:15:31.826769+00:00",
+  "when": "2026-12-19T14:09:23.447180+00:00",
   "results": [
     {
       "provider": "commons",
@@ -73,13 +73,23 @@
     },
     {
       "provider": "commons",
-      "title": "Pierre Pilote Chex card.jpg",
-      "description": "Trading card photo of Pierre Pilote as a member of the Chicago Blackhawks.  These cards were printed on the backs of Chex cereal boxes in the US and Canada from  1963  to  1965 .  Those collecting the cards cut them from the back of the boxes.  Pilote's card  at PSA.",
-      "meta_text": "File:Pierre Pilote Chex card.jpg Trading card photo of Pierre Pilote as a member of the Chicago Blackhawks.  These cards were printed on the backs of Chex cereal boxes in the US and Canada from  1963  to  1965 .  Those collecting the cards cut them from the back of the boxes.  Pilote's card  at PSA.",
-      "license_label": "public domain public domain",
-      "creator": "Ralston-Purina Company, makers of Chex cereals",
-      "url": "https://upload.wikimedia.org/wikipedia/commons/9/9f/Pierre_Pilote_Chex_card.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-      "page_url": "https://commons.wikimedia.org/wiki/File:Pierre_Pilote_Chex_card.jpg"
+      "title": "Exposition Pilote, Poisson Pilote (FIBD 2006).jpg",
+      "description": "Exposition Pilote, Poisson Pilote (FIBD 2006).",
+      "meta_text": "File:Exposition Pilote, Poisson Pilote (FIBD 2006).jpg Exposition Pilote, Poisson Pilote (FIBD 2006).",
+      "license_label": "cc by-sa 4.0 creative commons attribution-share alike 4.0",
+      "creator": "Fredrik Strömberg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/8/86/Exposition_Pilote%2C_Poisson_Pilote_%28FIBD_2006%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Exposition_Pilote,_Poisson_Pilote_(FIBD_2006).jpg"
+    },
+    {
+      "provider": "commons",
+      "title": "Photo Lecot.png",
+      "description": "François Lecot",
+      "meta_text": "File:Photo Lecot.png François Lecot",
+      "license_label": "cc by-sa 4.0 creative commons attribution-share alike 4.0",
+      "creator": "Matt7660",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/1/18/Photo_Lecot.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Photo_Lecot.png"
     },
     {
       "provider": "commons",
