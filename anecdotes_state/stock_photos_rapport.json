@@ -2,16 +2,18 @@
   "creations_inedites": [],
   "parcours": {
     "dossiers_differes": {
-      "apres_echec": 17
+      "apres_echec": 16
     },
-    "echecs_tentatives": {},
+    "echecs_tentatives": {
+      "delai": 1
+    },
     "images_utilisables_en_stock": 18,
     "dossiers_restaures": 6,
     "dossiers_du_dernier_lot": [],
     "images_du_dernier_lot": 0
   },
   "entrees_invalides": [],
-  "date": "2026-12-18T14:26:09.550464+00:00",
+  "date": "2026-12-19T05:12:54.434136+00:00",
   "fichiers_cache_purges": 0,
   "nouveaux_recoupes_editorialement": 11,
   "nouveaux_decouverts_automatiquement": 1,
@@ -20,5 +22,11 @@
   "nombre_en_banque": 23,
   "prets_en_stock": 6,
   "stock_cible": 10,
-  "tentatives": []
+  "tentatives": [
+    {
+      "fait": "spiderman-planches-anonymes",
+      "statut": "A_REPORTER",
+      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour spiderman-planches-anonymes (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour spiderman-planches-anonymes: 0/3 photographies distinctes ; loc p1: ReadTimeout | p1: image pertinente introuvable"
+    }
+  ]
 }

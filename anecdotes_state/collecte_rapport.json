@@ -7,8 +7,8 @@
     "portails_accessibles": 3,
     "index_reutilise": false,
     "pages_tentees": 8,
-    "pages_accessibles": 4,
-    "pages_avec_signaux_directs": 1,
+    "pages_accessibles": 7,
+    "pages_avec_signaux_directs": 4,
     "candidats": 0,
     "recoupements": 0,
     "nouveaux_verifies": 0,
@@ -22,35 +22,31 @@
     "candidats": 0,
     "reserve_initiale": 12,
     "erreurs": [
-      "citebd.org: HTTPError_403",
-      "metmuseum.org: HTTPError_429",
-      "collections.soane.org: ReadTimeout",
-      "cbbd.be: ValueError"
+      "metmuseum.org: HTTPError_429"
     ],
     "automatiques_initiaux": 1,
-    "renvois_institutionnels": 0,
-    "annuaires": [],
-    "accessibles": 4,
-    "pages_avec_signaux": 1,
-    "phrases": 90,
+    "renvois_institutionnels": 3,
+    "annuaires": [
+      "https://fr.wikipedia.org/wiki/Charles_Schulz"
+    ],
+    "accessibles": 7,
+    "pages_avec_signaux": 4,
+    "phrases": 230,
     "recoupements": 0,
     "candidats_evenements": 0,
     "organismes_consultes": 8,
     "pistes_croisees_lues": 5,
     "rejets": {
-      "signal_incomplet": 1,
+      "signal_incomplet": 4,
       "sans_signal": 3,
-      "HTTPError_403": 1,
       "HTTPError_429": 1,
-      "ReadTimeout": 1,
-      "ValueError": 1,
       "seconde_source_absente": 2
     },
     "pistes_a_recouper": 2
   },
   "decouverte_structuree": {
-    "jour": "2026-12-18",
-    "tentative_utc": "2026-12-18T14:26:09.550464+00:00",
+    "jour": "2026-12-19",
+    "tentative_utc": "2026-12-19T05:12:54.434136+00:00",
     "nouveaux": 0,
     "pages": 0,
     "offset_suivant": 0,
@@ -58,18 +54,18 @@
     "nouveaux_doublement_confirmes_inutilises": 1,
     "objectif_nouveaux": 30,
     "nouveaux_recoupes_editorialement_inutilises": 11,
-    "requete": "P138",
+    "requete": "ENSEMBLE",
     "accessibles": 0,
     "candidats": 0,
     "rejets": {},
-    "pistes_en_attente": 0,
-    "statut": "TERMINE"
+    "statut": "INDEX_INDISPONIBLE",
+    "cause_index": "ReadTimeout"
   },
   "nouvelles_pistes": 0,
   "total_pistes": 64,
-  "portail_suivant": 18,
+  "portail_suivant": 3,
   "erreurs": [
-    "collections.soane.org: ReadTimeout"
+    "www.metmuseum.org: HTTPError"
   ],
-  "controle_date_utc": "2026-12-18T14:26:09.550464+00:00"
+  "controle_date_utc": "2026-12-19T05:12:54.434136+00:00"
 }
