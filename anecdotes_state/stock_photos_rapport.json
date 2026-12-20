@@ -2,11 +2,10 @@
   "creations_inedites": [],
   "parcours": {
     "dossiers_differes": {
-      "apres_echec": 15
+      "apres_echec": 16
     },
     "echecs_tentatives": {
-      "droits": 1,
-      "pertinence": 1
+      "droits": 1
     },
     "images_utilisables_en_stock": 18,
     "dossiers_restaures": 6,
@@ -14,7 +13,7 @@
     "images_du_dernier_lot": 0
   },
   "entrees_invalides": [],
-  "date": "2026-12-19T14:08:57.396093+00:00",
+  "date": "2026-12-20T05:14:58.730602+00:00",
   "fichiers_cache_purges": 0,
   "nouveaux_recoupes_editorialement": 11,
   "nouveaux_decouverts_automatiquement": 1,
@@ -25,14 +24,9 @@
   "stock_cible": 10,
   "tentatives": [
     {
-      "fait": "asterix-idefix-lecteurs",
-      "statut": "INDISPONIBLE",
-      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour asterix-idefix-lecteurs (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour asterix-idefix-lecteurs: 1/3 photographies distinctes ; commons p3: PhotosIndisponibles Statut de réutilisation non établi : public domain | commons p3: PhotosIndisponibles Statut de réutilisation non établi : public domain | commons p3: PhotosIndisponibles Statut de réutilisation non établi : public domain | commons p3: PhotosIndisponibles Statut de réutilisation non établi : public domain | p3: image "
-    },
-    {
-      "fait": "spiderman-planches-anonymes",
-      "statut": "INDISPONIBLE",
-      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour spiderman-planches-anonymes (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour spiderman-planches-anonymes: 0/3 photographies distinctes ; p1: image pertinente introuvable"
+      "fait": "tintin-reportage-naissance",
+      "statut": "A_REPORTER",
+      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour tintin-reportage-naissance (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour tintin-reportage-naissance: 1/3 photographies distinctes ; loc p3: ReadTimeout | p3: image pertinente introuvable | commons p4: PhotosIndisponibles Statut de réutilisation non établi : public domain | commons p4: PhotosIndisponibles Statut de réutilisation non établi : public domain | commons p4: PhotosIndisponibles Statut de réutilisation non établi : public domain | commons p4: PhotosIndisponibles Sta"
     }
   ]
 }

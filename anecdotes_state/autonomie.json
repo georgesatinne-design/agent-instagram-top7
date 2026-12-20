@@ -1,11 +1,11 @@
 {
   "actions": {
     "ACTUS": {
-      "date": "2026-12-13T06:48:16.937768+00:00",
+      "date": "2026-12-20T05:14:58.730602+00:00",
       "details": {
         "indisponibles": 0,
         "lectures": 4,
-        "pistes": 4
+        "pistes": 19
       },
       "echecs": 0,
       "etat": "PISTES",
@@ -14,14 +14,14 @@
       "reprise": false
     },
     "DOCUMENTS": {
-      "date": "2026-12-19T14:08:57.396093+00:00",
+      "date": "2026-12-20T05:14:58.730602+00:00",
       "details": {
         "autonomes": 1,
         "creations_inedites": [],
         "faits_verifies_supplementaires": 0,
         "indisponibles": 0,
         "lectures": 2,
-        "pistes": 14,
+        "pistes": 4,
         "pistes_ciblees": 0,
         "recoupement": {
           "candidat": "evt-2b55b8664d6f373df0e4c2e6",
@@ -40,7 +40,7 @@
       "reprise": false
     },
     "MANGA": {
-      "date": "2026-12-12T13:52:21.073953+00:00",
+      "date": "2026-12-20T05:14:58.730602+00:00",
       "details": {
         "indisponibles": 0,
         "lectures": 1,
@@ -49,14 +49,14 @@
       "echecs": 0,
       "etat": "PISTES",
       "limite": 3,
-      "priorite": 63,
+      "priorite": 71,
       "reprise": false
     },
     "MARKETING": {
-      "date": "2026-12-16T14:27:27.273812+00:00",
+      "date": "2026-12-20T05:14:58.730602+00:00",
       "details": {
         "indicateurs": 7,
-        "liens_partages": 1
+        "liens_partages": 0
       },
       "echecs": 0,
       "etat": "ATTENTE_SOURCE",
@@ -65,7 +65,7 @@
       "reprise": false
     },
     "PHOTOS": {
-      "date": "2026-12-19T14:08:57.396093+00:00",
+      "date": "2026-12-20T05:14:58.730602+00:00",
       "details": {
         "autonomes": 1,
         "autonomes_illustres": 0,
@@ -627,11 +627,18 @@
       "url": "https://collections.hampshireculture.org.uk/topics"
     },
     "0f5bf3cfa821e454b2385481": {
-      "date": "2026-12-15T06:22:21.310213+00:00",
+      "date": "2026-12-20T05:14:58.730602+00:00",
       "module": "DOCUMENTS",
       "origine": "https://www.dupuis.com/",
       "pertinence": 3,
       "url": "https://www.dupuis.com/et-si-un-ticket-dor-se-cachait-dans-votre-prochaine-bd/"
+    },
+    "1148b925354f22293aeaaf93": {
+      "date": "2026-12-20T05:14:58.730602+00:00",
+      "module": "ACTUS",
+      "origine": "https://www.lemonde.fr/bande-dessinee/",
+      "pertinence": 3,
+      "url": "https://www.lemonde.fr/culture/article/2026/11/16/lea-murawiec-autrice-de-bd-enfant-j-etais-persuadee-d-avoir-des-pouvoirs-magiques_6812234_3246.html"
     },
     "114d5fe20610393be7c59139": {
       "date": "2026-12-16T14:27:27.273812+00:00",
@@ -655,10 +662,10 @@
       "url": "https://tezukaosamu.net/en/manga/458.html"
     },
     "1d274d2b46f1f312895900a9": {
-      "date": "2026-12-12T13:52:21.073953+00:00",
+      "date": "2026-12-20T05:14:58.730602+00:00",
       "module": "MANGA",
       "origine": "https://actualitte.com/thematique/70/meilleures-ventes",
-      "pertinence": 5,
+      "pertinence": 4,
       "url": "https://actualitte.com/article/135656/meilleures-ventes/melenchon-sans-rival-le-retour-de-mcfadden-un-horizon-sur-les-meilleures-ventes"
     },
     "20872ac296e7da3158dd19f2": {
@@ -682,6 +689,13 @@
       "pertinence": 3,
       "url": "https://www.acbd.fr/category/grand-prix-de-la-critique/"
     },
+    "2259958898a8cdddfc929492": {
+      "date": "2026-12-20T05:14:58.730602+00:00",
+      "module": "ACTUS",
+      "origine": "https://www.lemonde.fr/bande-dessinee/",
+      "pertinence": 3,
+      "url": "https://www.lemonde.fr/culture/article/2026/12/14/antoine-marchalot-auteur-de-bd-j-aime-faire-entrer-l-absurde-par-effraction-dans-le-quotidien_6821614_3246.html"
+    },
     "24a6bc449c023c2f16e33f28": {
       "date": "2026-12-18T14:26:09.550464+00:00",
       "module": "DOCUMENTS",
@@ -690,10 +704,10 @@
       "url": "https://schulzmuseum.org/explore/exhibits/"
     },
     "2509b3a8d002b8bc4fd6affc": {
-      "date": "2026-12-12T13:52:21.073953+00:00",
+      "date": "2026-12-20T05:14:58.730602+00:00",
       "module": "MANGA",
       "origine": "https://actualitte.com/thematique/70/meilleures-ventes",
-      "pertinence": 2,
+      "pertinence": 1,
       "url": "https://actualitte.com/article/135213/meilleures-ventes/la-politique-bouscule-les-meilleures-ventes-jean-luc-melenchon-en-tete"
     },
     "2536ab4c1e227f3b3c208a99": {
@@ -724,6 +738,13 @@
       "pertinence": 3,
       "url": "https://www.citebd.org/actualites/olivier-stucky-laureat-de-la-premiere-bourse-de-recherche-cite-de-la-bd-bnf"
     },
+    "2b839bcd7bce7eef35fd63df": {
+      "date": "2026-12-20T05:14:58.730602+00:00",
+      "module": "ACTUS",
+      "origine": "https://www.lemonde.fr/bande-dessinee/",
+      "pertinence": 3,
+      "url": "https://www.lemonde.fr/livres/article/2026/10/26/emilie-tronche-realisatrice-et-autrice-de-bd-pour-samuel-ou-berenice-je-me-rappelle-bien-ce-que-je-ressentais-petite_6800818_3260.html"
+    },
     "2c02b3fd92f9c552772b1218": {
       "date": "2026-12-14T15:35:26.974157+00:00",
       "module": "DOCUMENTS",
@@ -738,8 +759,15 @@
       "pertinence": 3,
       "url": "https://www.citebd.org/venir-a-la-cite/le-musee-de-la-bande-dessinee"
     },
+    "30992a6596c7be31c2cc9bb6": {
+      "date": "2026-12-20T05:14:58.730602+00:00",
+      "module": "ACTUS",
+      "origine": "https://www.manga-news.com/index.php/actus/",
+      "pertinence": 3,
+      "url": "https://www.manga-news.com/index.php/actus/2026/12/19/Interview-video-dIssaka-Galadima-dessinateur-et-co-auteur-de-Clock-Striker"
+    },
     "340a30ec96db75848887a330": {
-      "date": "2026-12-19T14:08:57.396093+00:00",
+      "date": "2026-12-20T05:14:58.730602+00:00",
       "module": "DOCUMENTS",
       "origine": "https://libguides.mnhs.org/schulz",
       "pertinence": 3,
@@ -766,6 +794,13 @@
       "pertinence": 3,
       "url": "https://tezukaosamu.net/en/manga/12.html"
     },
+    "444736fe6a2db542e028ef35": {
+      "date": "2026-12-20T05:14:58.730602+00:00",
+      "module": "ACTUS",
+      "origine": "https://www.lemonde.fr/bande-dessinee/",
+      "pertinence": 3,
+      "url": "https://www.lemonde.fr/livres/article/2026/11/30/francois-boucq-auteur-de-bd-new-york-ville-de-convulsions-a-fini-par-devenir-notre-univers_6816675_3260.html"
+    },
     "46306b51f9293eab168f7277": {
       "date": "2026-12-19T14:08:57.396093+00:00",
       "module": "DOCUMENTS",
@@ -781,7 +816,7 @@
       "url": "https://tezukaosamu.net/en/character/647.html"
     },
     "49b99f2bfd48ae4f6fd79a6b": {
-      "date": "2026-12-15T06:22:21.310213+00:00",
+      "date": "2026-12-20T05:14:58.730602+00:00",
       "module": "DOCUMENTS",
       "origine": "https://www.dupuis.com/",
       "pertinence": 1,
@@ -816,10 +851,10 @@
       "url": "https://www.bnf.fr/fr/agenda/la-bande-dessinee-entre-la-presse-et-le-livre-2"
     },
     "5451c9a1eb00b278d9a2831e": {
-      "date": "2026-12-12T13:52:21.073953+00:00",
+      "date": "2026-12-20T05:14:58.730602+00:00",
       "module": "MANGA",
       "origine": "https://actualitte.com/thematique/70/meilleures-ventes",
-      "pertinence": 3,
+      "pertinence": 2,
       "url": "https://actualitte.com/article/135341/meilleures-ventes/le-goncourt-fait-tomber-melenchon-jaenada-prend-la-tete"
     },
     "5965f4fad9782ceb53975fba": {
@@ -871,6 +906,13 @@
       "pertinence": 1,
       "url": "https://schulzmuseum.org/traveling-exhibitions/"
     },
+    "6a9ad74a0c17c476d00ac980": {
+      "date": "2026-12-20T05:14:58.730602+00:00",
+      "module": "ACTUS",
+      "origine": "https://www.lemonde.fr/bande-dessinee/",
+      "pertinence": 3,
+      "url": "https://www.lemonde.fr/disparitions/article/2026/12/08/frank-miller-auteur-culte-des-comics-batman-et-sin-city-est-mort-a-l-age-de-69-ans_6819523_3382.html"
+    },
     "6ac850bfb91c7f3a01e9daa2": {
       "date": "2026-12-13T06:48:16.937768+00:00",
       "module": "ACTUS",
@@ -907,7 +949,7 @@
       "url": "https://tezukaosamu.net/en/manga/395.html"
     },
     "6f6fb885a9203fe78807895f": {
-      "date": "2026-12-12T13:52:21.073953+00:00",
+      "date": "2026-12-20T05:14:58.730602+00:00",
       "module": "ACTUS",
       "origine": "https://www.lemonde.fr/bande-dessinee/",
       "pertinence": 3,
@@ -941,6 +983,13 @@
       "pertinence": 3,
       "url": "https://www.citebd.org/agenda/la-peche-aux-bd-de-noel"
     },
+    "831d763d9c87c9c1478b6dd7": {
+      "date": "2026-12-20T05:14:58.730602+00:00",
+      "module": "ACTUS",
+      "origine": "https://www.lemonde.fr/bande-dessinee/",
+      "pertinence": 3,
+      "url": "https://www.lemonde.fr/culture/article/2026/09/21/elizabeth-holleville-autrice-de-bd-certains-parents-parlent-de-leurs-enfants-comme-s-ils-etaient-des-extensions-d-eux-memes_6779294_3246.html"
+    },
     "83e8a65bf973ed4bd34211da": {
       "date": "2026-12-19T14:08:57.396093+00:00",
       "module": "DOCUMENTS",
@@ -963,11 +1012,18 @@
       "url": "https://www.manga-news.com/index.php/actus/2026/12/11/Fin-annoncee-pour-Kemono-Incidents"
     },
     "89aba1c92fee61e4c816d4db": {
-      "date": "2026-12-19T14:08:57.396093+00:00",
+      "date": "2026-12-20T05:14:58.730602+00:00",
       "module": "DOCUMENTS",
       "origine": "https://libguides.mnhs.org/schulz",
       "pertinence": 1,
       "url": "https://libguides.mnhs.org/schulz/primary"
+    },
+    "8d782a320ae4e521a1354c2c": {
+      "date": "2026-12-20T05:14:58.730602+00:00",
+      "module": "MANGA",
+      "origine": "https://actualitte.com/thematique/70/meilleures-ventes",
+      "pertinence": 6,
+      "url": "https://actualitte.com/article/135992/meilleures-ventes/meilleures-ventes-melenchon-toujours-premier-le-cinema-relance-valerie-perrin"
     },
     "8d8e730dfed040e4cc2ea4ba": {
       "date": "2026-12-16T14:27:27.273812+00:00",
@@ -982,6 +1038,20 @@
       "origine": "https://tezukaosamu.net/en/manga/656.html",
       "pertinence": 3,
       "url": "https://tezukaosamu.net/en/manga/396.html"
+    },
+    "929993626b650cda39572c63": {
+      "date": "2026-12-20T05:14:58.730602+00:00",
+      "module": "ACTUS",
+      "origine": "https://www.lemonde.fr/bande-dessinee/",
+      "pertinence": 3,
+      "url": "https://www.lemonde.fr/culture/article/2026/12/09/frank-miller-en-cinq-bd-de-daredevil-a-300_6819722_3246.html"
+    },
+    "93adf17a1aafa7688f368917": {
+      "date": "2026-12-20T05:14:58.730602+00:00",
+      "module": "ACTUS",
+      "origine": "https://www.manga-news.com/index.php/actus/",
+      "pertinence": 3,
+      "url": "https://www.manga-news.com/index.php/actus/2026/12/18/Une-exposition-dediee-a-Atsushi-Kaneko-au-festival-Angouleme-Bande-Dessinee"
     },
     "93daf12ffdc80487811e78c2": {
       "date": "2026-12-19T14:08:57.396093+00:00",
@@ -1005,10 +1075,10 @@
       "url": "https://www.tintin.com/fr/collectors"
     },
     "a2a46873c9d1a3cd8122e418": {
-      "date": "2026-12-13T06:48:16.937768+00:00",
+      "date": "2026-12-20T05:14:58.730602+00:00",
       "module": "ACTUS",
-      "origine": "https://www.manga-news.com/",
-      "pertinence": 2,
+      "origine": "https://www.manga-news.com/index.php/actus/",
+      "pertinence": 3,
       "url": "https://www.manga-news.com/index.php/actus/2026/11/13/Le-tarot-Berserk-arrive-aux-editions-Glenat"
     },
     "a38d1fb9160253e3b8b03498": {
@@ -1054,10 +1124,10 @@
       "url": "https://www.acbd.fr/category/prix-de-la-bd-quebecoise/"
     },
     "a718041925941c419b5efbea": {
-      "date": "2026-12-12T13:52:21.073953+00:00",
+      "date": "2026-12-20T05:14:58.730602+00:00",
       "module": "MANGA",
       "origine": "https://actualitte.com/thematique/70/meilleures-ventes",
-      "pertinence": 4,
+      "pertinence": 3,
       "url": "https://actualitte.com/article/135514/meilleures-ventes/la-bataille-au-sommet-melenchon-reprend-les-renes-des-ventes"
     },
     "ab3a91dbea5b6080f172c3ef": {
@@ -1075,10 +1145,10 @@
       "url": "https://www.citebd.org/agenda/le-lezard-noir-le-manga-dans-les-marges"
     },
     "aee08f848d21ead9431ce185": {
-      "date": "2026-12-13T06:48:16.937768+00:00",
+      "date": "2026-12-20T05:14:58.730602+00:00",
       "module": "ACTUS",
-      "origine": "https://www.manga-news.com/",
-      "pertinence": 2,
+      "origine": "https://www.manga-news.com/index.php/actus/",
+      "pertinence": 3,
       "url": "https://www.manga-news.com/index.php/actus/2026/12/05/Pika-Edition-lancera-le-label-KASA-avec-trois-series"
     },
     "b04ccc750576c1dad3305d90": {
@@ -1088,12 +1158,26 @@
       "pertinence": 3,
       "url": "https://www.institut-goscinny.org/fabienne-blanchut-et-catherine-locandro-laureates-du-prix-rene-goscinny-du-jeune-scenariste-2026/"
     },
+    "b3280bb5263576a06316b9df": {
+      "date": "2026-12-20T05:14:58.730602+00:00",
+      "module": "ACTUS",
+      "origine": "https://www.manga-news.com/index.php/actus/",
+      "pertinence": 3,
+      "url": "https://www.manga-news.com/index.php/actus/2026/12/17/Clap-de-fin-pour-KaguRai-Kagura-Raito"
+    },
     "b3895f10657bcd109284ff39": {
       "date": "2026-12-16T14:27:27.273812+00:00",
       "module": "DOCUMENTS",
       "origine": "https://tezukaosamu.net/en/manga/438.html",
       "pertinence": 3,
       "url": "https://tezukaosamu.net/en/manga/480.html"
+    },
+    "b3bf33d109ff089a76d84bac": {
+      "date": "2026-12-20T05:14:58.730602+00:00",
+      "module": "ACTUS",
+      "origine": "https://www.manga-news.com/index.php/actus/",
+      "pertinence": 3,
+      "url": "https://www.manga-news.com/index.php/actus/2026/12/17/Une-remise-speciale-shojo-2027-aux-editions-Kana"
     },
     "b638d230765a10a3441f336a": {
       "date": "2026-12-16T05:20:09.373111+00:00",
@@ -1110,10 +1194,10 @@
       "url": "https://actualitte.com/article/135104/meilleures-ventes/gaston-lagaffe-reste-devant-sarah-knafo-neuf-bd-dans-le-top-20"
     },
     "ba1de83503ac33a1241f2fde": {
-      "date": "2026-12-13T06:48:16.937768+00:00",
+      "date": "2026-12-20T05:14:58.730602+00:00",
       "module": "ACTUS",
-      "origine": "https://www.manga-news.com/",
-      "pertinence": 2,
+      "origine": "https://www.manga-news.com/index.php/actus/",
+      "pertinence": 3,
       "url": "https://www.manga-news.com/index.php/actus/2026/12/09/Lily-of-the-Valley-tout-premier-girls-love-de-la-collection-Kily"
     },
     "c83a4fcc002829ef9fd669ad": {
@@ -1144,6 +1228,13 @@
       "pertinence": 1,
       "url": "https://www.institut-goscinny.org/retour-sur-la-ceremonie-dhommage-a-rene-goscinny-a-linstitut-de-france-et-remise-de-prix-rene-goscinny-pour-le-centieme-anniversaire-de-sa-naissance/"
     },
+    "d4450210f8b504e57d02c4c4": {
+      "date": "2026-12-20T05:14:58.730602+00:00",
+      "module": "ACTUS",
+      "origine": "https://www.lemonde.fr/bande-dessinee/",
+      "pertinence": 3,
+      "url": "https://www.lemonde.fr/disparitions/article/2026/12/19/francois-walthery-auteur-de-bande-dessinee-et-pere-de-natacha-est-mort_6823441_3382.html"
+    },
     "d672730542d9f31b93bd9361": {
       "date": "2026-12-12T03:12:52.831985+00:00",
       "module": "DOCUMENTS",
@@ -1151,12 +1242,26 @@
       "pertinence": 3,
       "url": "https://tezukaosamu.net/en/manga/400.html"
     },
+    "d8eada9041e8482d9d68a545": {
+      "date": "2026-12-20T05:14:58.730602+00:00",
+      "module": "ACTUS",
+      "origine": "https://www.lemonde.fr/bande-dessinee/",
+      "pertinence": 3,
+      "url": "https://www.lemonde.fr/culture/article/2026/10/14/le-nouveau-festival-de-bd-d-angouleme-pourra-avoir-lieu-en-2027-apres-le-rejet-des-recours-des-anciens-organisateurs_6793794_3246.html"
+    },
     "d9e2900913e47c8043ace45f": {
       "date": "2026-12-14T15:35:26.974157+00:00",
       "module": "DOCUMENTS",
       "origine": "https://www.bnf.fr/fr/pour-une-histoire-de-la-bande-dessinee",
       "pertinence": 1,
       "url": "https://www.bnf.fr/fr/prets-aux-expositions"
+    },
+    "da0989831cfbccf63d4b3add": {
+      "date": "2026-12-20T05:14:58.730602+00:00",
+      "module": "ACTUS",
+      "origine": "https://www.lemonde.fr/bande-dessinee/",
+      "pertinence": 3,
+      "url": "https://www.lemonde.fr/livres/article/2026/11/02/neyef-auteur-de-bande-dessinee-je-me-sens-attire-par-les-gens-en-marge_6805304_3260.html"
     },
     "e183b3aeab49a5eeffa04186": {
       "date": "2026-12-12T03:12:52.831985+00:00",
@@ -1166,10 +1271,10 @@
       "url": "https://tezukaosamu.net/en/manga/402.html"
     },
     "e19dd0285512d159e15f3190": {
-      "date": "2026-12-12T13:52:21.073953+00:00",
+      "date": "2026-12-20T05:14:58.730602+00:00",
       "module": "MANGA",
       "origine": "https://actualitte.com/thematique/70/meilleures-ventes",
-      "pertinence": 6,
+      "pertinence": 5,
       "url": "https://actualitte.com/article/135831/meilleures-ventes/le-duel-des-francais-essais-politiques-ou-bande-dessinee"
     },
     "e3636c01d7700bb81f477f90": {
@@ -1185,6 +1290,13 @@
       "origine": "https://www.bnf.fr/fr/pour-une-histoire-de-la-bande-dessinee",
       "pertinence": 1,
       "url": "https://www.bnf.fr/fr/agenda/expositions"
+    },
+    "edf4056343b3837643ed8ca4": {
+      "date": "2026-12-20T05:14:58.730602+00:00",
+      "module": "ACTUS",
+      "origine": "https://www.lemonde.fr/bande-dessinee/",
+      "pertinence": 3,
+      "url": "https://www.lemonde.fr/livres/article/2026/11/03/le-nouveau-festival-de-la-bande-dessinee-d-angouleme-devoile-ses-grandes-lignes_6805608_3260.html"
     },
     "f1c5e8930772d8c8120c6c46": {
       "date": "2026-12-19T14:08:57.396093+00:00",
@@ -1245,12 +1357,12 @@
   },
   "objectifs": {
     "ACTUS@2026-12-21": "A_PREPARER",
-    "ANECDOTE@2026-12-19": "A_PREPARER",
+    "ACTUS@2026-12-28": "A_PREPARER",
+    "ANECDOTE@2026-12-19": "ECHEANCE_SANS_RECU",
     "ANECDOTE@2026-12-20": "A_PREPARER",
     "ANECDOTE@2026-12-23": "A_PREPARER",
     "ANECDOTE@2026-12-26": "A_PREPARER",
     "ANECDOTE@2026-12-27": "A_PREPARER",
-    "BD@2026-12-18": "ECHEANCE_SANS_RECU",
     "BD@2026-12-25": "A_PREPARER",
     "COMICS_HEBDO@2026-12-24": "A_PREPARER",
     "DOCUMENTS": {
@@ -1261,14 +1373,13 @@
     "PHOTOS": {
       "autonomes": 1,
       "autonomes_illustres": 0,
-      "besoins_huit_jours": 5,
+      "besoins_huit_jours": 4,
       "faits": 23,
       "manquants": 4,
       "prets": 6
     },
     "REEL@2026-12-23": "A_PREPARER",
-    "STORY@2026-12-18": "ECHEANCE_SANS_RECU",
-    "STORY@2026-12-19": "A_PREPARER",
+    "STORY@2026-12-19": "ECHEANCE_SANS_RECU",
     "STORY@2026-12-20": "A_PREPARER",
     "STORY@2026-12-21": "A_PREPARER",
     "STORY@2026-12-22": "A_PREPARER",
@@ -1277,6 +1388,7 @@
     "STORY@2026-12-25": "A_PREPARER",
     "STORY@2026-12-26": "A_PREPARER",
     "STORY@2026-12-27": "A_PREPARER",
+    "STORY@2026-12-28": "A_PREPARER",
     "protection_instagram": {
       "compte": "INCONNU",
       "diffusion": false,
@@ -1315,11 +1427,10 @@
         "indicateur": "share",
         "parent": "ACTUS"
       },
-      "ANECDOTE@2026-12-05": {
-        "calendrier": "RECU_LOCAL",
-        "controle": "RECONCILIATION_REQUISE_SANS_RENVOI",
+      "ACTUS@2026-12-28": {
+        "calendrier": "A_PREPARER",
         "indicateur": "share",
-        "parent": "ANECDOTE"
+        "parent": "ACTUS"
       },
       "ANECDOTE@2026-12-06": {
         "calendrier": "RECU_LOCAL",
@@ -1366,7 +1477,7 @@
           "MENTION_OU_LIEN_A_VERIFIER",
           "TRANSPARENCE_A_VERIFIER"
         ],
-        "calendrier": "A_PREPARER",
+        "calendrier": "ECHEANCE_SANS_RECU",
         "controle": "REVUE_REQUISE",
         "diffusion": false,
         "indicateur": "share",
@@ -1469,16 +1580,9 @@
         "parent": "MANGA"
       },
       "MANGA@2026-12-15": {
-        "alertes_protection": [],
         "calendrier": "ECHEANCE_SANS_RECU",
-        "controle": "REVUE_REQUISE",
-        "diffusion": false,
         "indicateur": "save",
-        "parent": "MANGA",
-        "revue": [
-          "genres_incertains"
-        ],
-        "simulation": true
+        "parent": "MANGA"
       },
       "MANGA@2026-12-22": {
         "calendrier": "A_PREPARER",
@@ -1522,11 +1626,6 @@
           "surlignage"
         ],
         "simulation": true
-      },
-      "STORY@2026-12-05": {
-        "calendrier": "ECHEANCE_SANS_RECU",
-        "indicateur": "reach",
-        "parent": "ANECDOTE"
       },
       "STORY@2026-12-06": {
         "calendrier": "ECHEANCE_SANS_RECU",
@@ -1592,16 +1691,9 @@
         "simulation": true
       },
       "STORY@2026-12-15": {
-        "alertes_protection": [],
         "calendrier": "ECHEANCE_SANS_RECU",
-        "controle": "REVUE_REQUISE",
-        "diffusion": false,
         "indicateur": "reach",
-        "parent": "MANGA",
-        "revue": [
-          "genres_incertains"
-        ],
-        "simulation": true
+        "parent": "MANGA"
       },
       "STORY@2026-12-16": {
         "alertes_protection": [
@@ -1645,7 +1737,7 @@
         "alertes_protection": [
           "TRANSPARENCE_A_VERIFIER"
         ],
-        "calendrier": "A_PREPARER",
+        "calendrier": "ECHEANCE_SANS_RECU",
         "controle": "DOSSIER_VERIFIE",
         "diffusion": false,
         "indicateur": "reach",
@@ -1708,6 +1800,11 @@
         "calendrier": "A_PREPARER",
         "indicateur": "reach",
         "parent": "ANECDOTE"
+      },
+      "STORY@2026-12-28": {
+        "calendrier": "A_PREPARER",
+        "indicateur": "reach",
+        "parent": "ACTUS"
       }
     }
   },
@@ -1724,49 +1821,53 @@
       "date": "2026-12-13T06:48:16.937768+00:00",
       "historique": "000"
     },
+    "ACTUS:www.bubblebd.com": {
+      "date": "2026-12-20T05:14:58.730602+00:00",
+      "historique": "00"
+    },
     "ACTUS:www.comicsblog.fr": {
       "date": "2026-12-13T06:48:16.937768+00:00",
       "historique": "+++"
     },
     "ACTUS:www.lemonde.fr": {
-      "date": "2026-12-12T13:52:21.073953+00:00",
-      "historique": "++"
+      "date": "2026-12-20T05:14:58.730602+00:00",
+      "historique": "+++"
     },
     "ACTUS:www.manga-news.com": {
-      "date": "2026-12-12T13:52:21.073953+00:00",
-      "historique": "++"
+      "date": "2026-12-20T05:14:58.730602+00:00",
+      "historique": "+++"
     },
     "DOCUMENTS:catalogue.bnf.fr": {
       "date": "2026-12-15T06:22:21.310213+00:00",
       "historique": "0"
     },
     "DOCUMENTS:collections.hampshireculture.org.uk": {
-      "date": "2026-12-19T14:08:57.396093+00:00",
+      "date": "2026-12-20T05:14:58.730602+00:00",
       "historique": "000000000000"
     },
     "DOCUMENTS:collections.soane.org": {
-      "date": "2026-12-19T14:08:57.396093+00:00",
-      "historique": "0000+0-0"
+      "date": "2026-12-20T05:14:58.730602+00:00",
+      "historique": "0000+0-00"
     },
     "DOCUMENTS:gallica.bnf.fr": {
-      "date": "2026-12-16T14:27:27.273812+00:00",
-      "historique": "--"
+      "date": "2026-12-20T05:14:58.730602+00:00",
+      "historique": "---"
     },
     "DOCUMENTS:guides.loc.gov": {
       "date": "2026-12-17T05:22:36.413145+00:00",
       "historique": "000+0"
     },
     "DOCUMENTS:libguides.mnhs.org": {
-      "date": "2026-12-19T14:08:57.396093+00:00",
+      "date": "2026-12-20T05:14:58.730602+00:00",
       "historique": "++++++++++++"
     },
     "DOCUMENTS:schulzmuseum.org": {
-      "date": "2026-12-19T14:08:57.396093+00:00",
-      "historique": "000000000+00"
+      "date": "2026-12-20T05:14:58.730602+00:00",
+      "historique": "00000000+000"
     },
     "DOCUMENTS:tezukaosamu.net": {
-      "date": "2026-12-19T14:08:57.396093+00:00",
-      "historique": "-0000+000000"
+      "date": "2026-12-20T05:14:58.730602+00:00",
+      "historique": "0000+0000000"
     },
     "DOCUMENTS:www.bnf.fr": {
       "date": "2026-12-19T14:08:57.396093+00:00",
@@ -1777,28 +1878,28 @@
       "historique": "000000000-00"
     },
     "DOCUMENTS:www.citebd.org": {
-      "date": "2026-12-19T14:08:57.396093+00:00",
-      "historique": "00000000-00+"
+      "date": "2026-12-20T05:14:58.730602+00:00",
+      "historique": "0000000-00+0"
     },
     "DOCUMENTS:www.dargaud.com": {
       "date": "2026-12-15T06:22:21.310213+00:00",
       "historique": "0"
     },
     "DOCUMENTS:www.dupuis.com": {
-      "date": "2026-12-18T05:21:19.754749+00:00",
-      "historique": "00+000"
+      "date": "2026-12-20T05:14:58.730602+00:00",
+      "historique": "00+000+"
     },
     "DOCUMENTS:www.institut-goscinny.org": {
       "date": "2026-12-19T05:12:54.434136+00:00",
       "historique": "000+0+0"
     },
     "DOCUMENTS:www.loc.gov": {
-      "date": "2026-12-19T05:12:54.434136+00:00",
-      "historique": "-----"
+      "date": "2026-12-20T05:14:58.730602+00:00",
+      "historique": "------"
     },
     "DOCUMENTS:www.metmuseum.org": {
-      "date": "2026-12-19T14:08:57.396093+00:00",
-      "historique": "-------"
+      "date": "2026-12-20T05:14:58.730602+00:00",
+      "historique": "--------"
     },
     "DOCUMENTS:www.nasa.gov": {
       "date": "2026-12-15T15:17:43.647796+00:00",
@@ -1809,20 +1910,20 @@
       "historique": "00+0"
     },
     "MANGA:actualitte.com": {
-      "date": "2026-12-12T13:52:21.073953+00:00",
-      "historique": "++"
+      "date": "2026-12-20T05:14:58.730602+00:00",
+      "historique": "+++"
     },
     "PHOTOS:api.openverse.org": {
-      "date": "2026-12-19T14:08:57.396093+00:00",
-      "historique": "000+00000000"
+      "date": "2026-12-20T05:14:58.730602+00:00",
+      "historique": "0+0000000000"
     },
     "PHOTOS:commons.wikimedia.org": {
-      "date": "2026-12-19T14:08:57.396093+00:00",
-      "historique": "00+00000+000"
+      "date": "2026-12-20T05:14:58.730602+00:00",
+      "historique": "00000+000+00"
     },
     "PHOTOS:www.loc.gov": {
-      "date": "2026-12-19T14:08:57.396093+00:00",
-      "historique": "-0000000-000"
+      "date": "2026-12-20T05:14:58.730602+00:00",
+      "historique": "000000-000--"
     }
   }
 }
