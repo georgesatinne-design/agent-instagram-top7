@@ -4,11 +4,11 @@
   "nouveaux_faits": 0,
   "parcours": {
     "portails_tentes": 4,
-    "portails_accessibles": 2,
+    "portails_accessibles": 4,
     "index_reutilise": false,
     "pages_tentees": 8,
     "pages_accessibles": 5,
-    "pages_avec_signaux_directs": 1,
+    "pages_avec_signaux_directs": 3,
     "candidats": 0,
     "recoupements": 0,
     "nouveaux_verifies": 0,
@@ -23,34 +23,35 @@
     "reserve_initiale": 12,
     "erreurs": [
       "bnf.fr: HTTPError_403",
-      "loc.gov: HTTPError_403",
-      "metmuseum.org: HTTPError_429"
+      "metmuseum.org: HTTPError_429",
+      "institut-goscinny.org: HTTPError_503"
     ],
     "automatiques_initiaux": 1,
-    "renvois_institutionnels": 2,
+    "renvois_institutionnels": 3,
     "annuaires": [
-      "https://fr.wikipedia.org/wiki/Little_Nemo"
+      "https://fr.wikipedia.org/wiki/William_Hogarth"
     ],
     "accessibles": 5,
-    "pages_avec_signaux": 1,
-    "phrases": 48,
+    "pages_avec_signaux": 3,
+    "phrases": 110,
     "recoupements": 0,
     "candidats_evenements": 0,
     "organismes_consultes": 8,
-    "pistes_croisees_lues": 6,
+    "pistes_croisees_lues": 7,
     "rejets": {
-      "HTTPError_403": 2,
-      "sans_signal": 3,
-      "signal_incomplet": 1,
-      "HTTPError_429": 1,
       "sans_texte": 1,
+      "signal_incomplet": 3,
+      "HTTPError_403": 1,
+      "HTTPError_429": 1,
+      "HTTPError_503": 1,
+      "sans_signal": 1,
       "seconde_source_absente": 2
     },
     "pistes_a_recouper": 2
   },
   "decouverte_structuree": {
     "jour": "2026-12-20",
-    "tentative_utc": "2026-12-20T05:14:58.730602+00:00",
+    "tentative_utc": "2026-12-20T17:56:12.754525+00:00",
     "nouveaux": 0,
     "pages": 0,
     "offset_suivant": 0,
@@ -58,19 +59,16 @@
     "nouveaux_doublement_confirmes_inutilises": 1,
     "objectif_nouveaux": 30,
     "nouveaux_recoupes_editorialement_inutilises": 11,
-    "requete": "ENSEMBLE",
+    "requete": "P138",
     "accessibles": 0,
     "candidats": 0,
     "rejets": {},
-    "statut": "INDEX_INDISPONIBLE",
-    "cause_index": "ReadTimeout"
+    "pistes_en_attente": 0,
+    "statut": "TERMINE"
   },
   "nouvelles_pistes": 0,
   "total_pistes": 64,
-  "portail_suivant": 11,
-  "erreurs": [
-    "www.loc.gov: HTTPError",
-    "www.loc.gov: HTTPError"
-  ],
-  "controle_date_utc": "2026-12-20T05:14:58.730602+00:00"
+  "portail_suivant": 15,
+  "erreurs": [],
+  "controle_date_utc": "2026-12-20T17:56:12.754525+00:00"
 }

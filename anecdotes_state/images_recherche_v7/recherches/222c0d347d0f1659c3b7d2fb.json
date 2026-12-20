@@ -1,0 +1,44 @@
+{
+  "when": "2026-12-20T17:56:27.959258+00:00",
+  "results": [
+    {
+      "provider": "openverse",
+      "title": "Lucy van Pelt, Toronto.",
+      "description": "art cartoon cco compactcamera face lucyvanpelt lumix onaawall painting street torontowallmuralpeanutscharliebrown urban",
+      "meta_text": "Lucy van Pelt, Toronto. art cartoon cco compactcamera face lucyvanpelt lumix onaawall painting street torontowallmuralpeanutscharliebrown urban",
+      "url": "https://live.staticflickr.com/65535/48998451441_77fd94af12_b.jpg",
+      "page_url": "https://www.flickr.com/photos/88123769@N02/48998451441",
+      "license_label": "cc0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "creator": "Bernard Spragg",
+      "source": "flickr",
+      "id": "301d9cbd-c1ad-4283-ade2-19349717ad8a"
+    },
+    {
+      "provider": "openverse",
+      "title": "Charlie Brown, Snoopy cartoon character",
+      "description": "cartoon charlie brown comic graffiti graffiti wall snoopy street art",
+      "meta_text": "Charlie Brown, Snoopy cartoon character cartoon charlie brown comic graffiti graffiti wall snoopy street art",
+      "url": "https://images.rawpixel.com/editor_1024/cHJpdmF0ZS9zdGF0aWMvaW1hZ2Uvd2Vic2l0ZS8yMDIyLTA0L2xyL2ZyZ3JhZmZpdGlfc3RyZWV0X2FydF9wYWludGVkLWltYWdlLWt6MmUzb2ltLmpwZw.jpg",
+      "page_url": "https://www.rawpixel.com/image/6112464/photo-image-face-public-domain-art",
+      "license_label": "cc0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "creator": "",
+      "source": "rawpixel",
+      "id": "7674b6bf-7d37-40d1-b6b6-58cfd8cc094c"
+    },
+    {
+      "provider": "openverse",
+      "title": "Mural Lucille van Pelt, character",
+      "description": "cartoon charlie brown comic comic strip graffiti graffiti wall mural",
+      "meta_text": "Mural Lucille van Pelt, character cartoon charlie brown comic comic strip graffiti graffiti wall mural",
+      "url": "https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvZmw0ODk5ODQ1MTQ0MS1pbWFnZS1rdHhwOWJjMy5qcGc.jpg",
+      "page_url": "https://www.rawpixel.com/image/4025966/lucy-van-pelt-toronto",
+      "license_label": "cc0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "creator": "",
+      "source": "rawpixel",
+      "id": "45e8dac6-0155-4f5c-80a0-338709fce2d0"
+    }
+  ]
+}

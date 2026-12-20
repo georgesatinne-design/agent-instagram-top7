@@ -216,9 +216,9 @@
   },
   "peanuts-nom-refuse": {
     "statut": "INDISPONIBLE",
-    "date_controle": "2026-12-16T14:27:27.273812+00:00",
-    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour peanuts-nom-refuse (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour peanuts-nom-refuse: 2/3 photographies distinctes ; commons p3: PhotosIndisponibles Statut de réutilisation non établi : public domain | p3: image pertinente introuvable | commons p4: PhotosIndisponibles Statut de réutilis",
-    "echecs": 2,
+    "date_controle": "2026-12-20T17:56:12.754525+00:00",
+    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour peanuts-nom-refuse (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour peanuts-nom-refuse: 0/3 photographies distinctes ; openverse p1: HTTPError | p1: image pertinente introuvable",
+    "echecs": 3,
     "scenario_sha256": null
   },
   "wonderwoman-psychologue": {
@@ -229,10 +229,10 @@
     "scenario_sha256": null
   },
   "tintin-reportage-naissance": {
-    "statut": "A_REPORTER",
-    "date_controle": "2026-12-20T05:14:58.730602+00:00",
-    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour tintin-reportage-naissance (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour tintin-reportage-naissance: 1/3 photographies distinctes ; loc p3: ReadTimeout | p3: image pertinente introuvable | commons p4: PhotosIndisponibles Statut de réutilisation non établi : public domain | commons p4: ",
-    "echecs": 0,
+    "statut": "INDISPONIBLE",
+    "date_controle": "2026-12-20T17:56:12.754525+00:00",
+    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour tintin-reportage-naissance (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour tintin-reportage-naissance: 1/3 photographies distinctes ; p3: image pertinente introuvable | commons p4: PhotosIndisponibles Statut de réutilisation non établi : public domain | commons p4: PhotosIndisponibles St",
+    "echecs": 1,
     "scenario_sha256": null
   },
   "spiderman-planches-anonymes": {
@@ -338,9 +338,9 @@
   },
   "franklin-lettres-glickman": {
     "statut": "INDISPONIBLE",
-    "date_controle": "2026-12-18T05:21:19.754749+00:00",
-    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour franklin-lettres-glickman (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour franklin-lettres-glickman: 0/3 photographies distinctes ; p1: image pertinente introuvable",
-    "echecs": 1,
+    "date_controle": "2026-12-20T17:56:12.754525+00:00",
+    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour franklin-lettres-glickman (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour franklin-lettres-glickman: 0/3 photographies distinctes ; openverse p1: HTTPError | p1: image pertinente introuvable",
+    "echecs": 2,
     "scenario_sha256": null
   },
   "tezuka-premier-livre": {
@@ -352,7 +352,7 @@
   },
   "hogarth-gravures-incendie": {
     "statut": "PRET",
-    "date_controle": "2026-11-29T14:04:42.712605+00:00",
+    "date_controle": "2026-12-20T17:56:12.754525+00:00",
     "photos": 3,
     "pages_illustrees": [
       1,
@@ -421,7 +421,8 @@
           "intention_editoriale": "Comment une histoire en six images a-t-elle survécu à un incendie ?"
         }
       }
-    ]
+    ],
+    "scenario_sha256": null
   },
   "peanuts-sept-journaux": {
     "statut": "PRET",
@@ -588,9 +589,9 @@
   },
   "evt-2f06fe2aa98b4b2f6426bd67": {
     "statut": "INDISPONIBLE",
-    "date_controle": "2026-12-18T05:21:19.754749+00:00",
-    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour evt-2f06fe2aa98b4b2f6426bd67 (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour evt-2f06fe2aa98b4b2f6426bd67: 0/3 photographies distinctes ; p1: image pertinente introuvable",
-    "echecs": 1,
+    "date_controle": "2026-12-20T17:56:12.754525+00:00",
+    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour evt-2f06fe2aa98b4b2f6426bd67 (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour evt-2f06fe2aa98b4b2f6426bd67: 1/3 photographies distinctes ; openverse p3: PhotosIndisponibles Origine image hors liste autorisée | openverse p3: PhotosIndisponibles Origine image hors liste autorisée | p3: imag",
+    "echecs": 2,
     "scenario_sha256": null
   }
 }

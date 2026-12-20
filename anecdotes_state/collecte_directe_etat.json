@@ -1,5 +1,5 @@
 {
-  "position_annuaire": 28,
+  "position_annuaire": 0,
   "visites": {
     "https://www.institut-goscinny.org/bibliographie/asterix-dans-pilote/": {
       "date": "2026-12-16T05:20:09.373111+00:00",
@@ -28,29 +28,15 @@
       "motif": "sans_signal"
     },
     "https://schulzmuseum.org/timeline/": {
-      "date": "2026-12-13T14:50:57.740443+00:00",
+      "date": "2026-12-20T17:56:12.754525+00:00",
       "erreur": false,
-      "phrases": 269,
-      "signaux": {
-        "INFLUENCE": 1,
-        "PARUTION": 3,
-        "CORRESPONDANCE": 4,
-        "LETTRE": 5,
-        "RETOUR_ECOLE": 1,
-        "CREATION": 1,
-        "REFUS": 2,
-        "TECHNIQUE": 1,
-        "BAPTEME": 1
-      },
-      "rejets": {
-        "incertitude_ou_negation": 3,
-        "sans_relation_datee": 11,
-        "relation_incomplete": 2
-      },
+      "phrases": 0,
+      "signaux": {},
+      "rejets": {},
       "indices": [],
       "parcours": 1,
-      "pistes": 7,
-      "candidat": true
+      "pistes": 0,
+      "motif": "sans_texte"
     },
     "https://tezukaosamu.net/en/": {
       "date": "2026-12-12T03:12:52.831985+00:00",
@@ -171,19 +157,9 @@
       "erreur": false
     },
     "https://www.institut-goscinny.org/retour-sur-la-ceremonie-dhommage-a-rene-goscinny-a-linstitut-de-france-et-remise-de-prix-rene-goscinny-pour-le-centieme-anniversaire-de-sa-naissance/": {
-      "date": "2026-12-13T06:48:16.937768+00:00",
-      "erreur": false,
-      "phrases": 11,
-      "signaux": {
-        "INFLUENCE": 1
-      },
-      "rejets": {
-        "sans_relation_datee": 1
-      },
-      "indices": [],
-      "parcours": 1,
-      "pistes": 3,
-      "motif": "signal_incomplet"
+      "date": "2026-12-20T17:56:12.754525+00:00",
+      "erreur": true,
+      "motif": "HTTPError_503"
     },
     "https://www.bnf.fr/fr/departement-philosophie-histoire-sciences-homme": {
       "date": "2026-11-29T15:28:22.529723+00:00",
@@ -343,12 +319,12 @@
       "motif": "sans_signal"
     },
     "https://www.citebd.org/actualites/olivier-stucky-laureat-de-la-premiere-bourse-de-recherche-cite-de-la-bd-bnf": {
-      "date": "2026-12-13T06:48:16.937768+00:00",
+      "date": "2026-12-20T17:56:12.754525+00:00",
       "erreur": false,
       "phrases": 6,
       "signaux": {
-        "LETTRE": 1,
-        "CORRESPONDANCE": 1
+        "CORRESPONDANCE": 1,
+        "LETTRE": 1
       },
       "rejets": {
         "relation_incomplete": 1
@@ -451,7 +427,7 @@
       "candidat": true
     },
     "https://libguides.mnhs.org/schulz": {
-      "date": "2026-12-13T14:50:57.740443+00:00",
+      "date": "2026-12-20T17:56:12.754525+00:00",
       "erreur": false,
       "phrases": 41,
       "signaux": {
@@ -473,7 +449,7 @@
       "motif": "signal_incomplet"
     },
     "https://www.cbbd.be/fr/animations/package-visite-guidee-atelier-bd": {
-      "date": "2026-12-13T14:50:57.740443+00:00",
+      "date": "2026-12-20T17:56:12.754525+00:00",
       "erreur": false,
       "phrases": 47,
       "signaux": {
@@ -1017,12 +993,12 @@
       "motif": "sans_signal"
     },
     "https://www.metmuseum.org/art/collection/search/399146": {
-      "date": "2026-12-20T05:14:58.730602+00:00",
+      "date": "2026-12-20T17:56:12.754525+00:00",
       "erreur": true,
       "motif": "HTTPError_429"
     },
     "https://gallica.bnf.fr/ark:/12148/bpt6k108389g": {
-      "date": "2026-12-16T14:27:27.273812+00:00",
+      "date": "2026-12-20T17:56:12.754525+00:00",
       "erreur": true,
       "motif": "HTTPError_403"
     },
@@ -1544,23 +1520,47 @@
       "parcours": 1,
       "pistes": 8,
       "motif": "sans_texte"
+    },
+    "https://tezukaosamu.net/en/manga/399.html": {
+      "date": "2026-12-20T17:56:12.754525+00:00",
+      "erreur": false,
+      "phrases": 16,
+      "signaux": {},
+      "rejets": {},
+      "indices": [],
+      "parcours": 1,
+      "pistes": 6,
+      "motif": "sans_signal"
     }
   },
   "liens": [
-    "https://gallica.bnf.fr/html/und/litteratures/little-nemo-slumberland",
-    "https://www.loc.gov/item/2004672673/",
+    "https://gallica.bnf.fr/ark:/12148/bpt6k108389g",
+    "https://www.metmuseum.org/art/collection/search/399146",
+    "https://www.metmuseum.org/art/collection/search/436656?searchField=All&sortBy=relevance&ft=William+Hogarth&offset=0&rpp=20&pos=1",
+    "https://libguides.mnhs.org/schulz",
+    "https://libguides.mnhs.org/schulz/primary",
     "https://www.citebd.org/agenda/lgbtqomics-lettres-damour-la-bande-dessinee",
-    "https://www.citebd.org/agenda/exposition-permanente-le-musee-de-la-bande-dessinee-fait-peau-neuve-du-27-mars-2024-au-30",
     "https://www.citebd.org/les-collections-de-la-cite-internationale-de-la-bande-dessinee-et-de-limage",
-    "https://www.citebd.org/venir-a-la-cite/la-bibliotheque-de-la-bande-dessinee",
     "https://www.citebd.org/venir-a-la-cite/le-musee-de-la-bande-dessinee",
     "https://www.citebd.org/collections-numerisees",
+    "https://www.cbbd.be/fr/expositions/les-expositions-permanentes/l-invention-de-la-bande-dessinee",
+    "https://www.cbbd.be/fr/expositions/les-expositions-permanentes/un-siecle-de-bd-belge",
+    "https://www.cbbd.be/fr/",
+    "https://www.cbbd.be/fr/a-propos/quelques-liens-bd",
+    "https://www.cbbd.be/fr/animations/les-ateliers-bd-du-samedi",
+    "https://www.cbbd.be/fr/animations/les-stages-d-initiation-a-la-bande-dessinee",
+    "https://www.cbbd.be/fr/animations/package-visite-guidee-atelier-bd",
+    "https://www.cbbd.be/fr/expositions/les-expositions-a-venir",
     "https://tezukaosamu.net/en/manga/391.html",
     "https://tezukaosamu.net/en/manga/392.html",
     "https://tezukaosamu.net/en/manga/393.html",
     "https://tezukaosamu.net/en/manga/403.html",
     "https://tezukaosamu.net/en/manga/a.html",
     "https://tezukaosamu.net/en/manga/science-fiction/",
+    "https://gallica.bnf.fr/html/und/litteratures/little-nemo-slumberland",
+    "https://www.loc.gov/item/2004672673/",
+    "https://www.citebd.org/agenda/exposition-permanente-le-musee-de-la-bande-dessinee-fait-peau-neuve-du-27-mars-2024-au-30",
+    "https://www.citebd.org/venir-a-la-cite/la-bibliotheque-de-la-bande-dessinee",
     "https://schulzmuseum.org/collection-highlights/",
     "https://schulzmuseum.org/explore/exhibits/",
     "https://schulzmuseum.org/explore/exhibits/past-exhibitions/",
@@ -1605,14 +1605,6 @@
     "https://schulzmuseum.org/timeline/1990/",
     "https://collections.hampshireculture.org.uk/index%2ephp/collections-search?identity_number=&keywords=&category=4&page=2",
     "https://collections.hampshireculture.org.uk/index%2ephp/collections-search?identity_number=&keywords=&category=4&page=4",
-    "https://www.cbbd.be/fr/expositions/les-expositions-permanentes/l-invention-de-la-bande-dessinee",
-    "https://www.cbbd.be/fr/expositions/les-expositions-permanentes/un-siecle-de-bd-belge",
-    "https://www.cbbd.be/fr/",
-    "https://www.cbbd.be/fr/a-propos/quelques-liens-bd",
-    "https://www.cbbd.be/fr/animations/les-ateliers-bd-du-samedi",
-    "https://www.cbbd.be/fr/animations/les-stages-d-initiation-a-la-bande-dessinee",
-    "https://www.cbbd.be/fr/animations/package-visite-guidee-atelier-bd",
-    "https://www.cbbd.be/fr/expositions/les-expositions-a-venir",
     "https://collections.soane.org/drawings?ci_search_type=ARCI&mi_search_type=adv&sort=7&tn=Drawings&t=SKETCH0",
     "https://collections.soane.org/drawings?ci_search_type=ARCI&mi_search_type=adv&sort=7&tn=Sketchbooks&t=SKETCH0",
     "https://collections.soane.org/drawings?ci_search_type=ARCI&mi_search_type=adv&sort=7&tn=Sketchbooks&t=SKETCH14",
@@ -1678,9 +1670,6 @@
     "https://guides.loc.gov/american-women-serials",
     "https://guides.loc.gov/american-women-serials/women-in-periodicals/using-periodical-collections",
     "https://guides.loc.gov/sb.php?subject_id=159908",
-    "https://gallica.bnf.fr/ark:/12148/bpt6k108389g",
-    "https://www.metmuseum.org/art/collection/search/399146",
-    "https://www.metmuseum.org/art/collection/search/436656?searchField=All&sortBy=relevance&ft=William+Hogarth&offset=0&rpp=20&pos=1",
     "https://tezukaosamu.net/en/manga/adventure-fantasy/",
     "https://collections.hampshireculture.org.uk/index%2ephp/collections-search?identity_number=&keywords=&category=4",
     "https://collections.hampshireculture.org.uk/index%2ephp/our-collections",
@@ -1718,8 +1707,6 @@
     "https://www.bnf.fr/fr/informations-pratiques-du-departement-sciences-et-techniques",
     "https://www.bnf.fr/fr/les-fonds-particuliers-du-departement-des-sciences-et-techniques",
     "https://www.bnf.fr/fr/ressources-du-departement-sciences-et-techniques",
-    "https://libguides.mnhs.org/schulz",
-    "https://libguides.mnhs.org/schulz/primary",
     "https://schulzmuseum.org/collection-item/archives-and-special-collections/",
     "https://tezukaosamu.net/jp/character/601.html",
     "https://www.cbbd.be/uploads/images/expos_les_grandes_expositions/photo-daniel-fouss-15-10-2026-1.jpg",
