@@ -41,12 +41,21 @@ def original(root,url):
     return data
 
 
-def verifier_manga(html,edition,proof):
+def livres_verifies(html,proof,root):
+    if not proof.get('primaire_requis'):return parse_top200(html)
+    from autonomie.concordance import document
+    control=proof['controle_edistat']
+    require(control['etat']=='ORDRE_ISBN_CONCORDANT','Preuve primaire absente')
+    return parse_top200(html,edistat=document(root,control['page_sha256']),periode=proof['periode_ventes'])
+
+
+def verifier_manga(html,edition,proof,*,root=None):
     published=pub_date(html)
     dates=list(_period_for_article(html,published))
     require(published.isoformat()==edition['date_publication'] and
             dates==[edition['debut_ventes'],edition['fin_ventes']]==proof['periode_ventes'],'Période ou publication divergente')
-    books=parse_top200(html)
+    import preparation_privee as prive
+    books=livres_verifies(html,proof,root or prive.ROOT)
     require(len(books)==200 and len({b['ean'] for b in books})==200,'Top 200 incomplet ou dupliqué')
     require([b['rang_general'] for b in books]==list(range(1,201)),'Rangs Edistat discontinus')
     require([(r['ean'],r['rang']) for r in proof['rangs_generaux']]==

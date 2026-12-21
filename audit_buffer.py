@@ -27,6 +27,7 @@ def report(posts):
         if kind!='AUTRE' and (due!=slot_on(due.date()) or (kind!='ANECDOTE' and reserved_kind(due.date())!=kind)):
             off_calendar+=1
     return {'lecture':'BUFFER_DIRECT','total':len(posts),'limite_gratuite':10,
+            'places_hors_story':max(0,9-len(posts)),'file_pleine':len(posts)>=10,
             'par_categorie':dict(categories),'jours_avec_plusieurs_posts':sum(n>1 for n in dates.values()),
             'jours_avec_plusieurs_stories':sum(n>1 for n in stories.values()),
             'contenus_hors_calendrier':off_calendar,'plafond_depasse':len(posts)>10}

@@ -119,7 +119,7 @@ def rss(html,base):
     return out[:25]
 def actuabd_date(h):
     if not h:return None
-    tag=h.parent.select_one('.post_commentbox > span')
+    tag=h.parent.select_one('[data-print=date]') or h.parent.select_one('.post_commentbox > span')
     if not tag:return None
     parts=fold(tag.get_text(' ',strip=True)).split()
     if len(parts)!=3:return None
@@ -199,7 +199,20 @@ def article(html,url,fallback_date=None):
             text='Le prix BD de la Porte Dorée distingue '+winner[1]+' pour '+winner[2]+'.'
             return dict(title=title,body=text,theme=kind,source=SOURCES[host][0],url=url,
                         date=day.isoformat(),official=True,redaction=dict(text=text,evidence=[paragraphs[0]]))
+    if host=='www.comicsblog.fr' and not important(title):
+        # Une date dans un titre ne suffit pas. Exiger une annonce explicite
+        # dans le corps avec le même album et le même mois de parution.
+        for paragraph in paragraphs:
+            match=re.fullmatch(r"(.{5,55}) a été annoncé pour le (\d{1,2} ([a-zéû]+ 20\d{2}))(?: au prix de [^.!?]+)?[.]",paragraph)
+            if not match:continue
+            work=match[1].removeprefix('Le premier tome de ')
+            short=f'{work} annoncé pour le {match[2]}'
+            if work in title and match[3] in title and len(short)<=85 and theme(short,host)==kind:
+                title=short
+                break
     if not important(title):return None
+    # Une annonce de décès exige une confirmation indépendante avant sélection.
+    if re.search(r'\bdeces\b',fold(title)):return None
     if host=='www.acbd.fr':
         paragraphs=[p.get_text(' ',strip=True) for p in soup.select_one('article').select('p')] if soup.select_one('article') else paragraphs
         description=''
@@ -230,7 +243,8 @@ def article(html,url,fallback_date=None):
     if len(title)>85:
         short=re.split(r'\s+[–—|]\s+',title)[0]
         if host=='www.comicsblog.fr' and len(short)>85:
-            short=re.sub(r'\s+\([^()]+\)$','',short)
+            short=re.sub(r' au programme du (?:printemps|mois de [a-zéû]+) 20[0-9]{2} chez .+$','',short)
+            if len(short)>85:short=re.sub(r'\s+\([^()]+\)$','',short)
             if len(short)>85:
                 short=re.split(r' avec une série de | dans les premières pages | en un seul album$',short)[0]
         if host=='www.comicsblog.fr' and len(short)>85 and ' collection pour ' in fold(short):
@@ -314,7 +328,10 @@ def select(items,day,used=(),seed_compat=False,*,version=4):
         if not allowed(x['url']) or x['url'] in seen or not broad_interest(x['title']) or not important(x['title']):continue
         age=(day-dt.date.fromisoformat(x['date'])).days
         if age<0 or age>(14 if seed_compat else 7):continue
-        if x.get('event') and dt.date.fromisoformat(x['event'])<day:continue
+        if x.get('event') and dt.date.fromisoformat(x['event'])<day:
+            # Un résultat récent reste pertinent. Une invitation échue ne l'est plus.
+            if (day-dt.date.fromisoformat(x['event'])).days>7 or not re.search(
+                    r'\b(remporte|laureates?|recoit|decerne|empoche|prend fin|s.acheve|clap de fin)\b',fold(x['title'])):continue
         if counts.get(x['source'],0)>=2 or themes.get(x['theme'],0)>=3:continue
         w=words(x['title'])
         if any(len(w&words(y['title']))>=2 and len(w&words(y['title']))/max(1,min(len(w),len(words(y['title']))))>=0.65 for y in chosen):continue
@@ -346,15 +363,20 @@ def collect(day,*,used=(),session=None,eligible=None,memory=None):
         except RuntimeError:
             print('ACTUS : vivier initial insuffisant, élargissement aux sources de la semaine')
             items.extend(seed['items'])
-    errors=[]
+    from collections import Counter
+    rejections=Counter()
     from autonomie.memoire import Memory
     from autonomie.references import Veille
     memory=memory or Memory()
     veille=Veille(memory,limit=3)
-    leads=memory.leads('ACTUS',72)
+    leads=memory.leads('ACTUS',168)
     def documenter(raw,url,hint=None):
         item=article(raw,url,hint)
-        if not item or not 1<=(day-dt.date.fromisoformat(item['date'])).days<=7:
+        if not item:
+            rejections['article_non_qualifie']+=1
+            return
+        if not 1<=(day-dt.date.fromisoformat(item['date'])).days<=7:
+            rejections['hors_semaine']+=1
             return
         from .recoupement import recouper,lire
         refs=recouper(item,raw,lambda u:lire(u,session))
@@ -365,11 +387,13 @@ def collect(day,*,used=(),session=None,eligible=None,memory=None):
             if not refs and editorial_score(item)[0]>=15:
                 refs.extend(veille.verifier('ACTUS',item,raw,ignore=connus))
             item['page_sha256']=prive.conserver(raw.encode(),url,nature='source_actualites')
+        if prive.active():memory.remember('ACTUS',url,url,9)
         if refs:item['documents_concordants']=refs
         items.append(item)
 
     attempted=set()
     for host,(source,official,index,feed) in sorted(SOURCES.items(),key=lambda x:-memory.score('ACTUS',x[1][2])):
+        rejections.clear()
         candidates={}
         if feed:
             try:candidates.update(rss(fetch(feed,session),feed))
@@ -377,8 +401,9 @@ def collect(day,*,used=(),session=None,eligible=None,memory=None):
         try:
             for url in links(fetch(index,session),index):candidates.setdefault(url,None)
         except (requests.RequestException,ValueError):pass
-        for u in leads:
-            if urlparse(u).hostname==host:candidates.setdefault(u,None)
+        remembered=[u for u in leads if urlparse(u).hostname==host]
+        candidates={**dict.fromkeys(remembered[:5]),**candidates}
+        for u in remembered[5:]:candidates.setdefault(u,None)
         # Les liens des index complémentaires ne dispensent jamais de lire l'article.
         if len(candidates)<12 and host in ('www.comicsblog.fr','www.manga-news.com','www.actuabd.com'):
             alternative='https://'+host+'/' if host!='www.actuabd.com' else 'https://www.actuabd.com/-Actualite-'
@@ -394,12 +419,14 @@ def collect(day,*,used=(),session=None,eligible=None,memory=None):
         before=len(items)
         failures=0
         for url,day_hint in list(candidates.items())[:24]:
-            if url in used or (day_hint and not 0<=(day-day_hint).days<=14):continue
+            if url in used or url in attempted or (day_hint and not 0<=(day-day_hint).days<=14):
+                rejections['doublon_ou_flux_ancien']+=1
+                continue
             try:
                 attempted.add(url)
                 documenter(fetch(url,session),url,day_hint)
             except (requests.RequestException,ValueError,KeyError):failures+=1
-        print('ACTUS_SOURCE',host,'pistes',len(candidates),'erreurs',failures,'articles',len(items)-before,flush=True)
+        print('ACTUS_SOURCE',host,'pistes',len(candidates),'erreurs',failures,'articles',len(items)-before,'rejets',dict(rejections),flush=True)
     if prive.active() and veille.remaining:
         from autonomie.references import panorama
         print('ACTUS_VEILLE',panorama(items,day,veille),flush=True)

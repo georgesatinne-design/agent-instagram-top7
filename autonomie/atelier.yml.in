@@ -15,6 +15,7 @@ jobs:
     timeout-minutes: 26
     env:
       VERSION: VERSION_PIN
+      ILLYADERA_REELS_ENABLED: '0'
     steps:
       - name: Code validé et environnement isolé
         run: |
@@ -40,7 +41,7 @@ jobs:
         run: |
           set -euo pipefail
           cd "$ATELIER"
-          if python3 -c "from autonomie.validation import upcoming; from autonomie.memoire import Memory; import sys; sys.exit(not any(k=='ANECDOTE' and d.weekday()==2 for _,k,d in list(upcoming(Memory()))[:2]))"; then
+          if [ "$ILLYADERA_REELS_ENABLED" = '1' ]; then
             bash autonomie/outils_reel.sh
           fi
           export ILLYADERA_MULTI_COVER_ON=1 ILLYADERA_ISBN_DYNAMIC=1

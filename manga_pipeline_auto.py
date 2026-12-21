@@ -140,7 +140,7 @@ def produire(*,root=ROOT, sortie=Path('sorties/manga_production'),
              precedent=Path('manga_history/dernier_classement.json'),
              cache=Path('manga_history/genres_ebooks.json'),
              article_url=None, html_actualitte=None, html_bede=None, html_annuel=None,
-             resolver=None, covers=None, skip_finalized=False, periode_attendue=None, archive_documentaire=False) -> Path:
+             resolver=None, covers=None, skip_finalized=False, periode_attendue=None, archive_documentaire=False, edistat=None) -> Path:
     root=Path(root);sortie=Path(sortie)
     previous=None
     if Path(precedent).exists():
@@ -169,7 +169,7 @@ def produire(*,root=ROOT, sortie=Path('sorties/manga_production'),
     if periode_attendue:
         sortie=sortie/('releve_'+periode_attendue[1])
     dest=collect(root,sortie,article_url=article_url,actualitte_html=html_actualitte,
-                 bede_html=html_bede,annual_html=html_annuel,previous_file=None,
+                 bede_html=html_bede,annual_html=html_annuel,edistat=edistat,previous_file=None,
                  **(dict(archive_documentaire=True) if archive_documentaire else {}),
                  **(dict(periode_attendue=periode_attendue) if periode_attendue else {}))
     data=json.loads((dest/'classement_manga.json').read_text(encoding='utf8'))
@@ -198,7 +198,9 @@ def produire(*,root=ROOT, sortie=Path('sorties/manga_production'),
         verifier_rangs(data,proofs)
         if prive.active() and not archive_documentaire:
             from sources.edistat import completer_manga
-            completer_manga(data,proofs)
+            completer_manga(data,proofs,reader=(lambda _:edistat) if edistat is not None else None)
+            if proofs.get('primaire_requis') and proofs['controle_edistat']['etat']!='ORDRE_ISBN_CONCORDANT':
+                raise ValueError('Preuve primaire Edistat indisponible')
     # L'audit conserve ses incertitudes : il n'est JAMAIS converti en « certifié ».
     write_json(dest/'preuves_manga.json',proofs)
     write_json(dest/'cache_genre_a_conserver.json',new_cache)

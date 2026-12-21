@@ -42,7 +42,11 @@ def evaluer(classement:dict,preuves:dict,couvertures:list[dict]) -> dict:
         fin=dt.date.fromisoformat(classement['fin_ventes'])
         parution=dt.date.fromisoformat(classement['date_publication'])
         bon_calendrier=((fin-debut).days==6 and debut.weekday()==0 and 0 <= (parution-fin).days <= 14
-                        and palmares_correspond(parution,fin.isoformat(),preuves['date_palmares_bede']))
+                        and (palmares_correspond(parution,fin.isoformat(),preuves['date_palmares_bede'])
+                             or (preuves.get('catalogue_seul') and preuves.get('primaire_requis')
+                                 and preuves.get('controle_edistat',{}).get('etat')=='ORDRE_ISBN_CONCORDANT'
+                                 and preuves['controle_edistat'].get('periode')==p
+                                 and bool(preuves['controle_edistat'].get('page_sha256')))))
     except (ValueError,KeyError,TypeError):
         bon_calendrier=False
     source_ok=(src.scheme=='https' and src.hostname in ('actualitte.com','www.actualitte.com')

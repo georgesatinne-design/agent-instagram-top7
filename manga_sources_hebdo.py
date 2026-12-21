@@ -129,7 +129,7 @@ def _card_text_after_heading(heading, max_chars=3500):
                 if count>=max_chars:break
     return ' '.join(texts)
 
-def parse_top200(html, *, min_required=200):
+def parse_top200(html, *, min_required=200, edistat=None, periode=None):
     """Ordre des fiches Edistat, jamais ordre d'une sélection éditoriale.
 
     Seules les fiches avec EAN-13 et mention partenaire sont comptées. Si
@@ -160,7 +160,23 @@ def parse_top200(html, *, min_required=200):
                 url=urljoin(ACTUALITTE_INDEX,images[0]['src'])
                 if re.fullmatch(r'https://actualitte[.]com/uploads/images/'+ean+r'-[a-zA-Z0-9._-]+[.](?:jpg|jpeg|png|webp)',url):
                     items[-1]['image_fiche']=url
-        if len(items)==200:break
+    if edistat is not None:
+        from sources.edistat import palmares
+        dates,rows=palmares(edistat)
+        if dates!=periode:raise EvidenceError('Edistat hors période')
+        # Seule omission prise en charge : le premier titre. Le primaire
+        # prouve les 200 positions, y compris les rangs imprimés ex æquo.
+        offset=200-len(items)
+        if offset not in (0,1) or [b['ean'] for b in items]!=[r['ean'] for r in rows[offset:]]:
+            raise EvidenceError('Ordre ISBN divergent entre Edistat et ActuaLitté')
+        if offset:
+            first=rows[0]
+            items.insert(0,dict(titre_article=first['titre'],ean=first['ean'],
+                                editeur_article=first['editeur'],origine='Edistat'))
+        for book,row in zip(items,rows,strict=True):
+            book['rang_general']=row['position']
+            book['rang_edistat']=row['rang_general_livres']
+            book['segment_edistat']=row['segment']
     if len(items)!=200 or len(items)<min_required:
         raise EvidenceError(f'Top 200 incomplet : seulement {len(items)} fiches avec EAN/Edistat')
     return items
@@ -194,7 +210,14 @@ def parse_bede_current(html):
                 if rang not in seen:
                     seen.add(rang)
                     src=img.get('data-src') or img.get('data-lazy-src') or img.get('src') or ''
-                    rows.append({'rang_mixte':rang,'alt':alt,'cover_url':urljoin(BEDE,src)})
+                    row={'rang_mixte':rang,'alt':alt,'cover_url':urljoin(BEDE,src)}
+                    card=img.find_parent('article',itemtype='https://schema.org/Book')
+                    if card and len(card.select('img'))==1:
+                        isbn=card.select('meta[itemprop=isbn][content]')
+                        name=card.select_one('[itemprop=name]')
+                        if len(isbn)==1 and name and re.fullmatch(r'97[89]\d{10}',isbn[0]['content']):
+                            row.update(ean=isbn[0]['content'],titre=name.get_text(' ',strip=True))
+                    rows.append(row)
                 break
     rows.sort(key=lambda x:x['rang_mixte'])
     return {'date_palmares':m.group(1),'lignes':rows}
@@ -244,6 +267,10 @@ def known_series(item):
     n=norm(item['titre_article']);return any(x in n for x in keywords)
 
 def classify_item(item,known,bede_rows,annual_titles=()):
+    exact=[r for r in bede_rows if r.get('ean')==item['ean']]
+    if len(exact)==1 and '/media/manga/' in exact[0]['cover_url']:
+        return True,exact[0]['titre'],'bede_categorie_manga',None
+    bede_rows=[r for r in bede_rows if not r.get('ean') or r['ean']==item['ean']]
     if item['ean'] in known:
         return True,known[item['ean']]['titre'],'ean_identifie',None
     # Les collections Bédé.fr sont segmentées : /media/manga/ correspond
@@ -276,7 +303,7 @@ def annual_titles_from_html(html):
 
 def attach_bede(entry,bede_rows):
     title=entry['titre']
-    matches=[r for r in bede_rows if match_titles(title,r['alt'])]
+    matches=[r for r in bede_rows if (r['ean']==entry['ean'] if r.get('ean') else match_titles(title,r['alt']))]
     if not matches:return entry
     if len(matches)>1:
         return entry
@@ -303,13 +330,14 @@ def palmares_correspond(published, sales_end, date_palmares):
         and (published-end).days==5 and (observed-published).days==1
     )
 
-def source_report(article_html,bede_html,annual_html='', *, root=Path('.'),source_url='',previous=None, min_books=200,archive_documentaire=False):
+def source_report(article_html,bede_html,annual_html='', *, root=Path('.'),source_url='',previous=None, min_books=200,archive_documentaire=False,edistat=None):
     published=pub_date(article_html)
     start,end=_period_for_article(article_html,published)
-    books=parse_top200(article_html,min_required=min_books)
+    books=parse_top200(article_html,min_required=min_books,edistat=edistat,periode=[start,end])
     current=parse_bede_current(bede_html)
     concordant=palmares_correspond(published,end,current['date_palmares'])
-    if not concordant and not archive_documentaire:
+    if not concordant and not archive_documentaire and (
+            edistat is None or dt.datetime.strptime(current['date_palmares'],'%d/%m/%Y').date()>=published):
         raise EvidenceError('Le palmarès Bédé.fr ne correspond pas à la publication ActuaLitté')
     known=_load_known_editions(root)
     if archive_documentaire:
@@ -330,6 +358,7 @@ def source_report(article_html,bede_html,annual_html='', *, root=Path('.'),sourc
         elif len(candidates)<7:
             unconfirmed.append({'rang_general_livres':row['rang_general'],
                                 'titre_article':row['titre_article'],'ean':row['ean'],
+                                'segment_edistat':row.get('segment_edistat'),
                                 'editeur_article':row.get('editeur_article','')})
         if len(candidates)>=7:
             break
@@ -372,6 +401,9 @@ def source_report(article_html,bede_html,annual_html='', *, root=Path('.'),sourc
                          'Pas de volume de ventes individuel de chaque ouvrage dans les 200 fiches',
                          'Bédé.fr et ActuaLitté reprennent une même source Edistat, non deux panels indépendants']}
     data['nature_classement']='RECONSTITUTION_TOP_200_GENERAL'
+    if edistat is not None:
+        evidence['primaire_requis']=True
+        evidence['fiches_actualitte']=sum(b.get('origine')!='Edistat' for b in books)
     if not concordant:
         data.update(catalogue_seul=True,date_palmares_bede=None,source='ActuaLitté / Edistat',
                     methode='Rangs du Top 200 général. Catalogue Bédé.fr utilisé uniquement pour les genres.')
@@ -381,7 +413,7 @@ def source_report(article_html,bede_html,annual_html='', *, root=Path('.'),sourc
         evidence['sources_supplementaires']=[dict(nom='Bédé.fr',url=BEDE,role='Catalogue uniquement')]
     return data,evidence
 
-def collect(root, dest, *, article_url=None, actualitte_html=None,bede_html=None,annual_html=None,previous_file=None, min_books=200,periode_attendue=None,archive_documentaire=False):
+def collect(root, dest, *, article_url=None, actualitte_html=None,bede_html=None,annual_html=None,previous_file=None, min_books=200,periode_attendue=None,archive_documentaire=False,edistat=None):
     dest=Path(dest);dest.mkdir(parents=True,exist_ok=True)
     if actualitte_html is not None and not article_url:
         article_url='https://actualitte.com/article/000000/meilleures-ventes/test-local'
@@ -427,7 +459,7 @@ def collect(root, dest, *, article_url=None, actualitte_html=None,bede_html=None
     previous=None
     if previous_file and Path(previous_file).is_file():
         previous=json.loads(Path(previous_file).read_text(encoding='utf8'))
-    data,evidence=source_report(actualitte_html,bede_html,annual_html or '',root=Path(root),source_url=article_url,previous=previous,min_books=min_books,archive_documentaire=archive_documentaire)
+    data,evidence=source_report(actualitte_html,bede_html,annual_html or '',root=Path(root),source_url=article_url,previous=previous,min_books=min_books,archive_documentaire=archive_documentaire,edistat=edistat)
     if previous and previous.get('fin_ventes') == data['fin_ventes']:
         old_order=[(x.get('rang'),x.get('ean')) for x in previous.get('titres',[])]
         new_order=[(x['rang'],x['ean']) for x in data['titres']]
@@ -475,20 +507,39 @@ def main(argv=None):
 if __name__=='__main__':main()
 
 
-def dernier_releve(today,*,reader=get_html):
+def dernier_releve(today,*,reader=get_html,primary_reader=None):
     """Sélectionner la dernière semaine réellement documentée à la date d'observation."""
     from calendrier_editorial import PeriodeIndisponible
     bede=reader(BEDE)
     stamp=parse_bede_current(bede)['date_palmares']
     if dt.datetime.strptime(stamp,'%d/%m/%Y').date()>today:raise PeriodeIndisponible('Palmarès futur')
-    for url in latest_article_urls(reader(ACTUALITTE_INDEX)):
+    from sources.edistat import URL
+    from autonomie.references import lecture
+    urls=latest_article_urls(reader(ACTUALITTE_INDEX))
+    primary=None
+    valid=[]
+    for url in urls:
         try:
             html=reader(url)
             pub=pub_date(html)
             start,end=_period_for_article(html,pub)
             sunday=dt.date.fromisoformat(end)
-            if not (sunday<pub<=today and (today-sunday).days<=14 and palmares_correspond(pub,end,stamp)):continue
-            if len(parse_top200(html))!=200:continue
-            return dict(article_url=url,html_actualitte=html,html_bede=bede,periode_attendue=[start,end])
-        except (EvidenceError,requests.RequestException,OSError):continue
+            if sunday<pub<=today and (today-sunday).days<=14:
+                valid.append((end,pub,start,url,html))
+        except (ValueError,requests.RequestException,OSError):continue
+    for end,pub,start,url,html in sorted(valid,reverse=True):
+        opts=dict(article_url=url,html_actualitte=html,html_bede=bede,periode_attendue=[start,end])
+        try:
+            if palmares_correspond(pub,end,stamp):
+                try:
+                    parse_top200(html)
+                    return opts
+                except EvidenceError:pass
+            elif dt.datetime.strptime(stamp,'%d/%m/%Y').date()>=pub:continue
+            if primary is None:
+                primary=(primary_reader or lecture)(URL)
+            parse_top200(html,edistat=primary,periode=[start,end])
+            return dict(opts,edistat=primary)
+        except (ValueError,requests.RequestException,OSError) as exc:
+            print('MANGA_REJET',end,type(exc).__name__)
     raise PeriodeIndisponible('Aucun relevé récent Edistat de 200 titres recoupé')

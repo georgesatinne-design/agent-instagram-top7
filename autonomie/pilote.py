@@ -290,6 +290,10 @@ def cycle():
         except (ValueError,OSError,KeyError,AttributeError,TypeError):inventory=None
         return plan(ROOT,now,inventory,CONFIG.get('stock_cible',10))
     goals,tasks=inspect()
+    import preparation_privee as prive
+    # Une veille courte entre deux éditions. La rédaction reste dans sa fenêtre.
+    if prive.active() and not any(k=='ACTUS' for k,_,_ in tasks):
+        tasks.append(('ACTUS',40,4))
     mem.data['objectifs']=goals
     # Garder une part pour les modules secondaires en cas de réserve épuisée.
     tasks=[(kind,priority,min(limit,3) if kind in ('BD','MANGA') else limit)
@@ -309,13 +313,17 @@ def cycle():
             if reserve_ok and recent.get('etat')=='INSUFFISANT' and age(mem.now,recent.get('date'))<48:return False
         if kind not in (*RANKINGS,'ACTUS','STORY','REEL'):return True
         if kind in (*RANKINGS,'ACTUS'):
+            if kind=='ACTUS' and prive.active():
+                return not mem.leads(kind,12)
             horizon=42 if kind=='ACTUS' else 72
             if not any(k==kind and state=='A_PREPARER' and 0<(due-now).total_seconds()<=3600*horizon
                        for k,due,state,_ in agenda(ROOT,now)):return False
             if mem.leads(kind,12):return False
         rows=[v for k,v in supervision.items() if k.startswith(kind+'@') and v['calendrier']=='A_PREPARER']
         return not rows or not rows[0].get('simulation')
-    execute(mem,[t for t in tasks if utile(t[0])],lambda kind,n:perform(mem,kind,n),budget=28)
+    # Le cycle privé dispose de 1080 s, dont 540 pour les dossiers et une marge de sauvegarde.
+    execute(mem,[t for t in tasks if utile(t[0])],lambda kind,n:perform(mem,kind,n),budget=28,
+            seconds=450 if prive.active() else 1100)
     mem.data['objectifs']=inspect()[0]
     coordonner(mem,ROOT)
     mem.save()

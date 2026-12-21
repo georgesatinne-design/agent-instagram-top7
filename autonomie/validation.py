@@ -1,7 +1,7 @@
 """Préparation de dossiers hors diffusion, dans une copie de travail isolée."""
 import datetime as dt
 import preparation_privee as prive
-from calendrier_editorial import PeriodeIndisponible,aware
+from calendrier_editorial import PeriodeIndisponible,aware,reels_enabled
 import hashlib
 import json
 from reel_review import surlignage_incomplet
@@ -49,9 +49,6 @@ def subjects(now,video=False):
 
 def anecdote(now,day,video=False,exclude=(),*,destination=None):
     from anecdotes_auto.run import stage_fact
-    from reels_illyadera import render,inspect_video
-    from reel_review import verify_timeline
-    from reel_learning import select_profile
     from calendrier_editorial import reserved_kind
     if (ROOT/'.git').exists():raise RuntimeError('Copie isolée requise')
     if reserved_kind(day):raise ValueError('Créneau réservé à un autre format')
@@ -73,6 +70,9 @@ def anecdote(now,day,video=False,exclude=(),*,destination=None):
             'dossier':plan['dossier'],'story':story(files[0],out)}
     if prive.active():result.update(diffusion=False,decision='RESERVEE_AU_PROPRIETAIRE')
     if video:
+        from reels_illyadera import render,inspect_video
+        from reel_review import verify_timeline
+        from reel_learning import select_profile
         target=out/'reel.mp4'
         render(files,fact,target,select_profile(day,ROOT))
         timeline=json.loads((out/'montage.json').read_text())
@@ -169,7 +169,7 @@ def produce(kind,day,now,exclude=(),expected=None,*,memory=None):
         folder=output/'validation'/day.isoformat()
         if prive.active() and (folder/'validation.json').exists():
             return remplacer_anecdote(folder,now,day,exclude)
-        return anecdote(now,day,video=day.weekday()==2,exclude=exclude)
+        return anecdote(now,day,video=reels_enabled() and day.weekday()==2,exclude=exclude)
     if kind=='BD':
         from surveillance_bd import probe
         from agent import run
@@ -264,7 +264,7 @@ def produce(kind,day,now,exclude=(),expected=None,*,memory=None):
 
 
 def upcoming(memory):
-    """Le parent fournit aussi le visuel Story et, le mercredi, la vidéo."""
+    """Le parent fournit la Story et éventuellement la vidéo du mercredi."""
     from .controle import agenda
     from .memoire import age
     from calendrier_editorial import aware
@@ -273,8 +273,9 @@ def upcoming(memory):
         if kind in ('REEL','STORY') or status!='A_PREPARER':continue
         day=due.date()
         hours=(due-aware(memory.now)).total_seconds()/3600
-        lead=120 if kind=='ANECDOTE' and day.weekday()==2 else 96
-        if prive.active() and kind=='ANECDOTE' and day.weekday()!=2:lead=192
+        video_day=reels_enabled() and day.weekday()==2
+        lead=120 if kind=='ANECDOTE' and video_day else 96
+        if prive.active() and kind=='ANECDOTE' and not video_day:lead=192
         if kind=='ACTUS' and prive.active():lead=42
         if not 0<hours<=lead:continue
         if prive.active() and kind in ('BD','MANGA') and hours>72:continue
@@ -303,15 +304,41 @@ def upcoming(memory):
                     and aware(memory.now).date().isoformat()>details['periode_attendue'][1]
                     and age(memory.now,prior.get('date'))>=20):
                 continue
+        if prior.get('etat')=='ATTENTE_SOURCE' and prior.get('attentes',1)>=4:continue
         # Une seule reprise après ajout d'index, sans réinitialiser le compteur.
         corrected=(kind=='ACTUS' and prior.get('module')=='ACTUS' and
                    prior.get('etat')=='ECHEC' and prior.get('cause')=='RuntimeError' and
                    prior.get('origine') in ('collecte.py:230','collecte.py:231') and
                    prior.get('tentatives') in (1,2) and not prior.get('index_complementaires'))
+        corrected=corrected or (kind=='ACTUS' and prior.get('module')=='ACTUS'
+                   and prior.get('origine')=='collecte.py:323' and prior.get('cause')=='RuntimeError'
+                   and prior.get('tentatives')==2 and not prior.get('collecte_v44'))
+        corrected=corrected or (kind=='MANGA' and prior.get('module')=='MANGA'
+                   and prior.get('origine')=='manga_sources_hebdo.py:416'
+                   and prior.get('tentatives')==2)
         if prior.get('etat')=='ECHEC' and prior.get('tentatives',0)>=2 and not corrected:
             if kind!='ANECDOTE' or prior.get('stock')==memory.data['objectifs'].get('PHOTOS',{}):continue
         if age(memory.now,prior.get('date'))<6 and not (prior.get('incident_reprise') and not prior.get('tentatives')):continue
         yield key,kind,day
+
+
+def prioriser_dossiers(jobs, records, limit):
+    """Réserver la première place à l'échéance proche, puis favoriser les
+    dossiers encore non essayés plutôt que deux reprises du même cycle.
+    Le budget global et les délais de sécurité restent inchangés."""
+    ordered=sorted(jobs,key=lambda job:(job[2],job[1]!='ACTUS'))
+    if limit<=0 or not ordered:return []
+    selected=[ordered.pop(0)]
+    while ordered and len(selected)<limit:
+        used={job[1] for job in selected}
+        def priority(job):
+            prior=records.get(job[0],{})
+            retry=prior.get('etat') in ('ECHEC','ATTENTE_SOURCE','EN_COURS')
+            return (retry,job[1] in used,job[2],job[1]!='ACTUS')
+        chosen=min(ordered,key=priority)
+        ordered.remove(chosen)
+        selected.append(chosen)
+    return selected
 
 
 def cycle(memory,limit=2,seconds=540):
@@ -323,8 +350,8 @@ def cycle(memory,limit=2,seconds=540):
     deadline=time.monotonic()+seconds
     used={r.get('details',{}).get('sujet') for k,r in records.items()
           if k.startswith('VALIDATION@') and isinstance(r.get('details'),dict) and age(memory.now,r.get('date'))<168}
-    pending=sorted(upcoming(memory),key=lambda job:(job[2],job[1]!='ACTUS'))
-    for key,kind,day in pending[:limit]:
+    pending=prioriser_dossiers(upcoming(memory),records,limit)
+    for key,kind,day in pending:
         remaining=deadline-time.monotonic()
         if remaining<30:break
         prior=records.get(key,{})
@@ -333,7 +360,7 @@ def cycle(memory,limit=2,seconds=540):
                'tentatives':prior.get('tentatives',0)+1,
                'stock':memory.data['objectifs'].get('PHOTOS',{}) if kind=='ANECDOTE' else None,
                'reprise':prior.get('etat') in ('EN_COURS','ECHEC')}
-        if kind=='ACTUS':entry['index_complementaires']=True
+        if kind=='ACTUS':entry.update(index_complementaires=True,collecte_v44=True)
         if prior.get('incident_reprise'):entry['incident_reprise']=prior['incident_reprise']
         preserve=refresh or (prior.get('details') and prior.get('etat') in ('DOSSIER_VERIFIE','REVUE_REQUISE'))
         if preserve:
@@ -351,7 +378,7 @@ def cycle(memory,limit=2,seconds=540):
                 memory.data.setdefault('historique_atelier',{}).setdefault(key,[]).append(prior)
                 records[key]=entry
             if result.get('sujet'):used.add(result['sujet'])
-            review=any(result.get(k) for k in ('glissant','genres_incertains','periode_a_confirmer'))
+            review=any(result.get(k) for k in ('glissant','genres_incertains','periode_a_confirmer','droits_a_revoir'))
             reel=result.get('reel')
             if reel and surlignage_incomplet(reel):
                 review=True
@@ -369,7 +396,10 @@ def cycle(memory,limit=2,seconds=540):
             if hasattr(exc,'archive_bd'):
                 records[key]['archive_bd']=exc.archive_bd
                 print('ARCHIVE_BD_SANS_NOUVEAUTE',*exc.archive_bd['periode'],flush=True)
-            entry.update(etat='ATTENTE_SOURCE',tentatives=prior.get('tentatives',0))
+            entry.update(etat='ATTENTE_SOURCE',tentatives=prior.get('tentatives',0),
+                         cause=type(exc).__name__)
+            if prior.get('etat')=='ATTENTE_SOURCE':
+                entry['attentes']=prior.get('attentes',1)+1
             if preserve:
                 records[key].update(derniere_verification={'cause':'ATTENTE_SOURCE'},
                                     tentatives=entry['tentatives'])
@@ -448,7 +478,7 @@ def remplacer_anecdote(folder,now,day,exclude):
     archive.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory(dir=ROOT) as td:
         staged=Path(td)/'edition'
-        result=anecdote(now,day,video=day.weekday()==2,exclude=exclude,destination=staged)
+        result=anecdote(now,day,video=reels_enabled() and day.weekday()==2,exclude=exclude,destination=staged)
         if not corrobore(result['sujet']):raise ValueError('Preuves insuffisantes')
         if set(result['protection']['parent'])-{'TRANSPARENCE_A_VERIFIER'}:
             raise ValueError('Contrôle éditorial nécessaire')

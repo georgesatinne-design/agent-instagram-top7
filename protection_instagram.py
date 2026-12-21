@@ -78,16 +78,30 @@ def consigner(cause,cle,*,path=None,now=None):
         if path==JOURNAL:checkpoint(path)
 
 
-def etat(path=None):
+def etat(path=None,*,verification=None,now=None):
     rows=lire(path)
     # Signalement du propriétaire, conservé même si une ancienne sauvegarde précède l'incident.
     causes=sorted({'SPAM',*(r['cause'] for r in rows)})
+    # Attestation séparée du journal, valable pour le seul refus historique.
+    # La levée locale ne donne jamais une autorisation de transport.
+    if verification and len(rows)==1 and rows[0].get('fait')==REFUS and rows[0].get('renvoi') is False:
+        try:
+            age=(now or datetime.now(timezone.utc))-datetime.fromisoformat(verification['date'])
+            if (causes==['SPAM'] and rows[0]['cause']=='SPAM'
+                    and verification['incident']==rows[0]['cle']
+                    and timedelta(0)<=age<timedelta(hours=24)
+                    and all(verification[k] is True for k in (
+                        'proprietaire','statut_instagram_sans_restriction','notification_verifiee',
+                        'canal_connecte','droits_confirmes','cle_verifiee'))):
+                return dict(diffusion=False,compte='VERIFIE',suspension_locale=False,motifs=[],
+                            verification_humaine=False,renvoi=False,refus_initial=DATE_REFUS)
+        except (KeyError,ValueError,TypeError):pass
     return dict(diffusion=False,compte='RESTRICTION_SIGNALEE' if 'RESTRICTION' in causes else 'INCONNU',
                 suspension_locale=bool(SUSPENSIONS.intersection(causes)),motifs=causes,
                 verification_humaine=True,renvoi=False,refus_initial=DATE_REFUS)
 
 
-def controle_creneau(due,now,operations,*,quota=None,lot=1):
+def controle_creneau(due,now,operations,*,quota=None,lot=1,story=False):
     """Historique complet Buffer requis, quota Meta mesuré séparément."""
     reasons=[]
     if due.utcoffset() is None or now.utcoffset() is None:return ['FUSEAU_INCONNU']
@@ -98,6 +112,9 @@ def controle_creneau(due,now,operations,*,quota=None,lot=1):
         times=sorted([d.astimezone(timezone.utc) for d in operations])
         t=due.astimezone(timezone.utc)
         if t in times:reasons.append('DOUBLON_CRENEAU')
+        scheduled=sum(d>now for d in times)
+        if scheduled>=10:reasons.append('FILE_PLEINE')
+        elif scheduled==9 and story is not True:reasons.append('PLACE_STORY_RESERVEE')
         # Compter aussi les réservations ultérieures dont la fenêtre inclut le nouveau post.
         window=timedelta(days=1)
         if any(sum(end-window<d<=end for d in times)>=50 for end in [t,*times] if t<=end<t+window):
@@ -266,15 +283,16 @@ def auditer(root,result,pages,caption,*,destination=None):
     result['diffusion']=False
 
 
-def prevol(payload,*,analyse=None,quota=None,file=None,now=None):
+def prevol(payload,*,analyse=None,quota=None,file=None,now=None,verification=None):
     """Aucune décision positive sur dossier incomplet ou compte non vérifié."""
     now=now or datetime.now(timezone.utc)
-    reasons=set(etat()['motifs'])
+    reasons=set(etat(verification=verification,now=now)['motifs'])
     if not analyse or analyse.get('diffusion') is not True:reasons.add('AUTORISATION_ABSENTE')
     if analyse:reasons.update(analyse.get('alertes',[]))
     try:
         due=datetime.fromisoformat(payload['dueAt'].replace('Z','+00:00'))
-        reasons.update(controle_creneau(due,now,file,quota=quota))
+        story=payload.get('metadata',{}).get('instagram',{}).get('type')=='story'
+        reasons.update(controle_creneau(due,now,file,quota=quota,story=story))
     except (AttributeError,TypeError,KeyError,ValueError):reasons.add('CRENEAU_INVERIFIABLE')
     if REFUS in json.dumps(payload) or payload.get('fact_id')==REFUS:reasons.add('REFUS_SPAM_DEFINITIF')
     if payload.get('metadata',{}).get('instagram',{}).get('locationId'):reasons.add('LOCALISATION_A_VERIFIER')
