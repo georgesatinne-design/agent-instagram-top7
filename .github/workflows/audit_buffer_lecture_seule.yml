@@ -77,8 +77,30 @@ jobs:
         if: always() && steps.audit.outcome == 'failure'
         run: exit 1
 
+  reservation:
+    if: github.ref == 'refs/heads/main' && vars.BUFFER_CLE_VERIFIEE_REVISION != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - run: python -m pip install -r requirements.txt
+      - run: python -c "from reseau_illyadera import journal_audit; journal_audit(False)"
+        env:
+          ILLYADERA_DURABLE_JOURNAL: '1'
+          REVISION_CLE: ${{ vars.BUFFER_CLE_VERIFIEE_REVISION }}
+
   lecture:
+    needs: reservation
     if: github.ref == 'refs/heads/main'
+    outputs:
+      appels: ${{ steps.file.outputs.appels }}
+      statut: ${{ steps.file.outputs.statut }}
+      reprise: ${{ steps.file.outputs.reprise }}
     permissions:
       contents: read
     runs-on: ubuntu-latest
@@ -86,6 +108,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: main
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -94,9 +117,31 @@ jobs:
           cache-dependency-path: requirements.txt
       - run: python -m pip install -r requirements.txt
       - name: Lire la file sans publication ni réconciliation des registres
+        id: file
         env:
           ILLYADERA_BUFFER_READ_ONLY: '1'
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           BUFFER_CHANNEL_ID: ${{ secrets.BUFFER_CHANNEL_ID }}
           BUFFER_ORGANIZATION_ID: ${{ secrets.BUFFER_ORGANIZATION_ID }}
         run: python audit_buffer.py
+
+  bilan:
+    needs: lecture
+    if: always() && github.ref == 'refs/heads/main' && needs.lecture.outputs.appels != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - run: python -m pip install -r requirements.txt
+      - run: python -c "from reseau_illyadera import journal_audit; journal_audit(True)"
+        env:
+          ILLYADERA_DURABLE_JOURNAL: '1'
+          REVISION_CLE: ${{ vars.BUFFER_CLE_VERIFIEE_REVISION }}
+          APPELS: ${{ needs.lecture.outputs.appels }}
+          STATUT: ${{ needs.lecture.outputs.statut }}
+          REPRISE: ${{ needs.lecture.outputs.reprise }}

@@ -84,6 +84,7 @@ def prepare(repo,*,now=None,buffer=None,memory=None):
             if snapshot.parent.name!=day.isoformat():
                 used.extend(read(snapshot,{}).get('plan',{}).get('urls',[]))
     from .illustrations import resolve_all,resolve
+    from image_policy import caption_free
     import tempfile
     with tempfile.TemporaryDirectory() as tmp:
         import requests
@@ -95,23 +96,32 @@ def prepare(repo,*,now=None,buffer=None,memory=None):
                 return False
             if item['url'] not in cache:
                 try:cache[item['url']]=resolve(item,Path(tmp),session,seen)
-                except RuntimeError as exc:
-                    print('ACTUS_IMAGE_REFUSEE',str(exc));cache[item['url']]=None
-            if cache[item['url']] is not None:print('ACTUS_IMAGE_VALIDEE',item['title'],cache[item['url']][1]['notice'])
-            return cache[item['url']] is not None
+                except RuntimeError:
+                    print('ACTUS_IMAGE_REFUSEE',item['source']);cache[item['url']]=None
+            result=cache[item['url']]
+            if prive.active() and result:
+                proof=result[1]
+                if not proof.get('licence') or proof['licence']==prive.INCONNU or not caption_free(proof):
+                    cache[item['url']]=None
+            if cache[item['url']] is not None:print('ACTUS_IMAGE_VALIDEE',item['source'])
+            # Le rendu typographique privé reste en revue, sans autorisation d'envoi.
+            return prive.active() or cache[item['url']] is not None
         try:
             items=collect(day,used=used,session=session,eligible=eligible,**(dict(memory=memory) if memory else {}))
         finally:write(OUT/'diagnostic_images.json',{'date':day.isoformat(),'candidats':[{'article':u,'etat':'VALIDE' if r else 'REFUSE','preuve':r[1] if r else None} for u,r in cache.items()]})
-        illustrations,proofs=resolve_all(items,Path(tmp),session=session,resolved=cache,allow_text_only=False)
+        illustrations,proofs=resolve_all(items,Path(tmp),session=session,resolved=cache,allow_text_only=prive.active())
         text=caption(items,day)
         # La légende ne contient aucune source ni crédit. Si une licence
         # impose une attribution publique, choisir un autre visuel en amont.
-        from image_policy import caption_free
         if not prive.active() and not all(caption_free(p) for p in proofs):
             raise RuntimeError('Visuel incompatible avec une légende sans crédits')
         digest=hashlib.sha256(json.dumps({'items':items,'design':DESIGN_VERSION,'images':proofs},sort_keys=True,ensure_ascii=False).encode()).hexdigest()[:18]
         folder=ROOT/'public_media'/'actus_9e_art'/day.isoformat()/digest
         names=render(items,folder,day,illustrations=illustrations,proofs=proofs)
+        for proof,name in zip(proofs,names[1:],strict=True):
+            if proof.get('etat')=='SANS_VISUEL':
+                proof.update(sha256=hashlib.sha256((folder/name).read_bytes()).hexdigest(),
+                             empreinte_de='page_typographique')
         write(folder/'preuves_images.json',proofs)
         if any(p['licence']=='CC BY-SA 4.0' for p in proofs):
             (folder/'LICENCE-IMAGES.txt').write_text('Les adaptations des photographies CC BY-SA, dont les recadrages et le montage, sont disponibles sous CC BY-SA 4.0. Notices et auteurs dans preuves_images.json. https://creativecommons.org/licenses/by-sa/4.0/\n',encoding='utf8')

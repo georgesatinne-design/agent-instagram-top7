@@ -158,7 +158,10 @@ def genre_bede(row:dict, rows:list[dict]) -> dict | None:
     Bédé.fr n'est PAS la source de rang; nous n'employons ici que sa rubrique
     iconographique si elle est explicite et univoque.
     """
-    matches=[x for x in rows if match_titles(row['titre_article'],x.get('alt',''))]
+    matches=[x for x in rows if x.get('ean')==row.get('ean') and x.get('ean')]
+    exact=bool(matches)
+    if not exact:
+        matches=[x for x in rows if not x.get('ean') and match_titles(row['titre_article'],x.get('alt',''))]
     if len(matches)!=1:return None
     url=(matches[0].get('cover_url') or '').lower()
     if '/media/manga/' in url:
@@ -172,10 +175,12 @@ def genre_bede(row:dict, rows:list[dict]) -> dict | None:
         bd_imprints=('lucky comics','dupuis','dargaud', 'blake et mortimer',
                     'le lombard', 'mr tan', 'bayard jeunesse', 'bamboo',
                     'casterman', 'rue de sevres')
-        if not any(p in b for p in bd_imprints):return None
+        if not any(p in b for p in bd_imprints) and not (
+                exact and norm(row.get('segment_edistat') or '')=='bandes dessinees'
+                and b.split()[-1] in ('drakoo','deman','morgen')):return None
         stat='NON_MANGA'
     else:return None
-    return {'statut':stat,'raison':'Rubrique du catalogue Bédé.fr + titre et collection concordants',
+    return {'statut':stat,'raison':'Rubrique Bédé.fr et ISBN exact' if exact else 'Rubrique du catalogue Bédé.fr + titre et collection concordants',
             'source':'Bédé.fr / type de couverture','url':url}
 
 def verifier_rangs(classement,preuves):
@@ -224,8 +229,16 @@ def auditer(classement: dict, preuves: dict, *, cache: dict | None=None,
         # Une nouvelle rubrique explicite contradictoire impose un contrôle réel.
         if fresh and bede_evidence and bede_evidence['statut']!=cached['statut']:
             fresh=False
-        if fresh:
+        segment=norm(book.get('segment_edistat') or '')
+        outside=segment in {'litterature hors poche','litterature poche','essais references','vie pratique loisirs'}
+        if outside and not bede_evidence and not (cached and (cached.get('conflit') or cached.get('statut')=='MANGA')):
+            # Limité au segment de ce relevé, jamais réutilisé comme notice de catalogue.
+            result=dict(statut='NON_MANGA',source='Edistat',raison=book['segment_edistat'])
+        elif fresh:
             result=dict(cached)
+        elif (bede_evidence and bede_evidence['raison']=='Rubrique Bédé.fr et ISBN exact'
+              and not (cached and (cached.get('conflit') or cached.get('statut')=='MANGA'))):
+            result=dict(bede_evidence,verifie_le=now.isoformat())
         else:
             resolved=resolver(dict(book,catalogue_albums=bede_rows)) if resolver is catalog_status else resolver(book)
             result=merger(ean,[bede_evidence,resolved]) if bede_evidence else resolved
@@ -249,6 +262,7 @@ def auditer(classement: dict, preuves: dict, *, cache: dict | None=None,
             details.extend(rows)
             positions.extend(r['rang_general_livres'] for r in rows if r['statut']=='MANGA')
     for item in details:
+        if item.get('source')=='Edistat':continue
         cache[item['ean']]={key:value for key,value in item.items()
                             if key not in ('rang_general_livres','titre_article','ean')}
         # Garder la date de la dernière interrogation, pas celle de la lecture du cache.

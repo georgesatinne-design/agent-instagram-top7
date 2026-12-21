@@ -184,6 +184,13 @@ def coordonner(memory, root):
         if record.get('module')!=parent or age(memory.now,record.get('date'))>168:continue
         d=record.get('details',{})
         row['controle']=record.get('etat')
+        if row['controle'] in ('ECHEC','ATTENTE_SOURCE'):
+            row.update(diffusion=False,cause=record.get('cause',row['controle']),
+                       tentatives=record.get('tentatives',0))
+            earliest=dt.datetime.fromisoformat(record['date'])+dt.timedelta(hours=6)
+            if (max(memory.now,earliest)<due and record.get('attentes',0)<4
+                    and (row['controle']=='ATTENTE_SOURCE' or row['tentatives']<2)):
+                row['nouvel_essai_possible_des']=earliest.isoformat()
         if row['controle'] not in ('DOSSIER_VERIFIE','REVUE_REQUISE'):continue
         if not isinstance(d,dict):
             row['controle']='PREUVE_INCOMPLETE'

@@ -45,7 +45,7 @@ def verifier(root,row,plan=None):
         from qualification_editions import verifier_manga
         data=lire(parent/'classement_manga.json')
         proof=lire(parent/'preuves_manga.json')
-        verifier_manga(document(root,row['releve']['page_sha256']),data,proof)
+        verifier_manga(document(root,row['releve']['page_sha256']),data,proof,root=root)
         control=proof.get('controle_edistat',{})
         if control.get('etat')=='ORDRE_ISBN_CONCORDANT':
             from sources.edistat import comparer
@@ -64,7 +64,7 @@ def verifier(root,row,plan=None):
             from qualification_editions import verifier_manga
             from sources.couvertures import cover_path
             proof=lire(parent/'preuves_edistat.json')
-            verifier_manga(document(root,data['preuve_manga']),proof['manga'],proof['proof'])
+            verifier_manga(document(root,data['preuve_manga']),proof['manga'],proof['proof'],root=root)
             parsed=selection(document(root,sha),proof['manga'],proof['proof'])
             if any(data[k]!=v for k,v in parsed.items()):raise ValueError('EDISTAT_DIVERGENCE')
             checks=lire(folder/'AUDIT_COUVERTURES.json')

@@ -81,7 +81,7 @@ def explore(memory, kind, budget, fetch=read_public):
     from sources.collecte import SourceError
     from actus_9e_art.collecte import SOURCES
     roots = indexes(kind)
-    offset = int(memory.now.timestamp()//21600) % len(roots)
+    offset = int(memory.now.timestamp()//(86400 if kind=='ACTUS' else 21600)) % len(roots)
     queue = roots[offset:]+roots[:offset]
     # Une place pour l'exploration, les autres pour les itinéraires utiles.
     queue[1:] = sorted(queue[1:],key=lambda u:-memory.score(kind,u))

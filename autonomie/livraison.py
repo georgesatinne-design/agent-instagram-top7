@@ -45,6 +45,8 @@ def edition(root, dossier):
         if (plan.get('date')!=day.isoformat() or plan.get('folder')!=dossier['dossier']
                 or parse_due(plan['due'])!=slot_on(day)):
             raise ValueError('ACTUS_EDITION_INCOHERENTE')
+        if any(p.get('etat')=='SANS_VISUEL' for p in plan['preuves_images']):
+            raise ValueError('ACTUS_MAQUETTE_PRIVEE')
         items=plan['sujets']
         urls=[item['url'] for item in items]
         if (len(items)!=5 or len(set(urls))!=5 or urls!=plan['urls']

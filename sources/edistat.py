@@ -103,7 +103,7 @@ def relever(root,today,minimum,reader=None):
         proof=charger(file.parent/'preuves_manga.json')
         if proof['audit_genre']['indetermines']:continue
         html=document(root,info['page_sha256'])
-        verifier_manga(html,data,proof)
+        verifier_manga(html,data,proof,root=root)
         bd=selection(raw,data,proof)
         bd.update(page_sha256=prive.conserver(raw,URL,nature='palmares_edistat'),
                   observe_le=today.isoformat(),preuve_manga=info['page_sha256'])
@@ -112,7 +112,7 @@ def relever(root,today,minimum,reader=None):
 
 
 def produire(dest,bd,justifications):
-    from manga_sources_hebdo import parse_top200
+    from qualification_editions import livres_verifies
     from autonomie.concordance import document
     import preparation_privee as prive
     from illyadera_covers import resolve_cover
@@ -120,7 +120,7 @@ def produire(dest,bd,justifications):
     from visual_top7 import render_top7
     if not prive.active():raise ValueError('Atelier privé requis')
     html=document(prive.ROOT,bd['preuve_manga'])
-    cards={x['ean']:x.get('image_fiche') for x in parse_top200(html)}
+    cards={x['ean']:x.get('image_fiche') for x in livres_verifies(html,justifications["proof"],prive.ROOT)}
     folder=dest/'BD'
     directory=folder/'couvertures'
     directory.mkdir(parents=True,exist_ok=True)
