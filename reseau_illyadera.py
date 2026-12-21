@@ -45,6 +45,22 @@ def retry_at(value,now):
     except (ValueError,TypeError,OverflowError,OSError):return None
 
 
+def audit_read_allowed(url,query,payload,headers):
+    """Exception étroite pour l'audit public: deux documents GraphQL figés.
+    Aucun transport autorisé dans l'atelier privé ou une branche de test."""
+    from anecdotes_auto.buffer import ORG_QUERY,SCHEDULED_QUEUE_QUERY
+    token=os.getenv('BUFFER_API_KEY')
+    return bool(os.getenv('ILLYADERA_BUFFER_READ_ONLY')=='1'
+        and os.getenv('GITHUB_ACTIONS')=='true'
+        and os.getenv('GITHUB_REF')=='refs/heads/main'
+        and os.getenv('GITHUB_REPOSITORY')=='georgesatinne-design/agent-instagram-top7'
+        and not prive.active() and not (prive.ROOT/'.preparation-privee').exists()
+        and url=='https://api.buffer.com' and token
+        and headers.get('Authorization')=='Bearer '+token
+        and isinstance(payload,dict) and set(payload)=={'query','variables'}
+        and payload.get('query')==query and query in (ORG_QUERY,SCHEDULED_QUEUE_QUERY))
+
+
 def graphql_request(post,url,*,query,**kwargs):
     # Verrou du transport réel pendant la qualification, lectures comprises.
     from protection_instagram import prevol
@@ -59,7 +75,8 @@ def graphql_request(post,url,*,query,**kwargs):
         reasons=prevol(variables.get('input') or variables)
         if reasons:
             raise requests.RequestException('Essai sans diffusion : transport Buffer désactivé — '+', '.join(reasons))
-    if prive.active() or (prive.ROOT/'.preparation-privee').exists() or transport or authenticated:
+    audit_read=audit_read_allowed(url,query,payload,kwargs.get('headers',{})) if authenticated and not mutation else False
+    if prive.active() or (prive.ROOT/'.preparation-privee').exists() or ((transport or authenticated) and not audit_read):
         raise requests.RequestException('Essai sans diffusion : transport Buffer désactivé')
     # La limite est commune au compte. Aucun jeton ni contenu de publication dans le journal.
     token=os.getenv('BUFFER_API_KEY')
@@ -79,6 +96,9 @@ def graphql_request(post,url,*,query,**kwargs):
         # Changer la légende ne crée pas un nouveau créneau.
         key=[item.get('channelId'),item.get('dueAt') or item.get('id')]
         response=surveiller(lambda:post(url,**kwargs),json.dumps(key),path=journal)
+    elif audit_read:
+        # Un seul appel par page ; aucune répétition d'un 429.
+        response=post(url,**kwargs)
     else:
         response=_request_once_or_read(post,url,query=query,**kwargs)
     if live and response.status_code==429 and os.getenv('ILLYADERA_DURABLE_JOURNAL')=='1':
