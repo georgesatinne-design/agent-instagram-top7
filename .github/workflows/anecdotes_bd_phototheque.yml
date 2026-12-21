@@ -23,6 +23,8 @@ jobs:
     if: github.ref == 'refs/heads/main' && github.event.repository.private == false && github.event_name != 'push' && (vars.ILLYADERA_ESSAI_DOCUMENTAIRE != '1' || vars.ILLYADERA_PAUSE_PUBLICATION == '1')
     runs-on: ubuntu-latest
     timeout-minutes: 38
+    env:
+      ILLYADERA_REELS_ENABLED: '0'
     steps:
       - name: Récupérer le dépôt
         uses: actions/checkout@v4
@@ -61,9 +63,6 @@ jobs:
           cp -a anecdotes_state/. "$sandbox/anecdotes_state/"
           cd "$sandbox"
           unset GH_TOKEN GITHUB_TOKEN BUFFER_API_KEY BUFFER_CHANNEL_ID BUFFER_ORGANIZATION_ID
-          if python -c "from autonomie.validation import upcoming; from autonomie.memoire import Memory; import sys; sys.exit(not any(k=='ANECDOTE' and d.weekday()==2 for _,k,d in list(upcoming(Memory()))[:2]))"; then
-            bash autonomie/outils_reel.sh
-          fi
           cp anecdotes_state/autonomie.json "$sandbox/avant.json"
           python -m autonomie.pilote --dossiers
           cp anecdotes_state/autonomie.json "$base/anecdotes_state/autonomie.json"
