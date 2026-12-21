@@ -14,21 +14,21 @@
       "reprise": false
     },
     "DOCUMENTS": {
-      "date": "2026-12-21T12:19:38.305942+00:00",
+      "date": "2026-12-21T21:50:41.246464+00:00",
       "details": {
         "autonomes": 1,
         "creations_inedites": [],
         "faits_verifies_supplementaires": 0,
         "indisponibles": 0,
         "lectures": 2,
-        "pistes": 14,
+        "pistes": 3,
         "pistes_ciblees": 0,
         "recoupement": {
-          "candidat": "evt-2b55b8664d6f373df0e4c2e6",
+          "candidat": "evt-928a5e0e9072b012f783aef3",
           "rejets": {
             "hors_perimetre": 8
           },
-          "requete": "\"Charles Schulz\" \"Art Instruction Schools\"",
+          "requete": "\"Charles Schulz\" \"Walt Kelly\" 1954",
           "resultats": 8,
           "retenus": 0
         }
@@ -65,7 +65,7 @@
       "reprise": false
     },
     "PHOTOS": {
-      "date": "2026-12-21T12:19:38.305942+00:00",
+      "date": "2026-12-21T21:50:41.246464+00:00",
       "details": {
         "autonomes": 1,
         "autonomes_illustres": 0,
@@ -105,7 +105,7 @@
       "reprise": false
     },
     "STORY": {
-      "date": "2026-12-21T12:19:38.305942+00:00",
+      "date": "2026-12-21T21:50:41.246464+00:00",
       "details": {
         "date": "2026-12-21",
         "parent": "ACTUS"
@@ -652,6 +652,55 @@
       "reprise": true,
       "stock": null,
       "tentatives": 2
+    },
+    "VALIDATION@2026-12-25": {
+      "date": "2026-12-21T21:51:28.699745+00:00",
+      "details": {
+        "controle_periode": "DECALAGE",
+        "date": "2026-12-25",
+        "diffusion": false,
+        "dossier": "sorties/hebdomadaire/BD",
+        "empreintes": [
+          "e926dc7da0b1d4c7dc4a719d8472c01de7c76627e483d77ff948db2723357b24",
+          "b8d6e462eea4adf7ecd17454fb6c70f8cfb77836aaac2c68232d14aa931c8f79",
+          "794411bef48a08dad5ff457134ddc2751b1963edcb1345c38b41daab0d7c9060",
+          "d47a1e040f2dc71245013880f03f179bfa86bc7d3f3e206af73cf0ef68eb3da1",
+          "869c85ccc5785cf627776ddc822c1d9f7eb90106678f4b71c1bffc207ceb7ed2",
+          "e97d2214d62083f6cdd51df89061c6a15e589e84c59a5a6720c750e09659b1a4",
+          "94421269f6142c49c64e276734408948f8395ecbe5a23a2a4d59e265737b78cb",
+          "bd9dbbdd692612363121ee216c03ecdd6daacb0d14e1fa351d3886071353fe7d"
+        ],
+        "module": "BD",
+        "pages": 8,
+        "periode": "DU 23/11 AU 29/11/2026",
+        "periode_a_confirmer": true,
+        "periode_attendue": [
+          "2026-12-14",
+          "2026-12-20"
+        ],
+        "periode_source": [
+          "2026-11-23",
+          "2026-11-29"
+        ],
+        "protection": {
+          "parent": [
+            "TRANSPARENCE_A_VERIFIER"
+          ],
+          "story": [
+            "TRANSPARENCE_A_VERIFIER"
+          ]
+        },
+        "revision_protection": 2,
+        "story": {
+          "parent_sha256": "e926dc7da0b1d4c7dc4a719d8472c01de7c76627e483d77ff948db2723357b24",
+          "story_sha256": "b2d3757381bc741bbe77f191870017a7092185a90810d95582bb6aa58cdf9847"
+        }
+      },
+      "etat": "REVUE_REQUISE",
+      "module": "BD",
+      "reprise": false,
+      "stock": null,
+      "tentatives": 1
     }
   },
   "liens": {
@@ -824,7 +873,7 @@
       "url": "https://www.manga-news.com/index.php/actus/2026/12/19/Interview-video-dIssaka-Galadima-dessinateur-et-co-auteur-de-Clock-Striker"
     },
     "340a30ec96db75848887a330": {
-      "date": "2026-12-21T12:19:38.305942+00:00",
+      "date": "2026-12-21T21:50:41.246464+00:00",
       "module": "DOCUMENTS",
       "origine": "https://libguides.mnhs.org/schulz",
       "pertinence": 3,
@@ -1076,7 +1125,7 @@
       "url": "https://www.manga-news.com/index.php/actus/2026/12/11/Fin-annoncee-pour-Kemono-Incidents"
     },
     "89aba1c92fee61e4c816d4db": {
-      "date": "2026-12-21T12:19:38.305942+00:00",
+      "date": "2026-12-21T21:50:41.246464+00:00",
       "module": "DOCUMENTS",
       "origine": "https://libguides.mnhs.org/schulz",
       "pertinence": 1,
@@ -1132,7 +1181,7 @@
       "url": "https://tezukaosamu.net/en/manga/401.html"
     },
     "9fab80b02c3b6671be19849c": {
-      "date": "2026-12-17T05:22:36.413145+00:00",
+      "date": "2026-12-21T21:50:41.246464+00:00",
       "module": "DOCUMENTS",
       "origine": "https://www.tintin.com/fr/news/6500/tintin-reporter-sans-stylo",
       "pertinence": 1,
@@ -1427,7 +1476,7 @@
     }
   },
   "objectifs": {
-    "ACTUS@2026-12-21": "A_PREPARER",
+    "ACTUS@2026-12-21": "ECHEANCE_SANS_RECU",
     "ACTUS@2026-12-28": "A_PREPARER",
     "ANECDOTE@2026-12-20": "ECHEANCE_SANS_RECU",
     "ANECDOTE@2026-12-23": "A_PREPARER",
@@ -1451,7 +1500,7 @@
     },
     "REEL@2026-12-23": "A_PREPARER",
     "STORY@2026-12-20": "ECHEANCE_SANS_RECU",
-    "STORY@2026-12-21": "A_PREPARER",
+    "STORY@2026-12-21": "ECHEANCE_SANS_RECU",
     "STORY@2026-12-22": "A_PREPARER",
     "STORY@2026-12-23": "A_PREPARER",
     "STORY@2026-12-24": "A_PREPARER",
@@ -1484,7 +1533,7 @@
         "parent": "ACTUS"
       },
       "ACTUS@2026-12-21": {
-        "calendrier": "A_PREPARER",
+        "calendrier": "ECHEANCE_SANS_RECU",
         "controle": "ECHEC",
         "indicateur": "share",
         "parent": "ACTUS"
@@ -1590,9 +1639,18 @@
         "simulation": true
       },
       "BD@2026-12-25": {
+        "alertes_protection": [
+          "TRANSPARENCE_A_VERIFIER"
+        ],
         "calendrier": "A_PREPARER",
+        "controle": "REVUE_REQUISE",
+        "diffusion": false,
         "indicateur": "save",
-        "parent": "BD"
+        "parent": "BD",
+        "revue": [
+          "periode_a_confirmer"
+        ],
+        "simulation": true
       },
       "COMICS_HEBDO@2026-12-10": {
         "calendrier": "ECHEANCE_SANS_RECU",
@@ -1759,7 +1817,7 @@
         "simulation": true
       },
       "STORY@2026-12-21": {
-        "calendrier": "A_PREPARER",
+        "calendrier": "ECHEANCE_SANS_RECU",
         "controle": "ECHEC",
         "indicateur": "reach",
         "parent": "ACTUS"
@@ -1795,9 +1853,18 @@
         "simulation": true
       },
       "STORY@2026-12-25": {
+        "alertes_protection": [
+          "TRANSPARENCE_A_VERIFIER"
+        ],
         "calendrier": "A_PREPARER",
+        "controle": "REVUE_REQUISE",
+        "diffusion": false,
         "indicateur": "reach",
-        "parent": "BD"
+        "parent": "BD",
+        "revue": [
+          "periode_a_confirmer"
+        ],
+        "simulation": true
       },
       "STORY@2026-12-26": {
         "calendrier": "A_PREPARER",
@@ -1863,7 +1930,7 @@
       "historique": "0"
     },
     "DOCUMENTS:collections.hampshireculture.org.uk": {
-      "date": "2026-12-20T05:14:58.730602+00:00",
+      "date": "2026-12-21T21:50:41.246464+00:00",
       "historique": "000000000000"
     },
     "DOCUMENTS:collections.soane.org": {
@@ -1875,32 +1942,32 @@
       "historique": "----"
     },
     "DOCUMENTS:guides.loc.gov": {
-      "date": "2026-12-17T05:22:36.413145+00:00",
-      "historique": "000+0"
+      "date": "2026-12-21T21:50:41.246464+00:00",
+      "historique": "000+00"
     },
     "DOCUMENTS:libguides.mnhs.org": {
-      "date": "2026-12-21T12:19:38.305942+00:00",
-      "historique": "++++++++0+++"
+      "date": "2026-12-21T21:50:41.246464+00:00",
+      "historique": "+++++++0++++"
     },
     "DOCUMENTS:schulzmuseum.org": {
-      "date": "2026-12-21T12:19:38.305942+00:00",
-      "historique": "000000+00000"
+      "date": "2026-12-21T21:50:41.246464+00:00",
+      "historique": "00000+000000"
     },
     "DOCUMENTS:tezukaosamu.net": {
-      "date": "2026-12-21T12:19:38.305942+00:00",
-      "historique": "0+000000000+"
+      "date": "2026-12-21T21:50:41.246464+00:00",
+      "historique": "+000000000+0"
     },
     "DOCUMENTS:www.bnf.fr": {
-      "date": "2026-12-21T12:19:38.305942+00:00",
-      "historique": "000+00000000"
+      "date": "2026-12-21T21:50:41.246464+00:00",
+      "historique": "00+000000000"
     },
     "DOCUMENTS:www.cbbd.be": {
-      "date": "2026-12-21T12:19:38.305942+00:00",
-      "historique": "0000000-0000"
+      "date": "2026-12-21T21:50:41.246464+00:00",
+      "historique": "000000-00000"
     },
     "DOCUMENTS:www.citebd.org": {
-      "date": "2026-12-21T12:19:38.305942+00:00",
-      "historique": "00000-00+000"
+      "date": "2026-12-21T21:50:41.246464+00:00",
+      "historique": "0000-00+0000"
     },
     "DOCUMENTS:www.dargaud.com": {
       "date": "2026-12-15T06:22:21.310213+00:00",
@@ -1923,28 +1990,28 @@
       "historique": "---------"
     },
     "DOCUMENTS:www.nasa.gov": {
-      "date": "2026-12-15T15:17:43.647796+00:00",
-      "historique": "+00+"
+      "date": "2026-12-21T21:50:41.246464+00:00",
+      "historique": "+00++"
     },
     "DOCUMENTS:www.tintin.com": {
-      "date": "2026-12-17T14:26:01.253554+00:00",
-      "historique": "00+0"
+      "date": "2026-12-21T21:50:41.246464+00:00",
+      "historique": "00+0+"
     },
     "MANGA:actualitte.com": {
       "date": "2026-12-21T12:19:38.305942+00:00",
       "historique": "+++++"
     },
     "PHOTOS:api.openverse.org": {
-      "date": "2026-12-20T17:56:12.754525+00:00",
-      "historique": "0000000--00-"
+      "date": "2026-12-21T21:50:41.246464+00:00",
+      "historique": "000000--00-0"
     },
     "PHOTOS:commons.wikimedia.org": {
-      "date": "2026-12-20T17:56:12.754525+00:00",
-      "historique": "0+00+000+000"
+      "date": "2026-12-21T21:50:41.246464+00:00",
+      "historique": "+00+000+0000"
     },
     "PHOTOS:www.loc.gov": {
-      "date": "2026-12-20T17:56:12.754525+00:00",
-      "historique": "-000--000000"
+      "date": "2026-12-21T21:50:41.246464+00:00",
+      "historique": "000--000000-"
     }
   }
 }
