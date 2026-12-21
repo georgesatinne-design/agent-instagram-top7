@@ -1,3 +1,4 @@
+from calendrier_editorial import reels_enabled
 """Lecture indépendante des reçus. Une réservation n'est pas une diffusion."""
 import datetime as dt
 import json
@@ -64,7 +65,7 @@ def agenda(root,now,past=1,future=8):
         primary = reserved_kind(day) or 'ANECDOTE'
         existing=load(Path(root)/'sorties/validation'/day.isoformat()/'validation.json') if primary=='ANECDOTE' else {}
         occupied=existing.get('module') not in (None,primary)
-        for kind in [primary,'STORY']+(['REEL'] if day.weekday()==2 else []):
+        for kind in [primary,'STORY']+(['REEL'] if reels_enabled() and day.weekday()==2 else []):
             due = dt.datetime.combine(day,dt.time(20),PARIS) if kind=='STORY' else slot_on(day)
             rows = index.get((kind,day),[])
             evidence = rows[0] if len(rows)==1 else {}
