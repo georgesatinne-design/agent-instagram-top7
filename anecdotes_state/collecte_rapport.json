@@ -4,12 +4,12 @@
   "nouveaux_faits": 0,
   "parcours": {
     "portails_tentes": 4,
-    "portails_accessibles": 4,
+    "portails_accessibles": 3,
     "index_reutilise": false,
     "pages_tentees": 8,
-    "pages_accessibles": 5,
-    "pages_avec_signaux_directs": 3,
-    "candidats": 0,
+    "pages_accessibles": 8,
+    "pages_avec_signaux_directs": 5,
+    "candidats": 1,
     "recoupements": 0,
     "nouveaux_verifies": 0,
     "rejets_editoriaux": 0,
@@ -19,39 +19,32 @@
     "etat": "TERMINE",
     "nouveaux": 0,
     "pages": 8,
-    "candidats": 0,
+    "candidats": 1,
     "reserve_initiale": 12,
-    "erreurs": [
-      "bnf.fr: HTTPError_403",
-      "metmuseum.org: HTTPError_429",
-      "institut-goscinny.org: HTTPError_503"
-    ],
+    "erreurs": [],
     "automatiques_initiaux": 1,
-    "renvois_institutionnels": 3,
+    "renvois_institutionnels": 15,
     "annuaires": [
-      "https://fr.wikipedia.org/wiki/William_Hogarth"
+      "https://en.wikipedia.org/wiki/Osamu_Tezuka",
+      "https://en.wikipedia.org/wiki/Peanuts"
     ],
-    "accessibles": 5,
-    "pages_avec_signaux": 3,
-    "phrases": 110,
+    "accessibles": 8,
+    "pages_avec_signaux": 5,
+    "phrases": 251,
     "recoupements": 0,
-    "candidats_evenements": 0,
+    "candidats_evenements": 1,
     "organismes_consultes": 8,
-    "pistes_croisees_lues": 7,
+    "pistes_croisees_lues": 5,
     "rejets": {
-      "sans_texte": 1,
-      "signal_incomplet": 3,
-      "HTTPError_403": 1,
-      "HTTPError_429": 1,
-      "HTTPError_503": 1,
-      "sans_signal": 1,
+      "signal_incomplet": 4,
+      "sans_signal": 3,
       "seconde_source_absente": 2
     },
     "pistes_a_recouper": 2
   },
   "decouverte_structuree": {
-    "jour": "2026-12-20",
-    "tentative_utc": "2026-12-20T17:56:12.754525+00:00",
+    "jour": "2026-12-21",
+    "tentative_utc": "2026-12-21T12:19:38.305942+00:00",
     "nouveaux": 0,
     "pages": 0,
     "offset_suivant": 0,
@@ -59,16 +52,18 @@
     "nouveaux_doublement_confirmes_inutilises": 1,
     "objectif_nouveaux": 30,
     "nouveaux_recoupes_editorialement_inutilises": 11,
-    "requete": "P138",
+    "requete": "ENSEMBLE",
     "accessibles": 0,
     "candidats": 0,
     "rejets": {},
-    "pistes_en_attente": 0,
-    "statut": "TERMINE"
+    "statut": "INDEX_INDISPONIBLE",
+    "cause_index": "ReadTimeout"
   },
   "nouvelles_pistes": 0,
   "total_pistes": 64,
-  "portail_suivant": 15,
-  "erreurs": [],
-  "controle_date_utc": "2026-12-20T17:56:12.754525+00:00"
+  "portail_suivant": 0,
+  "erreurs": [
+    "www.metmuseum.org: HTTPError"
+  ],
+  "controle_date_utc": "2026-12-21T12:19:38.305942+00:00"
 }
