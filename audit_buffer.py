@@ -35,7 +35,10 @@ def main():
     # Aucun appel de mutation. En cas d'erreur, ne pas publier le corps de l'API.
     try:result=report(Buffer().list_scheduled())
     except Exception as exc:
-        print('Lecture Buffer impossible : '+type(exc).__name__)
+        from reconciliation_auto import diagnostic_lecture
+        code=diagnostic_lecture(exc)
+        if str(exc).startswith('Essai sans diffusion : transport Buffer désactivé'):code='TRANSPORT_LOCAL_VERROUILLE'
+        print('Lecture Buffer impossible : '+type(exc).__name__+' '+code)
         raise SystemExit(1) from None
     print(json.dumps(result,ensure_ascii=False,indent=2))
     if result['plafond_depasse'] or result['contenus_hors_calendrier'] or result['jours_avec_plusieurs_posts'] or result['jours_avec_plusieurs_stories']:

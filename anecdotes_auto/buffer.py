@@ -17,6 +17,15 @@ DAY_QUERY='''query Posts($organizationId: OrganizationId!, $channelId: ChannelId
     edges { node { id text dueAt status channelId metadata { ... on InstagramPostMetadata { type } } } }
   }
 }'''
+SCHEDULED_QUEUE_QUERY="""query ScheduledQueue($organizationId: OrganizationId!, $channelId: ChannelId!, $cursor: String) {
+          posts(first: 80, after: $cursor, input: {
+            organizationId: $organizationId,
+            filter: {status: [scheduled], channelIds: [$channelId]}
+          }) {
+            pageInfo {hasNextPage endCursor}
+            edges {node {id text dueAt status channelId metadata { ... on InstagramPostMetadata { type } }}}
+          }
+        }"""
 CREATE='''mutation CreatePost($input: CreatePostInput!) {createPost(input:$input) {
  __typename ... on PostActionSuccess { post { id dueAt status } } ... on MutationError {message}
 }}'''
@@ -70,15 +79,7 @@ class Buffer:
         À utiliser UNE FOIS par exécution plutôt qu'une requête par jour.
         Échoue si la pagination n'est pas complètement parcourue.
         """
-        query="""query ScheduledQueue($organizationId: OrganizationId!, $channelId: ChannelId!, $cursor: String) {
-          posts(first: 80, after: $cursor, input: {
-            organizationId: $organizationId,
-            filter: {status: [scheduled], channelIds: [$channelId]}
-          }) {
-            pageInfo {hasNextPage endCursor}
-            edges {node {id text dueAt status channelId metadata { ... on InstagramPostMetadata { type } }}}
-          }
-        }"""
+        query=SCHEDULED_QUEUE_QUERY
         items=[];cursor=None;seen={};cursors=set()
         for _ in range(15):
             result=self.call(query,{'organizationId':self.organization(),
