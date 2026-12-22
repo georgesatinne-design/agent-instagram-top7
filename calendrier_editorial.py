@@ -6,6 +6,7 @@ pour compatibilité, mais ses clients de production utilisent ces règles.
 from __future__ import annotations
 import datetime as dt
 import json
+import os
 from pathlib import Path
 from zoneinfo import ZoneInfo
 

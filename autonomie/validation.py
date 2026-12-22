@@ -294,7 +294,9 @@ def upcoming(memory):
             if kind=='ACTUS' and prive.active() and aware(memory.now).date()==day:
                 from calendrier_editorial import parse_due
                 collected=details.get('collecte')
-                if (not collected or parse_due(collected).date()!=day) and age(memory.now,prior.get('date'))>=6:
+                initiale=not collected and not prior.get('derniere_verification')
+                if initiale or ((not collected or parse_due(collected).date()!=day)
+                                and age(memory.now,prior.get('date'))>=6):
                     yield key,kind,day
                 continue
             from .livraison import corrobore
