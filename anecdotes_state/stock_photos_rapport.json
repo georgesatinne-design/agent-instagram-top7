@@ -2,10 +2,11 @@
   "creations_inedites": [],
   "parcours": {
     "dossiers_differes": {
-      "apres_echec": 16
+      "apres_echec": 14
     },
     "echecs_tentatives": {
-      "pertinence": 1
+      "pertinence": 2,
+      "delai": 1
     },
     "images_utilisables_en_stock": 18,
     "dossiers_restaures": 6,
@@ -13,7 +14,7 @@
     "images_du_dernier_lot": 0
   },
   "entrees_invalides": [],
-  "date": "2026-12-21T21:50:41.246464+00:00",
+  "date": "2026-12-22T12:04:41.372555+00:00",
   "fichiers_cache_purges": 0,
   "nouveaux_recoupes_editorialement": 11,
   "nouveaux_decouverts_automatiquement": 1,
@@ -24,9 +25,19 @@
   "stock_cible": 10,
   "tentatives": [
     {
-      "fait": "spiderman-planches-anonymes",
+      "fait": "peanuts-spike-snoopy",
       "statut": "INDISPONIBLE",
-      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour spiderman-planches-anonymes (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour spiderman-planches-anonymes: 0/3 photographies distinctes ; loc p1: ConnectionError | p1: image pertinente introuvable"
+      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour peanuts-spike-snoopy (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour peanuts-spike-snoopy: 2/3 photographies distinctes ; loc p3: ConnectionError | p3: image pertinente introuvable"
+    },
+    {
+      "fait": "wonderwoman-psychologue",
+      "statut": "A_REPORTER",
+      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour wonderwoman-psychologue (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour wonderwoman-psychologue: 0/3 photographies distinctes ; loc p1: ReadTimeout | p1: image pertinente introuvable"
+    },
+    {
+      "fait": "zigpuce-reprise-greg",
+      "statut": "INDISPONIBLE",
+      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour zigpuce-reprise-greg (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour zigpuce-reprise-greg: 0/3 photographies distinctes ; p1: image pertinente introuvable"
     }
   ]
 }

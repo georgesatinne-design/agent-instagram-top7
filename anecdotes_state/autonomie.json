@@ -14,21 +14,21 @@
       "reprise": false
     },
     "DOCUMENTS": {
-      "date": "2026-12-21T21:50:41.246464+00:00",
+      "date": "2026-12-22T12:04:41.372555+00:00",
       "details": {
         "autonomes": 1,
         "creations_inedites": [],
         "faits_verifies_supplementaires": 0,
-        "indisponibles": 0,
+        "indisponibles": 1,
         "lectures": 2,
-        "pistes": 3,
+        "pistes": 2,
         "pistes_ciblees": 0,
         "recoupement": {
-          "candidat": "evt-928a5e0e9072b012f783aef3",
+          "candidat": "evt-2b55b8664d6f373df0e4c2e6",
           "rejets": {
             "hors_perimetre": 8
           },
-          "requete": "\"Charles Schulz\" \"Walt Kelly\" 1954",
+          "requete": "\"Charles Schulz\" \"Art Instruction Schools\"",
           "resultats": 8,
           "retenus": 0
         }
@@ -40,7 +40,7 @@
       "reprise": false
     },
     "MANGA": {
-      "date": "2026-12-21T12:19:38.305942+00:00",
+      "date": "2026-12-22T12:04:41.372555+00:00",
       "details": {
         "indisponibles": 0,
         "lectures": 1,
@@ -49,7 +49,7 @@
       "echecs": 0,
       "etat": "PISTES",
       "limite": 3,
-      "priorite": 86,
+      "priorite": 98,
       "reprise": false
     },
     "MARKETING": {
@@ -65,7 +65,7 @@
       "reprise": false
     },
     "PHOTOS": {
-      "date": "2026-12-21T21:50:41.246464+00:00",
+      "date": "2026-12-22T12:04:41.372555+00:00",
       "details": {
         "autonomes": 1,
         "autonomes_illustres": 0,
@@ -105,10 +105,10 @@
       "reprise": false
     },
     "STORY": {
-      "date": "2026-12-21T21:50:41.246464+00:00",
+      "date": "2026-12-22T12:04:41.372555+00:00",
       "details": {
-        "date": "2026-12-21",
-        "parent": "ACTUS"
+        "date": "2026-12-22",
+        "parent": "MANGA"
       },
       "echecs": 0,
       "etat": "ATTENTE_SOURCE",
@@ -527,13 +527,13 @@
     },
     "VALIDATION@2026-12-22": {
       "cause": "EvidenceError",
-      "date": "2026-12-19T14:09:51.391594+00:00",
+      "date": "2026-12-22T12:06:27.699749+00:00",
       "etat": "ECHEC",
       "module": "MANGA",
-      "origine": "manga_sources_hebdo.py:416",
+      "origine": "manga_sources_hebdo.py:448",
       "reprise": true,
       "stock": null,
-      "tentatives": 2
+      "tentatives": 3
     },
     "VALIDATION@2026-12-23": {
       "date": "2026-12-19T05:14:20.085913+00:00",
@@ -761,7 +761,7 @@
       "url": "https://tezukaosamu.net/en/manga/458.html"
     },
     "1d274d2b46f1f312895900a9": {
-      "date": "2026-12-21T12:19:38.305942+00:00",
+      "date": "2026-12-22T12:04:41.372555+00:00",
       "module": "MANGA",
       "origine": "https://actualitte.com/thematique/70/meilleures-ventes",
       "pertinence": 4,
@@ -803,7 +803,7 @@
       "url": "https://schulzmuseum.org/explore/exhibits/"
     },
     "2509b3a8d002b8bc4fd6affc": {
-      "date": "2026-12-21T12:19:38.305942+00:00",
+      "date": "2026-12-22T12:04:41.372555+00:00",
       "module": "MANGA",
       "origine": "https://actualitte.com/thematique/70/meilleures-ventes",
       "pertinence": 1,
@@ -873,7 +873,7 @@
       "url": "https://www.manga-news.com/index.php/actus/2026/12/19/Interview-video-dIssaka-Galadima-dessinateur-et-co-auteur-de-Clock-Striker"
     },
     "340a30ec96db75848887a330": {
-      "date": "2026-12-21T21:50:41.246464+00:00",
+      "date": "2026-12-22T12:04:41.372555+00:00",
       "module": "DOCUMENTS",
       "origine": "https://libguides.mnhs.org/schulz",
       "pertinence": 3,
@@ -964,7 +964,7 @@
       "url": "https://www.bnf.fr/fr/agenda/la-bande-dessinee-entre-la-presse-et-le-livre-2"
     },
     "5451c9a1eb00b278d9a2831e": {
-      "date": "2026-12-21T12:19:38.305942+00:00",
+      "date": "2026-12-22T12:04:41.372555+00:00",
       "module": "MANGA",
       "origine": "https://actualitte.com/thematique/70/meilleures-ventes",
       "pertinence": 2,
@@ -1125,14 +1125,14 @@
       "url": "https://www.manga-news.com/index.php/actus/2026/12/11/Fin-annoncee-pour-Kemono-Incidents"
     },
     "89aba1c92fee61e4c816d4db": {
-      "date": "2026-12-21T21:50:41.246464+00:00",
+      "date": "2026-12-22T12:04:41.372555+00:00",
       "module": "DOCUMENTS",
       "origine": "https://libguides.mnhs.org/schulz",
       "pertinence": 1,
       "url": "https://libguides.mnhs.org/schulz/primary"
     },
     "8d782a320ae4e521a1354c2c": {
-      "date": "2026-12-21T12:19:38.305942+00:00",
+      "date": "2026-12-22T12:04:41.372555+00:00",
       "module": "MANGA",
       "origine": "https://actualitte.com/thematique/70/meilleures-ventes",
       "pertinence": 6,
@@ -1244,7 +1244,7 @@
       "url": "https://www.acbd.fr/category/prix-de-la-bd-quebecoise/"
     },
     "a718041925941c419b5efbea": {
-      "date": "2026-12-21T12:19:38.305942+00:00",
+      "date": "2026-12-22T12:04:41.372555+00:00",
       "module": "MANGA",
       "origine": "https://actualitte.com/thematique/70/meilleures-ventes",
       "pertinence": 3,
@@ -1391,7 +1391,7 @@
       "url": "https://tezukaosamu.net/en/manga/402.html"
     },
     "e19dd0285512d159e15f3190": {
-      "date": "2026-12-21T12:19:38.305942+00:00",
+      "date": "2026-12-22T12:04:41.372555+00:00",
       "module": "MANGA",
       "origine": "https://actualitte.com/thematique/70/meilleures-ventes",
       "pertinence": 5,
@@ -1478,10 +1478,10 @@
   "objectifs": {
     "ACTUS@2026-12-21": "ECHEANCE_SANS_RECU",
     "ACTUS@2026-12-28": "A_PREPARER",
-    "ANECDOTE@2026-12-20": "ECHEANCE_SANS_RECU",
     "ANECDOTE@2026-12-23": "A_PREPARER",
     "ANECDOTE@2026-12-26": "A_PREPARER",
     "ANECDOTE@2026-12-27": "A_PREPARER",
+    "ANECDOTE@2026-12-30": "A_PREPARER",
     "BD@2026-12-25": "A_PREPARER",
     "COMICS_HEBDO@2026-12-24": "A_PREPARER",
     "DOCUMENTS": {
@@ -1493,13 +1493,11 @@
     "PHOTOS": {
       "autonomes": 1,
       "autonomes_illustres": 0,
-      "besoins_huit_jours": 3,
+      "besoins_huit_jours": 4,
       "faits": 23,
       "manquants": 4,
       "prets": 6
     },
-    "REEL@2026-12-23": "A_PREPARER",
-    "STORY@2026-12-20": "ECHEANCE_SANS_RECU",
     "STORY@2026-12-21": "ECHEANCE_SANS_RECU",
     "STORY@2026-12-22": "A_PREPARER",
     "STORY@2026-12-23": "A_PREPARER",
@@ -1509,6 +1507,7 @@
     "STORY@2026-12-27": "A_PREPARER",
     "STORY@2026-12-28": "A_PREPARER",
     "STORY@2026-12-29": "A_PREPARER",
+    "STORY@2026-12-30": "A_PREPARER",
     "protection_instagram": {
       "compte": "INCONNU",
       "diffusion": false,
@@ -1521,12 +1520,6 @@
       "verification_humaine": true
     },
     "supervision": {
-      "ACTUS@2026-12-07": {
-        "calendrier": "CONFLIT",
-        "controle": "RECONCILIATION_REQUISE_SANS_RENVOI",
-        "indicateur": "share",
-        "parent": "ACTUS"
-      },
       "ACTUS@2026-12-14": {
         "calendrier": "ECHEANCE_SANS_RECU",
         "indicateur": "share",
@@ -1534,9 +1527,12 @@
       },
       "ACTUS@2026-12-21": {
         "calendrier": "ECHEANCE_SANS_RECU",
+        "cause": "RuntimeError",
         "controle": "ECHEC",
+        "diffusion": false,
         "indicateur": "share",
-        "parent": "ACTUS"
+        "parent": "ACTUS",
+        "tentatives": 2
       },
       "ACTUS@2026-12-28": {
         "calendrier": "A_PREPARER",
@@ -1619,24 +1615,20 @@
         "indicateur": "share",
         "parent": "ANECDOTE"
       },
+      "ANECDOTE@2026-12-30": {
+        "calendrier": "A_PREPARER",
+        "indicateur": "share",
+        "parent": "ANECDOTE"
+      },
       "BD@2026-12-11": {
         "calendrier": "ECHEANCE_SANS_RECU",
         "indicateur": "save",
         "parent": "BD"
       },
       "BD@2026-12-18": {
-        "alertes_protection": [
-          "TRANSPARENCE_A_VERIFIER"
-        ],
         "calendrier": "ECHEANCE_SANS_RECU",
-        "controle": "REVUE_REQUISE",
-        "diffusion": false,
         "indicateur": "save",
-        "parent": "BD",
-        "revue": [
-          "periode_a_confirmer"
-        ],
-        "simulation": true
+        "parent": "BD"
       },
       "BD@2026-12-25": {
         "alertes_protection": [
@@ -1686,47 +1678,17 @@
       },
       "MANGA@2026-12-22": {
         "calendrier": "A_PREPARER",
+        "cause": "EvidenceError",
         "controle": "ECHEC",
+        "diffusion": false,
         "indicateur": "save",
-        "parent": "MANGA"
+        "parent": "MANGA",
+        "tentatives": 3
       },
       "MANGA@2026-12-29": {
         "calendrier": "A_PREPARER",
         "indicateur": "save",
         "parent": "MANGA"
-      },
-      "REEL@2026-12-09": {
-        "calendrier": "ECHEANCE_SANS_RECU",
-        "indicateur": "share",
-        "parent": "ANECDOTE"
-      },
-      "REEL@2026-12-16": {
-        "calendrier": "ECHEANCE_SANS_RECU",
-        "indicateur": "share",
-        "parent": "ANECDOTE"
-      },
-      "REEL@2026-12-23": {
-        "alertes_protection": [
-          "TRANSPARENCE_VOIX_SYNTHETIQUE",
-          "SURLIGNAGE_INCOMPLET"
-        ],
-        "calendrier": "A_PREPARER",
-        "controle": "REVUE_REQUISE",
-        "diffusion": false,
-        "indicateur": "share",
-        "parent": "ANECDOTE",
-        "revue": [
-          "protection_instagram",
-          "surlignage"
-        ],
-        "simulation": true
-      },
-      "STORY@2026-12-07": {
-        "calendrier": "REFUS_SPAM_PARENT",
-        "controle": "REFUS_SPAM_PARENT",
-        "diffusion": false,
-        "indicateur": "reach",
-        "parent": "ACTUS"
       },
       "STORY@2026-12-08": {
         "calendrier": "ECHEANCE_SANS_RECU",
@@ -1779,18 +1741,9 @@
         "parent": "COMICS_HEBDO"
       },
       "STORY@2026-12-18": {
-        "alertes_protection": [
-          "TRANSPARENCE_A_VERIFIER"
-        ],
         "calendrier": "ECHEANCE_SANS_RECU",
-        "controle": "REVUE_REQUISE",
-        "diffusion": false,
         "indicateur": "reach",
-        "parent": "BD",
-        "revue": [
-          "periode_a_confirmer"
-        ],
-        "simulation": true
+        "parent": "BD"
       },
       "STORY@2026-12-19": {
         "alertes_protection": [
@@ -1818,15 +1771,21 @@
       },
       "STORY@2026-12-21": {
         "calendrier": "ECHEANCE_SANS_RECU",
+        "cause": "RuntimeError",
         "controle": "ECHEC",
+        "diffusion": false,
         "indicateur": "reach",
-        "parent": "ACTUS"
+        "parent": "ACTUS",
+        "tentatives": 2
       },
       "STORY@2026-12-22": {
         "calendrier": "A_PREPARER",
+        "cause": "EvidenceError",
         "controle": "ECHEC",
+        "diffusion": false,
         "indicateur": "reach",
-        "parent": "MANGA"
+        "parent": "MANGA",
+        "tentatives": 3
       },
       "STORY@2026-12-23": {
         "alertes_protection": [
@@ -1885,6 +1844,11 @@
         "calendrier": "A_PREPARER",
         "indicateur": "reach",
         "parent": "MANGA"
+      },
+      "STORY@2026-12-30": {
+        "calendrier": "A_PREPARER",
+        "indicateur": "reach",
+        "parent": "ANECDOTE"
       }
     }
   },
@@ -1930,7 +1894,7 @@
       "historique": "0"
     },
     "DOCUMENTS:collections.hampshireculture.org.uk": {
-      "date": "2026-12-21T21:50:41.246464+00:00",
+      "date": "2026-12-22T12:04:41.372555+00:00",
       "historique": "000000000000"
     },
     "DOCUMENTS:collections.soane.org": {
@@ -1946,32 +1910,32 @@
       "historique": "000+00"
     },
     "DOCUMENTS:libguides.mnhs.org": {
-      "date": "2026-12-21T21:50:41.246464+00:00",
-      "historique": "+++++++0++++"
+      "date": "2026-12-22T12:04:41.372555+00:00",
+      "historique": "++++++0+++++"
     },
     "DOCUMENTS:schulzmuseum.org": {
-      "date": "2026-12-21T21:50:41.246464+00:00",
-      "historique": "00000+000000"
+      "date": "2026-12-22T12:04:41.372555+00:00",
+      "historique": "0000+0000000"
     },
     "DOCUMENTS:tezukaosamu.net": {
-      "date": "2026-12-21T21:50:41.246464+00:00",
-      "historique": "+000000000+0"
+      "date": "2026-12-22T12:04:41.372555+00:00",
+      "historique": "000000000+00"
     },
     "DOCUMENTS:www.bnf.fr": {
-      "date": "2026-12-21T21:50:41.246464+00:00",
-      "historique": "00+000000000"
+      "date": "2026-12-22T12:04:41.372555+00:00",
+      "historique": "0+0000000000"
     },
     "DOCUMENTS:www.cbbd.be": {
-      "date": "2026-12-21T21:50:41.246464+00:00",
-      "historique": "000000-00000"
+      "date": "2026-12-22T12:04:41.372555+00:00",
+      "historique": "00000-000000"
     },
     "DOCUMENTS:www.citebd.org": {
-      "date": "2026-12-21T21:50:41.246464+00:00",
-      "historique": "0000-00+0000"
+      "date": "2026-12-22T12:04:41.372555+00:00",
+      "historique": "000-00+00000"
     },
     "DOCUMENTS:www.dargaud.com": {
-      "date": "2026-12-15T06:22:21.310213+00:00",
-      "historique": "0"
+      "date": "2026-12-22T12:04:41.372555+00:00",
+      "historique": "00"
     },
     "DOCUMENTS:www.dupuis.com": {
       "date": "2026-12-21T12:19:38.305942+00:00",
@@ -1986,32 +1950,32 @@
       "historique": "-------"
     },
     "DOCUMENTS:www.metmuseum.org": {
-      "date": "2026-12-20T17:56:12.754525+00:00",
-      "historique": "---------"
+      "date": "2026-12-22T12:04:41.372555+00:00",
+      "historique": "----------"
     },
     "DOCUMENTS:www.nasa.gov": {
-      "date": "2026-12-21T21:50:41.246464+00:00",
-      "historique": "+00++"
+      "date": "2026-12-22T12:04:41.372555+00:00",
+      "historique": "+00++0"
     },
     "DOCUMENTS:www.tintin.com": {
       "date": "2026-12-21T21:50:41.246464+00:00",
       "historique": "00+0+"
     },
     "MANGA:actualitte.com": {
-      "date": "2026-12-21T12:19:38.305942+00:00",
-      "historique": "+++++"
+      "date": "2026-12-22T12:04:41.372555+00:00",
+      "historique": "++++++"
     },
     "PHOTOS:api.openverse.org": {
-      "date": "2026-12-21T21:50:41.246464+00:00",
-      "historique": "000000--00-0"
+      "date": "2026-12-22T12:04:41.372555+00:00",
+      "historique": "00--00-0+000"
     },
     "PHOTOS:commons.wikimedia.org": {
-      "date": "2026-12-21T21:50:41.246464+00:00",
-      "historique": "+00+000+0000"
+      "date": "2026-12-22T12:04:41.372555+00:00",
+      "historique": "00+000000+00"
     },
     "PHOTOS:www.loc.gov": {
-      "date": "2026-12-21T21:50:41.246464+00:00",
-      "historique": "000--000000-"
+      "date": "2026-12-22T12:04:41.372555+00:00",
+      "historique": "--000000---0"
     }
   }
 }
