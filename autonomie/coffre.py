@@ -60,8 +60,9 @@ def sauvegarde(root, store):
     dirs = list(RACINES[:-1])
     for rapport in (root/'sorties/validation').glob('*/validation.json'):
         dossier = json.loads(fichier(root,str(rapport.relative_to(root))))['dossier']
+        # Un chemin non couvert par l'index rendrait la restauration impossible.
+        chemin(root,dossier+'/index.json')
         if dossier.startswith('public_media/'):
-            chemin(root,dossier+'/index.json')
             dirs.append(dossier)
     manifest = {}
     for folder in dirs:
@@ -84,11 +85,14 @@ def sauvegarde(root, store):
     if (root/snapshot).exists():
         data=fichier(root,snapshot)
         sha=hashlib.sha256(data).hexdigest()
-        (store/'objets'/sha).write_bytes(data)
+        obj=store/'objets'/sha
+        if not obj.exists():obj.write_bytes(data)
+        if obj.read_bytes()!=data:raise ValueError('Objet corrompu')
         manifest[snapshot]=sha
     if not any(k.startswith('originaux/') for k in manifest):
         raise ValueError('Aucun original')
-    (store/'index.json').write_text(json.dumps(manifest,sort_keys=True,indent=2))
+    from media_integrite import atomic_bytes
+    atomic_bytes(store/'index.json',json.dumps(manifest,sort_keys=True,indent=2).encode())
     return len(manifest)
 
 

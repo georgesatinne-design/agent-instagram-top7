@@ -1,20 +1,24 @@
 name: Atelier quotidien sans diffusion
 on:
   schedule:
-    - cron: '17 6 * * *'
+    - cron: '17 5,14 * * *'
+      timezone: Europe/Paris
+    - cron: '47 15 * * *'
+      timezone: Europe/Paris
   workflow_dispatch:
 permissions:
   contents: write
 concurrency:
   group: atelier-prive
   cancel-in-progress: false
+env:
+  VERSION: VERSION_PIN
 jobs:
   preparation:
-    if: github.repository == 'georgesatinne-design/illyadera-atelier-prive' && github.event.repository.private == true && github.ref == 'refs/heads/main'
+    if: github.event.schedule != '47 15 * * *' && github.repository == 'georgesatinne-design/illyadera-atelier-prive' && github.event.repository.private == true && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 26
     env:
-      VERSION: VERSION_PIN
       ILLYADERA_REELS_ENABLED: '0'
     steps:
       - name: Code validé et environnement isolé
@@ -41,11 +45,8 @@ jobs:
         run: |
           set -euo pipefail
           cd "$ATELIER"
-          if [ "$ILLYADERA_REELS_ENABLED" = '1' ]; then
-            bash autonomie/outils_reel.sh
-          fi
           export ILLYADERA_MULTI_COVER_ON=1 ILLYADERA_ISBN_DYNAMIC=1
-          timeout 1080 python3 -m preparation_privee CYCLE
+          timeout --kill-after=20s 1080s python3 -m preparation_privee CYCLE
       - name: Conserver la progression même après incident
         if: always() && steps.production.outcome != 'skipped' && !cancelled()
         env:
@@ -55,3 +56,30 @@ jobs:
           git config --global user.name 'github-actions[bot]'
           git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'
           python3 -m autonomie.coffre sauvegarder "$ATELIER"
+
+  surveillance:
+    if: github.event.schedule == '47 15 * * *' && github.repository == 'georgesatinne-design/illyadera-atelier-prive' && github.event.repository.private == true && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+    steps:
+      - name: Lire uniquement le journal des cycles sauvegardés
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          read_private() {
+            gh api "repos/$GITHUB_REPOSITORY/contents/$1?ref=main" -H 'Accept: application/vnd.github.raw+json'
+          }
+          sha=$(read_private index.json | jq -er '.["sorties/validation/cycles.json"] | select(test("^[a-f0-9]{64}$"))')
+          read_private "objets/$sha" > "$RUNNER_TEMP/cycles.json"
+          echo "$sha  $RUNNER_TEMP/cycles.json" | sha256sum --check
+      - name: Détecter un cycle absent ou en retard
+        run: |
+          set -euo pipefail
+          git init -q
+          git fetch -q --no-tags --depth=1 https://github.com/georgesatinne-design/agent-instagram-top7.git "$VERSION"
+          test "$(git rev-parse FETCH_HEAD)" = "$VERSION"
+          git show FETCH_HEAD:autonomie/veille_cycles.py | python3 - "$RUNNER_TEMP/cycles.json"

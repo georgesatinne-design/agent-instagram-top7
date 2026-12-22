@@ -31,7 +31,7 @@ def plan(root, now, inventory, target=10, goal=30):
         if kind=='REEL' and hours<=120:task('REEL',85,1)
         if kind=='STORY' and hours<=24:task('STORY',98,1)
     if inventory is not None:
-        gap=max(0,target-inventory['prets'])
+        gap=max(0,target+inventory.get('a_remplacer',0)+inventory.get('expiration_24h',0)-inventory['prets'])
         goals['PHOTOS']={'manquants':gap,'besoins_huit_jours':needs,**inventory}
         goals['DOCUMENTS']={'manquants':max(0,goal-inventory['autonomes'])}
         if gap:task('PHOTOS',130 if inventory['prets']<needs else 80,min(8,gap+2))
@@ -292,6 +292,9 @@ def cycle():
     goals,tasks=inspect()
     import preparation_privee as prive
     # Une veille courte entre deux éditions. La rédaction reste dans sa fenêtre.
+    if prive.active():
+        # En atelier, la Story dépend du parent local. Aucun suivi de comptes.
+        tasks=[t for t in tasks if t[0] not in ('MARKETING','STORY','REEL')]
     if prive.active() and not any(k=='ACTUS' for k,_,_ in tasks):
         tasks.append(('ACTUS',40,4))
     mem.data['objectifs']=goals

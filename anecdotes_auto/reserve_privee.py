@@ -82,3 +82,31 @@ def reprendre(now):
             write(stock,photos)
         reused.append(key)
     return reused
+
+
+def disponibles(facts,used):
+    """Réserver un fait dès sa préparation, indépendamment de toute publication."""
+    from .catalogue import curated_proofs
+    from protection_instagram import REFUS
+    occupied=set(used)|{REFUS}
+    seen=set()
+    for path in (prive.ROOT/'sorties/validation').glob('*/validation.json'):
+        row=json.loads(path.read_bytes())
+        if row.get('sujet'):occupied.add(row['sujet'])
+        if row.get('empreinte_fait'):seen.add(row['empreinte_fait'])
+    facts=list(facts)
+    seen.update(fingerprint(f) for f in facts if f['id'] in occupied)
+    for fact in facts:
+        if fact['id'] in occupied or not (independent_proofs(fact) or curated_proofs(fact)):continue
+        key=fingerprint(fact)
+        if key in seen:continue
+        seen.add(key)
+        yield fact
+
+
+def besoins(now):
+    """Places à remplacer pendant les huit prochains jours, hors dossiers déjà préparés."""
+    from autonomie.controle import agenda
+    return sum(kind=='ANECDOTE' and state=='A_PREPARER'
+               and not (prive.ROOT/'sorties/validation'/due.date().isoformat()/'validation.json').is_file()
+               for kind,due,state,_ in agenda(prive.ROOT,now,past=0,future=7))

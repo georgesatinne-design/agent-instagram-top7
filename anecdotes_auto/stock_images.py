@@ -76,7 +76,8 @@ def preparer_stock(*,limit=5,now=None,resolver=resolve_avance,reprises=None,auto
     from .recherche_images import reinitialiser_quota
     from .catalogue import CONFIG,independent_proofs
     from .stock_reutilisable import pack,restore
-    reinitialiser_quota(28)
+    import preparation_privee as prive
+    if not prive.active():reinitialiser_quota(28)
     book=read(STOCK,{})
     registry=read(STATE/'programmes.json',{})
     if not isinstance(registry,dict) or not all(isinstance(r,dict) for r in registry.values()):
@@ -91,8 +92,12 @@ def preparer_stock(*,limit=5,now=None,resolver=resolve_avance,reprises=None,auto
     used={r.get('fact_id') for r in registry.values() if isinstance(r,dict) and r.get('etat') in
         ('PROGRAMME','EN_ATTENTE','EN_ATTENTE_MAJ','EXPIRE_INCERTAIN')}
     eligible=[f for f in bank() if editorial_eligible(f) and f['id'] not in used]
-    valid_ids={f['id'] for f in eligible}
-    book={k:v for k,v in book.items() if k in valid_ids}
+    if prive.active():
+        from .reserve_privee import disponibles,besoins
+        eligible=list(disponibles(eligible,used))
+    else:
+        valid_ids={f['id'] for f in eligible}
+        book={k:v for k,v in book.items() if k in valid_ids}
     from .catalogue import ROOT
     scenarios=(read(ROOT/'photos_scenes.json',{}) or {}).get('scenarios',{})
     fingerprints={k:hashlib.sha256(json.dumps(v,sort_keys=True).encode()).hexdigest()
@@ -103,7 +108,7 @@ def preparer_stock(*,limit=5,now=None,resolver=resolve_avance,reprises=None,auto
             fingerprints[f['id']]=hashlib.sha256(('galerie-v1:'+f['url_source']).encode()).hexdigest()
     from collections import Counter
     deferred=Counter()
-    pending=[];ready_count=0
+    pending=[];ready_count=0;expiring=0
     for f in eligible:
         rec=book.get(f['id'],{})
         if rec.get('scenario_sha256')!=fingerprints.get(f['id']):
@@ -113,7 +118,10 @@ def preparer_stock(*,limit=5,now=None,resolver=resolve_avance,reprises=None,auto
         except (ValueError,KeyError,TypeError):age=dt.timedelta(days=1000)
         # A successful set lives in the shared image-cache; refresh on new week.
         if rec.get('statut')=='PRET' and dt.timedelta(0)<=age<dt.timedelta(days=CONFIG.get('stock_validite_jours',21)) and restore(f,STATE,rec,now=now):
-            ready_count+=1;continue
+            ready_count+=1
+            if prive.active() and age>=dt.timedelta(days=CONFIG.get('stock_validite_jours',21)-1):
+                expiring+=1
+            continue
         if reprises is not None:
             if f['id'] in reprises:pending.append(f)
             else:deferred['hors_reprise']+=1
@@ -150,13 +158,13 @@ def preparer_stock(*,limit=5,now=None,resolver=resolve_avance,reprises=None,auto
     pending=first+rest
     attempts=[]
     target=CONFIG.get('stock_cible',10)
+    if prive.active():target+=besoins(now)
     creations=[]
     if autonomes:
-        import preparation_privee as prive
         if not prive.active():raise ValueError('Atelier privé requis')
         pending=[f for f in pending if independent_proofs(f)]
     for f in pending[:max(0,int(limit))]:
-        if ready_count>=target and not autonomes:break
+        if ready_count>=target+expiring and not autonomes:break
         try:
             files,proofs=resolver(f)
             if len(files)<3 or not all(isinstance(p,dict) and type(p.get('page')) is int for p in proofs) or len({p['page'] for p in proofs})<3:
@@ -199,7 +207,7 @@ def preparer_stock(*,limit=5,now=None,resolver=resolve_avance,reprises=None,auto
         restored=restore(f,STATE,rec,now=now)
         if restored:
             protected.update(restored[0])
-    purges=limiter_cache_images(protected=protected)
+    purges=0 if prive.active() else limiter_cache_images(protected=protected)
     # Le nettoyage ne doit pas laisser de faux stock prêt.
     for f in eligible:
         rec=book.get(f['id'],{})
