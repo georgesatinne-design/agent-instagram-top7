@@ -24,7 +24,7 @@ def main():
         sync(root,'restaurer')
         env = {k:os.environ[k] for k in ('PATH','LANG','TZ','SSL_CERT_FILE','ILLYADERA_VOICE_MODEL')
                if k in os.environ}
-        env.update(HOME=work,ILLYADERA_MULTI_COVER_ON='1',ILLYADERA_ISBN_DYNAMIC='1')
+        env.update(HOME=work,ILLYADERA_REELS_ENABLED='0',ILLYADERA_MULTI_COVER_ON='1',ILLYADERA_ISBN_DYNAMIC='1')
         try:
             subprocess.run([sys.executable,'-m','preparation_privee','CYCLE'],cwd=root,
                            env=env,timeout=2100,check=True)

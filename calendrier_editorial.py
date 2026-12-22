@@ -29,8 +29,8 @@ def utc(value):
     return aware(value).astimezone(dt.timezone.utc).isoformat(timespec='milliseconds').replace('+00:00','Z')
 
 def reels_enabled():
-    """La vidéo est facultative; les cycles de production peuvent la suspendre."""
-    return os.environ.get('ILLYADERA_REELS_ENABLED','1') == '1'
+    """Les archives restent consultables, aucun cycle ne produit de vidéo."""
+    return False
 
 
 def reserved_kind(day):

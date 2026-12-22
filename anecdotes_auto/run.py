@@ -94,7 +94,7 @@ def stage_fact(fact,day,repo,now):
     folder=PUBLIC/day.isoformat()/fact['id']
     # Aucun visuel synthétique : recherches de photos préapprouvées et licences vérifiées.
     from .stock_reutilisable import restore
-    prepared=restore(fact,STATE)
+    prepared=restore(fact,STATE,now=now) if prive.active() else restore(fact,STATE)
     photos,media_proofs=prepared if prepared is not None else resolve(fact)
     # Les preuves contiennent la page cible ET pourquoi l'image illustre ce passage.
     # Le mode sans scènes reste uniquement pour les anciens tests d'intégration mockés.

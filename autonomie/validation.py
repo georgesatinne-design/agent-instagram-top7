@@ -27,6 +27,7 @@ def story(source,folder):
 
 def subjects(now,video=False):
     from anecdotes_auto.catalogue import STATE,bank,read,independent_proofs,curated_proofs
+    from anecdotes_auto.reserve_privee import disponibles
     from anecdotes_auto.run import editorial_eligible
     from anecdotes_auto.stock_reutilisable import restore
     from anecdotes_auto.qualite_editoriale import score
@@ -35,7 +36,7 @@ def subjects(now,video=False):
           ('PROGRAMME','EN_ATTENTE','EN_ATTENTE_MAJ','EXPIRE_INCERTAIN')}
     stock=read(STATE/'stock_photos_verifiees.json',{})
     rows=[]
-    for f in bank():
+    for f in disponibles(bank(),used) if prive.active() else bank():
         if not editorial_eligible(f) or f['id'] in used:continue
         if prive.active() and not (independent_proofs(f) or curated_proofs(f)):continue
         assets=restore(f,STATE,stock.get(f['id'],{}),now=now)
@@ -52,6 +53,7 @@ def anecdote(now,day,video=False,exclude=(),*,destination=None):
     from calendrier_editorial import reserved_kind
     if (ROOT/'.git').exists():raise RuntimeError('Copie isolée requise')
     if reserved_kind(day):raise ValueError('Créneau réservé à un autre format')
+    if video:raise ValueError('Vidéo désactivée')
     choices=subjects(now,video)
     if prive.active():
         exclude=set(exclude)
@@ -68,7 +70,9 @@ def anecdote(now,day,video=False,exclude=(),*,destination=None):
     result={'date':day.isoformat(),'sujet':fact['id'],'pages':len(files),'source':fact['url_source'],
             'empreintes':[digest(p) for p in files],
             'dossier':plan['dossier'],'story':story(files[0],out)}
-    if prive.active():result.update(diffusion=False,decision='RESERVEE_AU_PROPRIETAIRE')
+    if prive.active():
+        from anecdotes_auto.catalogue import fingerprint
+        result.update(diffusion=False,decision='RESERVEE_AU_PROPRIETAIRE',empreinte_fait=fingerprint(fact))
     if video:
         from reels_illyadera import render,inspect_video
         from reel_review import verify_timeline
@@ -244,6 +248,7 @@ def produce(kind,day,now,exclude=(),expected=None,*,memory=None):
                 atomic_bytes(output/'comics_periodique/observation_glissante.json',
                              json.dumps(dict(releve=data,preuve=proof),ensure_ascii=False).encode())
                 raise PeriodeIndisponible('BDFugue ne documente pas la semaine')
+            verifier_nouveaute(kind,day,data['fin_ventes'])
             if not expected:
                 end=day-dt.timedelta(days=day.weekday()+1)
                 expected=[(end-dt.timedelta(days=6)).isoformat(),end.isoformat()]
@@ -272,12 +277,15 @@ def upcoming(memory):
     for kind,due,status,_ in agenda(ROOT,memory.now,past=0,future=8 if prive.active() else 5):
         if kind in ('REEL','STORY') or status!='A_PREPARER':continue
         day=due.date()
-        hours=(due-aware(memory.now)).total_seconds()/3600
+        hours=(due.astimezone(dt.timezone.utc)-memory.now.astimezone(dt.timezone.utc)).total_seconds()/3600
         video_day=reels_enabled() and day.weekday()==2
         lead=120 if kind=='ANECDOTE' and video_day else 96
         if prive.active() and kind=='ANECDOTE' and not video_day:lead=192
         if kind=='ACTUS' and prive.active():lead=42
-        if not 0<hours<=lead:continue
+        from calendrier_editorial import TOP_MARGIN,ANECDOTE_MARGIN
+        if not (ANECDOTE_MARGIN if kind=='ANECDOTE' else TOP_MARGIN)<hours*60<=lead*60:continue
+        if prive.active() and kind=='COMICS_HEBDO' and aware(memory.now).date()<day-dt.timedelta(days=day.weekday()+1):
+            continue
         if prive.active() and kind in ('BD','MANGA') and hours>72:continue
         key='VALIDATION@'+day.isoformat()
         prior=records.get(key,{})
@@ -286,7 +294,9 @@ def upcoming(memory):
             if kind=='ACTUS' and prive.active() and aware(memory.now).date()==day:
                 from calendrier_editorial import parse_due
                 collected=details.get('collecte')
-                if not collected or parse_due(collected).date()!=day:
+                initiale=not collected and not prior.get('derniere_verification')
+                if initiale or ((not collected or parse_due(collected).date()!=day)
+                                and age(memory.now,prior.get('date'))>=6):
                     yield key,kind,day
                 continue
             from .livraison import corrobore
@@ -302,8 +312,15 @@ def upcoming(memory):
             if not (prive.active() and details.get('periode_a_confirmer')
                     and details.get('periode_attendue') and prior.get('module')==kind
                     and aware(memory.now).date().isoformat()>details['periode_attendue'][1]
-                    and age(memory.now,prior.get('date'))>=20):
+                    and age(memory.now,prior.get('date'))>=(6 if day==aware(memory.now).date() else 20)):
                 continue
+        # Réserver deux tentatives au jour J, même après une panne survenue à J-3.
+        today=aware(memory.now).date()
+        if prive.active() and day==today and prior.get('etat') in ('ATTENTE_SOURCE','ECHEC','EN_COURS'):
+            if prior.get('essais_jour',0)<2 and (age(memory.now,prior.get('date'))>=6
+                    or prior.get('incident_reprise') and not prior.get('tentatives')):
+                yield key,kind,day
+            continue
         if prior.get('etat')=='ATTENTE_SOURCE' and prior.get('attentes',1)>=4:continue
         # Une seule reprise après ajout d'index, sans réinitialiser le compteur.
         corrected=(kind=='ACTUS' and prior.get('module')=='ACTUS' and
@@ -360,6 +377,7 @@ def cycle(memory,limit=2,seconds=540):
                'tentatives':prior.get('tentatives',0)+1,
                'stock':memory.data['objectifs'].get('PHOTOS',{}) if kind=='ANECDOTE' else None,
                'reprise':prior.get('etat') in ('EN_COURS','ECHEC')}
+        if day==aware(memory.now).date():entry['essais_jour']=prior.get('essais_jour',0)+1
         if kind=='ACTUS':entry.update(index_complementaires=True,collecte_v44=True)
         if prior.get('incident_reprise'):entry['incident_reprise']=prior['incident_reprise']
         preserve=refresh or (prior.get('details') and prior.get('etat') in ('DOSSIER_VERIFIE','REVUE_REQUISE'))

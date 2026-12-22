@@ -8,12 +8,18 @@ from calendrier_editorial import reserved_kind
 import preparation_privee as prive
 
 
-def reprendre(m):
+def reprendre(m,*,depuis=None):
     if not prive.active():
         raise RuntimeError('Atelier privé requis')
     actions = m.data['actions']
-    for path in (ROOT/'sorties/validation').glob('*/validation.json'):
+    base=ROOT/'sorties/validation'
+    paths=set(base.glob('*/validation.json'))
+    for key,action in actions.items():
+        if key.startswith('VALIDATION@') and action.get('etat') in ('DOSSIER_VERIFIE','REVUE_REQUISE'):
+            paths.add(base/dt.date.fromisoformat(key.split('@')[1]).isoformat()/'validation.json')
+    for path in sorted(paths):
         day = dt.date.fromisoformat(path.parent.name)
+        if depuis and day<depuis:continue
         key = 'VALIDATION@'+day.isoformat()
         try:
             _dossier(m,path,day)
@@ -79,8 +85,6 @@ def _dossier(m,path,day):
     reel = result.get('reel')
     if reel and digest(path.parent/'reel.mp4')!=reel['sha256']:
         raise ValueError('Reel altéré')
-    if day.weekday()==2 and module=='ANECDOTE' and not reel:
-        raise ValueError('Reel manquant')
     from .validation import qualifier_periode
     from media_integrite import atomic_bytes
     qualifier_periode(result,day)
@@ -102,12 +106,12 @@ def _dossier(m,path,day):
         auditer(ROOT,result,[files[h] for h in hashes],text)
     if result!=load_json(path):
         atomic_bytes(path,json.dumps(result,ensure_ascii=False,indent=2).encode())
-    review = any(result.get(k) for k in ('glissant','genres_incertains','periode_a_confirmer'))
+    review = any(result.get(k) for k in ('glissant','genres_incertains','periode_a_confirmer','droits_a_revoir'))
     if reel and surlignage_incomplet(reel):
         review = True
     key = 'VALIDATION@'+day.isoformat()
     history = actions.get(key,{})
-    if history.get('details')!=result:
+    if history.get('details')!=result or history.get('incident_reprise'):
         m.data.setdefault('historique_atelier',{}).setdefault(key,[]).append(history)
         actions[key] = dict(module=module,details=result,date=m.now.isoformat(),
                             etat='REVUE_REQUISE' if review else 'DOSSIER_VERIFIE',

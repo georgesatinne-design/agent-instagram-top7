@@ -101,7 +101,7 @@ def relier(memory):
 def main():
     import argparse
     parser=argparse.ArgumentParser()
-    parser.add_argument('mission',choices=['REPRISE','CYCLE','ACTUS','PHOTOS','DOCUMENTS','MANGA','COMICS_HEBDO','BD','ANECDOTE','REEL'])
+    parser.add_argument('mission',choices=['REPRISE','CYCLE','ACTUS','PHOTOS','DOCUMENTS','MANGA','COMICS_HEBDO','BD','ANECDOTE'])
     args=parser.parse_args()
     ouvrir()
     from autonomie.memoire import Memory
@@ -110,26 +110,39 @@ def main():
     from autonomie.pilote import perform
     m=Memory()
     from autonomie.reprise_privee import reprendre
-    reprendre(m)
     from autonomie.livraison import superviser
+    if args.mission=='CYCLE':
+        from autonomie.suivi import debut,cloture
+        from autonomie.pilote import cycle
+        from autonomie.validation import cycle as dossiers
+        from anecdotes_auto.recherche_images import reinitialiser_quota
+        campagne=debut(ROOT,m.now)
+        reinitialiser_quota(28)
+        interrompu=True
+        bilan={}
+        try:
+            from autonomie.validation import aware
+            reprendre(m,depuis=aware(m.now).date()-dt.timedelta(days=2))
+            try:
+                if campagne:
+                    if relier(m):m.save()
+                    cycle()
+            finally:
+                # Ne pas consommer la fenêtre des dossiers si une source tombe.
+                dossiers(Memory(),limit=3,seconds=540)
+            interrompu=False
+        finally:
+            suivi=Memory()
+            try:
+                bilan=superviser(suivi,ROOT,epreuves=False)
+            finally:
+                cloture(ROOT,suivi,m.now,bilan,interrompu=interrompu or not bilan)
+        return
+    reprendre(m)
     if args.mission=='REPRISE':
         superviser(m,ROOT)
         return
-    if args.mission in ('CYCLE','DOCUMENTS'):
-        if relier(m):m.save()
-    if args.mission=='CYCLE':
-        from autonomie.pilote import cycle
-        from autonomie.validation import cycle as dossiers
-        try:
-            cycle()
-        finally:
-            try:
-                dossiers(Memory())
-            finally:
-                # Contrôler aussi les échéances si une collecte s'est interrompue.
-                bilan=superviser(Memory(),ROOT,epreuves=True)
-                print('LIVRAISON_SANS_DIFFUSION',{day:r['etat'] for day,r in bilan.items()})
-        return
+    if args.mission=='DOCUMENTS' and relier(m):m.save()
     if args.mission in ('PHOTOS','DOCUMENTS'):
         result=perform(m,args.mission,8 if args.mission=='PHOTOS' else 4)
         from autonomie.controle import reserve
@@ -140,7 +153,7 @@ def main():
         dates=[d.date() for k,d,s,_ in agenda(ROOT,m.now,past=0,future=14)
                if k==args.mission and s=='A_PREPARER']
         if not dates:raise SystemExit('Aucun créneau disponible')
-        result=produce('ANECDOTE' if args.mission=='REEL' else args.mission,dates[0],m.now)
+        result=produce(args.mission,dates[0],m.now)
     reprendre(Memory())
     print(json.dumps(result,ensure_ascii=False))
 

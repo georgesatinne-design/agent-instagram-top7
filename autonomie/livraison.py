@@ -214,6 +214,8 @@ def superviser(memory, root, *, epreuves=False):
             row.update(etat='DOSSIER_INVERIFIABLE',incident=type(error).__name__)
             if isinstance(error,ValueError) and str(error).replace('_','').isalpha() and str(error).isupper():
                 row['cause']=str(error)[:65]
+                if row['cause']=='ACTUS_MAQUETTE_PRIVEE':
+                    row['etat']='REVUE_REQUISE'
     # Une seule file dans l'ordre des créneaux, sans remplacer un Top manquant.
     memory.data['objectifs']['livraison']=report
     memory.save()

@@ -1,4 +1,3 @@
-from calendrier_editorial import reels_enabled
 """Lecture indépendante des reçus. Une réservation n'est pas une diffusion."""
 import datetime as dt
 import json
@@ -54,7 +53,7 @@ def receipts(root):
                 continue
 
 
-def agenda(root,now,past=1,future=8):
+def agenda(root,now,past=1,future=8,*,archives=False):
     today = aware(now).date()
     index = {}
     for kind,due,record in receipts(root):
@@ -65,7 +64,9 @@ def agenda(root,now,past=1,future=8):
         primary = reserved_kind(day) or 'ANECDOTE'
         existing=load(Path(root)/'sorties/validation'/day.isoformat()/'validation.json') if primary=='ANECDOTE' else {}
         occupied=existing.get('module') not in (None,primary)
-        for kind in [primary,'STORY']+(['REEL'] if reels_enabled() and day.weekday()==2 else []):
+        # Lire les reçus vidéo historiques uniquement lors du rapprochement.
+        historique=archives and ('REEL',day) in index
+        for kind in [primary,'STORY']+(['REEL'] if historique else []):
             due = dt.datetime.combine(day,dt.time(20),PARIS) if kind=='STORY' else slot_on(day)
             rows = index.get((kind,day),[])
             evidence = rows[0] if len(rows)==1 else {}
@@ -101,7 +102,7 @@ def check_sent(root,sent,now):
             except (TypeError,KeyError,AttributeError,ValueError):
                 continue
     results = {}
-    for kind,due,state,record in agenda(root,now,past=14,future=0):
+    for kind,due,state,record in agenda(root,now,past=14,future=0,archives=True):
         if now-due < dt.timedelta(hours=3):continue
         key = kind+'@'+due.date().isoformat()
         if state!='RECU_LOCAL':
@@ -148,9 +149,21 @@ def reserve(now):
         raise ValueError('Registre inutilisable')
     used={r.get('fact_id') for r in registry.values() if r.get('etat') in
           ('PROGRAMME','EN_ATTENTE','EN_ATTENTE_MAJ','EXPIRE_INCERTAIN')}
-    facts=[f for f in bank() if editorial_eligible(f) and f['id'] not in used]
+    facts=bank()
+    import preparation_privee as prive
+    if prive.active():
+        from anecdotes_auto.reserve_privee import disponibles,besoins
+        facts=list(disponibles(facts,used))
+    else:
+        facts=[f for f in facts if editorial_eligible(f) and f['id'] not in used]
     ready=[f for f in facts if restore(f,STATE,manifest.get(f['id'],{}),now=now)]
-    return dict(prets=len(ready), faits=len(facts),
+    extra={}
+    if prive.active():
+        from anecdotes_auto.catalogue import CONFIG
+        horizon=dt.timedelta(days=CONFIG.get('stock_validite_jours',21)-1)
+        extra['a_remplacer']=besoins(now)
+        extra['expiration_24h']=sum(now-dt.datetime.fromisoformat(manifest[f['id']]['date_controle'])>=horizon for f in ready)
+    return dict(prets=len(ready), faits=len(facts),**extra,
                 autonomes=sum(independent_proofs(f) for f in facts),
                 autonomes_illustres=sum(independent_proofs(f) for f in ready))
 

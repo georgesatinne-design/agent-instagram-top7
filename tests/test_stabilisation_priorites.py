@@ -11,7 +11,7 @@ class StabilisationPriorites(unittest.TestCase):
         with patch.dict(os.environ, {'ILLYADERA_REELS_ENABLED':'0'}):
             self.assertFalse(reels_enabled())
         with patch.dict(os.environ, {'ILLYADERA_REELS_ENABLED':'1'}):
-            self.assertTrue(reels_enabled())
+            self.assertFalse(reels_enabled())
 
     def test_une_reprise_ne_bloque_pas_tous_les_dossiers(self):
         first=('a','ACTUS',dt.date(2026,12,21))
