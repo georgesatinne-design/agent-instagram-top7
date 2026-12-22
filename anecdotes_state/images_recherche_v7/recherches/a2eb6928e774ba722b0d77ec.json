@@ -1,0 +1,31 @@
+{
+  "when": "2026-12-22T20:01:23.566882+00:00",
+  "results": [
+    {
+      "provider": "openverse",
+      "title": "Le Lombard",
+      "description": "belgium bruselas brussels herge le lombard luminoso milou milu sign tintin",
+      "meta_text": "Le Lombard belgium bruselas brussels herge le lombard luminoso milou milu sign tintin",
+      "url": "https://live.staticflickr.com/7045/13224467575_a4d0c103e0_b.jpg",
+      "page_url": "https://www.flickr.com/photos/62518311@N00/13224467575",
+      "license_label": "cc0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "creator": "Daquella manera",
+      "source": "flickr",
+      "id": "d0c150ed-a1d4-4667-961f-e8b57a1ac51b"
+    },
+    {
+      "provider": "openverse",
+      "title": "Milou #paris #graffiti #streetart",
+      "description": "graffiti ©iznogoodgood paris streetart u00a9iznogoodgood",
+      "meta_text": "Milou #paris #graffiti #streetart graffiti ©iznogoodgood paris streetart u00a9iznogoodgood",
+      "url": "https://live.staticflickr.com/8397/8916487679_faafe8c0ce.jpg",
+      "page_url": "https://www.flickr.com/photos/54786783@N06/8916487679",
+      "license_label": "pdm",
+      "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "creator": "iznogoodgood",
+      "source": "flickr",
+      "id": "946485ca-b91c-4228-b72d-58d0b9dc7b9b"
+    }
+  ]
+}
