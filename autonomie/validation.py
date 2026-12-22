@@ -310,12 +310,13 @@ def upcoming(memory):
             if not (prive.active() and details.get('periode_a_confirmer')
                     and details.get('periode_attendue') and prior.get('module')==kind
                     and aware(memory.now).date().isoformat()>details['periode_attendue'][1]
-                    and age(memory.now,prior.get('date'))>=20):
+                    and age(memory.now,prior.get('date'))>=(6 if day==aware(memory.now).date() else 20)):
                 continue
         # Réserver deux tentatives au jour J, même après une panne survenue à J-3.
         today=aware(memory.now).date()
         if prive.active() and day==today and prior.get('etat') in ('ATTENTE_SOURCE','ECHEC','EN_COURS'):
-            if prior.get('essais_jour',0)<2 and age(memory.now,prior.get('date'))>=6:
+            if prior.get('essais_jour',0)<2 and (age(memory.now,prior.get('date'))>=6
+                    or prior.get('incident_reprise') and not prior.get('tentatives')):
                 yield key,kind,day
             continue
         if prior.get('etat')=='ATTENTE_SOURCE' and prior.get('attentes',1)>=4:continue

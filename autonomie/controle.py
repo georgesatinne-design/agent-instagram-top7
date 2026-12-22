@@ -149,11 +149,13 @@ def reserve(now):
         raise ValueError('Registre inutilisable')
     used={r.get('fact_id') for r in registry.values() if r.get('etat') in
           ('PROGRAMME','EN_ATTENTE','EN_ATTENTE_MAJ','EXPIRE_INCERTAIN')}
-    facts=[f for f in bank() if editorial_eligible(f) and f['id'] not in used]
+    facts=bank()
     import preparation_privee as prive
     if prive.active():
         from anecdotes_auto.reserve_privee import disponibles,besoins
         facts=list(disponibles(facts,used))
+    else:
+        facts=[f for f in facts if editorial_eligible(f) and f['id'] not in used]
     ready=[f for f in facts if restore(f,STATE,manifest.get(f['id'],{}),now=now)]
     extra={}
     if prive.active():

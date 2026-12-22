@@ -118,6 +118,10 @@ class Mission45(unittest.TestCase):
                 return result
             stack.enter_context(patch.object(v,'produce',produire))
             def mem(now):return Memory(state/'autonomie.json',now=now)
+            # Un alias du fait réservé ne doit pas revenir dans le stock.
+            suivi.ecrire(state/'programmes.json',{'test':dict(fact_id=facts[0]['id'],etat='PROGRAMME')})
+            self.assertEqual(controle.reserve(instant(start,5))['faits'],31)
+            suivi.ecrire(state/'programmes.json',{})
             # Dix disponibles et trois créneaux à affecter au démarrage.
             for _ in range(2):
                 stock_images.preparer_stock(limit=8,now=instant(start,5),resolver=photos)

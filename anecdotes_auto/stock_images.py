@@ -91,11 +91,12 @@ def preparer_stock(*,limit=5,now=None,resolver=resolve_avance,reprises=None,auto
             invalid.append(key)
     used={r.get('fact_id') for r in registry.values() if isinstance(r,dict) and r.get('etat') in
         ('PROGRAMME','EN_ATTENTE','EN_ATTENTE_MAJ','EXPIRE_INCERTAIN')}
-    eligible=[f for f in bank() if editorial_eligible(f) and f['id'] not in used]
+    eligible=bank()
     if prive.active():
         from .reserve_privee import disponibles,besoins
         eligible=list(disponibles(eligible,used))
     else:
+        eligible=[f for f in eligible if editorial_eligible(f) and f['id'] not in used]
         valid_ids={f['id'] for f in eligible}
         book={k:v for k,v in book.items() if k in valid_ids}
     from .catalogue import ROOT

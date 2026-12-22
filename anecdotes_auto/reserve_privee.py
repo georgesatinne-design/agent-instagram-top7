@@ -87,6 +87,7 @@ def reprendre(now):
 def disponibles(facts,used):
     """Réserver un fait dès sa préparation, indépendamment de toute publication."""
     from .catalogue import curated_proofs
+    from .run import editorial_eligible
     from protection_instagram import REFUS
     occupied=set(used)|{REFUS}
     seen=set()
@@ -97,7 +98,8 @@ def disponibles(facts,used):
     facts=list(facts)
     seen.update(fingerprint(f) for f in facts if f['id'] in occupied)
     for fact in facts:
-        if fact['id'] in occupied or not (independent_proofs(fact) or curated_proofs(fact)):continue
+        if fact['id'] in occupied or not editorial_eligible(fact):continue
+        if not (independent_proofs(fact) or curated_proofs(fact)):continue
         key=fingerprint(fact)
         if key in seen:continue
         seen.add(key)
