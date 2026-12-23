@@ -2,10 +2,10 @@
   "creations_inedites": [],
   "parcours": {
     "dossiers_differes": {
-      "apres_echec": 15
+      "apres_echec": 13
     },
     "echecs_tentatives": {
-      "pertinence": 2
+      "pertinence": 4
     },
     "images_utilisables_en_stock": 18,
     "dossiers_restaures": 6,
@@ -13,7 +13,7 @@
     "images_du_dernier_lot": 0
   },
   "entrees_invalides": [],
-  "date": "2026-12-22T20:00:48.951239+00:00",
+  "date": "2026-12-23T11:48:54.426500+00:00",
   "fichiers_cache_purges": 0,
   "nouveaux_recoupes_editorialement": 11,
   "nouveaux_decouverts_automatiquement": 1,
@@ -24,14 +24,24 @@
   "stock_cible": 10,
   "tentatives": [
     {
-      "fait": "wonderwoman-psychologue",
+      "fait": "astro-figurant-vedette",
       "statut": "INDISPONIBLE",
-      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour wonderwoman-psychologue (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour wonderwoman-psychologue: 0/3 photographies distinctes ; p1: image pertinente introuvable"
+      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour astro-figurant-vedette (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour astro-figurant-vedette: 0/3 photographies distinctes ; p1: image pertinente introuvable"
     },
     {
-      "fait": "tintin-reportage-naissance",
+      "fait": "blackjack-cinq-chapitres",
       "statut": "INDISPONIBLE",
-      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour tintin-reportage-naissance (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour tintin-reportage-naissance: 1/3 photographies distinctes ; p3: image pertinente introuvable | p4: image pertinente introuvable"
+      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour blackjack-cinq-chapitres (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour blackjack-cinq-chapitres: 0/3 photographies distinctes ; p1: image pertinente introuvable"
+    },
+    {
+      "fait": "tintin-chromos-savoirs",
+      "statut": "INDISPONIBLE",
+      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour tintin-chromos-savoirs (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour tintin-chromos-savoirs: 0/3 photographies distinctes ; p1: image pertinente introuvable"
+    },
+    {
+      "fait": "superman-avant-action",
+      "statut": "INDISPONIBLE",
+      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour superman-avant-action (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour superman-avant-action: 0/3 photographies distinctes ; openverse p1: PhotosIndisponibles Origine image hors liste autorisée | p1: image pertinente introuvable"
     }
   ]
 }

@@ -14,14 +14,14 @@
       "reprise": false
     },
     "DOCUMENTS": {
-      "date": "2026-12-22T20:00:48.951239+00:00",
+      "date": "2026-12-23T11:48:54.426500+00:00",
       "details": {
         "autonomes": 1,
         "creations_inedites": [],
         "faits_verifies_supplementaires": 0,
-        "indisponibles": 0,
+        "indisponibles": 1,
         "lectures": 2,
-        "pistes": 5,
+        "pistes": 2,
         "pistes_ciblees": 0,
         "recoupement": {
           "candidat": "evt-928a5e0e9072b012f783aef3",
@@ -53,10 +53,10 @@
       "reprise": false
     },
     "MARKETING": {
-      "date": "2026-12-20T05:14:58.730602+00:00",
+      "date": "2026-12-23T11:48:54.426500+00:00",
       "details": {
         "indicateurs": 7,
-        "liens_partages": 0
+        "liens_partages": 6
       },
       "echecs": 0,
       "etat": "ATTENTE_SOURCE",
@@ -65,7 +65,7 @@
       "reprise": false
     },
     "PHOTOS": {
-      "date": "2026-12-22T20:00:48.951239+00:00",
+      "date": "2026-12-23T11:48:54.426500+00:00",
       "details": {
         "autonomes": 1,
         "autonomes_illustres": 0,
@@ -866,6 +866,13 @@
       "pertinence": 1,
       "url": "https://schulzmuseum.org/visit/adult-tours/research-center-tour/"
     },
+    "29e16a7ddf1987ad1a1d9872": {
+      "date": "2026-12-23T11:48:54.426500+00:00",
+      "module": "ACTUS",
+      "origine": "https://www.manga-news.com/",
+      "pertinence": 2,
+      "url": "https://www.manga-news.com/index.php/actus/2026/12/22/Un-nouvel-anime-annonce-pour-Reborn"
+    },
     "2ac8697f2d680be415785a34": {
       "date": "2026-12-21T12:19:38.305942+00:00",
       "module": "DOCUMENTS",
@@ -916,7 +923,7 @@
       "url": "https://www.manga-news.com/index.php/actus/2026/12/19/Interview-video-dIssaka-Galadima-dessinateur-et-co-auteur-de-Clock-Striker"
     },
     "340a30ec96db75848887a330": {
-      "date": "2026-12-22T20:00:48.951239+00:00",
+      "date": "2026-12-23T11:48:54.426500+00:00",
       "module": "DOCUMENTS",
       "origine": "https://libguides.mnhs.org/schulz",
       "pertinence": 3,
@@ -1168,7 +1175,7 @@
       "url": "https://www.manga-news.com/index.php/actus/2026/12/11/Fin-annoncee-pour-Kemono-Incidents"
     },
     "89aba1c92fee61e4c816d4db": {
-      "date": "2026-12-22T20:00:48.951239+00:00",
+      "date": "2026-12-23T11:48:54.426500+00:00",
       "module": "DOCUMENTS",
       "origine": "https://libguides.mnhs.org/schulz",
       "pertinence": 1,
@@ -1238,10 +1245,10 @@
       "url": "https://www.palais-portedoree.fr/actualites/emmanuel-lepage-president-du-jury-du-prix-bd-2026-de-la-porte-doree"
     },
     "a2a46873c9d1a3cd8122e418": {
-      "date": "2026-12-21T12:19:38.305942+00:00",
+      "date": "2026-12-23T11:48:54.426500+00:00",
       "module": "ACTUS",
-      "origine": "https://www.manga-news.com/index.php/actus/",
-      "pertinence": 3,
+      "origine": "https://www.manga-news.com/",
+      "pertinence": 2,
       "url": "https://www.manga-news.com/index.php/actus/2026/11/13/Le-tarot-Berserk-arrive-aux-editions-Glenat"
     },
     "a38d1fb9160253e3b8b03498": {
@@ -1308,10 +1315,10 @@
       "url": "https://www.citebd.org/agenda/le-lezard-noir-le-manga-dans-les-marges"
     },
     "aee08f848d21ead9431ce185": {
-      "date": "2026-12-21T12:19:38.305942+00:00",
+      "date": "2026-12-23T11:48:54.426500+00:00",
       "module": "ACTUS",
-      "origine": "https://www.manga-news.com/index.php/actus/",
-      "pertinence": 3,
+      "origine": "https://www.manga-news.com/",
+      "pertinence": 2,
       "url": "https://www.manga-news.com/index.php/actus/2026/12/05/Pika-Edition-lancera-le-label-KASA-avec-trois-series"
     },
     "b04ccc750576c1dad3305d90": {
@@ -1357,11 +1364,18 @@
       "url": "https://actualitte.com/article/135104/meilleures-ventes/gaston-lagaffe-reste-devant-sarah-knafo-neuf-bd-dans-le-top-20"
     },
     "ba1de83503ac33a1241f2fde": {
-      "date": "2026-12-21T12:19:38.305942+00:00",
+      "date": "2026-12-23T11:48:54.426500+00:00",
       "module": "ACTUS",
-      "origine": "https://www.manga-news.com/index.php/actus/",
-      "pertinence": 3,
+      "origine": "https://www.manga-news.com/",
+      "pertinence": 2,
       "url": "https://www.manga-news.com/index.php/actus/2026/12/09/Lily-of-the-Valley-tout-premier-girls-love-de-la-collection-Kily"
+    },
+    "bd73ad36508216dfb044d9cc": {
+      "date": "2026-12-23T11:48:54.426500+00:00",
+      "module": "ACTUS",
+      "origine": "https://www.manga-news.com/",
+      "pertinence": 2,
+      "url": "https://www.manga-news.com/index.php/actus/2026/12/22/Une-edition-speciale-pour-le-tome-1-de-She-Wasnt-a-Guy"
     },
     "c83a4fcc002829ef9fd669ad": {
       "date": "2026-12-14T15:35:26.974157+00:00",
@@ -1425,6 +1439,13 @@
       "origine": "https://www.lemonde.fr/bande-dessinee/",
       "pertinence": 3,
       "url": "https://www.lemonde.fr/livres/article/2026/11/02/neyef-auteur-de-bande-dessinee-je-me-sens-attire-par-les-gens-en-marge_6805304_3260.html"
+    },
+    "e0e9798cd30bee9f3b3f8008": {
+      "date": "2026-12-23T11:48:54.426500+00:00",
+      "module": "ACTUS",
+      "origine": "https://www.manga-news.com/",
+      "pertinence": 2,
+      "url": "https://www.manga-news.com/index.php/actus/2026/12/22/Pika-annonce-lacquisition-du-manga-Tenkaichi-The-Greatest-Warrior-Under-the-Rising-Sun"
     },
     "e183b3aeab49a5eeffa04186": {
       "date": "2026-12-21T12:19:38.305942+00:00",
@@ -1519,7 +1540,6 @@
     }
   },
   "objectifs": {
-    "ACTUS@2026-12-21": "ECHEANCE_SANS_RECU",
     "ACTUS@2026-12-28": "A_PREPARER",
     "ANECDOTE@2026-12-23": "A_PREPARER",
     "ANECDOTE@2026-12-26": "A_PREPARER",
@@ -1527,6 +1547,7 @@
     "ANECDOTE@2026-12-30": "A_PREPARER",
     "BD@2026-12-25": "A_PREPARER",
     "COMICS_HEBDO@2026-12-24": "A_PREPARER",
+    "COMICS_HEBDO@2026-12-31": "A_PREPARER",
     "DOCUMENTS": {
       "manquants": 29
     },
@@ -1541,7 +1562,6 @@
       "manquants": 4,
       "prets": 6
     },
-    "STORY@2026-12-21": "ECHEANCE_SANS_RECU",
     "STORY@2026-12-22": "ECHEANCE_SANS_RECU",
     "STORY@2026-12-23": "A_PREPARER",
     "STORY@2026-12-24": "A_PREPARER",
@@ -1551,6 +1571,7 @@
     "STORY@2026-12-28": "A_PREPARER",
     "STORY@2026-12-29": "A_PREPARER",
     "STORY@2026-12-30": "A_PREPARER",
+    "STORY@2026-12-31": "A_PREPARER",
     "protection_instagram": {
       "compte": "INCONNU",
       "diffusion": false,
@@ -1603,19 +1624,9 @@
         "parent": "ANECDOTE"
       },
       "ANECDOTE@2026-12-19": {
-        "alertes_protection": [
-          "MENTION_OU_LIEN_A_VERIFIER",
-          "TRANSPARENCE_A_VERIFIER"
-        ],
         "calendrier": "ECHEANCE_SANS_RECU",
-        "controle": "REVUE_REQUISE",
-        "diffusion": false,
         "indicateur": "share",
-        "parent": "ANECDOTE",
-        "revue": [
-          "protection_instagram"
-        ],
-        "simulation": true
+        "parent": "ANECDOTE"
       },
       "ANECDOTE@2026-12-20": {
         "alertes_protection": [
@@ -1716,10 +1727,10 @@
         "revue": [],
         "simulation": true
       },
-      "MANGA@2026-12-08": {
-        "calendrier": "ECHEANCE_SANS_RECU",
+      "COMICS_HEBDO@2026-12-31": {
+        "calendrier": "A_PREPARER",
         "indicateur": "save",
-        "parent": "MANGA"
+        "parent": "COMICS_HEBDO"
       },
       "MANGA@2026-12-15": {
         "calendrier": "ECHEANCE_SANS_RECU",
@@ -1738,11 +1749,6 @@
       "MANGA@2026-12-29": {
         "calendrier": "A_PREPARER",
         "indicateur": "save",
-        "parent": "MANGA"
-      },
-      "STORY@2026-12-08": {
-        "calendrier": "ECHEANCE_SANS_RECU",
-        "indicateur": "reach",
         "parent": "MANGA"
       },
       "STORY@2026-12-09": {
@@ -1796,16 +1802,9 @@
         "parent": "BD"
       },
       "STORY@2026-12-19": {
-        "alertes_protection": [
-          "TRANSPARENCE_A_VERIFIER"
-        ],
         "calendrier": "ECHEANCE_SANS_RECU",
-        "controle": "DOSSIER_VERIFIE",
-        "diffusion": false,
         "indicateur": "reach",
-        "parent": "ANECDOTE",
-        "revue": [],
-        "simulation": true
+        "parent": "ANECDOTE"
       },
       "STORY@2026-12-20": {
         "alertes_protection": [
@@ -1906,6 +1905,11 @@
         "calendrier": "A_PREPARER",
         "indicateur": "reach",
         "parent": "ANECDOTE"
+      },
+      "STORY@2026-12-31": {
+        "calendrier": "A_PREPARER",
+        "indicateur": "reach",
+        "parent": "COMICS_HEBDO"
       }
     }
   },
@@ -1947,36 +1951,36 @@
       "historique": "+"
     },
     "DOCUMENTS:catalogue.bnf.fr": {
-      "date": "2026-12-15T06:22:21.310213+00:00",
-      "historique": "0"
+      "date": "2026-12-23T11:48:54.426500+00:00",
+      "historique": "00"
     },
     "DOCUMENTS:collections.hampshireculture.org.uk": {
-      "date": "2026-12-22T20:00:48.951239+00:00",
+      "date": "2026-12-23T11:48:54.426500+00:00",
       "historique": "000000000000"
     },
     "DOCUMENTS:collections.soane.org": {
-      "date": "2026-12-22T20:00:48.951239+00:00",
-      "historique": "0000+0-000"
+      "date": "2026-12-23T11:48:54.426500+00:00",
+      "historique": "0000+0-0000"
     },
     "DOCUMENTS:gallica.bnf.fr": {
       "date": "2026-12-20T17:56:12.754525+00:00",
       "historique": "----"
     },
     "DOCUMENTS:guides.loc.gov": {
-      "date": "2026-12-22T20:00:48.951239+00:00",
-      "historique": "000+000"
+      "date": "2026-12-23T11:48:54.426500+00:00",
+      "historique": "000+0000"
     },
     "DOCUMENTS:libguides.mnhs.org": {
-      "date": "2026-12-22T20:00:48.951239+00:00",
-      "historique": "+++++0++++++"
+      "date": "2026-12-23T11:48:54.426500+00:00",
+      "historique": "++++0+++++++"
     },
     "DOCUMENTS:schulzmuseum.org": {
-      "date": "2026-12-22T20:00:48.951239+00:00",
-      "historique": "000+00000000"
+      "date": "2026-12-23T11:48:54.426500+00:00",
+      "historique": "00+000000000"
     },
     "DOCUMENTS:tezukaosamu.net": {
-      "date": "2026-12-22T20:00:48.951239+00:00",
-      "historique": "00000000+000"
+      "date": "2026-12-23T11:48:54.426500+00:00",
+      "historique": "0000000+0000"
     },
     "DOCUMENTS:www.bnf.fr": {
       "date": "2026-12-22T20:00:48.951239+00:00",
@@ -1987,8 +1991,8 @@
       "historique": "00000-000000"
     },
     "DOCUMENTS:www.citebd.org": {
-      "date": "2026-12-22T20:00:48.951239+00:00",
-      "historique": "00-00+00000-"
+      "date": "2026-12-23T11:48:54.426500+00:00",
+      "historique": "0-00+00000--"
     },
     "DOCUMENTS:www.dargaud.com": {
       "date": "2026-12-22T12:04:41.372555+00:00",
@@ -2003,16 +2007,16 @@
       "historique": "000+0+0-0+"
     },
     "DOCUMENTS:www.loc.gov": {
-      "date": "2026-12-20T17:56:12.754525+00:00",
-      "historique": "-------"
+      "date": "2026-12-23T11:48:54.426500+00:00",
+      "historique": "--------"
     },
     "DOCUMENTS:www.metmuseum.org": {
       "date": "2026-12-22T12:04:41.372555+00:00",
       "historique": "----------"
     },
     "DOCUMENTS:www.nasa.gov": {
-      "date": "2026-12-22T20:00:48.951239+00:00",
-      "historique": "+00++00"
+      "date": "2026-12-23T11:48:54.426500+00:00",
+      "historique": "+00++00+"
     },
     "DOCUMENTS:www.tintin.com": {
       "date": "2026-12-21T21:50:41.246464+00:00",
@@ -2023,16 +2027,16 @@
       "historique": "++++++"
     },
     "PHOTOS:api.openverse.org": {
-      "date": "2026-12-22T20:00:48.951239+00:00",
-      "historique": "00-0+0000+00"
+      "date": "2026-12-23T11:48:54.426500+00:00",
+      "historique": "+0000+000000"
     },
     "PHOTOS:commons.wikimedia.org": {
-      "date": "2026-12-22T20:00:48.951239+00:00",
-      "historique": "00000+000000"
+      "date": "2026-12-23T11:48:54.426500+00:00",
+      "historique": "0+0000000000"
     },
     "PHOTOS:www.loc.gov": {
-      "date": "2026-12-22T20:00:48.951239+00:00",
-      "historique": "00000---0000"
+      "date": "2026-12-23T11:48:54.426500+00:00",
+      "historique": "0---00000000"
     }
   }
 }
