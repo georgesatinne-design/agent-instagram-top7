@@ -76,10 +76,13 @@ class Renouvellement(unittest.TestCase):
             stock={'faits':12,'prets':5,'a_remplacer':3,'expiration_24h':0,'autonomes':2,'autonomes_illustres':2}
             goals,tasks=plan(Path(td),NOW,stock)
             self.assertEqual(goals['PHOTOS']['manquants'],8)
-            self.assertEqual([x[0] for x in tasks[:2]],['PHOTOS','DOCUMENTS'])
+            self.assertEqual([x[0] for x in tasks[:2]],['DOCUMENTS','PHOTOS'])
             goals,tasks=plan(Path(td),NOW,{**stock,'faits':5})
-            self.assertEqual(tasks[0][0],'DOCUMENTS')
-            self.assertFalse(any(x[0]=='PHOTOS' for x in tasks))
+            # Un nouveau fait peut devenir illustrable dans le même passage.
+            self.assertEqual([x[0] for x in tasks[:2]],['DOCUMENTS','PHOTOS'])
+            self.assertEqual(sum(x[0]=='PHOTOS' for x in tasks),1)
+            _,tasks=plan(Path(td),NOW,{**stock,'prets':13,'faits':13})
+            self.assertFalse(any(x[0] in ('DOCUMENTS','PHOTOS') for x in tasks))
 
     def test_interruption_conserve_la_premiere_preuve(self):
         with tempfile.TemporaryDirectory() as td:
