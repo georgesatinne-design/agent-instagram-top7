@@ -38,10 +38,9 @@ def plan(root, now, inventory, target=10, goal=30):
             # Une banque de faits invendables (images manquantes) ne remplit
             # pas la réserve. Le seul objectif est le nombre de packs libres.
             goals['DOCUMENTS']={'manquants':gap}
-            if gap and inventory['faits']>inventory['prets']:
-                task('PHOTOS',140,min(8,gap+2))
             if gap:
-                task('DOCUMENTS',145 if inventory['faits']<=inventory['prets'] else 135,4)
+                task('PHOTOS',140,min(8,gap+2))
+                task('DOCUMENTS',145,4)
         else:
             if gap:task('PHOTOS',130 if inventory['prets']<needs else 80,min(8,gap+2))
             if inventory['autonomes']<goal or inventory['faits']<target:
@@ -300,7 +299,7 @@ def cycle(*,reserve_only=False):
     from anecdotes_auto.catalogue import CONFIG
     now=dt.datetime.now(dt.timezone.utc)
     mem=Memory(now=now)
-    watch_leads(mem,load(ROOT/'marketing_state'/'strategie.json'))
+    if not reserve_only:watch_leads(mem,load(ROOT/'marketing_state'/'strategie.json'))
     def inspect():
         try:inventory=reserve(dt.datetime.now(dt.timezone.utc))
         except (ValueError,OSError,KeyError,AttributeError,TypeError):inventory=None
@@ -318,7 +317,7 @@ def cycle(*,reserve_only=False):
     tasks=[(kind,priority,min(limit,3) if kind in ('BD','MANGA') else limit)
            for kind,priority,limit in tasks]
     from .controle import coordonner
-    supervision=coordonner(mem,ROOT)
+    supervision={} if reserve_only else coordonner(mem,ROOT)
     from anecdotes_auto.stock_images import reprises_archives
     if any(t[0]=='PHOTOS' for t in tasks) and reprises_archives(now):
         tasks.insert(0,('REPRISE_ARCHIVES',135,1))
@@ -348,7 +347,7 @@ def cycle(*,reserve_only=False):
     execute(mem,[t for t in tasks if utile(t[0])],lambda kind,n:perform(mem,kind,n),budget=28,
             seconds=450 if prive.active() else 1100,limits=limits)
     mem.data['objectifs']=inspect()[0]
-    coordonner(mem,ROOT)
+    if not reserve_only:coordonner(mem,ROOT)
     mem.save()
     print('AUTONOMIE',json.dumps(mem.data['objectifs'],ensure_ascii=False))
     if mem.data['objectifs']['PHOTOS']=='REGISTRE_INVERIFIABLE' or any(

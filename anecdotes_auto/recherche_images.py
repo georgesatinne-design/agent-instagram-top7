@@ -493,7 +493,13 @@ def discover(fact,*,session=None,cache=None,existing_proofs=(),min_required=3,bu
                     logs.append(f'{provider} p{page}: {type(exc).__name__} {str(exc)[:65]}')
             memory.observe('PHOTOS',endpoint,'+' if ok else '0')
             if ok:break
-        if not ok and budget>0:
+        # Le repli Web général ne complète en atelier qu'une dernière scène.
+        if not ok and budget>0 and (not prive.active() or len(selected)>=min_required-1):
+            if prive.active():
+                global _requetes_faites
+                if _requetes_faites>=REQUETES_MAX_PAR_EXECUTION:
+                    raise PhotosIndisponibles('Budget de recherches atteint')
+                _requetes_faites+=1
             budget-=1
             from illyadera_image_search import anecdote_web_candidates
             from actus_9e_art.illustrations import download
