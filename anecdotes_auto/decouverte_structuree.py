@@ -143,6 +143,11 @@ def scenes_for(fact):
     meta=fact.get('preuve_structuree') or {}
     if meta.get('mode')=='EVENEMENT':
         if not valid_fact(fact):return None
+        if meta['propriete']=='DEBUT':
+            a,b=meta['subject_label'],meta['target_label']
+            return [(1,'L’ŒUVRE',a+' comic strip manga',(a,),('comic','manga','bande dessinee','illustration')),
+                    (3,'LE JOURNAL - CONTEXTE',b+' newspaper magazine',(b,),('newspaper','magazine','journal','periodical')),
+                    (4,'UNE AUTRE ARCHIVE',a+' original drawing comic',(a,),('comic','manga','illustration','drawing'))]
         if meta['propriete']=='LETTRE':
             a,b=meta['subject_label'],meta['target_label']
             return [(1,'EXPÉDITEUR',a+' cartoonist portrait',(a,),('portrait','cartoonist')),
@@ -188,6 +193,13 @@ def enrich(*,session=None,now=None,root=None,state=None,fetch_html=None):
     unused=sum(editorial_eligible(f) and f['id'] not in used for f in [*seed,*[f for f in existing.values() if independent_proofs(f)]])
     new_unused=sum(editorial_eligible(f) and f['id'] not in used and independent_proofs(f) for f in existing.values())
     curated_unused=sum(editorial_eligible(f) and f['id'] not in used and valid_fact(f) and curated_proofs(f) for f in seed)
+    import preparation_privee as prive
+    if prive.active():
+        from .reserve_privee import disponibles
+        libres=list(disponibles([*seed,*existing.values()],used,root=state.parent))
+        unused=len(libres)
+        new_unused=sum(independent_proofs(f) for f in libres)
+        curated_unused=sum(curated_proofs(f) for f in libres)
     prop='ENSEMBLE'
     if previous.get('cause_index') in ('ReadTimeout','Timeout'):
         prop='P144' if previous.get('requete')=='P138' else 'P138'
@@ -198,9 +210,9 @@ def enrich(*,session=None,now=None,root=None,state=None,fetch_html=None):
     def reject(cause):
         result['rejets'][cause]=result['rejets'].get(cause,0)+1
     # Ne pas stocker de milliers de textes. La recherche reprend sous le seuil.
-    if new_unused+curated_unused>=30:
+    if (new_unused if prive.active() else new_unused+curated_unused)>=30:
         result['statut']='RESERVE_SUFFISANTE';write(cursor_path,result);return result
-    if len(existing)>=250:
+    if not prive.active() and len(existing)>=250:
         result['statut']='PLAFOND_ARCHIVE_A_CONTROLER';write(cursor_path,result);return result
     try:
         response=session.get(ENDPOINT,params={'query':focused_query(prop)%offset,'format':'json'},headers={'User-Agent':UA,'Accept':'application/sparql-results+json'},timeout=22)
@@ -253,6 +265,6 @@ def enrich(*,session=None,now=None,root=None,state=None,fetch_html=None):
     result['offset_suivant']=(offset+consumed)%600 if consumed<len(rows) or len(rows)>=60 else 0
     result['statut']='TERMINE'
     if result['nouveaux']:write(path,{'faits':list(existing.values())})
-    result['nouveaux_doublement_confirmes_inutilises']=sum(editorial_eligible(f) and f['id'] not in used and independent_proofs(f) for f in existing.values())
+    result['nouveaux_doublement_confirmes_inutilises']=sum(independent_proofs(f) for f in disponibles([*seed,*existing.values()],used,root=state.parent)) if prive.active() else sum(editorial_eligible(f) and f['id'] not in used and independent_proofs(f) for f in existing.values())
     write(cursor_path,result)
     return result

@@ -9,6 +9,7 @@ REGLES = {
     'RETOUR_ECOLE': (None,None,'{a} a étudié à distance.', 'Enseignement par {c}.','correspondence school|correspondence course'),
     'BAPTEME': (None,None,'Le module de commande de la mission {a} portait le nom de {b}.',
                 'Le module lunaire, lui, s’appelait {c}.','command module|module de commande'),
+    'DEBUT': (None,None,'« {a} » connaît sa première parution.','Le titre qui l’accueille est {c}.','first appeared|first published|debuted|made its debut|premi[eè]re parution|premi[eè]re apparition|paru pour la premi[eè]re fois'),
     'LETTRE': (None,None,'{a} a écrit à {b}.','Les deux correspondants exercent le métier de dessinateur.','letters?|lettres?'),
     'TRANSFORMATION': (r'renamed|a renommé|rebaptise|a rebaptisé',r'to|as|en',
         '{a} a changé le nom de {b}.','Le nouveau nom est {c}.','renomm|rebaptis|renamed|originally called'),
@@ -74,6 +75,37 @@ def letters(line,url,html,now):
         if key(a)==key(b) or not all(4<=len(n)<=65 for n in (a,b)):continue
         yield event('LETTRE',a,b,'dessinateurs',int(next(iter(dates))),line,url,html,now)
 
+# Deux entités et une année suffisent pour une première parution.
+# Chaque assertion doit être explicite sur deux institutions indépendantes.
+DEBUT_NOM=r"[A-ZÀ-ÖØ-Þ][\w’'.-]*(?: (?:[A-ZÀ-ÖØ-Þ][\w’'.-]*|de|du|des|la|le|of|the|van|von)){0,7}"
+DEBUT_TYPE=r"(?i:comic strip|comic book|manga|bande dessinée|personnage de BD)"
+DEBUT_VERB=r"(?i:first appeared|was first published|made its debut|debuted|a paru pour la première fois|est paru pour la première fois|est parue pour la première fois|a fait sa première apparition)"
+DEBUT_VENUE=r"(?i:in|dans)"
+DEBUT_PREFIX=r"(?:(?i:the|le|la) "+DEBUT_TYPE+r" )?"
+DEBUT_TAIL=r"(?P<b>"+DEBUT_NOM+r")"
+DEBUT_PATTERNS=[
+    re.compile(r"^(?i:in|en) (?P<year>"+YEAR+r"),? "+DEBUT_PREFIX+r"(?P<a>"+DEBUT_NOM+r") "+DEBUT_VERB+r" "+DEBUT_VENUE+r" (?:(?i:the|le|la) )?"+DEBUT_TAIL+r"$"),
+    re.compile(r"^"+DEBUT_PREFIX+r"(?P<a>"+DEBUT_NOM+r") "+DEBUT_VERB+r" "+DEBUT_VENUE+r" (?:(?i:the|le|la) )?"+DEBUT_TAIL+r" (?i:in|en) (?P<year>"+YEAR+r")$"),
+    re.compile(r"^"+DEBUT_PREFIX+r"(?P<a>"+DEBUT_NOM+r") "+DEBUT_VERB+r" (?i:in|en) (?P<year>"+YEAR+r") "+DEBUT_VENUE+r" (?:(?i:the|le|la) )?"+DEBUT_TAIL+r"$"),
+]
+def debuts(lines,url,html,now):
+    for line in lines:
+        if DOUBT.search(key(line)):continue
+        clean=' '.join(line.replace("'",'’').translate(str.maketrans('«»“”"','     ')).split())
+        for pattern in DEBUT_PATTERNS:
+            m=pattern.fullmatch(clean)
+            if not m:continue
+            a,b=m.group('a','b')
+            year=int(m['year'])
+            if key(a)==key(b) or not 1800<=year<=now.year or not all(4<=len(n)<=65 for n in (a,b)):continue
+            related=[s for s in lines if key(a) in key(s)]
+            context=next((s for s in related if DOMAIN.search(key(s))),None)
+            if context is None or any(DOUBT.search(key(s)) and key(b) in key(s) for s in related):continue
+            item=event('DEBUT',a,b,b,year,line,url,html,now)
+            if not DOMAIN.search(key(line)):item['preuve_structuree']['contexte_bd']=context
+            yield item
+            break
+
 def event(category,a,b,c,year,line,url,html,now):
     meta=dict(mode='EVENEMENT',propriete=category,subject_label=a,target_label=b,
               complement=c,annee=year,empreinte_assertions=sha(key(line)),extrait=line)
@@ -91,7 +123,8 @@ def event(category,a,b,c,year,line,url,html,now):
 def scan(lines,url,html,now):
     reasons=Counter()
     signals=Counter()
-    candidates=[]
+    candidates=list(debuts(lines,url,html,now))
+    if candidates:signals['DEBUT']+=len(candidates)
     hints=[]
     for line in lines:
         raw=key(line)

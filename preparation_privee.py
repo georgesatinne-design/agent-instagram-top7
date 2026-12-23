@@ -130,6 +130,9 @@ def main():
             finally:
                 # Ne pas consommer la fenêtre des dossiers si une source tombe.
                 dossiers(Memory(),limit=3,seconds=540)
+            # Second passage : dossiers prioritaires puis reconstitution de la réserve.
+            if not campagne:
+                cycle(reserve_only=True)
             interrompu=False
         finally:
             suivi=Memory()

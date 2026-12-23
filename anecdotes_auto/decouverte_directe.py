@@ -182,7 +182,15 @@ def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8):
     report={'etat':'TERMINE','nouveaux':0,'pages':0,'candidats':0,'reserve_initiale':reserve,'erreurs':[]}
     automatic=sum(available(f) and independent_proofs(f) for f in existing.values())
     report['automatiques_initiaux']=automatic
-    if automatic>=30 or len(existing)>=250:
+    import preparation_privee as prive
+    if prive.active():
+        from .reserve_privee import disponibles
+        libres=list(disponibles([*seed,*existing.values()],used,root=state.parent))
+        reserve=len(libres)
+        automatic=sum(independent_proofs(f) for f in libres)
+        report['reserve_initiale']=reserve
+        report['automatiques_initiaux']=automatic
+    if automatic>=30 or (not prive.active() and len(existing)>=250):
         report['etat']='RESERVE_SUFFISANTE' if automatic>=30 else 'PLAFOND_ARCHIVE'
         return report
     pendpath=state/'preuves_directes_candidates.json'

@@ -84,14 +84,14 @@ def reprendre(now):
     return reused
 
 
-def disponibles(facts,used):
+def disponibles(facts,used,*,root=None):
     """Réserver un fait dès sa préparation, indépendamment de toute publication."""
     from .catalogue import curated_proofs
     from .run import editorial_eligible
     from protection_instagram import REFUS
     occupied=set(used)|{REFUS}
     seen=set()
-    for path in (prive.ROOT/'sorties/validation').glob('*/validation.json'):
+    for path in ((root if root is not None else prive.ROOT)/'sorties/validation').glob('*/validation.json'):
         row=json.loads(path.read_bytes())
         if row.get('sujet'):occupied.add(row['sujet'])
         if row.get('empreinte_fait'):seen.add(row['empreinte_fait'])
