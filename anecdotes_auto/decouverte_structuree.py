@@ -255,10 +255,14 @@ def enrich(*,session=None,now=None,root=None,state=None,fetch_html=None):
         key=(fold(fact['fait']),fold(fact['contexte']))
         if key in seen:continue
         remember(pending,fact)
+        if prive.active():write(pending_path,pending)
         confirmed=corroborate(pending[fact['id']],now)
         if confirmed is None:continue
         existing[fact['id']]=confirmed;seen.add(key);result['nouveaux']+=1
         pending.pop(fact['id'],None)
+        if prive.active():
+            write(path,{'faits':list(existing.values())})
+            write(pending_path,pending)
     write(pending_path,pending)
     result['pistes_en_attente']=len(pending)
     # Ne pas sauter les lignes non examinées lorsque le budget de pages est atteint.

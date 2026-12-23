@@ -294,13 +294,27 @@ def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8):
     from collections import Counter
     from .evenements import scan
     failures=Counter()
-    events=set()
+    events={k for k,rows in pending.items() if rows[-1].get('preuve_structuree',{}).get('mode')=='EVENEMENT'}
     report.update(accessibles=0,pages_avec_signaux=0,phrases=0,recoupements=0,
                   candidats_evenements=0,organismes_consultes=0)
     organisms=set()
     new_links=[r['url'] for r in links if r.get('annuaire')]
     signatures={(fold(f.get('fait','')),fold(f.get('contexte',''))) for f in [*seed,*existing.values()] if f.get('fait')}
     report['pistes_croisees_lues']=0
+    # Une place pour un organisme jamais visité : les anciennes archives ne
+    # peuvent pas monopoliser toutes les campagnes.
+    if prive.active():
+        known_orgs={organization(u) for u in visited}
+        novel=next((u for u in ordered if organization(u) not in known_orgs),None)
+        if novel:
+            ordered.remove(novel)
+            ordered.insert(0,novel)
+    def save_progress():
+        write(pendpath,pending)
+        write(state/'collecte_directe_etat.json',{'position_annuaire':offset,'visites':dict(list(visited.items())[-500:]),'liens':list(dict.fromkeys([*new_links,*(u for u in tracker.get('liens',[]) if documentary_url(u))]))[:250]})
+        if report['nouveaux']:
+            write(path,{'faits':list(existing.values())})
+            if index_path.exists():write(index_path,indexed)
     for u in ordered[:max(0,min(12,limit))]:
         if report['nouveaux']>=3 or automatic+report['nouveaux']>=30:break
         report['pages']+=1
@@ -314,6 +328,7 @@ def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8):
             failures[cause]+=1
             visited[u]={'date':now.isoformat(),'erreur':True,'motif':cause}
             report['erreurs'].append(organization(u)+': '+cause)
+            if prive.active():save_progress()
             continue
         lines=sentences(html)
         extra,trace=scan(lines,u,html,now)
@@ -376,6 +391,7 @@ def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8):
             existing[f['id']]=confirmed
             signatures.add((fold(f['fait']),fold(f['contexte'])))
             pending.pop(f['id'],None);report['nouveaux']+=1
+        if prive.active():save_progress()
     # Examiner tout le lot avant promotion, y compris les contradictions tardives.
     for event_id in sorted(events):
         if report['nouveaux']>=3 or automatic+report['nouveaux']>=30:break
@@ -395,10 +411,6 @@ def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8):
             failures['seconde_source_absente']+=1
         else:failures['preuves_non_independantes_ou_plafond']+=1
     report.update(organismes_consultes=len(organisms),recoupements=report['nouveaux'],rejets=dict(failures))
-    write(pendpath,pending)
-    write(state/'collecte_directe_etat.json',{'position_annuaire':offset,'visites':dict(list(visited.items())[-500:]),'liens':list(dict.fromkeys([ *new_links,*(u for u in tracker.get('liens',[]) if documentary_url(u))]))[:250]})
-    if report['nouveaux']:
-        write(path,{'faits':list(existing.values())})
-        if index_path.exists():write(index_path,indexed)
+    save_progress()
     report['pistes_a_recouper']=len(pending)
     return report

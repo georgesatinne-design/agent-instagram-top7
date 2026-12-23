@@ -80,3 +80,19 @@ class Renouvellement(unittest.TestCase):
             goals,tasks=plan(Path(td),NOW,{**stock,'faits':5})
             self.assertEqual(tasks[0][0],'DOCUMENTS')
             self.assertFalse(any(x[0]=='PHOTOS' for x in tasks))
+
+    def test_interruption_conserve_la_premiere_preuve(self):
+        with tempfile.TemporaryDirectory() as td:
+            state=Path(td)/'anecdotes_state';state.mkdir()
+            catalogue.write(state/'pistes_editoriales.json',{'pistes':[{'url':URL1,'priorite':10},{'url':URL2,'priorite':1}]})
+            first='<main><p>In 1905, the comic strip Little Nemo first appeared in the New York Herald.</p></main>'
+            second='<main><p>The comic strip Little Nemo debuted in the New York Herald in 1905.</p></main>'
+            with patch.object(prive,'ROOT',Path(td)),patch.object(prive,'_active',True),patch('anecdotes_auto.decouverte_directe.SOURCES',{}):
+                with self.assertRaises(KeyboardInterrupt):
+                    run(session=None,now=NOW,state=state,root=state,fetch_html=Mock(side_effect=[first,KeyboardInterrupt]),limit=2)
+                pending=catalogue.read(state/'preuves_directes_candidates.json',{})
+                self.assertEqual(len(pending),1)
+                self.assertIn(URL1,catalogue.read(state/'collecte_directe_etat.json')['visites'])
+                result=run(session=None,now=NOW+dt.timedelta(hours=9),state=state,root=state,fetch_html=Mock(return_value=second),limit=2)
+                self.assertEqual(result['nouveaux'],1)
+                self.assertTrue(catalogue.independent_proofs(catalogue.read(state/'decouvertes.json')['faits'][0]))
