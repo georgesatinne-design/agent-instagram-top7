@@ -190,7 +190,7 @@ def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8,targeted=Non
         automatic=sum(independent_proofs(f) for f in libres)
         report['reserve_initiale']=reserve
         report['automatiques_initiaux']=automatic
-    if automatic>=30 or (not prive.active() and len(existing)>=250):
+    if (targeted is None and automatic>=30) or (not prive.active() and len(existing)>=250):
         report['etat']='RESERVE_SUFFISANTE' if automatic>=30 else 'PLAFOND_ARCHIVE'
         return report
     pendpath=state/'preuves_directes_candidates.json'
@@ -320,7 +320,7 @@ def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8,targeted=Non
             write(path,{'faits':list(existing.values())})
             if index_path.exists():write(index_path,indexed)
     for u in ordered[:max(0,min(12,limit))]:
-        if report['nouveaux']>=3 or automatic+report['nouveaux']>=30:break
+        if report['nouveaux']>=3 or (targeted is None and automatic+report['nouveaux']>=30):break
         report['pages']+=1
         if u in matches:report['pistes_croisees_lues']+=1
         organisms.add(organization(u))
@@ -355,7 +355,7 @@ def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8,targeted=Non
             if documentary_url(target) and organization(target)!=organization(u):new_links.append(target)
         if indexed:
             for confirmed in recheck_indexed(indexed,html,u,now):
-                if report['nouveaux']>=3 or automatic+report['nouveaux']>=30:break
+                if report['nouveaux']>=3 or (targeted is None and automatic+report['nouveaux']>=30):break
                 key=confirmed['id']
                 signature=(fold(confirmed['fait']),fold(confirmed['contexte']))
                 if key in existing or signature in signatures:continue
@@ -373,7 +373,7 @@ def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8,targeted=Non
             visited[u]['motif']=reason
             failures[reason]+=1
         for f in direct+extra:
-            if report['nouveaux']>=3 or automatic+report['nouveaux']>=30:break
+            if report['nouveaux']>=3 or (targeted is None and automatic+report['nouveaux']>=30):break
             report['candidats']+=1
             visited[u]['candidat']=True
             if not valid_fact(f):
@@ -401,7 +401,7 @@ def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8,targeted=Non
         if prive.active():save_progress()
     # Examiner tout le lot avant promotion, y compris les contradictions tardives.
     for event_id in sorted(events):
-        if report['nouveaux']>=3 or automatic+report['nouveaux']>=30:break
+        if report['nouveaux']>=3 or (targeted is None and automatic+report['nouveaux']>=30):break
         rows=pending[event_id]
         confirmed=corroborate(rows,now)
         if not confirmed:continue

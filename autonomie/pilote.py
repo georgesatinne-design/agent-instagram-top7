@@ -35,9 +35,12 @@ def plan(root, now, inventory, target=10, goal=30):
         goals['PHOTOS']={'manquants':gap,'besoins_huit_jours':needs,**inventory}
         goals['DOCUMENTS']={'manquants':max(0,goal-inventory['autonomes'])}
         if 'a_remplacer' in inventory:  # file de production privée
+            # Une banque de faits invendables (images manquantes) ne remplit
+            # pas la réserve. Le seul objectif est le nombre de packs libres.
+            goals['DOCUMENTS']={'manquants':gap}
             if gap and inventory['faits']>inventory['prets']:
                 task('PHOTOS',140,min(8,gap+2))
-            if inventory['autonomes']<goal or inventory['faits']<target+inventory['a_remplacer']:
+            if gap:
                 task('DOCUMENTS',145 if inventory['faits']<=inventory['prets'] else 135,4)
         else:
             if gap:task('PHOTOS',130 if inventory['prets']<needs else 80,min(8,gap+2))

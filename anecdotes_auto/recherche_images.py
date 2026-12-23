@@ -422,10 +422,48 @@ def discover(fact,*,session=None,cache=None,existing_proofs=(),min_required=3,bu
     from autonomie.memoire import Memory,provider_plan
     memory=memory or Memory()
     selected=[];proofs=[];hashes=[];origins=set();logs=[]
+    # Une scène trouvée ne doit pas être recherchée de nouveau à chaque échec
+    # de la suivante. Lier le checkpoint au fait et au scénario exacts.
+    from .catalogue import fingerprint as fact_fingerprint
+    key=hashlib.sha256(json.dumps([fact_fingerprint(fact),scenes],sort_keys=True,ensure_ascii=False).encode()).hexdigest()
+    progress=cache/'progression'/(key+'.json')
+    saved=read(progress,{}) if prive.active() else {}
+    if not isinstance(saved,dict):saved={}
+    attempts=saved.get('essais',{})
+    if not isinstance(attempts,dict):attempts={}
+    def checkpoint():
+        if prive.active():
+            write(progress,dict(essais=attempts,scenes=[{'fichier':p.name,'preuve':r}
+                          for p,r in zip(selected,proofs)]))
+    by_page={row[0]:row for row in scenes}
+    for row in saved.get('scenes',[]) if isinstance(saved.get('scenes'),list) else []:
+        try:
+            proof=row['preuve'];name=row['fichier'];page=proof['page']
+            if (page not in by_page or page in {p['page'] for p in proofs}
+                    or Path(name).name!=name or proof.get('fact_id')!=fact['id']
+                    or proof.get('role')!=by_page[page][1] or not name.endswith('.jpg')
+                    or not proof.get('pertinence')):continue
+            image=cache/name
+            meta=read_photo_cache(image,image.with_suffix('.json'),expected_notice=proof['url_commons'])
+            if not meta or any(meta.get(k)!=proof.get(k) for k in ('sha256','licence','licence_url','auteur','image_url','original_sha256')):continue
+            origin=proof['url_commons'];phash=_phash(image)
+            if origin in origins or any((phash^h).bit_count()<=6 for h in hashes):continue
+            selected.append(image);proofs.append(proof);hashes.append(phash);origins.add(origin)
+        except (KeyError,TypeError,ValueError,OSError):continue
     for page,role,query,must,secondary in scenes:
+        if page in {p['page'] for p in proofs}:continue
         ok=False
-        # independent source paths; Openverse and LoC may return no results or 403
-        for provider,endpoint,phrase in provider_plan(memory,query,must,secondary):
+        # Réserver des recherches aux autres scènes, et changer de point
+        # d'entrée après une tentative incomplète.
+        routes=list(provider_plan(memory,query,must,secondary))
+        if prive.active() and routes:
+            attempt=attempts.get(str(page),0)
+            if type(attempt) is not int or attempt<0:attempt=0
+            offset=(attempt*3)%len(routes)
+            routes=(routes[offset:]+routes[:offset])[:3]
+            attempts[str(page)]=attempt+1
+            checkpoint()
+        for provider,endpoint,phrase in routes:
             if budget<=0:break
             budget-=1
             try:results=_cached_search(provider,phrase,session,cache)
@@ -448,7 +486,7 @@ def discover(fact,*,session=None,cache=None,existing_proofs=(),min_required=3,bu
                        'epoque':'contemporaine' if 'AUJOURD HUI' in role else 'non attestée',
                        'famille_source':origin,'fact_id':fact['id'],'intention_editoriale':fact.get('hook','')}
                     selected.append(image_path);proofs.append(proof);hashes.append(fingerprint)
-                    origins.add(origin);ok=True;break
+                    origins.add(origin);ok=True;checkpoint();break
                 except (PhotosIndisponibles,requests.RequestException,OSError,ValueError,KeyError) as exc:
                     logs.append(f'{provider} p{page}: {type(exc).__name__} {str(exc)[:65]}')
             memory.observe('PHOTOS',endpoint,'+' if ok else '0')
@@ -469,15 +507,17 @@ def discover(fact,*,session=None,cache=None,existing_proofs=(),min_required=3,bu
                            'page':page,'role':role,'pertinence':'Deux ancres narratives confirmées sur la page source',
                            'epoque':'non attestée','famille_source':origin,'fact_id':fact['id'],'illustration_IA':False}
                     write(dest.with_suffix('.json'),proof)
-                    selected.append(dest);proofs.append(proof);hashes.append(fingerprint);origins.add(origin);ok=True;break
+                    selected.append(dest);proofs.append(proof);hashes.append(fingerprint);origins.add(origin);ok=True;checkpoint();break
                 except (requests.RequestException,OSError,ValueError,KeyError):continue
         if not ok:
             logs.append(f'p{page}: image pertinente introuvable')
-            if page==1:break  # Couverture obligatoire, préserver le quota des autres dossiers.
+            if page==1 and not prive.active():break
+    checkpoint()
     if len(selected)<min_required or 1 not in [p['page'] for p in proofs]:
         raise PhotosIndisponibles(f'Photothèque multi-sources insuffisante pour {fact["id"]}: '
            f'{len(selected)}/{min_required} photographies distinctes ; '+ ' | '.join(logs)[:420])
-    return selected,proofs
+    ordered=sorted(zip(selected,proofs),key=lambda pair:pair[1]['page'])
+    return [p for p,_ in ordered],[r for _,r in ordered]
 
 
 def resolve_avance(fact,*,session=None,cache=None,memory=None):

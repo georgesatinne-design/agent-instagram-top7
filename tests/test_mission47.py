@@ -57,6 +57,53 @@ class PipelineDirect(unittest.TestCase):
             self.assertEqual(result['nouveaux'],0)
             archive.assert_not_called()
 
+    def test_scene_partielle_reprise_sans_recherche(self):
+        from anecdotes_auto import recherche_images as photos
+        from anecdotes_auto.photos_reelles import PhotosIndisponibles
+        from PIL import Image
+        import hashlib
+        fact={'id':'fiction-scene','fait':'Fait','contexte':'Contexte','hook':'Accroche'}
+        scenes=[(1,'COUVERTURE','sujet 1',('sujet 1',),('BD',)),(3,'CONTEXTE','sujet 3',('sujet 3',),('BD',)),(4,'DETAIL','sujet 4',('sujet 4',),('BD',))]
+        with tempfile.TemporaryDirectory() as work:
+            cache=Path(work)
+            memory=Memory(cache/'memoire.json',NOW)
+            calls=[]
+            def results(provider,query,session,cache):
+                calls.append(query)
+                page=int(query[-1])
+                return [{'title':query,'provider':'commons','meta_text':query+' BD','page':page}] if page==1 or len(calls)>3 else []
+            def file(candidate,session,cache):
+                page=candidate['page'];path=cache/(str(page)+'.jpg')
+                Image.new('RGB',(400,400),(page*30,0,0)).save(path)
+                meta=dict(licence='CC0 1.0',url_commons='https://commons.wikimedia.org/wiki/File:'+str(page),sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+                write(path.with_suffix('.json'),meta)
+                return path,meta
+            def route(memory,query,must,secondary):
+                return [('commons','https://commons.wikimedia.org/',query)]
+            with patch.object(prive,'_active',True),patch.dict(photos.SCENES,{fact['id']:scenes}),patch.object(photos,'_cached_search',side_effect=results),patch.object(photos,'_file_from_candidate',side_effect=file),patch('autonomie.memoire.provider_plan',side_effect=route),patch.object(photos,'_phash',side_effect=lambda p:{'1':0,'3':65535,'4':4294901760}[p.stem]),patch('illyadera_image_search.anecdote_web_candidates',return_value=[]):
+                with self.assertRaises(PhotosIndisponibles):photos.discover(fact,cache=cache,session=Mock(),memory=memory,budget=3)
+                # Retour après interruption : on reprend les recherches sans
+                # recommencer la couverture déjà contrôlée.
+                calls.clear()
+                def second(provider,query,session,cache):
+                    calls.append(query);return [{'title':query,'provider':'commons','meta_text':query+' BD','page':int(query[-1])}]
+                with patch.object(photos,'_cached_search',side_effect=second):
+                    files,proofs=photos.discover(fact,cache=cache,session=Mock(),memory=memory,budget=3)
+                self.assertEqual(calls,['sujet 3','sujet 4'])
+                self.assertEqual([p['page'] for p in proofs],[1,3,4])
+
+    def test_banque_pleine_ne_bloque_pas_reserve_vide(self):
+        from autonomie.pilote import plan
+        with tempfile.TemporaryDirectory() as work,patch('autonomie.pilote.agenda',return_value=[]):
+            inventory={'faits':100,'autonomes':100,'prets':2,'autonomes_illustres':2,'a_remplacer':0,'expiration_24h':0}
+            goals,tasks=plan(Path(work),NOW,inventory)
+            self.assertIn('DOCUMENTS',[kind for kind,*_ in tasks])
+            self.assertIn('PHOTOS',[kind for kind,*_ in tasks])
+            self.assertEqual(goals['DOCUMENTS']['manquants'],8)
+            inventory['prets']=10
+            _,tasks=plan(Path(work),NOW,inventory)
+            self.assertNotIn('DOCUMENTS',[kind for kind,*_ in tasks])
+
     def test_reessais_sur_tous_les_services(self):
         with tempfile.TemporaryDirectory() as work:
             memory=Memory(Path(work)/'memoire.json',NOW)
