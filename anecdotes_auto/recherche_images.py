@@ -425,14 +425,16 @@ def discover(fact,*,session=None,cache=None,existing_proofs=(),min_required=3,bu
     # Une scène trouvée ne doit pas être recherchée de nouveau à chaque échec
     # de la suivante. Lier le checkpoint au fait et au scénario exacts.
     from .catalogue import fingerprint as fact_fingerprint
-    key=hashlib.sha256(json.dumps([fact_fingerprint(fact),scenes],sort_keys=True,ensure_ascii=False).encode()).hexdigest()
-    progress=cache/'progression'/(key+'.json')
-    saved=read(progress,{}) if prive.active() else {}
+    progress=None
+    if prive.active():
+        key=hashlib.sha256(json.dumps([fact['id'],fact_fingerprint(fact),scenes],sort_keys=True,ensure_ascii=False).encode()).hexdigest()
+        progress=cache/'progression'/(key+'.json')
+    saved=read(progress,{}) if progress is not None else {}
     if not isinstance(saved,dict):saved={}
     attempts=saved.get('essais',{})
     if not isinstance(attempts,dict):attempts={}
     def checkpoint():
-        if prive.active():
+        if progress is not None:
             write(progress,dict(essais=attempts,scenes=[{'fichier':p.name,'preuve':r}
                           for p,r in zip(selected,proofs)]))
     by_page={row[0]:row for row in scenes}

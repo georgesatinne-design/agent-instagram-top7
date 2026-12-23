@@ -2,7 +2,7 @@
 Conservation de la provenance pour décision du propriétaire en atelier privé.
 """
 import preparation_privee as prive
-import hashlib,io,re
+import hashlib,io,re,time
 from pathlib import Path
 from urllib.parse import urlparse,urljoin,unquote
 import requests
@@ -36,7 +36,7 @@ def queries(item):
         extra.extend(m.group(1) for m in re.finditer(pattern,subject))
     return list(dict.fromkeys(q for q in anchors+quoted+names+context+places+extra if specific(q)))[:14]
 
-def candidate(page,query,item):
+def candidate(page,query,item,*,strict=False):
     info=(page.get('imageinfo') or [{}])[0];meta=info.get('extmetadata') or {}
     title=page.get('title','')
     description=_meta_value(meta,'ImageDescription')
@@ -46,8 +46,8 @@ def candidate(page,query,item):
     text=' '.join((title,description,artist,_meta_value(meta,'Categories')))
     if BAD_SIGNS.search(text) or re.search(r'\b(?:ai art|generative ai|synthetic media)\b',text,re.I):return None
     if re.search(r'logo|icon|placeholder|banner|flag|map|cosplay|fan art|wax|tussaud|school|signature|parade|training.day|metal.fest|concert',title,re.I):return None
-    if not prive.active() and not re.fullmatch(r'CC BY (?:2\.5|[234]\.0)|CC BY-SA 4\.0|CC0 1\.0',license,re.I):return None
-    if not prive.active():
+    if (strict or not prive.active()) and not re.fullmatch(r'CC BY (?:2\.5|[234]\.0)|CC BY-SA 4\.0|CC0 1\.0',license,re.I):return None
+    if strict or not prive.active():
         expected='https://creativecommons.org/publicdomain/zero/1.0/' if license.lower().startswith('cc0') else 'https://creativecommons.org/licenses/'+('by-sa' if 'BY-SA' in license.upper() else 'by')+'/'+license.split()[-1]+'/'
         if license_url.rstrip('/')!=expected.rstrip('/') or not artist or len(artist)>200:return None
     # Une expression spécifique complète doit être présente dans la notice.
@@ -84,7 +84,7 @@ def download(session,record,path):
     record['sha256']=hashlib.sha256(path.read_bytes()).hexdigest()
     return record
 
-def official_candidates(html,item):
+def official_candidates(html,item,*,strict=False):
     """Uniquement une licence explicite attachée au visuel, jamais le copyright du site."""
     soup=BeautifulSoup(html,'html.parser')
     for figure in soup.select('article figure, main figure'):
@@ -97,7 +97,7 @@ def official_candidates(html,item):
         if not match:continue
         link=figure.select_one('a[rel~="license"]')
         credit=figure.select_one('[itemprop="creator"], [itemprop="creditText"]')
-        if prive.active():
+        if prive.active() and not strict:
             url=urljoin(item['url'],img.get('src',''))
             p=urlparse(url)
             if (not img.get('src') or p.scheme!='https' or p.hostname!=urlparse(item['url']).hostname
@@ -140,7 +140,7 @@ def source_candidates(html,item):
         if not prive.active() and licence and not row['credit']:continue
         ranked.append((int(bool(match))*3+int(main)*2+int(bool(licence) and not prive.active()),{**row,'article':item['url'],
             'licence':licence or 'Droits non renseignés','credit':row['credit'] or ('Source : '+item.get('source',urlparse(item['url']).hostname)),
-            'correspondance':match or 'Image principale de l’article','titre':row['description'] or item['title'],'droits_verifies':bool(licence and row['credit']) and not prive.active()}))
+            'correspondance':match or 'Image principale de l’article','titre':row['description'] or item['title'],'droits_verifies':bool(licence and row['credit'])}))
     for _,record in sorted(ranked,key=lambda x:-x[0]):yield record
 
 def verified_archive(item,seen):
@@ -165,24 +165,37 @@ def verified_archive(item,seen):
                  'correspondance':'Morris et René Goscinny, Amsterdam, 1971 (archive)'}
 
 
-def resolve(item,folder,session,seen):
+def resolve(item,folder,session,seen,*,require_rights=False,deadline=None):
     from image_policy import caption_free
     from .recherche_memoire import get,put
+    def within_budget():
+        if deadline is not None and time.monotonic()>=deadline:
+            raise RuntimeError('Fenêtre illustrations terminée')
+    within_budget()
+    def admissible(record):
+        if require_rights:
+            # Ne jamais accepter en privé un visuel dont le statut réel est inconnu.
+            # La charte sans crédit impose CC0 ou domaine public explicitement documenté.
+            label=str(record.get('licence','')).lower()
+            uri=str(record.get('licence_url') or '').rstrip('/')
+            return caption_free(record) and bool(record.get('credit')) and ((label=='cc0 1.0' and uri=='https://creativecommons.org/publicdomain/zero/1.0') or (label in ('public domain','domaine public') and uri=='https://creativecommons.org/publicdomain/mark/1.0'))
+        return prive.active() or caption_free(record)
     archive=verified_archive(item,seen)
-    if archive:return archive
+    if archive and admissible(archive[1]):return archive
     path=folder/(hashlib.sha256(item['url'].encode()).hexdigest()[:20]+'.jpg')
     try:
         html=fetch(item['url'],session)
         discovered=discover(html,item['url'])
         print('ACTUS_IMAGES_SOURCE',item['url'],len(discovered),'candidats;',sum(bool(license_name(x['licence_url']) and x['credit']) for x in discovered),'licences explicites')
         from itertools import chain
-        records=list(chain(source_candidates(html,item),official_candidates(html,item)))
+        records=list(chain(source_candidates(html,item),official_candidates(html,item,strict=True) if require_rights else official_candidates(html,item)))
         remembered=get('image',item['url'])
         if remembered and remembered.get('ok'):
             previous_url=remembered['data'].get('image_url')
             records.sort(key=lambda r:r['image_url']!=previous_url)
         for record in records:
-            if (not prive.active() and not caption_free(record)) or record['image_url'] in seen:continue
+            within_budget()
+            if not admissible(record) or record['image_url'] in seen:continue
             try:download(session,record,path)
             except (OSError,ValueError,requests.RequestException) as exc:
                 print('ACTUS_IMAGE_DOWNLOAD_REFUSE',record['image_url'],str(exc)[:180]);continue
@@ -193,8 +206,11 @@ def resolve(item,folder,session,seen):
     except (requests.RequestException,ValueError,TypeError,KeyError):pass
     from .web_images import web_candidates,public_url
     # Les catalogues ISBN ne fournissent aucune licence de réutilisation.
-    for record in web_candidates(item,session,queries(item)):
-        if (not prive.active() and not caption_free(record)) or record['image_url'] in seen or not public_url(record['image_url']):continue
+    # En atelier, requêtes directes Commons plutôt que le parcours de pages Web
+    # dont les droits sont fréquemment inconnus.
+    for record in (() if require_rights else web_candidates(item,session,queries(item))):
+        within_budget()
+        if not admissible(record) or record['image_url'] in seen or not public_url(record['image_url']):continue
         if BAD_SIGNS.search(record['titre']+' '+record['image_url']):continue
         try:download(session,record,path)
         except (OSError,ValueError,requests.RequestException) as exc:
@@ -204,15 +220,17 @@ def resolve(item,folder,session,seen):
         put('image',item['url'],True,record)
         return path,record
     print('ACTUS_IMAGE_MOTS_CLES',item['title'],queries(item))
-    for query in queries(item):
+    for query in (queries(item)[:3] if require_rights else queries(item)):
+        within_budget()
         try:
             r=session.get(API,params={'action':'query','generator':'search','gsrsearch':'"'+query+'"',
                 'gsrnamespace':6,'gsrlimit':12,'prop':'imageinfo','iiprop':'url|extmetadata',
                 'iiurlwidth':1000,'format':'json','formatversion':2},timeout=(4,12))
             r.raise_for_status()
             for page in (r.json().get('query') or {}).get('pages',[]):
-                record=candidate(page,query,item)
-                if not record or (not prive.active() and not caption_free(record)) or record['notice'] in seen:continue
+                within_budget()
+                record=candidate(page,query,item,strict=True) if require_rights else candidate(page,query,item)
+                if not record or not admissible(record) or record['notice'] in seen:continue
                 try:download(session,record,path)
                 except (OSError,ValueError,requests.RequestException):continue
                 if record['sha256'] in seen:continue

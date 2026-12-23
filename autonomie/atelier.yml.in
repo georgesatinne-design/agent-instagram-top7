@@ -30,7 +30,7 @@ jobs:
           git init -q
           git fetch -q --no-tags --depth=1 https://github.com/georgesatinne-design/agent-instagram-top7.git "$VERSION"
           test "$(git rev-parse FETCH_HEAD)" = "$VERSION"
-          git archive FETCH_HEAD -- . ':(exclude)public_media/**' | tar -x
+          git archive FETCH_HEAD -- autonomie/__init__.py autonomie/coffre.py media_integrite.py preparation_privee.py requirements.txt | tar -x
           mkdir -m700 "$ATELIER"
           git archive FETCH_HEAD -- . ':(exclude)public_media/**' | tar -x -C "$ATELIER"
           python3 -m pip install -q -r requirements.txt

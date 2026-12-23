@@ -215,6 +215,9 @@ def produire(*,root=ROOT, sortie=Path('sorties/manga_production'),
     prior_end=(dt.date.fromisoformat(data['debut_ventes'])-dt.timedelta(days=1)).isoformat()
     archive=root/'manga_history'/'semaines'/f'{prior_end}.json'
     if archive.is_file():previous=json.loads(archive.read_text(encoding='utf8'))
+    if prive.active():
+        from autonomie.concordance import precedent_prive
+        previous=precedent_prive(root,'MANGA',data['debut_ventes']) or previous
     prior_receipt=root/'manga_buffer_receipts'/f'MANGA_{prior_end}.json'
     published=False
     if prior_receipt.is_file():

@@ -63,7 +63,7 @@ class PipelineDirect(unittest.TestCase):
         from PIL import Image
         import hashlib
         fact={'id':'fiction-scene','fait':'Fait','contexte':'Contexte','hook':'Accroche'}
-        scenes=[(1,'COUVERTURE','sujet 1',('sujet 1',),('BD',)),(3,'CONTEXTE','sujet 3',('sujet 3',),('BD',)),(4,'DETAIL','sujet 4',('sujet 4',),('BD',))]
+        scenes=[(1,'COUVERTURE','sujet 1',('sujet 1',),('comic',)),(3,'CONTEXTE','sujet 3',('sujet 3',),('comic',)),(4,'DETAIL','sujet 4',('sujet 4',),('comic',))]
         with tempfile.TemporaryDirectory() as work:
             cache=Path(work)
             memory=Memory(cache/'memoire.json',NOW)
@@ -71,7 +71,7 @@ class PipelineDirect(unittest.TestCase):
             def results(provider,query,session,cache):
                 calls.append(query)
                 page=int(query[-1])
-                return [{'title':query,'provider':'commons','meta_text':query+' BD','page':page}] if page==1 or len(calls)>3 else []
+                return [{'title':query,'provider':'commons','meta_text':query+' comic','page':page}] if page==1 or len(calls)>3 else []
             def file(candidate,session,cache):
                 page=candidate['page'];path=cache/(str(page)+'.jpg')
                 Image.new('RGB',(400,400),(page*30,0,0)).save(path)
@@ -86,11 +86,46 @@ class PipelineDirect(unittest.TestCase):
                 # recommencer la couverture déjà contrôlée.
                 calls.clear()
                 def second(provider,query,session,cache):
-                    calls.append(query);return [{'title':query,'provider':'commons','meta_text':query+' BD','page':int(query[-1])}]
+                    calls.append(query);return [{'title':query,'provider':'commons','meta_text':query+' comic','page':int(query[-1])}]
                 with patch.object(photos,'_cached_search',side_effect=second):
                     files,proofs=photos.discover(fact,cache=cache,session=Mock(),memory=memory,budget=3)
                 self.assertEqual(calls,['sujet 3','sujet 4'])
                 self.assertEqual([p['page'] for p in proofs],[1,3,4])
+
+    def test_actu_poursuit_vers_image_avec_droits(self):
+        from actus_9e_art import illustrations as images
+        item={'url':'https://www.actuabd.com/test','title':'Héros Exemple','source':'Test'}
+        unknown={'image_url':'https://www.actuabd.com/non.jpg','licence':prive.INCONNU}
+        good={'image_url':'https://www.actuabd.com/oui.jpg','licence':'CC0 1.0',
+              'licence_url':'https://creativecommons.org/publicdomain/zero/1.0/','credit':'Photographe'}
+        with tempfile.TemporaryDirectory() as work,patch.object(prive,'_active',True),patch.object(images,'verified_archive',return_value=None),patch.object(images,'fetch',return_value='<p>Page</p>'),patch.object(images,'discover',return_value=[]),patch.object(images,'source_candidates',return_value=[unknown,good]),patch.object(images,'official_candidates',return_value=[]):
+            def download(session,record,path):
+                record['sha256']='a'*64
+            with patch.object(images,'download',side_effect=download) as fetch,patch('actus_9e_art.recherche_memoire.get',return_value=None),patch('actus_9e_art.recherche_memoire.put'):
+                _,proof=images.resolve(item,Path(work),Mock(),set(),require_rights=True)
+                self.assertEqual(proof['image_url'],good['image_url'])
+                self.assertEqual(fetch.call_count,1)
+
+    def test_reutilise_classement_precedent_local_et_uniquement_bon(self):
+        from autonomie.concordance import precedent_prive
+        with tempfile.TemporaryDirectory() as work:
+            root=Path(work)
+            for kind,name in [('MANGA','classement_manga.json'),('COMICS_HEBDO','classement_comics.json')]:
+                folder=root/'sorties'/kind/'dossier'
+                folder.mkdir(parents=True)
+                data={'debut_ventes':'2027-03-08','fin_ventes':'2027-03-14','titres':[]}
+                write(folder.parent/name,data)
+                report={'module':kind,'periode_source':['2027-03-08','2027-03-14'],'diffusion':False,
+                        'concordance':1,'dossier':folder.relative_to(root).as_posix()}
+                day='2027-03-16' if kind=='MANGA' else '2027-03-18'
+                path=root/'sorties/validation'/day/'validation.json'
+                write(path,report)
+                with patch.object(prive,'_active',True),patch('autonomie.concordance.verifier') as verify:
+                    self.assertEqual(precedent_prive(root,kind,'2027-03-15'),data)
+                    verify.assert_called_once()
+                    self.assertIsNone(precedent_prive(root,kind,'2027-03-22'))
+                    write(path,dict(report,periode_a_confirmer=True))
+                    self.assertIsNone(precedent_prive(root,kind,'2027-03-15'))
 
     def test_banque_pleine_ne_bloque_pas_reserve_vide(self):
         from autonomie.pilote import plan

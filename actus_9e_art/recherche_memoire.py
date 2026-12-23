@@ -4,7 +4,12 @@ import datetime as dt,json,hashlib
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]/'actus_state'/'recherche_memoire.json'
 def now():return dt.datetime.now(dt.timezone.utc)
-def read(path=ROOT):
+def emplacement(path):
+    if path is not None:return Path(path)
+    import preparation_privee as prive
+    return ROOT.parents[1]/'sorties/actus_9e_art/recherche_memoire.json' if prive.active() else ROOT
+def read(path=None):
+    path=emplacement(path)
     try:
         obj=json.loads(Path(path).read_text(encoding='utf8'))
         if not isinstance(obj,dict):return {}
@@ -12,7 +17,7 @@ def read(path=ROOT):
                 and type(v.get('ok')) is bool and isinstance(v.get('data'),dict if k.startswith('image:') else list)}
     except (OSError,ValueError):return {}
 def key(value):return hashlib.sha256(value.encode()).hexdigest()
-def get(kind,value,*,path=ROOT):
+def get(kind,value,*,path=None):
     row=read(path).get(kind+':'+key(value),{})
     try:
         age=(now()-dt.datetime.fromisoformat(row['date'])).total_seconds()
@@ -20,8 +25,8 @@ def get(kind,value,*,path=ROOT):
         if 0<=age<ttl:return row
     except (ValueError,TypeError,KeyError):pass
     return None
-def put(kind,value,ok,data,*,path=ROOT):
-    path=Path(path);rows=read(path)
+def put(kind,value,ok,data,*,path=None):
+    path=emplacement(path);rows=read(path)
     rows[kind+':'+key(value)]={'date':now().isoformat(),'ok':bool(ok),'data':data}
     rows=dict(sorted(rows.items(),key=lambda x:x[1].get('date',''),reverse=True)[:350])
     path.parent.mkdir(parents=True,exist_ok=True)

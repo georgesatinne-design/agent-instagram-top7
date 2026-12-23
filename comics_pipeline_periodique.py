@@ -140,6 +140,9 @@ def run_one(cadence,*,output=Path('sorties/comics_periodique'),history=Path('com
             return out
     _enrich_rolling(data,fetcher=fetcher)
     previous=load(Path(history)/cadence.lower()/'dernier_classement.json')
+    if prive.active() and cadence=='HEBDO':
+        from autonomie.concordance import precedent_prive
+        previous=precedent_prive(root,'COMICS_HEBDO',data.get('debut_ventes')) or previous
     update_evolution(data,previous)
     out=Path(output)/data['edition'];vis=out/'COMICS';folder=vis/'couvertures'
     import hashlib
