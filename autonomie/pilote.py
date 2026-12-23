@@ -217,7 +217,11 @@ def perform(memory,kind,n):
         from anecdotes_auto.decouverte import discover
         from anecdotes_auto.catalogue import STATE
         before=reserve(now)
-        report=discover(limit=n,now=now)
+        import preparation_privee as prive
+        if prive.active():
+            from anecdotes_auto.index_cible import renouveler
+            report=renouveler(memory)
+        else:report=discover(limit=n,now=now)
         if not report.get('rapport_reutilise'):
             visits=load(STATE/'collecte_directe_etat.json').get('visites',{})
             for url,row in visits.items():
@@ -225,11 +229,14 @@ def perform(memory,kind,n):
                     outcome='-' if row.get('erreur') else ('+' if row.get('candidat') else '0')
                     memory.observe(kind,url,outcome)
         from anecdotes_auto.reserve_privee import completer
-        creations=completer(now)
+        creations=[] if prive.active() else completer(now)
         after=reserve(now)
         delta=after['autonomes']-before['autonomes']
         evidence={'creations_inedites':creations,'faits_verifies_supplementaires':delta,'autonomes':after['autonomes']}
         if delta>0:return 'PREPARATION_VERIFIEE',evidence
+        if prive.active():
+            evidence['recherche_ciblee']=report
+            return 'INSUFFISANT',evidence
         # Nouveaux chemins après absence de corroboration, jamais promotion d'une piste.
         from .recherche import seek_confirmation,seek_relations
         from actus_9e_art.web_images import search_pages

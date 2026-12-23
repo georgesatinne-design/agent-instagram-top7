@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import subprocess
 import tempfile
+from contextlib import nullcontext
 
 DEPOT = 'georgesatinne-design/illyadera-atelier-prive'
 URL = f'https://github.com/{DEPOT}.git'
@@ -104,6 +105,8 @@ def restaure(root, store):
         chemin(root,name)
         if len(sha)!=64 or set(sha)-set('0123456789abcdef'):
             raise ValueError('Empreinte invalide')
+    # Valider tous les objets avant de restaurer le moindre fichier.
+    for sha in set(manifest.values()):
         if hashlib.sha256((store/'objets'/sha).read_bytes()).hexdigest()!=sha:
             raise ValueError('Objet corrompu')
     for name,sha in manifest.items():
@@ -116,15 +119,25 @@ def restaure(root, store):
     return len(manifest)
 
 
-def sync(root, action):
+def sync(root, action, *, checkout=None):
     os.umask(0o077)
     if (contexte_interdit() or root.stat().st_mode & 0o077
             or any((p/'.git').is_file() or (p/'.git'/'HEAD').exists() for p in (root,*root.parents)) or (root/BASE).is_symlink()):
         raise RuntimeError('Atelier hors Git 0700 requis')
     controle()
-    with tempfile.TemporaryDirectory() as tmp:
-        store = Path(tmp)/'stock'
-        subprocess.run(['git','clone','--depth=1',URL,str(store)],check=True)
+    # Le clone externe au dossier de production vit seulement pendant le job.
+    # À la sauvegarde, vérifier la révision distante au lieu de retélécharger le coffre.
+    if checkout is not None:
+        checkout=Path(checkout).resolve()
+        if checkout.is_relative_to(root) or root.is_relative_to(checkout) or checkout.is_symlink():
+            raise ValueError('Coffre de travail hors atelier requis')
+    with (tempfile.TemporaryDirectory() if checkout is None else nullcontext(None)) as tmp:
+        store = Path(tmp)/'stock' if checkout is None else checkout
+        if checkout is None or action=='restaurer':
+            if store.exists():raise ValueError('Coffre de travail déjà présent')
+            subprocess.run(['git','clone','--depth=1',URL,str(store)],check=True)
+        elif not (store/'.git').is_dir():
+            raise RuntimeError('Coffre de travail absent')
         def git(*args):
             return subprocess.check_output(['git','-C',str(store),*args],text=True).strip()
         if (any(p.is_symlink() for p in store.rglob('*'))
@@ -133,6 +146,11 @@ def sync(root, action):
                        for p in (store/'.github').rglob('*'))):
             raise RuntimeError('Dépôt non dédié')
         rev = git('rev-parse','HEAD') if git('branch','--list') else ''
+        if git('remote','get-url','origin')!=URL:
+            raise RuntimeError('Destination Git différente')
+        if checkout is not None and action=='sauvegarder':
+            remote=git('ls-remote','--exit-code','origin','refs/heads/main').split()[0]
+            if remote!=rev:raise RuntimeError('Révision distante différente, reprise requise')
         if os.getenv('GITHUB_ACTIONS'):
             if not rev or git('branch','--show-current')!='main':
                 raise RuntimeError('Branche privée inattendue')
@@ -157,5 +175,6 @@ if __name__=='__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('action',choices=['sauvegarder','restaurer'])
     parser.add_argument('atelier',type=Path)
+    parser.add_argument('--checkout',type=Path)
     args = parser.parse_args()
-    sync(args.atelier.resolve(),args.action)
+    sync(args.atelier.resolve(),args.action,checkout=args.checkout)

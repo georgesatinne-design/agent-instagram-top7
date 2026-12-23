@@ -321,6 +321,12 @@ def upcoming(memory):
                     or prior.get('incident_reprise') and not prior.get('tentatives')):
                 yield key,kind,day
             continue
+        if prive.active():
+            # Une panne ancienne ne condamne pas un créneau encore ouvert.
+            # Deux cycles réels par jour, délai minimum de six heures entre essais.
+            if age(memory.now,prior.get('date'))>=6 or (prior.get('incident_reprise') and not prior.get('tentatives')):
+                yield key,kind,day
+            continue
         if prior.get('etat')=='ATTENTE_SOURCE' and prior.get('attentes',1)>=4:continue
         # Une seule reprise après ajout d'index, sans réinitialiser le compteur.
         corrected=(kind=='ACTUS' and prior.get('module')=='ACTUS' and
@@ -368,7 +374,7 @@ def cycle(memory,limit=2,seconds=540):
     used={r.get('details',{}).get('sujet') for k,r in records.items()
           if k.startswith('VALIDATION@') and isinstance(r.get('details'),dict) and age(memory.now,r.get('date'))<168}
     pending=prioriser_dossiers(upcoming(memory),records,limit)
-    for key,kind,day in pending:
+    for index,(key,kind,day) in enumerate(pending):
         remaining=deadline-time.monotonic()
         if remaining<30:break
         prior=records.get(key,{})
@@ -391,7 +397,10 @@ def cycle(memory,limit=2,seconds=540):
                 if k=='ACTUS' and prive.active():return produce(k,day,memory.now,used,memory=memory)
                 if refresh:return produce(k,day,memory.now,used,refresh)
                 return produce(k,day,memory.now,used)
-            result=bounded(construire,kind,1,remaining,max_seconds=360)
+            # Préserver au moins 90 s par autre dossier sélectionné en atelier.
+            # Ne jamais donner toute la fenêtre à une source lente.
+            share=max(30,remaining-90*(len(pending)-index-1)) if prive.active() else remaining
+            result=bounded(construire,kind,1,share,max_seconds=360)
             if preserve:
                 memory.data.setdefault('historique_atelier',{}).setdefault(key,[]).append(prior)
                 records[key]=entry
