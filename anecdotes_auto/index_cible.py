@@ -22,13 +22,14 @@ GROUPS=(
 def requete(category,prop,offset):
     if (category,prop) not in RELATIONS or type(offset) is not int or not 0<=offset<=600:
         raise ValueError('Requête hors périmètre')
-    return """SELECT ?item ?itemLabel ?target ?targetLabel WHERE {
+    return """SELECT ?item ?itemLabel ?target ?targetLabel ?ref WHERE {
       { SELECT DISTINCT ?item ?target WHERE {
           ?item wdt:P31 wd:%s; wdt:%s ?target .
           FILTER(?item != ?target)
         } ORDER BY ?item ?target LIMIT 12 OFFSET %d }
+      OPTIONAL { ?item p:%s ?statement . ?statement ps:%s ?target ; prov:wasDerivedFrom/pr:P854 ?ref . }
       SERVICE wikibase:label { bd:serviceParam wikibase:language "fr,en". }
-    }"""%(category,prop,offset)
+    }"""%(category,prop,offset,prop,prop)
 
 def lire_index(session,category,prop,offset):
     response=session.get(ENDPOINT,params={'query':requete(category,prop,offset),'format':'json'},
@@ -100,7 +101,16 @@ def renouveler(memory,*,session=None,search=None,state=STATE,root=ROOT,extractor
         try:
             rows=lire_index(session,cat,prop,batch)
             pairs=list(dict.fromkeys(names for r in rows if (names:=termes(binding(r,'itemLabel'),binding(r,'targetLabel')))))
-            if pairs:selected=(pairs[step%len(pairs)],prop,set())
+            if pairs:
+                names=pairs[step%len(pairs)]
+                selected=(names,prop,set())
+                # Une notice déjà référencée par l'index économise une recherche.
+                # Elle doit toujours passer les mêmes contrôles documentaires.
+                for row in rows:
+                    url=binding(row,'ref')
+                    if termes(binding(row,'itemLabel'),binding(row,'targetLabel'))==names and documentary_url(url) and url not in urls:
+                        urls.append(url)
+                        memory.remember('DOCUMENTS',url,'https://www.wikidata.org/',10)
             report['index']='PISTES_STRUCTUREES' if selected else 'INDEX_VIDE'
         except (requests.RequestException,ValueError,TypeError,KeyError) as exc:
             report['index']='INDEX_INDISPONIBLE'

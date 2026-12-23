@@ -127,6 +127,21 @@ class PipelineDirect(unittest.TestCase):
                     write(path,dict(report,periode_a_confirmer=True))
                     self.assertIsNone(precedent_prive(root,kind,'2027-03-15'))
 
+    def test_veille_verifie_la_production_pas_le_code_retour(self):
+        from autonomie.veille_cycles import production
+        journal={}
+        for i in range(3):
+            day=(NOW.date()-dt.timedelta(days=i)).isoformat()
+            journal[day]={day+'T05:17:00+00:00':{'etat':'TERMINE','reserve':{'prets':2},
+                 'alertes':['RESERVE_INSUFFISANTE','RETARD_MANGA'] if i==0 else ['RESERVE_INSUFFISANTE']}}
+        watch_time=NOW+dt.timedelta(hours=12)
+        warnings,failures,stock=production(journal,watch_time)
+        self.assertIn('RETARD_MANGA',failures)
+        self.assertIn('RESERVE_INSUFFISANTE_3_JOURS',failures)
+        self.assertEqual(stock['prets'],2)
+        journal[NOW.date().isoformat()].update({'2027-03-15T14:17:00+00:00':{'etat':'TERMINE','reserve':{'prets':10},'alertes':[]}})
+        self.assertFalse(production(journal,watch_time)[1])
+
     def test_banque_pleine_ne_bloque_pas_reserve_vide(self):
         from autonomie.pilote import plan
         with tempfile.TemporaryDirectory() as work,patch('autonomie.pilote.agenda',return_value=[]):
