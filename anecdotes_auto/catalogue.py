@@ -69,7 +69,7 @@ def source_organization(url):
     """Regroupe les différents portails d'une même institution."""
     host=(urlparse(url).hostname or '').removeprefix('www.')
     if host=='mnopedia.org':return 'mnhs.org'
-    for domain in ('bnf.fr','loc.gov','mnhs.org'):
+    for domain in ('bnf.fr','loc.gov','mnhs.org','osu.edu','kyotomm.jp'):
         if host==domain or host.endswith('.'+domain):
             return domain
     return host

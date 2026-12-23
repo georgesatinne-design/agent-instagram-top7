@@ -34,9 +34,15 @@ def plan(root, now, inventory, target=10, goal=30):
         gap=max(0,target+inventory.get('a_remplacer',0)+inventory.get('expiration_24h',0)-inventory['prets'])
         goals['PHOTOS']={'manquants':gap,'besoins_huit_jours':needs,**inventory}
         goals['DOCUMENTS']={'manquants':max(0,goal-inventory['autonomes'])}
-        if gap:task('PHOTOS',130 if inventory['prets']<needs else 80,min(8,gap+2))
-        if inventory['autonomes']<goal or inventory['faits']<target:
-            task('DOCUMENTS',120 if inventory['faits']<needs else 95,4)
+        if 'a_remplacer' in inventory:  # file de production privée
+            if gap and inventory['faits']>inventory['prets']:
+                task('PHOTOS',140,min(8,gap+2))
+            if inventory['autonomes']<goal or inventory['faits']<target+inventory['a_remplacer']:
+                task('DOCUMENTS',145 if inventory['faits']<=inventory['prets'] else 135,4)
+        else:
+            if gap:task('PHOTOS',130 if inventory['prets']<needs else 80,min(8,gap+2))
+            if inventory['autonomes']<goal or inventory['faits']<target:
+                task('DOCUMENTS',120 if inventory['faits']<needs else 95,4)
     else:
         goals['PHOTOS']='REGISTRE_INVERIFIABLE'
     strategy=load(Path(root)/'marketing_state'/'strategie.json')
@@ -103,7 +109,7 @@ def bounded(worker, kind, n, remaining, *, max_seconds=None):
         signal.signal(signal.SIGALRM,previous)
 
 
-def execute(memory,tasks,worker,*,budget=20,seconds=1100,clock=time.monotonic):
+def execute(memory,tasks,worker,*,budget=20,seconds=1100,clock=time.monotonic,limits=None):
     deadline=clock()+seconds
     actions=memory.data['actions']
     seen=set()
@@ -121,7 +127,7 @@ def execute(memory,tasks,worker,*,budget=20,seconds=1100,clock=time.monotonic):
         actions[kind]=current
         memory.save()
         try:
-            status,details=bounded(worker,kind,n,deadline-clock())
+            status,details=bounded(worker,kind,n,deadline-clock(),max_seconds=limits[kind]) if limits and kind in limits else bounded(worker,kind,n,deadline-clock())
             if status not in ('PISTES','PREPARATION_VERIFIEE','INSUFFISANT','ATTENTE_SOURCE','RELEVE_GLISSANT'):
                 raise ValueError('Résultat non vérifiable')
             current.update(etat=status,details=details,echecs=0)
@@ -280,7 +286,7 @@ def watch_leads(memory,strategy):
     return count
 
 
-def cycle():
+def cycle(*,reserve_only=False):
     from anecdotes_auto.catalogue import CONFIG
     now=dt.datetime.now(dt.timezone.utc)
     mem=Memory(now=now)
@@ -295,7 +301,7 @@ def cycle():
     if prive.active():
         # En atelier, la Story dépend du parent local. Aucun suivi de comptes.
         tasks=[t for t in tasks if t[0] not in ('MARKETING','STORY','REEL')]
-    if prive.active() and not any(k=='ACTUS' for k,_,_ in tasks):
+    if prive.active() and not reserve_only and not any(k=='ACTUS' for k,_,_ in tasks):
         tasks.append(('ACTUS',40,4))
     mem.data['objectifs']=goals
     # Garder une part pour les modules secondaires en cas de réserve épuisée.
@@ -312,7 +318,7 @@ def cycle():
             return age(mem.now,mem.data['actions'].get(kind,{}).get('date'))>=24*3
         if kind=='DOCUMENTS':
             recent=mem.data['actions'].get(kind,{})
-            reserve_ok=inventory_ok(goals.get('PHOTOS'))
+            reserve_ok=inventory_ok(goals.get('PHOTOS')) and not (prive.active() and goals['PHOTOS'].get('manquants',0))
             if reserve_ok and recent.get('etat')=='INSUFFISANT' and age(mem.now,recent.get('date'))<48:return False
         if kind not in (*RANKINGS,'ACTUS','STORY','REEL'):return True
         if kind in (*RANKINGS,'ACTUS'):
@@ -325,8 +331,12 @@ def cycle():
         rows=[v for k,v in supervision.items() if k.startswith(kind+'@') and v['calendrier']=='A_PREPARER']
         return not rows or not rows[0].get('simulation')
     # Le cycle privé dispose de 1080 s, dont 540 pour les dossiers et une marge de sauvegarde.
+    if reserve_only:
+        tasks=[t for t in tasks if t[0] in ('PHOTOS','DOCUMENTS','REPRISE_ARCHIVES')]
+    # Les deux files ont une enveloppe distincte. Même plafond global.
+    limits={'PHOTOS':210,'DOCUMENTS':210,'REPRISE_ARCHIVES':30} if prive.active() else None
     execute(mem,[t for t in tasks if utile(t[0])],lambda kind,n:perform(mem,kind,n),budget=28,
-            seconds=450 if prive.active() else 1100)
+            seconds=450 if prive.active() else 1100,limits=limits)
     mem.data['objectifs']=inspect()[0]
     coordonner(mem,ROOT)
     mem.save()

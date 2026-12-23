@@ -1,6 +1,11 @@
 {
   "sources_primaires": [
-    {"nom":"NASA","domaine":"www.nasa.gov","usage":"archives des missions et culture graphique","decouverte":false},
+    {
+      "nom": "NASA",
+      "domaine": "www.nasa.gov",
+      "usage": "archives des missions et culture graphique",
+      "decouverte": false
+    },
     {
       "nom": "BnF / catalogue",
       "domaine": "catalogue.bnf.fr",
@@ -153,6 +158,24 @@
       "domaine": "collections.soane.org",
       "usage": "notices de collections et histoire des récits en images",
       "decouverte": false
+    },
+    {
+      "nom": "Billy Ireland Cartoon Library & Museum — Ohio State University",
+      "domaine": "cartoons.osu.edu",
+      "usage": "archives universitaires de la bande dessinée et des comic strips",
+      "decouverte": true
+    },
+    {
+      "nom": "Ohio State University Libraries",
+      "domaine": "library.osu.edu",
+      "usage": "collections et articles de recherche en histoire de la BD",
+      "decouverte": true
+    },
+    {
+      "nom": "Kyoto International Manga Museum",
+      "domaine": "kyotomm.jp",
+      "usage": "expositions, recherches et patrimoine manga",
+      "decouverte": true
     }
   ],
   "points_entree_decouverte": [
@@ -180,6 +203,11 @@
     "https://www.tintin.com/fr/news/6500/tintin-reporter-sans-stylo",
     "https://collections.hampshireculture.org.uk/object/harlots-progress-i-vi-william-hogarth",
     "https://collections.soane.org/object-p47",
-    "https://www.metmuseum.org/art/collection/search/399561"
+    "https://www.metmuseum.org/art/collection/search/399561",
+    "https://cartoons.osu.edu/about",
+    "https://library.osu.edu/site/cartoons/about-us/",
+    "https://kyotomm.jp/en/ee/per-exh_whatsmanga/",
+    "https://kyotomm.jp/en/research/",
+    "https://kyotomm.jp/en/ee/manga-in-europe-40/"
   ]
 }
