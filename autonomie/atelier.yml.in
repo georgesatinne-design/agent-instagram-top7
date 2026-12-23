@@ -30,7 +30,7 @@ jobs:
           git init -q
           git fetch -q --no-tags --depth=1 https://github.com/georgesatinne-design/agent-instagram-top7.git "$VERSION"
           test "$(git rev-parse FETCH_HEAD)" = "$VERSION"
-          git archive FETCH_HEAD -- . ':(exclude)public_media/**' | tar -x
+          git archive FETCH_HEAD -- autonomie/__init__.py autonomie/coffre.py media_integrite.py preparation_privee.py requirements.txt | tar -x
           mkdir -m700 "$ATELIER"
           git archive FETCH_HEAD -- . ':(exclude)public_media/**' | tar -x -C "$ATELIER"
           python3 -m pip install -q -r requirements.txt
@@ -39,7 +39,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh auth setup-git
-          python3 -m autonomie.coffre restaurer "$ATELIER"
+          python3 -m autonomie.coffre restaurer "$ATELIER" --checkout "$RUNNER_TEMP/coffre"
       - name: Préparer sans identifiants
         id: production
         run: |
@@ -55,7 +55,7 @@ jobs:
           test -f "$ATELIER/.revision-coffre"
           git config --global user.name 'github-actions[bot]'
           git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          python3 -m autonomie.coffre sauvegarder "$ATELIER"
+          python3 -m autonomie.coffre sauvegarder "$ATELIER" --checkout "$RUNNER_TEMP/coffre"
 
   surveillance:
     if: github.event.schedule == '47 15 * * *' && github.repository == 'georgesatinne-design/illyadera-atelier-prive' && github.event.repository.private == true && github.ref == 'refs/heads/main'

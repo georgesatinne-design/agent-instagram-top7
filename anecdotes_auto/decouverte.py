@@ -14,7 +14,7 @@ UA='AgentEditorialBD/1.0 (+usage raisonnable; contact via repository GitHub)'
 
 PUBLISHERS={'www.dargaud.com','www.dupuis.com','www.urban-comics.com','www.editions-delcourt.fr'}
 
-def html_get(url,session,timeout=12):
+def html_get(url,session,timeout=12,*,archive=True):
     if not valid_url(url):raise ValueError('Domaine interdit')
     response=session.get(url,headers={'User-Agent':UA},timeout=timeout,allow_redirects=False)
     current=url
@@ -30,7 +30,7 @@ def html_get(url,session,timeout=12):
     response.raise_for_status()
     if 'text/html' not in response.headers.get('Content-Type','').lower():raise ValueError('Pas HTML')
     if len(response.content)>2_000_000:raise ValueError('Page trop volumineuse')
-    prive.conserver(response.content,getattr(response,'url',url),nature='source_documentaire')
+    if archive:prive.conserver(response.content,getattr(response,'url',url),nature='source_documentaire')
     return response.text
 
 def documentary_link(base,href):

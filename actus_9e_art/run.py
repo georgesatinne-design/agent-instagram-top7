@@ -7,6 +7,7 @@ import datetime as dt
 import hashlib
 import json
 import os
+import time
 from pathlib import Path
 from PIL import Image,ImageDraw
 from anecdotes_auto.visuels import font,text_fit,NIGHT,CREAM,YELLOW,PURPLE
@@ -92,22 +93,26 @@ def prepare(repo,*,now=None,buffer=None,memory=None):
         session.headers.update({'User-Agent':'Illyadera/1.0 (editorial image verification)'})
         cache={};seen=set()
         def eligible(item):
-            if prive.active() and not 1<=(day-dt.date.fromisoformat(item['date'])).days<=7:
-                return False
+            if prive.active():
+                # Sélectionner d'abord cinq sujets fiables, sans rechercher une
+                # image pour chaque actualité candidate écartée ensuite.
+                return 1<=(day-dt.date.fromisoformat(item['date'])).days<=7
             if item['url'] not in cache:
                 try:cache[item['url']]=resolve(item,Path(tmp),session,seen)
                 except RuntimeError:
                     print('ACTUS_IMAGE_REFUSEE',item['source']);cache[item['url']]=None
             result=cache[item['url']]
-            if prive.active() and result:
-                proof=result[1]
-                if not proof.get('licence') or proof['licence']==prive.INCONNU or not caption_free(proof):
-                    cache[item['url']]=None
             if cache[item['url']] is not None:print('ACTUS_IMAGE_VALIDEE',item['source'])
-            # Le rendu typographique privé reste en revue, sans autorisation d'envoi.
-            return prive.active() or cache[item['url']] is not None
+            return cache[item['url']] is not None
         try:
             items=collect(day,used=used,session=session,eligible=eligible,**(dict(memory=memory) if memory else {}))
+            if prive.active():
+                deadline=time.monotonic()+75
+                for item in items:
+                    try:cache[item['url']]=resolve(item,Path(tmp),session,seen,require_rights=True,
+                                                  deadline=min(deadline,time.monotonic()+15))
+                    except RuntimeError:
+                        print('ACTUS_IMAGE_REFUSEE',item['source']);cache[item['url']]=None
         finally:write(OUT/'diagnostic_images.json',{'date':day.isoformat(),'candidats':[{'article':u,'etat':'VALIDE' if r else 'REFUSE','preuve':r[1] if r else None} for u,r in cache.items()]})
         illustrations,proofs=resolve_all(items,Path(tmp),session=session,resolved=cache,allow_text_only=prive.active())
         text=caption(items,day)

@@ -161,11 +161,11 @@ def affinities(links,visited,state):
         if score:scores[url]=score
     return scores
 
-def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8):
+def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8,targeted=None):
     from .decouverte import html_get,editorial_links,documentary_url,documentary_link,saved_leads
     from .storytelling import editorial_eligible
     from .politique_editoriale import accepte
-    annuaire=fetch_html is None and session is not None and limit>=4
+    annuaire=targeted is None and fetch_html is None and session is not None and limit>=4
     fetch_html=fetch_html or html_get
     state=__import__('pathlib').Path(state)
     path=state/'decouvertes.json'
@@ -190,7 +190,7 @@ def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8):
         automatic=sum(independent_proofs(f) for f in libres)
         report['reserve_initiale']=reserve
         report['automatiques_initiaux']=automatic
-    if automatic>=30 or (not prive.active() and len(existing)>=250):
+    if (targeted is None and automatic>=30) or (not prive.active() and len(existing)>=250):
         report['etat']='RESERVE_SUFFISANTE' if automatic>=30 else 'PLAFOND_ARCHIVE'
         return report
     pendpath=state/'preuves_directes_candidates.json'
@@ -262,8 +262,12 @@ def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8):
                     links.append({'url':url,'priorite':30})
                     if url not in queue:queue.append(url)
     queue=[u for u in queue if not recent(u)]
+    if targeted is not None:
+        # Un résultat de recherche reste une piste, jamais une preuve.
+        queue=list(dict.fromkeys([u for u in targeted if documentary_url(u) and not recent(u)]+queue))
+        links.extend({'url':u,'priorite':80} for u in targeted if documentary_url(u))
     import preparation_privee as prive
-    if prive.active() and session is not None:
+    if prive.active() and session is not None and targeted is None:
         from .parcours import archives
         # Une relecture par version de l'extracteur, puis délai ordinaire.
         for url in dict.fromkeys(archives(state.parent)):
@@ -303,7 +307,7 @@ def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8):
     report['pistes_croisees_lues']=0
     # Une place pour un organisme jamais visité : les anciennes archives ne
     # peuvent pas monopoliser toutes les campagnes.
-    if prive.active():
+    if prive.active() and targeted is None:
         known_orgs={organization(u) for u in visited}
         novel=next((u for u in ordered if organization(u) not in known_orgs),None)
         if novel:
@@ -316,7 +320,7 @@ def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8):
             write(path,{'faits':list(existing.values())})
             if index_path.exists():write(index_path,indexed)
     for u in ordered[:max(0,min(12,limit))]:
-        if report['nouveaux']>=3 or automatic+report['nouveaux']>=30:break
+        if report['nouveaux']>=3 or (targeted is None and automatic+report['nouveaux']>=30):break
         report['pages']+=1
         if u in matches:report['pistes_croisees_lues']+=1
         organisms.add(organization(u))
@@ -351,7 +355,7 @@ def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8):
             if documentary_url(target) and organization(target)!=organization(u):new_links.append(target)
         if indexed:
             for confirmed in recheck_indexed(indexed,html,u,now):
-                if report['nouveaux']>=3 or automatic+report['nouveaux']>=30:break
+                if report['nouveaux']>=3 or (targeted is None and automatic+report['nouveaux']>=30):break
                 key=confirmed['id']
                 signature=(fold(confirmed['fait']),fold(confirmed['contexte']))
                 if key in existing or signature in signatures:continue
@@ -361,12 +365,15 @@ def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8):
                 report['nouveaux']+=1
                 visited[u]['candidat']=True
         direct=extract(html,u,now)
+        if prive.active() and targeted is not None and (direct or extra or visited[u].get('candidat')):
+            # Conserver uniquement les pages avec un fait/candidat, pas les pages de prospection.
+            prive.conserver(html.encode(),u,nature='source_documentaire')
         if not (direct or extra or visited[u].get('candidat')):
             reason='sans_texte' if not lines else ('signal_incomplet' if trace['signaux'] else 'sans_signal')
             visited[u]['motif']=reason
             failures[reason]+=1
         for f in direct+extra:
-            if report['nouveaux']>=3 or automatic+report['nouveaux']>=30:break
+            if report['nouveaux']>=3 or (targeted is None and automatic+report['nouveaux']>=30):break
             report['candidats']+=1
             visited[u]['candidat']=True
             if not valid_fact(f):
@@ -394,7 +401,7 @@ def run(*,session,now,state=STATE,root=ROOT,fetch_html=None,limit=8):
         if prive.active():save_progress()
     # Examiner tout le lot avant promotion, y compris les contradictions tardives.
     for event_id in sorted(events):
-        if report['nouveaux']>=3 or automatic+report['nouveaux']>=30:break
+        if report['nouveaux']>=3 or (targeted is None and automatic+report['nouveaux']>=30):break
         rows=pending[event_id]
         confirmed=corroborate(rows,now)
         if not confirmed:continue

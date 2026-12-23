@@ -103,3 +103,30 @@ def verifier(root,row,plan=None):
     else:raise ValueError('FORMAT_INATTENDU')
     if row['periode_source']!=[data['debut_ventes'],data['fin_ventes']]:
         raise ValueError('PERIODE_VISUEL_DIVERGENTE')
+
+def precedent_prive(root,kind,start):
+    """Réutiliser le classement local réellement vérifié de la semaine N-1.
+    Le reçu de diffusion n'est ni nécessaire ni fabriqué.
+    """
+    import preparation_privee as prive
+    if not prive.active():return None
+    root=Path(root).resolve()
+    try:
+        end=dt.date.fromisoformat(start)-dt.timedelta(days=1)
+    except (ValueError,TypeError):return None
+    expected=[(end-dt.timedelta(days=6)).isoformat(),end.isoformat()]
+    names={'MANGA':'classement_manga.json','COMICS_HEBDO':'classement_comics.json'}
+    if kind not in names:return None
+    for path in sorted((root/'sorties/validation').glob('*/validation.json'),reverse=True):
+        try:
+            row=lire(path)
+            if (row.get('module')!=kind or row.get('periode_source')!=expected
+                    or row.get('diffusion') is not False or row.get('concordance')!=1
+                    or row.get('periode_a_confirmer') or row.get('glissant')):continue
+            folder=(root/row['dossier']).resolve()
+            if not folder.is_relative_to(root):continue
+            verifier(root,row)
+            previous=lire(folder.parent/names[kind])
+            if [previous.get('debut_ventes'),previous.get('fin_ventes')]==expected:return previous
+        except (OSError,ValueError,KeyError,TypeError,RuntimeError,AttributeError,IndexError):continue
+    return None

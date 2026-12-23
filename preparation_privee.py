@@ -116,22 +116,18 @@ def main():
         from autonomie.pilote import cycle
         from autonomie.validation import cycle as dossiers
         from anecdotes_auto.recherche_images import reinitialiser_quota
-        campagne=debut(ROOT,m.now)
+        debut(ROOT,m.now)
         reinitialiser_quota(28)
         interrompu=True
         bilan={}
         try:
             from autonomie.validation import aware
             reprendre(m,depuis=aware(m.now).date()-dt.timedelta(days=2))
+            # Production à échéance d'abord, renouvellement dans son enveloppe propre.
+            # Aucun parcours des pages historiques n'est requis pour un cycle normal.
             try:
-                if campagne:
-                    if relier(m):m.save()
-                    cycle()
-            finally:
-                # Ne pas consommer la fenêtre des dossiers si une source tombe.
                 dossiers(Memory(),limit=3,seconds=540)
-            # Second passage : dossiers prioritaires puis reconstitution de la réserve.
-            if not campagne:
+            finally:
                 cycle(reserve_only=True)
             interrompu=False
         finally:
