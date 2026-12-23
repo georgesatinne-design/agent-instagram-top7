@@ -9,6 +9,27 @@
       "date_detection": "2026-11-28T02:14:20.586946+00:00"
     },
     {
+      "url": "https://cartoons.osu.edu/archive-and-manuscript-collections",
+      "titre": "Archives and Manuscripts",
+      "priorite": 6,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-23T19:42:26.487105+00:00"
+    },
+    {
+      "url": "https://cartoons.osu.edu/node/117/",
+      "titre": "Explore the The San Francisco Academy of Comic Art Collection .",
+      "priorite": 4,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-23T19:42:26.487105+00:00"
+    },
+    {
+      "url": "https://cartoons.osu.edu/san-francisco-academy-comic-art-collection",
+      "titre": "San Francisco Academy of Comic Art Collection",
+      "priorite": 4,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-23T19:42:26.487105+00:00"
+    },
+    {
       "url": "https://tezukaosamu.net/en/character/288.html",
       "titre": ">Character/Saruta",
       "priorite": 4,
@@ -294,6 +315,41 @@
       "priorite": 2,
       "statut": "A_VERIFIER",
       "date_detection": "2026-11-28T02:14:20.586946+00:00"
+    },
+    {
+      "url": "https://cartoons.osu.edu/collections-and-research",
+      "titre": "Collections and Research",
+      "priorite": 1,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-23T19:42:26.487105+00:00"
+    },
+    {
+      "url": "https://cartoons.osu.edu/collections-and-research/collection-development-policy",
+      "titre": "Collection Development Policy",
+      "priorite": 1,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-23T19:42:26.487105+00:00"
+    },
+    {
+      "url": "https://cartoons.osu.edu/collections-and-research/lucy-shelton-caswell-research-award",
+      "titre": "Lucy Shelton Caswell Research Award",
+      "priorite": 1,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-23T19:42:26.487105+00:00"
+    },
+    {
+      "url": "https://cartoons.osu.edu/collections-and-research/material-use-policy",
+      "titre": "Material Use Policy",
+      "priorite": 1,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-23T19:42:26.487105+00:00"
+    },
+    {
+      "url": "https://cartoons.osu.edu/collections-and-research/research-and-reproduction",
+      "titre": "Research and Reproduction",
+      "priorite": 1,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-23T19:42:26.487105+00:00"
     },
     {
       "url": "https://collections.hampshireculture.org.uk/collections-search?identity_number=&keywords=&category=4",

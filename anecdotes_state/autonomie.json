@@ -14,14 +14,14 @@
       "reprise": false
     },
     "DOCUMENTS": {
-      "date": "2026-12-23T11:48:54.426500+00:00",
+      "date": "2026-12-23T19:42:26.487105+00:00",
       "details": {
         "autonomes": 1,
         "creations_inedites": [],
         "faits_verifies_supplementaires": 0,
-        "indisponibles": 1,
+        "indisponibles": 0,
         "lectures": 2,
-        "pistes": 2,
+        "pistes": 5,
         "pistes_ciblees": 0,
         "recoupement": {
           "candidat": "evt-928a5e0e9072b012f783aef3",
@@ -65,7 +65,7 @@
       "reprise": false
     },
     "PHOTOS": {
-      "date": "2026-12-23T11:48:54.426500+00:00",
+      "date": "2026-12-23T19:42:26.487105+00:00",
       "details": {
         "autonomes": 1,
         "autonomes_illustres": 0,
@@ -744,6 +744,49 @@
         "prets": 6
       },
       "tentatives": 1
+    },
+    "VALIDATION@2026-12-27": {
+      "date": "2026-12-23T19:43:00.729020+00:00",
+      "details": {
+        "date": "2026-12-27",
+        "diffusion": false,
+        "dossier": "public_media/anecdotes_bd/2026-12-27/little-nemo-reves-journal_9e6103ae025bf64b41",
+        "empreintes": [
+          "440c4e5da2c58caab7434cdd912ed834ed5a6d1a893ee5f6240ddb603f633393",
+          "4ba40e503bf9de7a87811cc7b93b001ff2bccf77b52b027313079d71d4b5df03",
+          "ee831b150efa30002034e36c988e46bbda94ea24848b66baf6d94d53b54f5ca7",
+          "b9c62f12e79137edab66e2242d00c62eb3e7361507f7683e01a37731b2486b5a",
+          "6ea5603a9aaf9b775df717dc97352f0450c5b63568de4fba0b51968524944880"
+        ],
+        "pages": 5,
+        "protection": {
+          "parent": [
+            "TRANSPARENCE_A_VERIFIER"
+          ],
+          "story": [
+            "TRANSPARENCE_A_VERIFIER"
+          ]
+        },
+        "revision_protection": 2,
+        "source": "https://www.loc.gov/item/2004672673/",
+        "story": {
+          "parent_sha256": "440c4e5da2c58caab7434cdd912ed834ed5a6d1a893ee5f6240ddb603f633393",
+          "story_sha256": "451c89fc00db107d93b960b056f4323b3c928499a5eef949ff3fa6287db848f3"
+        },
+        "sujet": "little-nemo-reves-journal"
+      },
+      "etat": "DOSSIER_VERIFIE",
+      "module": "ANECDOTE",
+      "reprise": false,
+      "stock": {
+        "autonomes": 1,
+        "autonomes_illustres": 0,
+        "besoins_huit_jours": 3,
+        "faits": 23,
+        "manquants": 4,
+        "prets": 6
+      },
+      "tentatives": 1
     }
   },
   "liens": {
@@ -923,7 +966,7 @@
       "url": "https://www.manga-news.com/index.php/actus/2026/12/19/Interview-video-dIssaka-Galadima-dessinateur-et-co-auteur-de-Clock-Striker"
     },
     "340a30ec96db75848887a330": {
-      "date": "2026-12-23T11:48:54.426500+00:00",
+      "date": "2026-12-23T19:42:26.487105+00:00",
       "module": "DOCUMENTS",
       "origine": "https://libguides.mnhs.org/schulz",
       "pertinence": 3,
@@ -944,7 +987,7 @@
       "url": "https://www.palais-portedoree.fr/actualites/laura-pozzi-laureate-2026-du-prix-bd-de-la-porte-doree-pour-la-derniere-foret"
     },
     "3d6172d8d901542603577794": {
-      "date": "2026-12-16T05:20:09.373111+00:00",
+      "date": "2026-12-23T19:42:26.487105+00:00",
       "module": "DOCUMENTS",
       "origine": "https://guides.loc.gov/american-women-serials/popular-culture/comic-books",
       "pertinence": 1,
@@ -1000,7 +1043,7 @@
       "url": "https://www.bnf.fr/fr/departement-sciences-et-techniques"
     },
     "4e84182f9a3394d927dfff2b": {
-      "date": "2026-12-16T05:20:09.373111+00:00",
+      "date": "2026-12-23T19:42:26.487105+00:00",
       "module": "DOCUMENTS",
       "origine": "https://guides.loc.gov/american-women-serials/popular-culture/comic-books",
       "pertinence": 1,
@@ -1175,7 +1218,7 @@
       "url": "https://www.manga-news.com/index.php/actus/2026/12/11/Fin-annoncee-pour-Kemono-Incidents"
     },
     "89aba1c92fee61e4c816d4db": {
-      "date": "2026-12-23T11:48:54.426500+00:00",
+      "date": "2026-12-23T19:42:26.487105+00:00",
       "module": "DOCUMENTS",
       "origine": "https://libguides.mnhs.org/schulz",
       "pertinence": 1,
@@ -1350,7 +1393,7 @@
       "url": "https://www.manga-news.com/index.php/actus/2026/12/17/Une-remise-speciale-shojo-2027-aux-editions-Kana"
     },
     "b638d230765a10a3441f336a": {
-      "date": "2026-12-16T05:20:09.373111+00:00",
+      "date": "2026-12-23T19:42:26.487105+00:00",
       "module": "DOCUMENTS",
       "origine": "https://guides.loc.gov/american-women-serials/popular-culture/comic-books",
       "pertinence": 1,
@@ -1541,7 +1584,7 @@
   },
   "objectifs": {
     "ACTUS@2026-12-28": "A_PREPARER",
-    "ANECDOTE@2026-12-23": "A_PREPARER",
+    "ANECDOTE@2026-12-23": "ECHEANCE_SANS_RECU",
     "ANECDOTE@2026-12-26": "A_PREPARER",
     "ANECDOTE@2026-12-27": "A_PREPARER",
     "ANECDOTE@2026-12-30": "A_PREPARER",
@@ -1557,13 +1600,13 @@
     "PHOTOS": {
       "autonomes": 1,
       "autonomes_illustres": 0,
-      "besoins_huit_jours": 4,
+      "besoins_huit_jours": 3,
       "faits": 23,
       "manquants": 4,
       "prets": 6
     },
     "STORY@2026-12-22": "ECHEANCE_SANS_RECU",
-    "STORY@2026-12-23": "A_PREPARER",
+    "STORY@2026-12-23": "ECHEANCE_SANS_RECU",
     "STORY@2026-12-24": "A_PREPARER",
     "STORY@2026-12-25": "A_PREPARER",
     "STORY@2026-12-26": "A_PREPARER",
@@ -1649,7 +1692,7 @@
           "TRANSPARENCE_A_VERIFIER",
           "VISUEL_PROCHE"
         ],
-        "calendrier": "A_PREPARER",
+        "calendrier": "ECHEANCE_SANS_RECU",
         "controle": "REVUE_REQUISE",
         "diffusion": false,
         "indicateur": "share",
@@ -1672,9 +1715,16 @@
         "simulation": true
       },
       "ANECDOTE@2026-12-27": {
+        "alertes_protection": [
+          "TRANSPARENCE_A_VERIFIER"
+        ],
         "calendrier": "A_PREPARER",
+        "controle": "DOSSIER_VERIFIE",
+        "diffusion": false,
         "indicateur": "share",
-        "parent": "ANECDOTE"
+        "parent": "ANECDOTE",
+        "revue": [],
+        "simulation": true
       },
       "ANECDOTE@2026-12-30": {
         "calendrier": "A_PREPARER",
@@ -1840,7 +1890,7 @@
         "alertes_protection": [
           "TRANSPARENCE_A_VERIFIER"
         ],
-        "calendrier": "A_PREPARER",
+        "calendrier": "ECHEANCE_SANS_RECU",
         "controle": "REVUE_REQUISE",
         "diffusion": false,
         "indicateur": "reach",
@@ -1887,9 +1937,16 @@
         "simulation": true
       },
       "STORY@2026-12-27": {
+        "alertes_protection": [
+          "TRANSPARENCE_A_VERIFIER"
+        ],
         "calendrier": "A_PREPARER",
+        "controle": "DOSSIER_VERIFIE",
+        "diffusion": false,
         "indicateur": "reach",
-        "parent": "ANECDOTE"
+        "parent": "ANECDOTE",
+        "revue": [],
+        "simulation": true
       },
       "STORY@2026-12-28": {
         "calendrier": "A_PREPARER",
@@ -1950,37 +2007,41 @@
       "date": "2026-12-21T12:19:38.305942+00:00",
       "historique": "+"
     },
+    "DOCUMENTS:cartoons.osu.edu": {
+      "date": "2026-12-23T19:42:26.487105+00:00",
+      "historique": "0"
+    },
     "DOCUMENTS:catalogue.bnf.fr": {
       "date": "2026-12-23T11:48:54.426500+00:00",
       "historique": "00"
     },
     "DOCUMENTS:collections.hampshireculture.org.uk": {
-      "date": "2026-12-23T11:48:54.426500+00:00",
+      "date": "2026-12-23T19:42:26.487105+00:00",
       "historique": "000000000000"
     },
     "DOCUMENTS:collections.soane.org": {
-      "date": "2026-12-23T11:48:54.426500+00:00",
-      "historique": "0000+0-0000"
+      "date": "2026-12-23T19:42:26.487105+00:00",
+      "historique": "0000+0-00000"
     },
     "DOCUMENTS:gallica.bnf.fr": {
-      "date": "2026-12-20T17:56:12.754525+00:00",
-      "historique": "----"
+      "date": "2026-12-23T19:42:26.487105+00:00",
+      "historique": "-----"
     },
     "DOCUMENTS:guides.loc.gov": {
-      "date": "2026-12-23T11:48:54.426500+00:00",
-      "historique": "000+0000"
+      "date": "2026-12-23T19:42:26.487105+00:00",
+      "historique": "000+0000+"
     },
     "DOCUMENTS:libguides.mnhs.org": {
-      "date": "2026-12-23T11:48:54.426500+00:00",
-      "historique": "++++0+++++++"
+      "date": "2026-12-23T19:42:26.487105+00:00",
+      "historique": "+++0++++++++"
     },
     "DOCUMENTS:schulzmuseum.org": {
-      "date": "2026-12-23T11:48:54.426500+00:00",
-      "historique": "00+000000000"
+      "date": "2026-12-23T19:42:26.487105+00:00",
+      "historique": "0+0000000000"
     },
     "DOCUMENTS:tezukaosamu.net": {
-      "date": "2026-12-23T11:48:54.426500+00:00",
-      "historique": "0000000+0000"
+      "date": "2026-12-23T19:42:26.487105+00:00",
+      "historique": "000000+00000"
     },
     "DOCUMENTS:www.bnf.fr": {
       "date": "2026-12-22T20:00:48.951239+00:00",
@@ -1991,8 +2052,8 @@
       "historique": "00000-000000"
     },
     "DOCUMENTS:www.citebd.org": {
-      "date": "2026-12-23T11:48:54.426500+00:00",
-      "historique": "0-00+00000--"
+      "date": "2026-12-23T19:42:26.487105+00:00",
+      "historique": "-00+00000---"
     },
     "DOCUMENTS:www.dargaud.com": {
       "date": "2026-12-22T12:04:41.372555+00:00",
@@ -2011,8 +2072,8 @@
       "historique": "--------"
     },
     "DOCUMENTS:www.metmuseum.org": {
-      "date": "2026-12-22T12:04:41.372555+00:00",
-      "historique": "----------"
+      "date": "2026-12-23T19:42:26.487105+00:00",
+      "historique": "-----------"
     },
     "DOCUMENTS:www.nasa.gov": {
       "date": "2026-12-23T11:48:54.426500+00:00",
@@ -2027,16 +2088,16 @@
       "historique": "++++++"
     },
     "PHOTOS:api.openverse.org": {
-      "date": "2026-12-23T11:48:54.426500+00:00",
-      "historique": "+0000+000000"
+      "date": "2026-12-23T19:42:26.487105+00:00",
+      "historique": "000+00000000"
     },
     "PHOTOS:commons.wikimedia.org": {
-      "date": "2026-12-23T11:48:54.426500+00:00",
-      "historique": "0+0000000000"
+      "date": "2026-12-23T19:42:26.487105+00:00",
+      "historique": "000000000000"
     },
     "PHOTOS:www.loc.gov": {
-      "date": "2026-12-23T11:48:54.426500+00:00",
-      "historique": "0---00000000"
+      "date": "2026-12-23T19:42:26.487105+00:00",
+      "historique": "--0000000000"
     }
   }
 }

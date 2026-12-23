@@ -244,16 +244,16 @@
   },
   "mad-changement-format": {
     "statut": "INDISPONIBLE",
-    "date_controle": "2026-12-16T14:27:27.273812+00:00",
-    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour mad-changement-format (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour mad-changement-format: 0/3 photographies distinctes ; commons p1: HTTPError | p1: image pertinente introuvable",
-    "echecs": 3,
+    "date_controle": "2026-12-23T19:42:26.487105+00:00",
+    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour mad-changement-format (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour mad-changement-format: 0/3 photographies distinctes ; p1: image pertinente introuvable",
+    "echecs": 4,
     "scenario_sha256": null
   },
   "phoenix-oeuvre-inachevee": {
     "statut": "INDISPONIBLE",
-    "date_controle": "2026-12-16T14:27:27.273812+00:00",
-    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour phoenix-oeuvre-inachevee (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour phoenix-oeuvre-inachevee: 1/3 photographies distinctes ; commons p3: HTTPError | p3: image pertinente introuvable | commons p4: HTTPError | p4: image pertinente introuvable",
-    "echecs": 3,
+    "date_controle": "2026-12-23T19:42:26.487105+00:00",
+    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour phoenix-oeuvre-inachevee (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour phoenix-oeuvre-inachevee: 0/3 photographies distinctes ; p1: image pertinente introuvable",
+    "echecs": 4,
     "scenario_sha256": null
   },
   "peanuts-woodstock-festival": {
