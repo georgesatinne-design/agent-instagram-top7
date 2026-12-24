@@ -1,0 +1,31 @@
+{
+  "when": "2026-12-24T19:40:30.446329+00:00",
+  "results": [
+    {
+      "provider": "openverse",
+      "title": "Joe Cool",
+      "description": "cartoon comics door graffiti joecool peanuts snoopy sticker",
+      "meta_text": "Joe Cool cartoon comics door graffiti joecool peanuts snoopy sticker",
+      "url": "https://live.staticflickr.com/65535/54118517735_93144f0c88_b.jpg",
+      "page_url": "https://www.flickr.com/photos/7633518@N08/54118517735",
+      "license_label": "cc0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "creator": "sarahstierch",
+      "source": "flickr",
+      "id": "65be2dda-ee3b-4657-bb09-b8b9ac8fa067"
+    },
+    {
+      "provider": "openverse",
+      "title": "Charlie Brown, Snoopy cartoon character",
+      "description": "cartoon charlie brown comic graffiti graffiti wall snoopy street art",
+      "meta_text": "Charlie Brown, Snoopy cartoon character cartoon charlie brown comic graffiti graffiti wall snoopy street art",
+      "url": "https://images.rawpixel.com/editor_1024/cHJpdmF0ZS9zdGF0aWMvaW1hZ2Uvd2Vic2l0ZS8yMDIyLTA0L2xyL2ZyZ3JhZmZpdGlfc3RyZWV0X2FydF9wYWludGVkLWltYWdlLWt6MmUzb2ltLmpwZw.jpg",
+      "page_url": "https://www.rawpixel.com/image/6112464/photo-image-face-public-domain-art",
+      "license_label": "cc0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "creator": "",
+      "source": "rawpixel",
+      "id": "7674b6bf-7d37-40d1-b6b6-58cfd8cc094c"
+    }
+  ]
+}
