@@ -30,6 +30,13 @@
       "date_detection": "2026-12-23T19:42:26.487105+00:00"
     },
     {
+      "url": "https://kyotomm.jp/en/shop/",
+      "titre": "Museum Shop Our shop stocks roughly 3,000 items including original goods and manga materials!!",
+      "priorite": 4,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-24T11:56:26.680151+00:00"
+    },
+    {
       "url": "https://tezukaosamu.net/en/character/288.html",
       "titre": ">Character/Saruta",
       "priorite": 4,
@@ -84,6 +91,27 @@
       "priorite": 3,
       "statut": "A_VERIFIER",
       "date_detection": "2026-12-14T06:44:43.532220+00:00"
+    },
+    {
+      "url": "https://kyotomm.jp/en/cafe/",
+      "titre": "Cafe Make sure to have a look at the illustration on the walls, all drawn by manga artists who visited the museum. Cafe \"Maeda Coffee\"",
+      "priorite": 3,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-24T11:56:26.680151+00:00"
+    },
+    {
+      "url": "https://kyotomm.jp/en/imrc/",
+      "titre": "About Kyoto Seika University International Manga Research Center",
+      "priorite": 3,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-24T11:56:26.680151+00:00"
+    },
+    {
+      "url": "https://kyotomm.jp/en/manga-wall/",
+      "titre": "Manga Materials",
+      "priorite": 3,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-24T11:56:26.680151+00:00"
     },
     {
       "url": "https://libguides.mnhs.org/schulz",
@@ -399,6 +427,41 @@
       "priorite": 1,
       "statut": "A_VERIFIER",
       "date_detection": "2026-12-13T06:48:16.937768+00:00"
+    },
+    {
+      "url": "https://kyotomm.jp/en/collection/",
+      "titre": "Click here for details",
+      "priorite": 1,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-24T11:56:26.680151+00:00"
+    },
+    {
+      "url": "https://kyotomm.jp/en/ee/",
+      "titre": "Exhibitions & Events",
+      "priorite": 1,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-24T11:56:26.680151+00:00"
+    },
+    {
+      "url": "https://kyotomm.jp/en/event/",
+      "titre": "See more past exhibitions and events",
+      "priorite": 1,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-24T11:56:26.680151+00:00"
+    },
+    {
+      "url": "https://kyotomm.jp/en/event_category/exhibition-en/exhibition-limited-en/",
+      "titre": "Limited Exhibition",
+      "priorite": 1,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-24T11:56:26.680151+00:00"
+    },
+    {
+      "url": "https://kyotomm.jp/en/event_category/exhibition-en/exhibition-permanent-en/",
+      "titre": "Permanent Exhibition",
+      "priorite": 1,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-24T11:56:26.680151+00:00"
     },
     {
       "url": "https://libguides.mnhs.org/schulz/primary",

@@ -14,14 +14,14 @@
       "reprise": false
     },
     "DOCUMENTS": {
-      "date": "2026-12-23T19:42:26.487105+00:00",
+      "date": "2026-12-24T11:56:26.680151+00:00",
       "details": {
         "autonomes": 1,
         "creations_inedites": [],
         "faits_verifies_supplementaires": 0,
         "indisponibles": 0,
         "lectures": 2,
-        "pistes": 5,
+        "pistes": 9,
         "pistes_ciblees": 0,
         "recoupement": {
           "candidat": "evt-928a5e0e9072b012f783aef3",
@@ -65,7 +65,7 @@
       "reprise": false
     },
     "PHOTOS": {
-      "date": "2026-12-23T19:42:26.487105+00:00",
+      "date": "2026-12-24T11:56:26.680151+00:00",
       "details": {
         "autonomes": 1,
         "autonomes_illustres": 0,
@@ -826,7 +826,7 @@
       "url": "https://www.lemonde.fr/culture/article/2026/11/16/lea-murawiec-autrice-de-bd-enfant-j-etais-persuadee-d-avoir-des-pouvoirs-magiques_6812234_3246.html"
     },
     "114d5fe20610393be7c59139": {
-      "date": "2026-12-16T14:27:27.273812+00:00",
+      "date": "2026-12-24T11:56:26.680151+00:00",
       "module": "DOCUMENTS",
       "origine": "https://tezukaosamu.net/en/manga/438.html",
       "pertinence": 3,
@@ -966,14 +966,14 @@
       "url": "https://www.manga-news.com/index.php/actus/2026/12/19/Interview-video-dIssaka-Galadima-dessinateur-et-co-auteur-de-Clock-Striker"
     },
     "340a30ec96db75848887a330": {
-      "date": "2026-12-23T19:42:26.487105+00:00",
+      "date": "2026-12-24T11:56:26.680151+00:00",
       "module": "DOCUMENTS",
       "origine": "https://libguides.mnhs.org/schulz",
       "pertinence": 3,
       "url": "https://libguides.mnhs.org/schulz"
     },
     "365546a86c849c02221a1508": {
-      "date": "2026-12-16T14:27:27.273812+00:00",
+      "date": "2026-12-24T11:56:26.680151+00:00",
       "module": "DOCUMENTS",
       "origine": "https://tezukaosamu.net/en/manga/438.html",
       "pertinence": 3,
@@ -1015,7 +1015,7 @@
       "url": "https://www.citebd.org/agenda/atelier-decouverte-ma-premiere-bande-dessinee"
     },
     "48f6c7c86b364db3ce66a67e": {
-      "date": "2026-12-16T14:27:27.273812+00:00",
+      "date": "2026-12-24T11:56:26.680151+00:00",
       "module": "DOCUMENTS",
       "origine": "https://tezukaosamu.net/en/manga/438.html",
       "pertinence": 4,
@@ -1092,7 +1092,7 @@
       "url": "https://www.citebd.org/agenda/lgbtqomics-lettres-damour-la-bande-dessinee"
     },
     "62761a9e88783e32bbc102a3": {
-      "date": "2026-12-16T14:27:27.273812+00:00",
+      "date": "2026-12-24T11:56:26.680151+00:00",
       "module": "DOCUMENTS",
       "origine": "https://tezukaosamu.net/en/manga/438.html",
       "pertinence": 4,
@@ -1218,7 +1218,7 @@
       "url": "https://www.manga-news.com/index.php/actus/2026/12/11/Fin-annoncee-pour-Kemono-Incidents"
     },
     "89aba1c92fee61e4c816d4db": {
-      "date": "2026-12-23T19:42:26.487105+00:00",
+      "date": "2026-12-24T11:56:26.680151+00:00",
       "module": "DOCUMENTS",
       "origine": "https://libguides.mnhs.org/schulz",
       "pertinence": 1,
@@ -1232,7 +1232,7 @@
       "url": "https://actualitte.com/article/135992/meilleures-ventes/meilleures-ventes-melenchon-toujours-premier-le-cinema-relance-valerie-perrin"
     },
     "8d8e730dfed040e4cc2ea4ba": {
-      "date": "2026-12-16T14:27:27.273812+00:00",
+      "date": "2026-12-24T11:56:26.680151+00:00",
       "module": "DOCUMENTS",
       "origine": "https://tezukaosamu.net/en/manga/438.html",
       "pertinence": 4,
@@ -1295,7 +1295,7 @@
       "url": "https://www.manga-news.com/index.php/actus/2026/11/13/Le-tarot-Berserk-arrive-aux-editions-Glenat"
     },
     "a38d1fb9160253e3b8b03498": {
-      "date": "2026-12-16T14:27:27.273812+00:00",
+      "date": "2026-12-24T11:56:26.680151+00:00",
       "module": "DOCUMENTS",
       "origine": "https://tezukaosamu.net/en/manga/438.html",
       "pertinence": 3,
@@ -1379,7 +1379,7 @@
       "url": "https://www.manga-news.com/index.php/actus/2026/12/17/Clap-de-fin-pour-KaguRai-Kagura-Raito"
     },
     "b3895f10657bcd109284ff39": {
-      "date": "2026-12-16T14:27:27.273812+00:00",
+      "date": "2026-12-24T11:56:26.680151+00:00",
       "module": "DOCUMENTS",
       "origine": "https://tezukaosamu.net/en/manga/438.html",
       "pertinence": 3,
@@ -1589,12 +1589,12 @@
     "ANECDOTE@2026-12-27": "A_PREPARER",
     "ANECDOTE@2026-12-30": "A_PREPARER",
     "BD@2026-12-25": "A_PREPARER",
+    "BD@2027-01-01": "A_PREPARER",
     "COMICS_HEBDO@2026-12-24": "A_PREPARER",
     "COMICS_HEBDO@2026-12-31": "A_PREPARER",
     "DOCUMENTS": {
       "manquants": 29
     },
-    "MANGA@2026-12-22": "ECHEANCE_SANS_RECU",
     "MANGA@2026-12-29": "A_PREPARER",
     "MARKETING": "MESURES_ABSENTES_OU_ANCIENNES",
     "PHOTOS": {
@@ -1605,7 +1605,6 @@
       "manquants": 4,
       "prets": 6
     },
-    "STORY@2026-12-22": "ECHEANCE_SANS_RECU",
     "STORY@2026-12-23": "ECHEANCE_SANS_RECU",
     "STORY@2026-12-24": "A_PREPARER",
     "STORY@2026-12-25": "A_PREPARER",
@@ -1615,6 +1614,7 @@
     "STORY@2026-12-29": "A_PREPARER",
     "STORY@2026-12-30": "A_PREPARER",
     "STORY@2026-12-31": "A_PREPARER",
+    "STORY@2027-01-01": "A_PREPARER",
     "protection_instagram": {
       "compte": "INCONNU",
       "diffusion": false,
@@ -1646,11 +1646,6 @@
         "indicateur": "share",
         "parent": "ACTUS"
       },
-      "ANECDOTE@2026-12-09": {
-        "calendrier": "ECHEANCE_SANS_RECU",
-        "indicateur": "share",
-        "parent": "ANECDOTE"
-      },
       "ANECDOTE@2026-12-12": {
         "calendrier": "ECHEANCE_SANS_RECU",
         "indicateur": "share",
@@ -1672,19 +1667,9 @@
         "parent": "ANECDOTE"
       },
       "ANECDOTE@2026-12-20": {
-        "alertes_protection": [
-          "MENTION_OU_LIEN_A_VERIFIER",
-          "TRANSPARENCE_A_VERIFIER"
-        ],
         "calendrier": "ECHEANCE_SANS_RECU",
-        "controle": "REVUE_REQUISE",
-        "diffusion": false,
         "indicateur": "share",
-        "parent": "ANECDOTE",
-        "revue": [
-          "protection_instagram"
-        ],
-        "simulation": true
+        "parent": "ANECDOTE"
       },
       "ANECDOTE@2026-12-23": {
         "alertes_protection": [
@@ -1755,6 +1740,11 @@
         ],
         "simulation": true
       },
+      "BD@2027-01-01": {
+        "calendrier": "A_PREPARER",
+        "indicateur": "save",
+        "parent": "BD"
+      },
       "COMICS_HEBDO@2026-12-10": {
         "calendrier": "ECHEANCE_SANS_RECU",
         "indicateur": "save",
@@ -1800,11 +1790,6 @@
         "calendrier": "A_PREPARER",
         "indicateur": "save",
         "parent": "MANGA"
-      },
-      "STORY@2026-12-09": {
-        "calendrier": "ECHEANCE_SANS_RECU",
-        "indicateur": "reach",
-        "parent": "ANECDOTE"
       },
       "STORY@2026-12-10": {
         "calendrier": "ECHEANCE_SANS_RECU",
@@ -1857,16 +1842,9 @@
         "parent": "ANECDOTE"
       },
       "STORY@2026-12-20": {
-        "alertes_protection": [
-          "TRANSPARENCE_A_VERIFIER"
-        ],
         "calendrier": "ECHEANCE_SANS_RECU",
-        "controle": "DOSSIER_VERIFIE",
-        "diffusion": false,
         "indicateur": "reach",
-        "parent": "ANECDOTE",
-        "revue": [],
-        "simulation": true
+        "parent": "ANECDOTE"
       },
       "STORY@2026-12-21": {
         "calendrier": "ECHEANCE_SANS_RECU",
@@ -1967,6 +1945,11 @@
         "calendrier": "A_PREPARER",
         "indicateur": "reach",
         "parent": "COMICS_HEBDO"
+      },
+      "STORY@2027-01-01": {
+        "calendrier": "A_PREPARER",
+        "indicateur": "reach",
+        "parent": "BD"
       }
     }
   },
@@ -2008,15 +1991,15 @@
       "historique": "+"
     },
     "DOCUMENTS:cartoons.osu.edu": {
-      "date": "2026-12-23T19:42:26.487105+00:00",
-      "historique": "0"
+      "date": "2026-12-24T11:56:26.680151+00:00",
+      "historique": "0-"
     },
     "DOCUMENTS:catalogue.bnf.fr": {
       "date": "2026-12-23T11:48:54.426500+00:00",
       "historique": "00"
     },
     "DOCUMENTS:collections.hampshireculture.org.uk": {
-      "date": "2026-12-23T19:42:26.487105+00:00",
+      "date": "2026-12-24T11:56:26.680151+00:00",
       "historique": "000000000000"
     },
     "DOCUMENTS:collections.soane.org": {
@@ -2024,24 +2007,28 @@
       "historique": "0000+0-00000"
     },
     "DOCUMENTS:gallica.bnf.fr": {
-      "date": "2026-12-23T19:42:26.487105+00:00",
-      "historique": "-----"
+      "date": "2026-12-24T11:56:26.680151+00:00",
+      "historique": "------"
     },
     "DOCUMENTS:guides.loc.gov": {
       "date": "2026-12-23T19:42:26.487105+00:00",
       "historique": "000+0000+"
     },
+    "DOCUMENTS:kyotomm.jp": {
+      "date": "2026-12-24T11:56:26.680151+00:00",
+      "historique": "0"
+    },
     "DOCUMENTS:libguides.mnhs.org": {
-      "date": "2026-12-23T19:42:26.487105+00:00",
-      "historique": "+++0++++++++"
+      "date": "2026-12-24T11:56:26.680151+00:00",
+      "historique": "++0+++++++++"
     },
     "DOCUMENTS:schulzmuseum.org": {
-      "date": "2026-12-23T19:42:26.487105+00:00",
-      "historique": "0+0000000000"
+      "date": "2026-12-24T11:56:26.680151+00:00",
+      "historique": "+00000000000"
     },
     "DOCUMENTS:tezukaosamu.net": {
-      "date": "2026-12-23T19:42:26.487105+00:00",
-      "historique": "000000+00000"
+      "date": "2026-12-24T11:56:26.680151+00:00",
+      "historique": "0000+000000+"
     },
     "DOCUMENTS:www.bnf.fr": {
       "date": "2026-12-22T20:00:48.951239+00:00",
@@ -2052,8 +2039,8 @@
       "historique": "00000-000000"
     },
     "DOCUMENTS:www.citebd.org": {
-      "date": "2026-12-23T19:42:26.487105+00:00",
-      "historique": "-00+00000---"
+      "date": "2026-12-24T11:56:26.680151+00:00",
+      "historique": "00+00000---0"
     },
     "DOCUMENTS:www.dargaud.com": {
       "date": "2026-12-22T12:04:41.372555+00:00",
@@ -2068,8 +2055,8 @@
       "historique": "000+0+0-0+"
     },
     "DOCUMENTS:www.loc.gov": {
-      "date": "2026-12-23T11:48:54.426500+00:00",
-      "historique": "--------"
+      "date": "2026-12-24T11:56:26.680151+00:00",
+      "historique": "---------"
     },
     "DOCUMENTS:www.metmuseum.org": {
       "date": "2026-12-23T19:42:26.487105+00:00",

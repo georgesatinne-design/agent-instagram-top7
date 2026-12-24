@@ -8,7 +8,7 @@
     "index_reutilise": false,
     "pages_tentees": 8,
     "pages_accessibles": 5,
-    "pages_avec_signaux_directs": 1,
+    "pages_avec_signaux_directs": 2,
     "candidats": 0,
     "recoupements": 0,
     "nouveaux_verifies": 0,
@@ -23,35 +23,34 @@
     "reserve_initiale": 12,
     "erreurs": [
       "bnf.fr: HTTPError_403",
-      "citebd.org: HTTPError_403",
-      "metmuseum.org: HTTPError_429"
+      "loc.gov: HTTPError_403",
+      "osu.edu: ValueError"
     ],
     "automatiques_initiaux": 1,
-    "renvois_institutionnels": 6,
+    "renvois_institutionnels": 2,
     "annuaires": [
-      "https://fr.wikipedia.org/wiki/Charles_M._Schulz",
-      "https://fr.wikipedia.org/wiki/Snoopy"
+      "https://fr.wikipedia.org/wiki/Little_Nemo"
     ],
     "accessibles": 5,
-    "pages_avec_signaux": 1,
-    "phrases": 190,
+    "pages_avec_signaux": 2,
+    "phrases": 66,
     "recoupements": 0,
     "candidats_evenements": 0,
     "organismes_consultes": 8,
-    "pistes_croisees_lues": 6,
+    "pistes_croisees_lues": 7,
     "rejets": {
-      "sans_signal": 2,
-      "signal_incomplet": 1,
-      "sans_texte": 2,
       "HTTPError_403": 2,
-      "HTTPError_429": 1,
+      "ValueError": 1,
+      "sans_signal": 2,
+      "signal_incomplet": 2,
+      "sans_texte": 1,
       "seconde_source_absente": 2
     },
     "pistes_a_recouper": 2
   },
   "decouverte_structuree": {
-    "jour": "2026-12-23",
-    "tentative_utc": "2026-12-23T19:42:26.487105+00:00",
+    "jour": "2026-12-24",
+    "tentative_utc": "2026-12-24T11:56:26.680151+00:00",
     "nouveaux": 0,
     "pages": 0,
     "offset_suivant": 0,
@@ -59,18 +58,18 @@
     "nouveaux_doublement_confirmes_inutilises": 1,
     "objectif_nouveaux": 30,
     "nouveaux_recoupes_editorialement_inutilises": 11,
-    "requete": "P138",
+    "requete": "ENSEMBLE",
     "accessibles": 0,
     "candidats": 0,
     "rejets": {},
-    "pistes_en_attente": 0,
-    "statut": "TERMINE"
+    "statut": "INDEX_INDISPONIBLE",
+    "cause_index": "ReadTimeout"
   },
-  "nouvelles_pistes": 8,
-  "total_pistes": 72,
-  "portail_suivant": 20,
+  "nouvelles_pistes": 9,
+  "total_pistes": 81,
+  "portail_suivant": 0,
   "erreurs": [
-    "www.metmuseum.org: HTTPError"
+    "library.osu.edu: ConnectionError"
   ],
-  "controle_date_utc": "2026-12-23T19:42:26.487105+00:00"
+  "controle_date_utc": "2026-12-24T11:56:26.680151+00:00"
 }

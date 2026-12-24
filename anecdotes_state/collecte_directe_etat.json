@@ -1,5 +1,5 @@
 {
-  "position_annuaire": 24,
+  "position_annuaire": 28,
   "visites": {
     "https://www.institut-goscinny.org/bibliographie/asterix-dans-pilote/": {
       "date": "2026-12-16T05:20:09.373111+00:00",
@@ -304,18 +304,15 @@
       "motif": "sans_signal"
     },
     "https://schulzmuseum.org/explore/exhibits/": {
-      "date": "2026-12-12T13:52:21.073953+00:00",
+      "date": "2026-12-24T11:56:26.680151+00:00",
       "erreur": false,
-      "phrases": 19,
-      "signaux": {
-        "TECHNIQUE": 1
-      },
-      "rejets": {
-        "relation_incomplete": 1
-      },
+      "phrases": 0,
+      "signaux": {},
+      "rejets": {},
       "indices": [],
-      "pistes": 7,
-      "motif": "signal_incomplet"
+      "parcours": 1,
+      "pistes": 0,
+      "motif": "sans_texte"
     },
     "https://www.cbbd.be/fr/expositions/les-expositions-permanentes/un-siecle-de-bd-belge": {
       "date": "2026-12-21T12:19:38.305942+00:00",
@@ -927,12 +924,12 @@
       "motif": "signal_incomplet"
     },
     "https://gallica.bnf.fr/html/und/litteratures/little-nemo-slumberland": {
-      "date": "2026-12-23T19:42:26.487105+00:00",
+      "date": "2026-12-24T11:56:26.680151+00:00",
       "erreur": true,
       "motif": "HTTPError_403"
     },
     "https://www.loc.gov/item/2004672673/": {
-      "date": "2026-12-20T05:14:58.730602+00:00",
+      "date": "2026-12-24T11:56:26.680151+00:00",
       "erreur": true,
       "motif": "HTTPError_403"
     },
@@ -1121,12 +1118,12 @@
       "motif": "sans_texte"
     },
     "https://www.citebd.org/venir-a-la-cite/le-musee-de-la-bande-dessinee": {
-      "date": "2026-12-17T05:22:36.413145+00:00",
+      "date": "2026-12-24T11:56:26.680151+00:00",
       "erreur": false,
       "phrases": 35,
       "signaux": {
-        "CORRESPONDANCE": 2,
         "LETTRE": 1,
+        "CORRESPONDANCE": 2,
         "ARCHIVES": 3,
         "COLLABORATION": 1
       },
@@ -1725,9 +1722,78 @@
       "parcours": 1,
       "pistes": 8,
       "motif": "sans_signal"
+    },
+    "https://cartoons.osu.edu/node/117/": {
+      "date": "2026-12-24T11:56:26.680151+00:00",
+      "erreur": true,
+      "motif": "ValueError"
+    },
+    "https://kyotomm.jp/en/imrc/": {
+      "date": "2026-12-24T11:56:26.680151+00:00",
+      "erreur": false,
+      "phrases": 1,
+      "signaux": {},
+      "rejets": {},
+      "indices": [],
+      "parcours": 1,
+      "pistes": 5,
+      "motif": "sans_signal"
+    },
+    "https://tezukaosamu.net/en/manga/401.html": {
+      "date": "2026-12-24T11:56:26.680151+00:00",
+      "erreur": false,
+      "phrases": 14,
+      "signaux": {
+        "TRANSFORMATION": 1,
+        "PARUTION": 1
+      },
+      "rejets": {
+        "sans_relation_datee": 1,
+        "incertitude_ou_negation": 1
+      },
+      "indices": [],
+      "parcours": 1,
+      "pistes": 6,
+      "motif": "signal_incomplet"
+    },
+    "https://collections.hampshireculture.org.uk/index%2ephp/collections-search?category=4&identity_number=&keywords=&page=0": {
+      "date": "2026-12-24T11:56:26.680151+00:00",
+      "erreur": false,
+      "phrases": 16,
+      "signaux": {},
+      "rejets": {},
+      "indices": [],
+      "parcours": 1,
+      "pistes": 5,
+      "motif": "sans_signal"
     }
   },
   "liens": [
+    "https://gallica.bnf.fr/html/und/litteratures/little-nemo-slumberland",
+    "https://www.loc.gov/item/2004672673/",
+    "https://kyotomm.jp/en/shop/",
+    "https://kyotomm.jp/en/cafe/",
+    "https://kyotomm.jp/en/imrc/",
+    "https://kyotomm.jp/en/manga-wall/",
+    "https://kyotomm.jp/en/ee/",
+    "https://www.citebd.org/agenda/lgbtqomics-lettres-damour-la-bande-dessinee",
+    "https://www.citebd.org/les-collections-de-la-cite-internationale-de-la-bande-dessinee-et-de-limage",
+    "https://www.citebd.org/actualites/don-au-musee-de-la-bande-dessinee-le-fonds-annie-goetzinger",
+    "https://www.citebd.org/la-carte-de-la-cite",
+    "https://www.citebd.org/venir-a-la-cite/le-musee-de-la-bande-dessinee",
+    "https://www.citebd.org/collections-numerisees",
+    "https://www.citebd.org/expositions",
+    "https://tezukaosamu.net/en/manga/391.html",
+    "https://tezukaosamu.net/en/manga/392.html",
+    "https://tezukaosamu.net/en/manga/393.html",
+    "https://tezukaosamu.net/en/manga/403.html",
+    "https://tezukaosamu.net/en/manga/a.html",
+    "https://tezukaosamu.net/en/manga/science-fiction/",
+    "https://collections.hampshireculture.org.uk/collections-search?identity_number=&keywords=&category=4",
+    "https://collections.hampshireculture.org.uk/index%2ephp/collections-search?category=4&identity_number=&keywords=&page=1",
+    "https://collections.hampshireculture.org.uk/index%2ephp/collections-search?category=4&identity_number=&keywords=&page=51",
+    "https://collections.hampshireculture.org.uk/our-collections",
+    "https://collections.hampshireculture.org.uk/topics",
     "https://www.nasa.gov/humans-in-space/snoopy-to-fly-on-nasas-artemis-i-moon-mission/",
     "https://schulzmuseum.org/celebrating-peanuts-online/",
     "https://schulzmuseum.org/about-schulz/schulz-biography/",
@@ -1759,20 +1825,15 @@
     "https://tezukaosamu.net/en/manga/446.html",
     "https://collections.soane.org/results?mi_adv_search=yes&ci_search_type=ARCI&mi_search_type=adv&tn=Sketchbooks&sort=7",
     "https://collections.soane.org/highlights",
-    "https://collections.hampshireculture.org.uk/collections-search?identity_number=&keywords=&category=4",
     "https://collections.hampshireculture.org.uk/index%2ephp/collections-search?category=4&identity_number=&keywords=&page=0",
     "https://collections.hampshireculture.org.uk/index%2ephp/collections-search?category=4&identity_number=&keywords=&page=47",
     "https://collections.hampshireculture.org.uk/index%2ephp/collections-search?category=4&identity_number=&keywords=&page=48",
     "https://collections.hampshireculture.org.uk/index%2ephp/collections-search?category=4&identity_number=&keywords=&page=49",
-    "https://collections.hampshireculture.org.uk/index%2ephp/collections-search?category=4&identity_number=&keywords=&page=51",
-    "https://collections.hampshireculture.org.uk/our-collections",
-    "https://collections.hampshireculture.org.uk/topics",
     "https://tezukaosamu.net/en/character/21.html",
     "https://tezukaosamu.net/en/character/563.html",
     "https://tezukaosamu.net/en/manga/194.html",
     "https://tezukaosamu.net/en/manga/21.html",
     "https://tezukaosamu.net/en/manga/31.html",
-    "https://tezukaosamu.net/en/manga/a.html",
     "https://schulzmuseum.org/timeline/1943-1945/",
     "https://schulzmuseum.org/timeline/1960/",
     "https://collections.hampshireculture.org.uk/index%2ephp/collections-search?identity_number=&keywords=&category=4&page=0",
@@ -1805,20 +1866,12 @@
     "https://collections.soane.org/drawings?ci_search_type=ARCI&mi_search_type=adv&sort=7&tn=Sketchbooks&t=SKETCH18",
     "https://collections.soane.org/drawings?ci_search_type=ARCI&mi_search_type=adv&sort=7&tn=Sketchbooks&t=SKETCH19",
     "https://collections.soane.org/drawings?ci_search_type=ARCI&mi_search_type=adv&sort=7&tn=Sketchbooks&t=SKETCH20",
-    "https://tezukaosamu.net/en/manga/391.html",
-    "https://tezukaosamu.net/en/manga/392.html",
-    "https://tezukaosamu.net/en/manga/393.html",
-    "https://tezukaosamu.net/en/manga/science-fiction/",
     "https://www.bnf.fr/fr/histoire-du-departement-sciences-et-techniques-et-de-ses-collections",
     "https://www.bnf.fr/fr/histoire-des-sciences-et-des-techniques",
     "https://www.bnf.fr/fr/mediatheque/lillustration-naturaliste-dans-les-collections-du-departement-sciences-et-techniques",
     "https://www.bnf.fr/fr/informations-pratiques-du-departement-sciences-et-techniques",
     "https://www.bnf.fr/fr/les-fonds-particuliers-du-departement-des-sciences-et-techniques",
     "https://www.bnf.fr/fr/ressources-du-departement-sciences-et-techniques",
-    "https://www.citebd.org/agenda/lgbtqomics-lettres-damour-la-bande-dessinee",
-    "https://www.citebd.org/les-collections-de-la-cite-internationale-de-la-bande-dessinee-et-de-limage",
-    "https://www.citebd.org/venir-a-la-cite/le-musee-de-la-bande-dessinee",
-    "https://www.citebd.org/collections-numerisees",
     "https://www.cbbd.be/fr/expositions/les-expositions-permanentes/l-invention-de-la-bande-dessinee",
     "https://www.cbbd.be/fr/expositions/les-expositions-permanentes/un-siecle-de-bd-belge",
     "https://www.cbbd.be/fr/",
@@ -1841,7 +1894,6 @@
     "https://tezukaosamu.net/en/manga/186.html",
     "https://tezukaosamu.net/en/about/1950.html",
     "https://tezukaosamu.net/en/manga/559.html",
-    "https://tezukaosamu.net/en/manga/403.html",
     "https://tezukaosamu.net/en/manga/310.html",
     "https://tezukaosamu.net/en/manga/index.html",
     "https://tezukaosamu.net/en/anime/37.html",
@@ -1882,8 +1934,6 @@
     "https://gallica.bnf.fr/ark:/12148/bpt6k108389g",
     "https://www.metmuseum.org/art/collection/search/399146",
     "https://www.metmuseum.org/art/collection/search/436656?searchField=All&sortBy=relevance&ft=William+Hogarth&offset=0&rpp=20&pos=1",
-    "https://gallica.bnf.fr/html/und/litteratures/little-nemo-slumberland",
-    "https://www.loc.gov/item/2004672673/",
     "https://www.citebd.org/venir-a-la-cite/la-bibliotheque-de-la-bande-dessinee",
     "https://schulzmuseum.org/timeline/1980/",
     "https://collections.hampshireculture.org.uk/index%2ephp/collections-search?identity_number=&keywords=&category=4&page=3",
@@ -1912,7 +1962,6 @@
     "https://collections.hampshireculture.org.uk/index%2ephp/collections-search?identity_number=&keywords=&category=4&page=1",
     "https://schulzmuseum.org/timeline/november-26-1922/",
     "https://tezukaosamu.net/en/manga/394.html",
-    "https://collections.hampshireculture.org.uk/index%2ephp/collections-search?category=4&identity_number=&keywords=&page=1",
     "https://schulzmuseum.org/timeline/1925-1926/",
     "https://www.dupuis.com/et-si-un-ticket-dor-se-cachait-dans-votre-prochaine-bd/",
     "https://tezukaosamu.net/en/character/459.html",
@@ -1927,9 +1976,6 @@
     "https://tezukaosamu.net/en/anime/34.html",
     "https://tezukaosamu.net/en/anime/70.html",
     "https://schulzmuseum.org/timeline/1922-1925-football/",
-    "https://www.citebd.org/actualites/don-au-musee-de-la-bande-dessinee-le-fonds-annie-goetzinger",
-    "https://www.citebd.org/la-carte-de-la-cite",
-    "https://www.citebd.org/expositions",
     "https://tezukaosamu.net/en/manga/adventure-fantasy/",
     "https://collections.hampshireculture.org.uk/index%2ephp/collections-search?identity_number=&keywords=&category=4",
     "https://collections.hampshireculture.org.uk/index%2ephp/our-collections",

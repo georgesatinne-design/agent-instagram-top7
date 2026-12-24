@@ -2,18 +2,16 @@
   "creations_inedites": [],
   "parcours": {
     "dossiers_differes": {
-      "apres_echec": 15
+      "apres_echec": 17
     },
-    "echecs_tentatives": {
-      "pertinence": 2
-    },
+    "echecs_tentatives": {},
     "images_utilisables_en_stock": 18,
     "dossiers_restaures": 6,
     "dossiers_du_dernier_lot": [],
     "images_du_dernier_lot": 0
   },
   "entrees_invalides": [],
-  "date": "2026-12-23T19:42:26.487105+00:00",
+  "date": "2026-12-24T11:56:26.680151+00:00",
   "fichiers_cache_purges": 0,
   "nouveaux_recoupes_editorialement": 11,
   "nouveaux_decouverts_automatiquement": 1,
@@ -22,16 +20,5 @@
   "nombre_en_banque": 23,
   "prets_en_stock": 6,
   "stock_cible": 10,
-  "tentatives": [
-    {
-      "fait": "mad-changement-format",
-      "statut": "INDISPONIBLE",
-      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour mad-changement-format (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour mad-changement-format: 0/3 photographies distinctes ; p1: image pertinente introuvable"
-    },
-    {
-      "fait": "phoenix-oeuvre-inachevee",
-      "statut": "INDISPONIBLE",
-      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour phoenix-oeuvre-inachevee (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour phoenix-oeuvre-inachevee: 0/3 photographies distinctes ; p1: image pertinente introuvable"
-    }
-  ]
+  "tentatives": []
 }
