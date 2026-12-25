@@ -75,7 +75,7 @@ def cloture(root,memory,start,report,*,interrompu=False):
         if row['etat'] in ('ECHEC','DOSSIER_A_REPARER','DOSSIER_INVERIFIABLE') or row.get('cause') and row.get('empreintes'):
             alerts.add('ECHEC_'+kind)
         left=(due.astimezone(dt.timezone.utc)-now.astimezone(dt.timezone.utc)).total_seconds()
-        if left<=6*3600 and row['etat'] not in ('DOSSIER_VERIFIE','RECU_LOCAL','REFUS_SPAM_PARENT'):
+        if left<=11*3600 and row['etat'] not in ('DOSSIER_VERIFIE','RECU_LOCAL','REFUS_SPAM_PARENT'):
             row['alerte']='RETARD' if left<=0 else 'ECHEANCE_PROCHE'
             alerts.add(row['alerte']+'_'+kind)
         if row!=slot.get('dernier'):

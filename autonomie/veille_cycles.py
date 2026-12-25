@@ -4,16 +4,19 @@ import json
 from zoneinfo import ZoneInfo
 
 PARIS=ZoneInfo('Europe/Paris')
+HEURES=(1,9)
 
 
 def absences(journal,now):
     day=now.astimezone(PARIS).date()
     records=journal.get(day.isoformat(),{})
     missing=[]
-    for hour in (5,14):
+    for hour in HEURES:
         scheduled=dt.datetime.combine(day,dt.time(hour,17),PARIS)
         if now.astimezone(PARIS)<scheduled+dt.timedelta(minutes=75):continue
-        if not any(r.get('etat')=='TERMINE' and scheduled<=dt.datetime.fromisoformat(k).astimezone(PARIS)<scheduled+dt.timedelta(minutes=75)
+        end=scheduled.replace(hour=HEURES[-1]) if hour==HEURES[0] else scheduled.replace(hour=HEURES[0])+dt.timedelta(days=1)
+        if not any(r.get('etat')=='TERMINE' and scheduled<=dt.datetime.fromisoformat(k).astimezone(PARIS)<end
+                   and dt.datetime.fromisoformat(k)<=now
                    for k,r in records.items()):
             missing.append(hour)
     return missing

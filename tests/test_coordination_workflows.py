@@ -15,7 +15,13 @@ class CoordinationTests(unittest.TestCase):
     def test_queue_extended_on_all_shared_workflows(self):
         paths=list((ROOT/'.github/workflows').glob('*.yml'))
         shared=[p for p in paths if 'group: illyadera-buffer-operations' in p.read_text()]
-        self.assertEqual(len(shared),11)
+        self.assertEqual({p.stem for p in shared},{
+            'actus_9e_art','anecdotes_bd_auto','audit_buffer_lecture_seule','comics_top7_auto',
+            'exemple_anecdote_9_decembre','hebdomadaire','manga_top7_collecte',
+            'reels_illyadera','renouvellement_anecdotes','stories_illyadera'})
+        retired=(ROOT/'.github/workflows/anecdotes_bd_phototheque.yml').read_text()
+        self.assertIn('if: false',retired)
+        self.assertNotIn('contents: write',retired)
         for p in shared:
             with self.subTest(workflow=p.name):
                 self.assertIn('queue: max',p.read_text())

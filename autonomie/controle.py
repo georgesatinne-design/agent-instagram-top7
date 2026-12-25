@@ -160,6 +160,10 @@ def reserve(now):
     extra={}
     if prive.active():
         from anecdotes_auto.catalogue import CONFIG
+        from anecdotes_auto.stock_reutilisable import droits_documentes
+        total=len(ready)
+        ready=[f for f in ready if droits_documentes([m['preuve'] for m in manifest[f['id']]['medias']])]
+        extra['en_revue_droits']=total-len(ready)
         horizon=dt.timedelta(days=CONFIG.get('stock_validite_jours',21)-1)
         extra['a_remplacer']=besoins(now)
         extra['expiration_24h']=sum(now-dt.datetime.fromisoformat(manifest[f['id']]['date_controle'])>=horizon for f in ready)

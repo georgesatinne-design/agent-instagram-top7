@@ -1,108 +1,12 @@
-name: Anecdotes BD - photothèque fiable en avance
-
-on:
-  workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/anecdotes_bd_phototheque.yml','anecdotes_auto/decouverte_directe.py','anecdotes_auto/stock_reutilisable.py','anecdotes_auto/banque_initiale.json']
-  schedule:
-    - cron: '43 5,14 * * *'
-      timezone: 'Europe/Paris'
-
+name: Photothèque publique retirée
+on: workflow_dispatch
 permissions:
-  contents: write
-
+  contents: read
 concurrency:
-  group: illyadera-buffer-operations
-  cancel-in-progress: false
-  queue: max
-
+  group: phototheque-retiree
 jobs:
-  phototheque:
-    # Essai sans secrets Buffer, uniquement sur main publique et hors push.
-    if: github.ref == 'refs/heads/main' && github.event.repository.private == false && github.event_name != 'push' && (vars.ILLYADERA_ESSAI_DOCUMENTAIRE != '1' || vars.ILLYADERA_PAUSE_PUBLICATION == '1')
+  archive:
+    if: false
     runs-on: ubuntu-latest
-    timeout-minutes: 38
-    env:
-      ILLYADERA_REELS_ENABLED: '0'
     steps:
-      - name: Récupérer le dépôt
-        uses: actions/checkout@v4
-        with:
-          ref: main
-          fetch-depth: 0
-      - name: Configurer Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-          cache: pip
-          cache-dependency-path: requirements.txt
-      - name: Installer les dépendances des anecdotes uniquement
-        run: python -m pip install -r requirements.txt
-      - name: Tester les adaptateurs multi-sources sans accéder à Buffer
-        run: |
-          testdir=$(mktemp -d)
-          trap 'rm -rf "$testdir"' EXIT
-          git archive HEAD | tar -x -C "$testdir"
-          cd "$testdir"
-          env -u ILLYADERA_DURABLE_JOURNAL python -m unittest discover -s tests -p 'test_anecdotes_v7_images.py' -v
-      - name: Anticiper les besoins et reprendre les recherches sans Buffer
-        id: pilote
-        run: python -m autonomie.pilote
-      - name: Préparer les dossiers de validation dans une copie sans identifiants
-        if: always() && steps.pilote.outcome == 'success'
-        timeout-minutes: 13
-        env:
-          ILLYADERA_MULTI_COVER_ON: '1'
-          ILLYADERA_ISBN_DYNAMIC: '1'
-        run: |
-          set -euo pipefail
-          sandbox=$(mktemp -d)
-          base=$PWD
-          git archive HEAD | tar -x -C "$sandbox"
-          cp -a anecdotes_state/. "$sandbox/anecdotes_state/"
-          cd "$sandbox"
-          unset GH_TOKEN GITHUB_TOKEN BUFFER_API_KEY BUFFER_CHANNEL_ID BUFFER_ORGANIZATION_ID
-          cp anecdotes_state/autonomie.json "$sandbox/avant.json"
-          python -m autonomie.pilote --dossiers
-          cp anecdotes_state/autonomie.json "$base/anecdotes_state/autonomie.json"
-          if [ -d sorties/validation ]; then
-            mkdir -p "$base/sorties/validation"
-            cp -a sorties/validation/. "$base/sorties/validation/"
-          fi
-          python - <<'PY'
-          import json,sys
-          from pathlib import Path
-          before=json.loads(Path('avant.json').read_text())['actions']
-          after=json.loads(Path('anecdotes_state/autonomie.json').read_text())['actions']
-          failed=[k for k,v in after.items() if k.startswith('VALIDATION@') and
-                  v!=before.get(k) and v.get('etat') in ('ECHEC','EN_COURS')]
-          if failed:
-              sys.exit('Dossiers non aboutis : '+', '.join(failed))
-          PY
-      - name: Enregistrer le stock d'images et les preuves
-        if: always() && steps.pilote.outcome != 'skipped'
-        run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- anecdotes_state
-          if git diff --cached --name-only | grep -Ev '^anecdotes_state/((autonomie|collecte_directe_etat|collecte_rapport|decouverte_structuree_rapport|decouvertes|pistes_editoriales|preuves_candidates|preuves_directes_candidates|stock_photos_rapport|stock_photos_verifiees)\.json|(images_recherche_v7|photos_authentiques|preuves_photos|audit_compositions)/.+)$'; then
-            echo "Modification étrangère à la collecte, sauvegarde refusée"
-            exit 1
-          fi
-          if ! git diff --cached --quiet; then
-            git commit -m 'Anecdotes BD - reserve de photographies sourcées'
-            python -m journal_publication
-          fi
-      - name: Rapports techniques et disponibilité des photos
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: audit-phototheque-anecdotes
-          path: |
-            sorties/validation/*/validation.json
-            anecdotes_state/autonomie.json
-            anecdotes_state/collecte_rapport.json
-            anecdotes_state/stock_photos_rapport.json
-            anecdotes_state/stock_photos_verifiees.json
-          retention-days: 1
+      - run: echo "Production transférée à l’atelier privé"

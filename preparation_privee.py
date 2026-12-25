@@ -112,30 +112,8 @@ def main():
     from autonomie.reprise_privee import reprendre
     from autonomie.livraison import superviser
     if args.mission=='CYCLE':
-        from autonomie.suivi import debut,cloture
-        from autonomie.pilote import cycle
-        from autonomie.validation import cycle as dossiers
-        from anecdotes_auto.recherche_images import reinitialiser_quota
-        debut(ROOT,m.now)
-        reinitialiser_quota(28)
-        interrompu=True
-        bilan={}
-        try:
-            from autonomie.validation import aware
-            reprendre(m,depuis=aware(m.now).date()-dt.timedelta(days=2))
-            # Production à échéance d'abord, renouvellement dans son enveloppe propre.
-            # Aucun parcours des pages historiques n'est requis pour un cycle normal.
-            try:
-                dossiers(Memory(),limit=3,seconds=540)
-            finally:
-                cycle(reserve_only=True)
-            interrompu=False
-        finally:
-            suivi=Memory()
-            try:
-                bilan=superviser(suivi,ROOT,epreuves=False)
-            finally:
-                cloture(ROOT,suivi,m.now,bilan,interrompu=interrompu or not bilan)
+        from autonomie.orchestrateur import executer
+        executer(ROOT,m)
         return
     reprendre(m)
     if args.mission=='REPRISE':
