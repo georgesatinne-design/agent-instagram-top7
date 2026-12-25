@@ -4,7 +4,7 @@
   "nouveaux_faits": 0,
   "parcours": {
     "portails_tentes": 4,
-    "portails_accessibles": 4,
+    "portails_accessibles": 3,
     "index_reutilise": false,
     "pages_tentees": 8,
     "pages_accessibles": 5,
@@ -23,34 +23,35 @@
     "reserve_initiale": 12,
     "erreurs": [
       "osu.edu: ValueError",
-      "bnf.fr: HTTPError_403",
+      "citebd.org: HTTPError_403",
       "metmuseum.org: HTTPError_429"
     ],
     "automatiques_initiaux": 1,
-    "renvois_institutionnels": 3,
+    "renvois_institutionnels": 15,
     "annuaires": [
-      "https://fr.wikipedia.org/wiki/William_Hogarth"
+      "https://en.wikipedia.org/wiki/Osamu_Tezuka",
+      "https://en.wikipedia.org/wiki/Peanuts"
     ],
     "accessibles": 5,
     "pages_avec_signaux": 2,
-    "phrases": 61,
+    "phrases": 254,
     "recoupements": 0,
     "candidats_evenements": 0,
     "organismes_consultes": 8,
-    "pistes_croisees_lues": 6,
+    "pistes_croisees_lues": 5,
     "rejets": {
       "ValueError": 1,
+      "signal_incomplet": 2,
+      "sans_signal": 3,
       "HTTPError_403": 1,
       "HTTPError_429": 1,
-      "sans_signal": 3,
-      "signal_incomplet": 2,
       "seconde_source_absente": 2
     },
     "pistes_a_recouper": 2
   },
   "decouverte_structuree": {
-    "jour": "2026-12-24",
-    "tentative_utc": "2026-12-24T19:39:55.347178+00:00",
+    "jour": "2026-12-25",
+    "tentative_utc": "2026-12-25T11:47:38.309953+00:00",
     "nouveaux": 0,
     "pages": 0,
     "offset_suivant": 0,
@@ -58,16 +59,18 @@
     "nouveaux_doublement_confirmes_inutilises": 1,
     "objectif_nouveaux": 30,
     "nouveaux_recoupes_editorialement_inutilises": 11,
-    "requete": "P138",
+    "requete": "ENSEMBLE",
     "accessibles": 0,
     "candidats": 0,
     "rejets": {},
-    "pistes_en_attente": 0,
-    "statut": "TERMINE"
+    "statut": "INDEX_INDISPONIBLE",
+    "cause_index": "ReadTimeout"
   },
   "nouvelles_pistes": 0,
   "total_pistes": 81,
-  "portail_suivant": 4,
-  "erreurs": [],
-  "controle_date_utc": "2026-12-24T19:39:55.347178+00:00"
+  "portail_suivant": 8,
+  "erreurs": [
+    "www.loc.gov: HTTPError"
+  ],
+  "controle_date_utc": "2026-12-25T11:47:38.309953+00:00"
 }

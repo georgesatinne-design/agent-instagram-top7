@@ -14,14 +14,14 @@
       "reprise": false
     },
     "DOCUMENTS": {
-      "date": "2026-12-24T19:39:55.347178+00:00",
+      "date": "2026-12-25T11:47:38.309953+00:00",
       "details": {
         "autonomes": 1,
         "creations_inedites": [],
         "faits_verifies_supplementaires": 0,
         "indisponibles": 0,
         "lectures": 2,
-        "pistes": 3,
+        "pistes": 4,
         "pistes_ciblees": 0,
         "recoupement": {
           "candidat": "evt-928a5e0e9072b012f783aef3",
@@ -65,7 +65,7 @@
       "reprise": false
     },
     "PHOTOS": {
-      "date": "2026-12-24T19:39:55.347178+00:00",
+      "date": "2026-12-25T11:47:38.309953+00:00",
       "details": {
         "autonomes": 1,
         "autonomes_illustres": 0,
@@ -791,14 +791,14 @@
     "VALIDATION@2026-12-28": {
       "cause": "RuntimeError",
       "collecte_v44": true,
-      "date": "2026-12-24T19:41:35.402390+00:00",
+      "date": "2026-12-25T11:48:36.766236+00:00",
       "etat": "ECHEC",
       "index_complementaires": true,
       "module": "ACTUS",
       "origine": "collecte.py:340",
-      "reprise": false,
+      "reprise": true,
       "stock": null,
-      "tentatives": 1
+      "tentatives": 2
     }
   },
   "liens": {
@@ -845,7 +845,7 @@
       "url": "https://tezukaosamu.net/en/manga/14.html"
     },
     "130c0206711d15bd40e04056": {
-      "date": "2026-12-17T14:26:01.253554+00:00",
+      "date": "2026-12-25T11:47:38.309953+00:00",
       "module": "DOCUMENTS",
       "origine": "https://collections.soane.org/object-p47",
       "pertinence": 3,
@@ -873,7 +873,7 @@
       "url": "https://collections.hampshireculture.org.uk/our-collections"
     },
     "20b497b24d6246f247f065d2": {
-      "date": "2026-12-17T14:26:01.253554+00:00",
+      "date": "2026-12-25T11:47:38.309953+00:00",
       "module": "DOCUMENTS",
       "origine": "https://collections.soane.org/object-p47",
       "pertinence": 1,
@@ -978,7 +978,7 @@
       "url": "https://www.manga-news.com/index.php/actus/2026/12/19/Interview-video-dIssaka-Galadima-dessinateur-et-co-auteur-de-Clock-Striker"
     },
     "340a30ec96db75848887a330": {
-      "date": "2026-12-24T19:39:55.347178+00:00",
+      "date": "2026-12-25T11:47:38.309953+00:00",
       "module": "DOCUMENTS",
       "origine": "https://libguides.mnhs.org/schulz",
       "pertinence": 3,
@@ -1230,7 +1230,7 @@
       "url": "https://www.manga-news.com/index.php/actus/2026/12/11/Fin-annoncee-pour-Kemono-Incidents"
     },
     "89aba1c92fee61e4c816d4db": {
-      "date": "2026-12-24T19:39:55.347178+00:00",
+      "date": "2026-12-25T11:47:38.309953+00:00",
       "module": "DOCUMENTS",
       "origine": "https://libguides.mnhs.org/schulz",
       "pertinence": 1,
@@ -1596,10 +1596,10 @@
   },
   "objectifs": {
     "ACTUS@2026-12-28": "A_PREPARER",
-    "ANECDOTE@2026-12-23": "ECHEANCE_SANS_RECU",
     "ANECDOTE@2026-12-26": "A_PREPARER",
     "ANECDOTE@2026-12-27": "A_PREPARER",
     "ANECDOTE@2026-12-30": "A_PREPARER",
+    "ANECDOTE@2027-01-02": "A_PREPARER",
     "BD@2026-12-25": "A_PREPARER",
     "BD@2027-01-01": "A_PREPARER",
     "COMICS_HEBDO@2026-12-24": "ECHEANCE_SANS_RECU",
@@ -1612,12 +1612,11 @@
     "PHOTOS": {
       "autonomes": 1,
       "autonomes_illustres": 0,
-      "besoins_huit_jours": 3,
+      "besoins_huit_jours": 4,
       "faits": 23,
       "manquants": 4,
       "prets": 6
     },
-    "STORY@2026-12-23": "ECHEANCE_SANS_RECU",
     "STORY@2026-12-24": "ECHEANCE_SANS_RECU",
     "STORY@2026-12-25": "A_PREPARER",
     "STORY@2026-12-26": "A_PREPARER",
@@ -1627,6 +1626,7 @@
     "STORY@2026-12-30": "A_PREPARER",
     "STORY@2026-12-31": "A_PREPARER",
     "STORY@2027-01-01": "A_PREPARER",
+    "STORY@2027-01-02": "A_PREPARER",
     "protection_instagram": {
       "compte": "INCONNU",
       "diffusion": false,
@@ -1659,9 +1659,8 @@
         "controle": "ECHEC",
         "diffusion": false,
         "indicateur": "share",
-        "nouvel_essai_possible_des": "2026-12-25T01:41:35.402390+00:00",
         "parent": "ACTUS",
-        "tentatives": 1
+        "tentatives": 2
       },
       "ANECDOTE@2026-12-12": {
         "calendrier": "ECHEANCE_SANS_RECU",
@@ -1733,6 +1732,11 @@
         "indicateur": "share",
         "parent": "ANECDOTE"
       },
+      "ANECDOTE@2027-01-02": {
+        "calendrier": "A_PREPARER",
+        "indicateur": "share",
+        "parent": "ANECDOTE"
+      },
       "BD@2026-12-11": {
         "calendrier": "ECHEANCE_SANS_RECU",
         "indicateur": "save",
@@ -1761,11 +1765,6 @@
         "calendrier": "A_PREPARER",
         "indicateur": "save",
         "parent": "BD"
-      },
-      "COMICS_HEBDO@2026-12-10": {
-        "calendrier": "ECHEANCE_SANS_RECU",
-        "indicateur": "save",
-        "parent": "COMICS_HEBDO"
       },
       "COMICS_HEBDO@2026-12-17": {
         "calendrier": "ECHEANCE_SANS_RECU",
@@ -1807,11 +1806,6 @@
         "calendrier": "A_PREPARER",
         "indicateur": "save",
         "parent": "MANGA"
-      },
-      "STORY@2026-12-10": {
-        "calendrier": "ECHEANCE_SANS_RECU",
-        "indicateur": "reach",
-        "parent": "COMICS_HEBDO"
       },
       "STORY@2026-12-11": {
         "calendrier": "ECHEANCE_SANS_RECU",
@@ -1949,9 +1943,8 @@
         "controle": "ECHEC",
         "diffusion": false,
         "indicateur": "reach",
-        "nouvel_essai_possible_des": "2026-12-25T01:41:35.402390+00:00",
         "parent": "ACTUS",
-        "tentatives": 1
+        "tentatives": 2
       },
       "STORY@2026-12-29": {
         "calendrier": "A_PREPARER",
@@ -1972,6 +1965,11 @@
         "calendrier": "A_PREPARER",
         "indicateur": "reach",
         "parent": "BD"
+      },
+      "STORY@2027-01-02": {
+        "calendrier": "A_PREPARER",
+        "indicateur": "reach",
+        "parent": "ANECDOTE"
       }
     }
   },
@@ -2013,20 +2011,20 @@
       "historique": "+"
     },
     "DOCUMENTS:cartoons.osu.edu": {
-      "date": "2026-12-24T19:39:55.347178+00:00",
-      "historique": "0--"
+      "date": "2026-12-25T11:47:38.309953+00:00",
+      "historique": "0---"
     },
     "DOCUMENTS:catalogue.bnf.fr": {
       "date": "2026-12-23T11:48:54.426500+00:00",
       "historique": "00"
     },
     "DOCUMENTS:collections.hampshireculture.org.uk": {
-      "date": "2026-12-24T19:39:55.347178+00:00",
+      "date": "2026-12-25T11:47:38.309953+00:00",
       "historique": "000000000000"
     },
     "DOCUMENTS:collections.soane.org": {
-      "date": "2026-12-23T19:42:26.487105+00:00",
-      "historique": "0000+0-00000"
+      "date": "2026-12-25T11:47:38.309953+00:00",
+      "historique": "000+0-00000+"
     },
     "DOCUMENTS:gallica.bnf.fr": {
       "date": "2026-12-24T19:39:55.347178+00:00",
@@ -2037,32 +2035,32 @@
       "historique": "000+0000+"
     },
     "DOCUMENTS:kyotomm.jp": {
-      "date": "2026-12-24T19:39:55.347178+00:00",
-      "historique": "00"
+      "date": "2026-12-25T11:47:38.309953+00:00",
+      "historique": "000"
     },
     "DOCUMENTS:libguides.mnhs.org": {
-      "date": "2026-12-24T19:39:55.347178+00:00",
-      "historique": "+0++++++++++"
+      "date": "2026-12-25T11:47:38.309953+00:00",
+      "historique": "0+++++++++++"
     },
     "DOCUMENTS:schulzmuseum.org": {
-      "date": "2026-12-24T19:39:55.347178+00:00",
+      "date": "2026-12-25T11:47:38.309953+00:00",
       "historique": "000000000000"
     },
     "DOCUMENTS:tezukaosamu.net": {
-      "date": "2026-12-24T19:39:55.347178+00:00",
-      "historique": "000+000000+0"
+      "date": "2026-12-25T11:47:38.309953+00:00",
+      "historique": "00+000000+00"
     },
     "DOCUMENTS:www.bnf.fr": {
-      "date": "2026-12-22T20:00:48.951239+00:00",
-      "historique": "+00000000000"
+      "date": "2026-12-25T11:47:38.309953+00:00",
+      "historique": "000000000000"
     },
     "DOCUMENTS:www.cbbd.be": {
       "date": "2026-12-22T12:04:41.372555+00:00",
       "historique": "00000-000000"
     },
     "DOCUMENTS:www.citebd.org": {
-      "date": "2026-12-24T19:39:55.347178+00:00",
-      "historique": "0+00000---00"
+      "date": "2026-12-25T11:47:38.309953+00:00",
+      "historique": "+00000---00-"
     },
     "DOCUMENTS:www.dargaud.com": {
       "date": "2026-12-22T12:04:41.372555+00:00",
@@ -2081,7 +2079,7 @@
       "historique": "---------"
     },
     "DOCUMENTS:www.metmuseum.org": {
-      "date": "2026-12-24T19:39:55.347178+00:00",
+      "date": "2026-12-25T11:47:38.309953+00:00",
       "historique": "------------"
     },
     "DOCUMENTS:www.nasa.gov": {
@@ -2097,16 +2095,16 @@
       "historique": "++++++"
     },
     "PHOTOS:api.openverse.org": {
-      "date": "2026-12-24T19:39:55.347178+00:00",
-      "historique": "000000++0000"
+      "date": "2026-12-25T11:47:38.309953+00:00",
+      "historique": "++000000+0-0"
     },
     "PHOTOS:commons.wikimedia.org": {
-      "date": "2026-12-24T19:39:55.347178+00:00",
-      "historique": "00000+000000"
+      "date": "2026-12-25T11:47:38.309953+00:00",
+      "historique": "000000+00000"
     },
     "PHOTOS:www.loc.gov": {
-      "date": "2026-12-24T19:39:55.347178+00:00",
-      "historique": "0000000-0-0-"
+      "date": "2026-12-25T11:47:38.309953+00:00",
+      "historique": "000-0-0-00-0"
     }
   }
 }

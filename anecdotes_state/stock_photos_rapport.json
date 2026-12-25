@@ -5,9 +5,8 @@
       "apres_echec": 13
     },
     "echecs_tentatives": {
-      "delai": 2,
-      "droits": 1,
-      "pertinence": 1
+      "pertinence": 3,
+      "http": 1
     },
     "images_utilisables_en_stock": 18,
     "dossiers_restaures": 6,
@@ -15,7 +14,7 @@
     "images_du_dernier_lot": 0
   },
   "entrees_invalides": [],
-  "date": "2026-12-24T19:39:55.347178+00:00",
+  "date": "2026-12-25T11:47:38.309953+00:00",
   "fichiers_cache_purges": 0,
   "nouveaux_recoupes_editorialement": 11,
   "nouveaux_decouverts_automatiquement": 1,
@@ -27,23 +26,23 @@
   "tentatives": [
     {
       "fait": "evt-2f06fe2aa98b4b2f6426bd67",
-      "statut": "A_REPORTER",
-      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour evt-2f06fe2aa98b4b2f6426bd67 (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour evt-2f06fe2aa98b4b2f6426bd67: 2/3 photographies distinctes ; openverse p3: PhotosIndisponibles Origine image hors liste autorisée | openverse p3: PhotosIndisponibles Origine image hors liste autorisée | loc p3: ReadTimeout | p3: image pertinente introuvable | openverse p4: PhotosIndisponibles Origine image hors liste autorisée"
+      "statut": "INDISPONIBLE",
+      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour evt-2f06fe2aa98b4b2f6426bd67 (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour evt-2f06fe2aa98b4b2f6426bd67: 2/3 photographies distinctes ; openverse p3: PhotosIndisponibles Origine image hors liste autorisée | openverse p3: PhotosIndisponibles Origine image hors liste autorisée | p3: image pertinente introuvable | openverse p4: PhotosIndisponibles Origine image hors liste autorisée"
+    },
+    {
+      "fait": "wonderwoman-psychologue",
+      "statut": "INDISPONIBLE",
+      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour wonderwoman-psychologue (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour wonderwoman-psychologue: 0/3 photographies distinctes ; p1: image pertinente introuvable"
     },
     {
       "fait": "peanuts-niche-incendie",
-      "statut": "A_REPORTER",
-      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour peanuts-niche-incendie (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour peanuts-niche-incendie: 1/3 photographies distinctes ; p3: image pertinente introuvable | openverse p4: PhotosIndisponibles Licence à la source non confirmée | loc p4: ReadTimeout | p4: image pertinente introuvable"
-    },
-    {
-      "fait": "tezuka-premier-livre",
       "statut": "INDISPONIBLE",
-      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour tezuka-premier-livre (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour tezuka-premier-livre: 0/3 photographies distinctes ; p1: image pertinente introuvable"
+      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour peanuts-niche-incendie (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour peanuts-niche-incendie: 0/3 photographies distinctes ; openverse p1: HTTPError | loc p1: HTTPError | p1: image pertinente introuvable"
     },
     {
       "fait": "franklin-lettres-glickman",
-      "statut": "A_REPORTER",
-      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour franklin-lettres-glickman (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour franklin-lettres-glickman: 0/3 photographies distinctes ; loc p1: ReadTimeout | p1: image pertinente introuvable"
+      "statut": "INDISPONIBLE",
+      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour franklin-lettres-glickman (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour franklin-lettres-glickman: 0/3 photographies distinctes ; p1: image pertinente introuvable"
     }
   ]
 }
