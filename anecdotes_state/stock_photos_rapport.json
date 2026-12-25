@@ -2,19 +2,16 @@
   "creations_inedites": [],
   "parcours": {
     "dossiers_differes": {
-      "apres_echec": 13
+      "apres_echec": 17
     },
-    "echecs_tentatives": {
-      "pertinence": 3,
-      "http": 1
-    },
+    "echecs_tentatives": {},
     "images_utilisables_en_stock": 18,
     "dossiers_restaures": 6,
     "dossiers_du_dernier_lot": [],
     "images_du_dernier_lot": 0
   },
   "entrees_invalides": [],
-  "date": "2026-12-25T11:47:38.309953+00:00",
+  "date": "2026-12-25T19:27:45.502212+00:00",
   "fichiers_cache_purges": 0,
   "nouveaux_recoupes_editorialement": 11,
   "nouveaux_decouverts_automatiquement": 1,
@@ -23,26 +20,5 @@
   "nombre_en_banque": 23,
   "prets_en_stock": 6,
   "stock_cible": 10,
-  "tentatives": [
-    {
-      "fait": "evt-2f06fe2aa98b4b2f6426bd67",
-      "statut": "INDISPONIBLE",
-      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour evt-2f06fe2aa98b4b2f6426bd67 (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour evt-2f06fe2aa98b4b2f6426bd67: 2/3 photographies distinctes ; openverse p3: PhotosIndisponibles Origine image hors liste autorisée | openverse p3: PhotosIndisponibles Origine image hors liste autorisée | p3: image pertinente introuvable | openverse p4: PhotosIndisponibles Origine image hors liste autorisée"
-    },
-    {
-      "fait": "wonderwoman-psychologue",
-      "statut": "INDISPONIBLE",
-      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour wonderwoman-psychologue (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour wonderwoman-psychologue: 0/3 photographies distinctes ; p1: image pertinente introuvable"
-    },
-    {
-      "fait": "peanuts-niche-incendie",
-      "statut": "INDISPONIBLE",
-      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour peanuts-niche-incendie (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour peanuts-niche-incendie: 0/3 photographies distinctes ; openverse p1: HTTPError | loc p1: HTTPError | p1: image pertinente introuvable"
-    },
-    {
-      "fait": "franklin-lettres-glickman",
-      "statut": "INDISPONIBLE",
-      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour franklin-lettres-glickman (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour franklin-lettres-glickman: 0/3 photographies distinctes ; p1: image pertinente introuvable"
-    }
-  ]
+  "tentatives": []
 }

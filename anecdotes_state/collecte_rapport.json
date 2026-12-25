@@ -4,11 +4,11 @@
   "nouveaux_faits": 0,
   "parcours": {
     "portails_tentes": 4,
-    "portails_accessibles": 3,
+    "portails_accessibles": 2,
     "index_reutilise": false,
     "pages_tentees": 8,
-    "pages_accessibles": 5,
-    "pages_avec_signaux_directs": 2,
+    "pages_accessibles": 6,
+    "pages_avec_signaux_directs": 1,
     "candidats": 0,
     "recoupements": 0,
     "nouveaux_verifies": 0,
@@ -23,35 +23,33 @@
     "reserve_initiale": 12,
     "erreurs": [
       "osu.edu: ValueError",
-      "citebd.org: HTTPError_403",
-      "metmuseum.org: HTTPError_429"
+      "citebd.org: HTTPError_403"
     ],
     "automatiques_initiaux": 1,
-    "renvois_institutionnels": 15,
+    "renvois_institutionnels": 18,
     "annuaires": [
-      "https://en.wikipedia.org/wiki/Osamu_Tezuka",
-      "https://en.wikipedia.org/wiki/Peanuts"
+      "https://en.wikipedia.org/wiki/Snoopy",
+      "https://en.wikipedia.org/wiki/Tezuka"
     ],
-    "accessibles": 5,
-    "pages_avec_signaux": 2,
-    "phrases": 254,
+    "accessibles": 6,
+    "pages_avec_signaux": 1,
+    "phrases": 148,
     "recoupements": 0,
     "candidats_evenements": 0,
     "organismes_consultes": 8,
     "pistes_croisees_lues": 5,
     "rejets": {
+      "signal_incomplet": 1,
       "ValueError": 1,
-      "signal_incomplet": 2,
-      "sans_signal": 3,
+      "sans_signal": 5,
       "HTTPError_403": 1,
-      "HTTPError_429": 1,
       "seconde_source_absente": 2
     },
     "pistes_a_recouper": 2
   },
   "decouverte_structuree": {
     "jour": "2026-12-25",
-    "tentative_utc": "2026-12-25T11:47:38.309953+00:00",
+    "tentative_utc": "2026-12-25T19:27:45.502212+00:00",
     "nouveaux": 0,
     "pages": 0,
     "offset_suivant": 0,
@@ -59,18 +57,19 @@
     "nouveaux_doublement_confirmes_inutilises": 1,
     "objectif_nouveaux": 30,
     "nouveaux_recoupes_editorialement_inutilises": 11,
-    "requete": "ENSEMBLE",
+    "requete": "P138",
     "accessibles": 0,
     "candidats": 0,
     "rejets": {},
-    "statut": "INDEX_INDISPONIBLE",
-    "cause_index": "ReadTimeout"
+    "pistes_en_attente": 0,
+    "statut": "TERMINE"
   },
   "nouvelles_pistes": 0,
   "total_pistes": 81,
-  "portail_suivant": 8,
+  "portail_suivant": 12,
   "erreurs": [
+    "www.loc.gov: HTTPError",
     "www.loc.gov: HTTPError"
   ],
-  "controle_date_utc": "2026-12-25T11:47:38.309953+00:00"
+  "controle_date_utc": "2026-12-25T19:27:45.502212+00:00"
 }
