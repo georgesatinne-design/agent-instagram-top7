@@ -236,10 +236,10 @@
     "scenario_sha256": null
   },
   "spiderman-planches-anonymes": {
-    "statut": "INDISPONIBLE",
-    "date_controle": "2026-12-21T21:50:41.246464+00:00",
-    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour spiderman-planches-anonymes (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour spiderman-planches-anonymes: 0/3 photographies distinctes ; loc p1: ConnectionError | p1: image pertinente introuvable",
-    "echecs": 2,
+    "statut": "A_REPORTER",
+    "date_controle": "2026-12-26T11:15:41.994971+00:00",
+    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour spiderman-planches-anonymes (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour spiderman-planches-anonymes: 1/3 photographies distinctes ; loc p3: ReadTimeout | p3: image pertinente introuvable | commons p4: PhotosIndisponibles Statut de réutilisation non établi : public domain | commons p4",
+    "echecs": 0,
     "scenario_sha256": null
   },
   "mad-changement-format": {

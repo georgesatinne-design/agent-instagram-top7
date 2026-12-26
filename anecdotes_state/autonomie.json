@@ -14,14 +14,14 @@
       "reprise": false
     },
     "DOCUMENTS": {
-      "date": "2026-12-25T19:27:45.502212+00:00",
+      "date": "2026-12-26T11:15:41.994971+00:00",
       "details": {
         "autonomes": 1,
         "creations_inedites": [],
         "faits_verifies_supplementaires": 0,
         "indisponibles": 0,
         "lectures": 2,
-        "pistes": 14,
+        "pistes": 11,
         "pistes_ciblees": 0,
         "recoupement": {
           "candidat": "evt-928a5e0e9072b012f783aef3",
@@ -65,7 +65,7 @@
       "reprise": false
     },
     "PHOTOS": {
-      "date": "2026-12-25T19:27:45.502212+00:00",
+      "date": "2026-12-26T11:15:41.994971+00:00",
       "details": {
         "autonomes": 1,
         "autonomes_illustres": 0,
@@ -802,13 +802,13 @@
     },
     "VALIDATION@2026-12-29": {
       "cause": "ValueError",
-      "date": "2026-12-25T19:28:00.825824+00:00",
+      "date": "2026-12-26T11:16:54.436336+00:00",
       "etat": "ECHEC",
       "module": "MANGA",
       "origine": "validation.py:123",
-      "reprise": false,
+      "reprise": true,
       "stock": null,
-      "tentatives": 1
+      "tentatives": 2
     }
   },
   "liens": {
@@ -987,6 +987,13 @@
       "pertinence": 3,
       "url": "https://www.palais-portedoree.fr/actualites/mariana-alves-et-laura-pozzi-laureates-2026-des-prix-litteraire-et-bd-de-la-porte-doree"
     },
+    "2e207dda1c50393e028b43f6": {
+      "date": "2026-12-26T11:15:41.994971+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://kyotomm.jp/en/ee/per-exh_whatsmanga/",
+      "pertinence": 3,
+      "url": "https://kyotomm.jp/en/cafe/"
+    },
     "2fc18329d3725930f0404a37": {
       "date": "2026-12-19T14:08:57.396093+00:00",
       "module": "DOCUMENTS",
@@ -1009,7 +1016,7 @@
       "url": "https://cartoons.osu.edu/collections-and-research/research-and-reproduction"
     },
     "340a30ec96db75848887a330": {
-      "date": "2026-12-25T19:27:45.502212+00:00",
+      "date": "2026-12-26T11:15:41.994971+00:00",
       "module": "DOCUMENTS",
       "origine": "https://libguides.mnhs.org/schulz",
       "pertinence": 3,
@@ -1197,6 +1204,13 @@
       "pertinence": 3,
       "url": "https://www.citebd.org/agenda/rallyes-bd-decouverte-de-la-salle-de-lecture"
     },
+    "6dd2e342113fbbc188738d4e": {
+      "date": "2026-12-26T11:15:41.994971+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://kyotomm.jp/en/ee/per-exh_whatsmanga/",
+      "pertinence": 4,
+      "url": "https://kyotomm.jp/en/shop/"
+    },
     "6edde2a5c756782bc77af36b": {
       "date": "2026-12-18T14:26:09.550464+00:00",
       "module": "DOCUMENTS",
@@ -1246,6 +1260,13 @@
       "pertinence": 1,
       "url": "https://cartoons.osu.edu/collections-and-research/material-use-policy"
     },
+    "7eec98b8b6f386f29b945ccf": {
+      "date": "2026-12-26T11:15:41.994971+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://kyotomm.jp/en/ee/per-exh_whatsmanga/",
+      "pertinence": 1,
+      "url": "https://kyotomm.jp/en/event/"
+    },
     "8169c0fb2ca0ad43c5626ea8": {
       "date": "2026-12-19T14:08:57.396093+00:00",
       "module": "DOCUMENTS",
@@ -1289,7 +1310,7 @@
       "url": "https://cartoons.osu.edu/exhibitions/current-and-upcoming-exhibitions"
     },
     "89aba1c92fee61e4c816d4db": {
-      "date": "2026-12-25T19:27:45.502212+00:00",
+      "date": "2026-12-26T11:15:41.994971+00:00",
       "module": "DOCUMENTS",
       "origine": "https://libguides.mnhs.org/schulz",
       "pertinence": 1,
@@ -1315,6 +1336,13 @@
       "origine": "https://tezukaosamu.net/en/manga/656.html",
       "pertinence": 3,
       "url": "https://tezukaosamu.net/en/manga/396.html"
+    },
+    "8ec19a0f32ea86b076bcaa94": {
+      "date": "2026-12-26T11:15:41.994971+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://kyotomm.jp/en/ee/per-exh_whatsmanga/",
+      "pertinence": 3,
+      "url": "https://kyotomm.jp/en/manga-wall/"
     },
     "8fa19a0afb0b9555ae24a894": {
       "date": "2026-12-25T19:27:45.502212+00:00",
@@ -1357,6 +1385,13 @@
       "origine": "https://www.tintin.com/fr/news/6500/tintin-reporter-sans-stylo",
       "pertinence": 1,
       "url": "https://www.tintin.com/fr/collectors"
+    },
+    "9ff8f855b04cc3d094f6153f": {
+      "date": "2026-12-26T11:15:41.994971+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://kyotomm.jp/en/ee/per-exh_whatsmanga/",
+      "pertinence": 3,
+      "url": "https://kyotomm.jp/en/imrc/"
     },
     "a101b273ffa52ccdc11a25c3": {
       "date": "2026-12-21T12:19:38.305942+00:00",
@@ -1435,6 +1470,13 @@
       "pertinence": 3,
       "url": "https://www.citebd.org/agenda/le-lezard-noir-le-manga-dans-les-marges"
     },
+    "aea01c3529da2dc02e8b0f66": {
+      "date": "2026-12-26T11:15:41.994971+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://kyotomm.jp/en/ee/per-exh_whatsmanga/",
+      "pertinence": 1,
+      "url": "https://kyotomm.jp/en/event_category/exhibition-en/exhibition-permanent-en/"
+    },
     "aee08f848d21ead9431ce185": {
       "date": "2026-12-23T11:48:54.426500+00:00",
       "module": "ACTUS",
@@ -1511,6 +1553,13 @@
       "origine": "https://www.bnf.fr/fr/pour-une-histoire-de-la-bande-dessinee",
       "pertinence": 3,
       "url": "https://www.bnf.fr/fr/agenda/les-conferences-leopold-delisle-la-bande-dessinee-entre-la-presse-et-le-livre-1"
+    },
+    "cb498cec838516eb51f632c1": {
+      "date": "2026-12-26T11:15:41.994971+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://kyotomm.jp/en/ee/per-exh_whatsmanga/",
+      "pertinence": 1,
+      "url": "https://kyotomm.jp/en/ee/"
     },
     "cd628d20512002344255c081": {
       "date": "2026-12-25T19:27:45.502212+00:00",
@@ -1645,12 +1694,26 @@
       "pertinence": 3,
       "url": "https://www.manga-news.com/index.php/actus/2026/12/10/Le-plein-dannonces-aux-editions-Kaze"
     },
+    "f6d67a4927ef902cf46ba3ef": {
+      "date": "2026-12-26T11:15:41.994971+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://kyotomm.jp/en/ee/per-exh_whatsmanga/",
+      "pertinence": 1,
+      "url": "https://kyotomm.jp/en/event_category/exhibition-en/exhibition-limited-en/"
+    },
     "f7efdd315b0d20475f25b61a": {
       "date": "2026-12-14T15:35:26.974157+00:00",
       "module": "DOCUMENTS",
       "origine": "https://www.bnf.fr/fr/pour-une-histoire-de-la-bande-dessinee",
       "pertinence": 1,
       "url": "https://www.bnf.fr/fr/departement-decouverte-collections-accompagnement-recherche"
+    },
+    "f807094a48c4226134dabc70": {
+      "date": "2026-12-26T11:15:41.994971+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://kyotomm.jp/en/ee/per-exh_whatsmanga/",
+      "pertinence": 1,
+      "url": "https://kyotomm.jp/en/event_exhibition/"
     },
     "f9f22d0bb8c0b3cdf9e4f98d": {
       "date": "2026-12-19T14:08:57.396093+00:00",
@@ -1694,9 +1757,9 @@
     "ANECDOTE@2026-12-27": "A_PREPARER",
     "ANECDOTE@2026-12-30": "A_PREPARER",
     "ANECDOTE@2027-01-02": "A_PREPARER",
+    "ANECDOTE@2027-01-03": "A_PREPARER",
     "BD@2026-12-25": "ECHEANCE_SANS_RECU",
     "BD@2027-01-01": "A_PREPARER",
-    "COMICS_HEBDO@2026-12-24": "ECHEANCE_SANS_RECU",
     "COMICS_HEBDO@2026-12-31": "A_PREPARER",
     "DOCUMENTS": {
       "manquants": 29
@@ -1706,12 +1769,11 @@
     "PHOTOS": {
       "autonomes": 1,
       "autonomes_illustres": 0,
-      "besoins_huit_jours": 4,
+      "besoins_huit_jours": 5,
       "faits": 23,
       "manquants": 4,
       "prets": 6
     },
-    "STORY@2026-12-24": "ECHEANCE_SANS_RECU",
     "STORY@2026-12-25": "ECHEANCE_SANS_RECU",
     "STORY@2026-12-26": "A_PREPARER",
     "STORY@2026-12-27": "A_PREPARER",
@@ -1721,6 +1783,7 @@
     "STORY@2026-12-31": "A_PREPARER",
     "STORY@2027-01-01": "A_PREPARER",
     "STORY@2027-01-02": "A_PREPARER",
+    "STORY@2027-01-03": "A_PREPARER",
     "protection_instagram": {
       "compte": "INCONNU",
       "diffusion": false,
@@ -1778,20 +1841,9 @@
         "parent": "ANECDOTE"
       },
       "ANECDOTE@2026-12-23": {
-        "alertes_protection": [
-          "MEDIA_REUTILISE",
-          "TRANSPARENCE_A_VERIFIER",
-          "VISUEL_PROCHE"
-        ],
         "calendrier": "ECHEANCE_SANS_RECU",
-        "controle": "REVUE_REQUISE",
-        "diffusion": false,
         "indicateur": "share",
-        "parent": "ANECDOTE",
-        "revue": [
-          "protection_instagram"
-        ],
-        "simulation": true
+        "parent": "ANECDOTE"
       },
       "ANECDOTE@2026-12-26": {
         "alertes_protection": [
@@ -1827,10 +1879,10 @@
         "indicateur": "share",
         "parent": "ANECDOTE"
       },
-      "BD@2026-12-11": {
-        "calendrier": "ECHEANCE_SANS_RECU",
-        "indicateur": "save",
-        "parent": "BD"
+      "ANECDOTE@2027-01-03": {
+        "calendrier": "A_PREPARER",
+        "indicateur": "share",
+        "parent": "ANECDOTE"
       },
       "BD@2026-12-18": {
         "calendrier": "ECHEANCE_SANS_RECU",
@@ -1898,14 +1950,8 @@
         "controle": "ECHEC",
         "diffusion": false,
         "indicateur": "save",
-        "nouvel_essai_possible_des": "2026-12-26T01:28:00.825824+00:00",
         "parent": "MANGA",
-        "tentatives": 1
-      },
-      "STORY@2026-12-11": {
-        "calendrier": "ECHEANCE_SANS_RECU",
-        "indicateur": "reach",
-        "parent": "BD"
+        "tentatives": 2
       },
       "STORY@2026-12-12": {
         "calendrier": "ECHEANCE_SANS_RECU",
@@ -1967,16 +2013,9 @@
         "tentatives": 3
       },
       "STORY@2026-12-23": {
-        "alertes_protection": [
-          "TRANSPARENCE_A_VERIFIER"
-        ],
         "calendrier": "ECHEANCE_SANS_RECU",
-        "controle": "REVUE_REQUISE",
-        "diffusion": false,
         "indicateur": "reach",
-        "parent": "ANECDOTE",
-        "revue": [],
-        "simulation": true
+        "parent": "ANECDOTE"
       },
       "STORY@2026-12-24": {
         "alertes_protection": [
@@ -2043,9 +2082,8 @@
         "controle": "ECHEC",
         "diffusion": false,
         "indicateur": "reach",
-        "nouvel_essai_possible_des": "2026-12-26T01:28:00.825824+00:00",
         "parent": "MANGA",
-        "tentatives": 1
+        "tentatives": 2
       },
       "STORY@2026-12-30": {
         "calendrier": "A_PREPARER",
@@ -2063,6 +2101,11 @@
         "parent": "BD"
       },
       "STORY@2027-01-02": {
+        "calendrier": "A_PREPARER",
+        "indicateur": "reach",
+        "parent": "ANECDOTE"
+      },
+      "STORY@2027-01-03": {
         "calendrier": "A_PREPARER",
         "indicateur": "reach",
         "parent": "ANECDOTE"
@@ -2107,15 +2150,15 @@
       "historique": "+"
     },
     "DOCUMENTS:cartoons.osu.edu": {
-      "date": "2026-12-25T19:27:45.502212+00:00",
-      "historique": "0----+"
+      "date": "2026-12-26T11:15:41.994971+00:00",
+      "historique": "0----+-"
     },
     "DOCUMENTS:catalogue.bnf.fr": {
       "date": "2026-12-23T11:48:54.426500+00:00",
       "historique": "00"
     },
     "DOCUMENTS:collections.hampshireculture.org.uk": {
-      "date": "2026-12-25T19:27:45.502212+00:00",
+      "date": "2026-12-26T11:15:41.994971+00:00",
       "historique": "000000000000"
     },
     "DOCUMENTS:collections.soane.org": {
@@ -2131,32 +2174,32 @@
       "historique": "000+0000+"
     },
     "DOCUMENTS:kyotomm.jp": {
-      "date": "2026-12-25T19:27:45.502212+00:00",
-      "historique": "0000"
+      "date": "2026-12-26T11:15:41.994971+00:00",
+      "historique": "00000+"
     },
     "DOCUMENTS:libguides.mnhs.org": {
-      "date": "2026-12-25T19:27:45.502212+00:00",
+      "date": "2026-12-26T11:15:41.994971+00:00",
       "historique": "++++++++++++"
     },
     "DOCUMENTS:schulzmuseum.org": {
-      "date": "2026-12-25T19:27:45.502212+00:00",
+      "date": "2026-12-26T11:15:41.994971+00:00",
       "historique": "000000000000"
     },
     "DOCUMENTS:tezukaosamu.net": {
-      "date": "2026-12-25T19:27:45.502212+00:00",
-      "historique": "0+000000+000"
+      "date": "2026-12-26T11:15:41.994971+00:00",
+      "historique": "+000000+0000"
     },
     "DOCUMENTS:www.bnf.fr": {
       "date": "2026-12-25T19:27:45.502212+00:00",
       "historique": "000000000000"
     },
     "DOCUMENTS:www.cbbd.be": {
-      "date": "2026-12-25T19:27:45.502212+00:00",
-      "historique": "0000-0000000"
+      "date": "2026-12-26T11:15:41.994971+00:00",
+      "historique": "000-00000000"
     },
     "DOCUMENTS:www.citebd.org": {
-      "date": "2026-12-25T19:27:45.502212+00:00",
-      "historique": "00000---00--"
+      "date": "2026-12-26T11:15:41.994971+00:00",
+      "historique": "0000---00--0"
     },
     "DOCUMENTS:www.dargaud.com": {
       "date": "2026-12-22T12:04:41.372555+00:00",
@@ -2167,8 +2210,8 @@
       "historique": "00+000+0"
     },
     "DOCUMENTS:www.institut-goscinny.org": {
-      "date": "2026-12-22T20:00:48.951239+00:00",
-      "historique": "000+0+0-0+"
+      "date": "2026-12-26T11:15:41.994971+00:00",
+      "historique": "000+0+0-0+0"
     },
     "DOCUMENTS:www.loc.gov": {
       "date": "2026-12-24T11:56:26.680151+00:00",
@@ -2191,16 +2234,16 @@
       "historique": "++++++"
     },
     "PHOTOS:api.openverse.org": {
-      "date": "2026-12-25T11:47:38.309953+00:00",
-      "historique": "++000000+0-0"
+      "date": "2026-12-26T11:15:41.994971+00:00",
+      "historique": "00000+0-0000"
     },
     "PHOTOS:commons.wikimedia.org": {
-      "date": "2026-12-25T11:47:38.309953+00:00",
-      "historique": "000000+00000"
+      "date": "2026-12-26T11:15:41.994971+00:00",
+      "historique": "000+00000+00"
     },
     "PHOTOS:www.loc.gov": {
-      "date": "2026-12-25T11:47:38.309953+00:00",
-      "historique": "000-0-0-00-0"
+      "date": "2026-12-26T11:15:41.994971+00:00",
+      "historique": "0-0-0-00-0--"
     }
   }
 }

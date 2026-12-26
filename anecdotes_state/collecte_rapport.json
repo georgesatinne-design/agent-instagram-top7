@@ -4,11 +4,11 @@
   "nouveaux_faits": 0,
   "parcours": {
     "portails_tentes": 4,
-    "portails_accessibles": 2,
+    "portails_accessibles": 4,
     "index_reutilise": false,
     "pages_tentees": 8,
-    "pages_accessibles": 6,
-    "pages_avec_signaux_directs": 1,
+    "pages_accessibles": 7,
+    "pages_avec_signaux_directs": 4,
     "candidats": 0,
     "recoupements": 0,
     "nouveaux_verifies": 0,
@@ -22,34 +22,29 @@
     "candidats": 0,
     "reserve_initiale": 12,
     "erreurs": [
-      "osu.edu: ValueError",
-      "citebd.org: HTTPError_403"
+      "osu.edu: ValueError"
     ],
     "automatiques_initiaux": 1,
-    "renvois_institutionnels": 18,
-    "annuaires": [
-      "https://en.wikipedia.org/wiki/Snoopy",
-      "https://en.wikipedia.org/wiki/Tezuka"
-    ],
-    "accessibles": 6,
-    "pages_avec_signaux": 1,
-    "phrases": 148,
+    "renvois_institutionnels": 0,
+    "annuaires": [],
+    "accessibles": 7,
+    "pages_avec_signaux": 4,
+    "phrases": 160,
     "recoupements": 0,
     "candidats_evenements": 0,
     "organismes_consultes": 8,
     "pistes_croisees_lues": 5,
     "rejets": {
-      "signal_incomplet": 1,
+      "signal_incomplet": 4,
       "ValueError": 1,
-      "sans_signal": 5,
-      "HTTPError_403": 1,
+      "sans_signal": 3,
       "seconde_source_absente": 2
     },
     "pistes_a_recouper": 2
   },
   "decouverte_structuree": {
-    "jour": "2026-12-25",
-    "tentative_utc": "2026-12-25T19:27:45.502212+00:00",
+    "jour": "2026-12-26",
+    "tentative_utc": "2026-12-26T11:15:41.994971+00:00",
     "nouveaux": 0,
     "pages": 0,
     "offset_suivant": 0,
@@ -57,19 +52,16 @@
     "nouveaux_doublement_confirmes_inutilises": 1,
     "objectif_nouveaux": 30,
     "nouveaux_recoupes_editorialement_inutilises": 11,
-    "requete": "P138",
+    "requete": "ENSEMBLE",
     "accessibles": 0,
     "candidats": 0,
     "rejets": {},
-    "pistes_en_attente": 0,
-    "statut": "TERMINE"
+    "statut": "INDEX_INDISPONIBLE",
+    "cause_index": "ReadTimeout"
   },
   "nouvelles_pistes": 0,
   "total_pistes": 81,
-  "portail_suivant": 12,
-  "erreurs": [
-    "www.loc.gov: HTTPError",
-    "www.loc.gov: HTTPError"
-  ],
-  "controle_date_utc": "2026-12-25T19:27:45.502212+00:00"
+  "portail_suivant": 16,
+  "erreurs": [],
+  "controle_date_utc": "2026-12-26T11:15:41.994971+00:00"
 }
