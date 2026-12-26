@@ -4,7 +4,7 @@
   "nouveaux_faits": 0,
   "parcours": {
     "portails_tentes": 4,
-    "portails_accessibles": 4,
+    "portails_accessibles": 3,
     "index_reutilise": false,
     "pages_tentees": 8,
     "pages_accessibles": 7,
@@ -29,22 +29,22 @@
     "annuaires": [],
     "accessibles": 7,
     "pages_avec_signaux": 4,
-    "phrases": 160,
+    "phrases": 206,
     "recoupements": 0,
     "candidats_evenements": 0,
     "organismes_consultes": 8,
-    "pistes_croisees_lues": 5,
+    "pistes_croisees_lues": 4,
     "rejets": {
-      "signal_incomplet": 4,
       "ValueError": 1,
       "sans_signal": 3,
+      "signal_incomplet": 4,
       "seconde_source_absente": 2
     },
     "pistes_a_recouper": 2
   },
   "decouverte_structuree": {
     "jour": "2026-12-26",
-    "tentative_utc": "2026-12-26T11:15:41.994971+00:00",
+    "tentative_utc": "2026-12-26T18:21:47.792774+00:00",
     "nouveaux": 0,
     "pages": 0,
     "offset_suivant": 0,
@@ -52,16 +52,18 @@
     "nouveaux_doublement_confirmes_inutilises": 1,
     "objectif_nouveaux": 30,
     "nouveaux_recoupes_editorialement_inutilises": 11,
-    "requete": "ENSEMBLE",
+    "requete": "P138",
     "accessibles": 0,
     "candidats": 0,
     "rejets": {},
-    "statut": "INDEX_INDISPONIBLE",
-    "cause_index": "ReadTimeout"
+    "pistes_en_attente": 0,
+    "statut": "TERMINE"
   },
   "nouvelles_pistes": 0,
   "total_pistes": 81,
-  "portail_suivant": 16,
-  "erreurs": [],
-  "controle_date_utc": "2026-12-26T11:15:41.994971+00:00"
+  "portail_suivant": 20,
+  "erreurs": [
+    "www.metmuseum.org: HTTPError"
+  ],
+  "controle_date_utc": "2026-12-26T18:21:47.792774+00:00"
 }

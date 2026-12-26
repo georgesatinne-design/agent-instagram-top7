@@ -14,14 +14,14 @@
       "reprise": false
     },
     "DOCUMENTS": {
-      "date": "2026-12-26T11:15:41.994971+00:00",
+      "date": "2026-12-26T18:21:47.792774+00:00",
       "details": {
         "autonomes": 1,
         "creations_inedites": [],
         "faits_verifies_supplementaires": 0,
         "indisponibles": 0,
         "lectures": 2,
-        "pistes": 11,
+        "pistes": 12,
         "pistes_ciblees": 0,
         "recoupement": {
           "candidat": "evt-928a5e0e9072b012f783aef3",
@@ -40,7 +40,7 @@
       "reprise": false
     },
     "MANGA": {
-      "date": "2026-12-22T12:04:41.372555+00:00",
+      "date": "2026-12-26T18:21:47.792774+00:00",
       "details": {
         "indisponibles": 0,
         "lectures": 1,
@@ -49,14 +49,14 @@
       "echecs": 0,
       "etat": "PISTES",
       "limite": 3,
-      "priorite": 98,
+      "priorite": 65,
       "reprise": false
     },
     "MARKETING": {
-      "date": "2026-12-23T11:48:54.426500+00:00",
+      "date": "2026-12-26T18:21:47.792774+00:00",
       "details": {
         "indicateurs": 7,
-        "liens_partages": 6
+        "liens_partages": 0
       },
       "echecs": 0,
       "etat": "ATTENTE_SOURCE",
@@ -65,7 +65,7 @@
       "reprise": false
     },
     "PHOTOS": {
-      "date": "2026-12-26T11:15:41.994971+00:00",
+      "date": "2026-12-26T18:21:47.792774+00:00",
       "details": {
         "autonomes": 1,
         "autonomes_illustres": 0,
@@ -809,6 +809,49 @@
       "reprise": true,
       "stock": null,
       "tentatives": 2
+    },
+    "VALIDATION@2026-12-30": {
+      "date": "2026-12-26T18:22:34.987580+00:00",
+      "details": {
+        "date": "2026-12-30",
+        "diffusion": false,
+        "dossier": "public_media/anecdotes_bd/2026-12-30/hogarth-gravures-incendie_1f4a9d014e5307e121",
+        "empreintes": [
+          "6ebb15817e79d028b33702569c4eaccdb111519f849eb6a620d561abf3eb5494",
+          "e7dc0ad5b5c2663c05ad3adee242e566eb928592f0af0a7c0cad8c86a364fe78",
+          "a9555e64e5f681418e2573614481ca8fc6c12647811c4c7d076422353c76d41e",
+          "3a668fd31d45c4b5003827a827fd6d087bcd5a5c288a411007901600ba159f68",
+          "406d3426653e69e1c99962ce7aaa760b4ba21c000eca40b24c6434d9a251e739"
+        ],
+        "pages": 5,
+        "protection": {
+          "parent": [
+            "TRANSPARENCE_A_VERIFIER"
+          ],
+          "story": [
+            "TRANSPARENCE_A_VERIFIER"
+          ]
+        },
+        "revision_protection": 2,
+        "source": "https://collections.hampshireculture.org.uk/object/harlots-progress-i-vi-william-hogarth",
+        "story": {
+          "parent_sha256": "6ebb15817e79d028b33702569c4eaccdb111519f849eb6a620d561abf3eb5494",
+          "story_sha256": "c64c66bd9fc82b2b875086cec683b2e538e69466718ab01fec6974173779a462"
+        },
+        "sujet": "hogarth-gravures-incendie"
+      },
+      "etat": "DOSSIER_VERIFIE",
+      "module": "ANECDOTE",
+      "reprise": false,
+      "stock": {
+        "autonomes": 1,
+        "autonomes_illustres": 0,
+        "besoins_huit_jours": 4,
+        "faits": 23,
+        "manquants": 4,
+        "prets": 6
+      },
+      "tentatives": 1
     }
   },
   "liens": {
@@ -876,10 +919,10 @@
       "url": "https://tezukaosamu.net/en/manga/458.html"
     },
     "1d274d2b46f1f312895900a9": {
-      "date": "2026-12-22T12:04:41.372555+00:00",
+      "date": "2026-12-26T18:21:47.792774+00:00",
       "module": "MANGA",
       "origine": "https://actualitte.com/thematique/70/meilleures-ventes",
-      "pertinence": 4,
+      "pertinence": 3,
       "url": "https://actualitte.com/article/135656/meilleures-ventes/melenchon-sans-rival-le-retour-de-mcfadden-un-horizon-sur-les-meilleures-ventes"
     },
     "20872ac296e7da3158dd19f2": {
@@ -988,9 +1031,9 @@
       "url": "https://www.palais-portedoree.fr/actualites/mariana-alves-et-laura-pozzi-laureates-2026-des-prix-litteraire-et-bd-de-la-porte-doree"
     },
     "2e207dda1c50393e028b43f6": {
-      "date": "2026-12-26T11:15:41.994971+00:00",
+      "date": "2026-12-26T18:21:47.792774+00:00",
       "module": "DOCUMENTS",
-      "origine": "https://kyotomm.jp/en/ee/per-exh_whatsmanga/",
+      "origine": "https://kyotomm.jp/en/ee/manga-in-europe-40/",
       "pertinence": 3,
       "url": "https://kyotomm.jp/en/cafe/"
     },
@@ -1016,7 +1059,7 @@
       "url": "https://cartoons.osu.edu/collections-and-research/research-and-reproduction"
     },
     "340a30ec96db75848887a330": {
-      "date": "2026-12-26T11:15:41.994971+00:00",
+      "date": "2026-12-26T18:21:47.792774+00:00",
       "module": "DOCUMENTS",
       "origine": "https://libguides.mnhs.org/schulz",
       "pertinence": 3,
@@ -1121,10 +1164,10 @@
       "url": "https://www.bnf.fr/fr/agenda/la-bande-dessinee-entre-la-presse-et-le-livre-2"
     },
     "5451c9a1eb00b278d9a2831e": {
-      "date": "2026-12-22T12:04:41.372555+00:00",
+      "date": "2026-12-26T18:21:47.792774+00:00",
       "module": "MANGA",
       "origine": "https://actualitte.com/thematique/70/meilleures-ventes",
-      "pertinence": 2,
+      "pertinence": 1,
       "url": "https://actualitte.com/article/135341/meilleures-ventes/le-goncourt-fait-tomber-melenchon-jaenada-prend-la-tete"
     },
     "5965f4fad9782ceb53975fba": {
@@ -1205,9 +1248,9 @@
       "url": "https://www.citebd.org/agenda/rallyes-bd-decouverte-de-la-salle-de-lecture"
     },
     "6dd2e342113fbbc188738d4e": {
-      "date": "2026-12-26T11:15:41.994971+00:00",
+      "date": "2026-12-26T18:21:47.792774+00:00",
       "module": "DOCUMENTS",
-      "origine": "https://kyotomm.jp/en/ee/per-exh_whatsmanga/",
+      "origine": "https://kyotomm.jp/en/ee/manga-in-europe-40/",
       "pertinence": 4,
       "url": "https://kyotomm.jp/en/shop/"
     },
@@ -1261,9 +1304,9 @@
       "url": "https://cartoons.osu.edu/collections-and-research/material-use-policy"
     },
     "7eec98b8b6f386f29b945ccf": {
-      "date": "2026-12-26T11:15:41.994971+00:00",
+      "date": "2026-12-26T18:21:47.792774+00:00",
       "module": "DOCUMENTS",
-      "origine": "https://kyotomm.jp/en/ee/per-exh_whatsmanga/",
+      "origine": "https://kyotomm.jp/en/ee/manga-in-europe-40/",
       "pertinence": 1,
       "url": "https://kyotomm.jp/en/event/"
     },
@@ -1310,17 +1353,17 @@
       "url": "https://cartoons.osu.edu/exhibitions/current-and-upcoming-exhibitions"
     },
     "89aba1c92fee61e4c816d4db": {
-      "date": "2026-12-26T11:15:41.994971+00:00",
+      "date": "2026-12-26T18:21:47.792774+00:00",
       "module": "DOCUMENTS",
       "origine": "https://libguides.mnhs.org/schulz",
       "pertinence": 1,
       "url": "https://libguides.mnhs.org/schulz/primary"
     },
     "8d782a320ae4e521a1354c2c": {
-      "date": "2026-12-22T12:04:41.372555+00:00",
+      "date": "2026-12-26T18:21:47.792774+00:00",
       "module": "MANGA",
       "origine": "https://actualitte.com/thematique/70/meilleures-ventes",
-      "pertinence": 6,
+      "pertinence": 5,
       "url": "https://actualitte.com/article/135992/meilleures-ventes/meilleures-ventes-melenchon-toujours-premier-le-cinema-relance-valerie-perrin"
     },
     "8d8e730dfed040e4cc2ea4ba": {
@@ -1338,9 +1381,9 @@
       "url": "https://tezukaosamu.net/en/manga/396.html"
     },
     "8ec19a0f32ea86b076bcaa94": {
-      "date": "2026-12-26T11:15:41.994971+00:00",
+      "date": "2026-12-26T18:21:47.792774+00:00",
       "module": "DOCUMENTS",
-      "origine": "https://kyotomm.jp/en/ee/per-exh_whatsmanga/",
+      "origine": "https://kyotomm.jp/en/ee/manga-in-europe-40/",
       "pertinence": 3,
       "url": "https://kyotomm.jp/en/manga-wall/"
     },
@@ -1387,9 +1430,9 @@
       "url": "https://www.tintin.com/fr/collectors"
     },
     "9ff8f855b04cc3d094f6153f": {
-      "date": "2026-12-26T11:15:41.994971+00:00",
+      "date": "2026-12-26T18:21:47.792774+00:00",
       "module": "DOCUMENTS",
-      "origine": "https://kyotomm.jp/en/ee/per-exh_whatsmanga/",
+      "origine": "https://kyotomm.jp/en/ee/manga-in-europe-40/",
       "pertinence": 3,
       "url": "https://kyotomm.jp/en/imrc/"
     },
@@ -1450,10 +1493,10 @@
       "url": "https://www.acbd.fr/category/prix-de-la-bd-quebecoise/"
     },
     "a718041925941c419b5efbea": {
-      "date": "2026-12-22T12:04:41.372555+00:00",
+      "date": "2026-12-26T18:21:47.792774+00:00",
       "module": "MANGA",
       "origine": "https://actualitte.com/thematique/70/meilleures-ventes",
-      "pertinence": 3,
+      "pertinence": 2,
       "url": "https://actualitte.com/article/135514/meilleures-ventes/la-bataille-au-sommet-melenchon-reprend-les-renes-des-ventes"
     },
     "ab3a91dbea5b6080f172c3ef": {
@@ -1471,9 +1514,9 @@
       "url": "https://www.citebd.org/agenda/le-lezard-noir-le-manga-dans-les-marges"
     },
     "aea01c3529da2dc02e8b0f66": {
-      "date": "2026-12-26T11:15:41.994971+00:00",
+      "date": "2026-12-26T18:21:47.792774+00:00",
       "module": "DOCUMENTS",
-      "origine": "https://kyotomm.jp/en/ee/per-exh_whatsmanga/",
+      "origine": "https://kyotomm.jp/en/ee/manga-in-europe-40/",
       "pertinence": 1,
       "url": "https://kyotomm.jp/en/event_category/exhibition-en/exhibition-permanent-en/"
     },
@@ -1547,6 +1590,13 @@
       "pertinence": 2,
       "url": "https://www.manga-news.com/index.php/actus/2026/12/22/Une-edition-speciale-pour-le-tome-1-de-She-Wasnt-a-Guy"
     },
+    "bee47872c02d6aae8bbe356d": {
+      "date": "2026-12-26T18:21:47.792774+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://kyotomm.jp/en/ee/manga-in-europe-40/",
+      "pertinence": 1,
+      "url": "https://kyotomm.jp/en/event_category/exhibition-limited-en"
+    },
     "c83a4fcc002829ef9fd669ad": {
       "date": "2026-12-14T15:35:26.974157+00:00",
       "module": "DOCUMENTS",
@@ -1555,9 +1605,9 @@
       "url": "https://www.bnf.fr/fr/agenda/les-conferences-leopold-delisle-la-bande-dessinee-entre-la-presse-et-le-livre-1"
     },
     "cb498cec838516eb51f632c1": {
-      "date": "2026-12-26T11:15:41.994971+00:00",
+      "date": "2026-12-26T18:21:47.792774+00:00",
       "module": "DOCUMENTS",
-      "origine": "https://kyotomm.jp/en/ee/per-exh_whatsmanga/",
+      "origine": "https://kyotomm.jp/en/ee/manga-in-europe-40/",
       "pertinence": 1,
       "url": "https://kyotomm.jp/en/ee/"
     },
@@ -1639,10 +1689,10 @@
       "url": "https://tezukaosamu.net/en/manga/402.html"
     },
     "e19dd0285512d159e15f3190": {
-      "date": "2026-12-22T12:04:41.372555+00:00",
+      "date": "2026-12-26T18:21:47.792774+00:00",
       "module": "MANGA",
       "origine": "https://actualitte.com/thematique/70/meilleures-ventes",
-      "pertinence": 5,
+      "pertinence": 4,
       "url": "https://actualitte.com/article/135831/meilleures-ventes/le-duel-des-francais-essais-politiques-ou-bande-dessinee"
     },
     "e3636c01d7700bb81f477f90": {
@@ -1695,9 +1745,9 @@
       "url": "https://www.manga-news.com/index.php/actus/2026/12/10/Le-plein-dannonces-aux-editions-Kaze"
     },
     "f6d67a4927ef902cf46ba3ef": {
-      "date": "2026-12-26T11:15:41.994971+00:00",
+      "date": "2026-12-26T18:21:47.792774+00:00",
       "module": "DOCUMENTS",
-      "origine": "https://kyotomm.jp/en/ee/per-exh_whatsmanga/",
+      "origine": "https://kyotomm.jp/en/ee/manga-in-europe-40/",
       "pertinence": 1,
       "url": "https://kyotomm.jp/en/event_category/exhibition-en/exhibition-limited-en/"
     },
@@ -1709,9 +1759,9 @@
       "url": "https://www.bnf.fr/fr/departement-decouverte-collections-accompagnement-recherche"
     },
     "f807094a48c4226134dabc70": {
-      "date": "2026-12-26T11:15:41.994971+00:00",
+      "date": "2026-12-26T18:21:47.792774+00:00",
       "module": "DOCUMENTS",
-      "origine": "https://kyotomm.jp/en/ee/per-exh_whatsmanga/",
+      "origine": "https://kyotomm.jp/en/ee/manga-in-europe-40/",
       "pertinence": 1,
       "url": "https://kyotomm.jp/en/event_exhibition/"
     },
@@ -1728,6 +1778,13 @@
       "origine": "https://www.bnf.fr/fr/pour-une-histoire-de-la-bande-dessinee",
       "pertinence": 3,
       "url": "https://www.bnf.fr/fr/les-centres-techniques-de-conservation"
+    },
+    "fb65250120c200f604dc4629": {
+      "date": "2026-12-26T18:21:47.792774+00:00",
+      "module": "MANGA",
+      "origine": "https://actualitte.com/thematique/70/meilleures-ventes",
+      "pertinence": 6,
+      "url": "https://actualitte.com/article/136097/meilleures-ventes/jean-luc-melenchon-reste-en-tete-devant-jaenada-et-asterix"
     },
     "fbe555e504b11413578598dc": {
       "date": "2026-12-18T14:26:09.550464+00:00",
@@ -1753,7 +1810,7 @@
   },
   "objectifs": {
     "ACTUS@2026-12-28": "A_PREPARER",
-    "ANECDOTE@2026-12-26": "A_PREPARER",
+    "ANECDOTE@2026-12-26": "ECHEANCE_SANS_RECU",
     "ANECDOTE@2026-12-27": "A_PREPARER",
     "ANECDOTE@2026-12-30": "A_PREPARER",
     "ANECDOTE@2027-01-02": "A_PREPARER",
@@ -1769,7 +1826,7 @@
     "PHOTOS": {
       "autonomes": 1,
       "autonomes_illustres": 0,
-      "besoins_huit_jours": 5,
+      "besoins_huit_jours": 4,
       "faits": 23,
       "manquants": 4,
       "prets": 6
@@ -1849,7 +1906,7 @@
         "alertes_protection": [
           "TRANSPARENCE_A_VERIFIER"
         ],
-        "calendrier": "A_PREPARER",
+        "calendrier": "ECHEANCE_SANS_RECU",
         "controle": "DOSSIER_VERIFIE",
         "diffusion": false,
         "indicateur": "share",
@@ -1870,9 +1927,16 @@
         "simulation": true
       },
       "ANECDOTE@2026-12-30": {
+        "alertes_protection": [
+          "TRANSPARENCE_A_VERIFIER"
+        ],
         "calendrier": "A_PREPARER",
+        "controle": "DOSSIER_VERIFIE",
+        "diffusion": false,
         "indicateur": "share",
-        "parent": "ANECDOTE"
+        "parent": "ANECDOTE",
+        "revue": [],
+        "simulation": true
       },
       "ANECDOTE@2027-01-02": {
         "calendrier": "A_PREPARER",
@@ -2086,9 +2150,16 @@
         "tentatives": 2
       },
       "STORY@2026-12-30": {
+        "alertes_protection": [
+          "TRANSPARENCE_A_VERIFIER"
+        ],
         "calendrier": "A_PREPARER",
+        "controle": "DOSSIER_VERIFIE",
+        "diffusion": false,
         "indicateur": "reach",
-        "parent": "ANECDOTE"
+        "parent": "ANECDOTE",
+        "revue": [],
+        "simulation": true
       },
       "STORY@2026-12-31": {
         "calendrier": "A_PREPARER",
@@ -2150,15 +2221,15 @@
       "historique": "+"
     },
     "DOCUMENTS:cartoons.osu.edu": {
-      "date": "2026-12-26T11:15:41.994971+00:00",
-      "historique": "0----+-"
+      "date": "2026-12-26T18:21:47.792774+00:00",
+      "historique": "0----+--"
     },
     "DOCUMENTS:catalogue.bnf.fr": {
       "date": "2026-12-23T11:48:54.426500+00:00",
       "historique": "00"
     },
     "DOCUMENTS:collections.hampshireculture.org.uk": {
-      "date": "2026-12-26T11:15:41.994971+00:00",
+      "date": "2026-12-26T18:21:47.792774+00:00",
       "historique": "000000000000"
     },
     "DOCUMENTS:collections.soane.org": {
@@ -2174,32 +2245,32 @@
       "historique": "000+0000+"
     },
     "DOCUMENTS:kyotomm.jp": {
-      "date": "2026-12-26T11:15:41.994971+00:00",
-      "historique": "00000+"
+      "date": "2026-12-26T18:21:47.792774+00:00",
+      "historique": "00000+0+"
     },
     "DOCUMENTS:libguides.mnhs.org": {
-      "date": "2026-12-26T11:15:41.994971+00:00",
+      "date": "2026-12-26T18:21:47.792774+00:00",
       "historique": "++++++++++++"
     },
     "DOCUMENTS:schulzmuseum.org": {
-      "date": "2026-12-26T11:15:41.994971+00:00",
+      "date": "2026-12-26T18:21:47.792774+00:00",
       "historique": "000000000000"
     },
     "DOCUMENTS:tezukaosamu.net": {
-      "date": "2026-12-26T11:15:41.994971+00:00",
-      "historique": "+000000+0000"
+      "date": "2026-12-26T18:21:47.792774+00:00",
+      "historique": "000000+00000"
     },
     "DOCUMENTS:www.bnf.fr": {
-      "date": "2026-12-25T19:27:45.502212+00:00",
+      "date": "2026-12-26T18:21:47.792774+00:00",
       "historique": "000000000000"
     },
     "DOCUMENTS:www.cbbd.be": {
-      "date": "2026-12-26T11:15:41.994971+00:00",
-      "historique": "000-00000000"
+      "date": "2026-12-26T18:21:47.792774+00:00",
+      "historique": "00-000000000"
     },
     "DOCUMENTS:www.citebd.org": {
-      "date": "2026-12-26T11:15:41.994971+00:00",
-      "historique": "0000---00--0"
+      "date": "2026-12-26T18:21:47.792774+00:00",
+      "historique": "000---00--00"
     },
     "DOCUMENTS:www.dargaud.com": {
       "date": "2026-12-22T12:04:41.372555+00:00",
@@ -2230,20 +2301,20 @@
       "historique": "00+0++"
     },
     "MANGA:actualitte.com": {
-      "date": "2026-12-22T12:04:41.372555+00:00",
-      "historique": "++++++"
+      "date": "2026-12-26T18:21:47.792774+00:00",
+      "historique": "+++++++"
     },
     "PHOTOS:api.openverse.org": {
-      "date": "2026-12-26T11:15:41.994971+00:00",
-      "historique": "00000+0-0000"
+      "date": "2026-12-26T18:21:47.792774+00:00",
+      "historique": "00+0-0000000"
     },
     "PHOTOS:commons.wikimedia.org": {
-      "date": "2026-12-26T11:15:41.994971+00:00",
-      "historique": "000+00000+00"
+      "date": "2026-12-26T18:21:47.792774+00:00",
+      "historique": "0000+000+000"
     },
     "PHOTOS:www.loc.gov": {
-      "date": "2026-12-26T11:15:41.994971+00:00",
-      "historique": "0-0-0-00-0--"
+      "date": "2026-12-26T18:21:47.792774+00:00",
+      "historique": "0-0-00-0----"
     }
   }
 }

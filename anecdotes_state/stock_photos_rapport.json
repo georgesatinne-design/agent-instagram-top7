@@ -2,9 +2,10 @@
   "creations_inedites": [],
   "parcours": {
     "dossiers_differes": {
-      "apres_echec": 16
+      "apres_echec": 15
     },
     "echecs_tentatives": {
+      "http": 1,
       "droits": 1
     },
     "images_utilisables_en_stock": 18,
@@ -13,7 +14,7 @@
     "images_du_dernier_lot": 0
   },
   "entrees_invalides": [],
-  "date": "2026-12-26T11:15:41.994971+00:00",
+  "date": "2026-12-26T18:21:47.792774+00:00",
   "fichiers_cache_purges": 0,
   "nouveaux_recoupes_editorialement": 11,
   "nouveaux_decouverts_automatiquement": 1,
@@ -23,6 +24,11 @@
   "prets_en_stock": 6,
   "stock_cible": 10,
   "tentatives": [
+    {
+      "fait": "asterix-idefix-lecteurs",
+      "statut": "INDISPONIBLE",
+      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour asterix-idefix-lecteurs (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour asterix-idefix-lecteurs: 0/3 photographies distinctes ; loc p1: HTTPError | p1: image pertinente introuvable"
+    },
     {
       "fait": "spiderman-planches-anonymes",
       "statut": "A_REPORTER",
