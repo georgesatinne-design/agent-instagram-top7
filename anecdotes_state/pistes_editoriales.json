@@ -37,6 +37,13 @@
       "date_detection": "2026-12-24T11:56:26.680151+00:00"
     },
     {
+      "url": "https://library.osu.edu/site/cartoons/2026/02/26/student-post-black-women-throughout-history-in-comics-and-cartoons/",
+      "titre": "Student post: Black Women Throughout History in Comics and Cartoons",
+      "priorite": 4,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-27T11:26:19.754527+00:00"
+    },
+    {
       "url": "https://tezukaosamu.net/en/character/288.html",
       "titre": ">Character/Saruta",
       "priorite": 4,
@@ -119,6 +126,13 @@
       "priorite": 3,
       "statut": "A_VERIFIER",
       "date_detection": "2026-12-13T14:50:57.740443+00:00"
+    },
+    {
+      "url": "https://library.osu.edu/site/cartoons/tag/san-francisco-academy-of-comic-art/",
+      "titre": "San Francisco Academy of Comic Art",
+      "priorite": 3,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-27T11:26:19.754527+00:00"
     },
     {
       "url": "https://tezukaosamu.net/en/anime/123.html",
@@ -469,6 +483,48 @@
       "priorite": 1,
       "statut": "A_VERIFIER",
       "date_detection": "2026-12-13T14:50:57.740443+00:00"
+    },
+    {
+      "url": "https://library.osu.edu/site/cartoons/2016/04/15/jay-lynch-collection-acquired-by-osu-billy-ireland-cartoon-library-museum/",
+      "titre": "Jay Lynch Collection Acquired by OSU Billy Ireland Cartoon Library & Museum",
+      "priorite": 1,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-27T11:26:19.754527+00:00"
+    },
+    {
+      "url": "https://library.osu.edu/site/cartoons/2025/06/18/found-in-the-collection-the-krazy-kat-klub/",
+      "titre": "Found in the Collection: The Krazy Kat Klub!",
+      "priorite": 1,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-27T11:26:19.754527+00:00"
+    },
+    {
+      "url": "https://library.osu.edu/site/cartoons/category/found-in-the-collection/",
+      "titre": "Found in the Collection",
+      "priorite": 1,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-27T11:26:19.754527+00:00"
+    },
+    {
+      "url": "https://library.osu.edu/site/cartoons/tag/black-history-month/",
+      "titre": "Black History Month",
+      "priorite": 1,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-27T11:26:19.754527+00:00"
+    },
+    {
+      "url": "https://library.osu.edu/site/cartoons/tag/found-in-the-collection/",
+      "titre": "Found in the Collection",
+      "priorite": 1,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-27T11:26:19.754527+00:00"
+    },
+    {
+      "url": "https://library.osu.edu/site/cartoons/tag/the-dylan-williams-collection/",
+      "titre": "The Dylan Williams Collection",
+      "priorite": 1,
+      "statut": "A_VERIFIER",
+      "date_detection": "2026-12-27T11:26:19.754527+00:00"
     },
     {
       "url": "https://schulzmuseum.org/collection-highlights/",

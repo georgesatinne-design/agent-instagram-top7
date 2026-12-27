@@ -1,27 +1,27 @@
 {
   "actions": {
     "ACTUS": {
-      "date": "2026-12-21T12:19:38.305942+00:00",
+      "date": "2026-12-27T11:26:19.754527+00:00",
       "details": {
         "indisponibles": 0,
         "lectures": 4,
-        "pistes": 19
+        "pistes": 4
       },
       "echecs": 0,
       "etat": "PISTES",
       "limite": 4,
-      "priorite": 98,
+      "priorite": 86,
       "reprise": false
     },
     "DOCUMENTS": {
-      "date": "2026-12-26T18:21:47.792774+00:00",
+      "date": "2026-12-27T11:26:19.754527+00:00",
       "details": {
         "autonomes": 1,
         "creations_inedites": [],
         "faits_verifies_supplementaires": 0,
         "indisponibles": 0,
         "lectures": 2,
-        "pistes": 12,
+        "pistes": 3,
         "pistes_ciblees": 0,
         "recoupement": {
           "candidat": "evt-928a5e0e9072b012f783aef3",
@@ -40,7 +40,7 @@
       "reprise": false
     },
     "MANGA": {
-      "date": "2026-12-26T18:21:47.792774+00:00",
+      "date": "2026-12-27T11:26:19.754527+00:00",
       "details": {
         "indisponibles": 0,
         "lectures": 1,
@@ -49,7 +49,7 @@
       "echecs": 0,
       "etat": "PISTES",
       "limite": 3,
-      "priorite": 65,
+      "priorite": 74,
       "reprise": false
     },
     "MARKETING": {
@@ -65,7 +65,7 @@
       "reprise": false
     },
     "PHOTOS": {
-      "date": "2026-12-26T18:21:47.792774+00:00",
+      "date": "2026-12-27T11:26:19.754527+00:00",
       "details": {
         "autonomes": 1,
         "autonomes_illustres": 0,
@@ -919,7 +919,7 @@
       "url": "https://tezukaosamu.net/en/manga/458.html"
     },
     "1d274d2b46f1f312895900a9": {
-      "date": "2026-12-26T18:21:47.792774+00:00",
+      "date": "2026-12-27T11:26:19.754527+00:00",
       "module": "MANGA",
       "origine": "https://actualitte.com/thematique/70/meilleures-ventes",
       "pertinence": 3,
@@ -1024,7 +1024,7 @@
       "url": "https://www.bnf.fr/fr/agenda/la-bande-dessinee-entre-la-presse-et-le-livre-1"
     },
     "2de0d09d175ec18211b5ffa8": {
-      "date": "2026-12-21T12:19:38.305942+00:00",
+      "date": "2026-12-27T11:26:19.754527+00:00",
       "module": "ACTUS",
       "origine": "https://www.palais-portedoree.fr/actualites",
       "pertinence": 3,
@@ -1059,7 +1059,7 @@
       "url": "https://cartoons.osu.edu/collections-and-research/research-and-reproduction"
     },
     "340a30ec96db75848887a330": {
-      "date": "2026-12-26T18:21:47.792774+00:00",
+      "date": "2026-12-27T11:26:19.754527+00:00",
       "module": "DOCUMENTS",
       "origine": "https://libguides.mnhs.org/schulz",
       "pertinence": 3,
@@ -1073,7 +1073,7 @@
       "url": "https://tezukaosamu.net/en/manga/a.html"
     },
     "37d3402174744d091998d140": {
-      "date": "2026-12-21T12:19:38.305942+00:00",
+      "date": "2026-12-27T11:26:19.754527+00:00",
       "module": "ACTUS",
       "origine": "https://www.palais-portedoree.fr/actualites",
       "pertinence": 3,
@@ -1164,7 +1164,7 @@
       "url": "https://www.bnf.fr/fr/agenda/la-bande-dessinee-entre-la-presse-et-le-livre-2"
     },
     "5451c9a1eb00b278d9a2831e": {
-      "date": "2026-12-26T18:21:47.792774+00:00",
+      "date": "2026-12-27T11:26:19.754527+00:00",
       "module": "MANGA",
       "origine": "https://actualitte.com/thematique/70/meilleures-ventes",
       "pertinence": 1,
@@ -1353,14 +1353,21 @@
       "url": "https://cartoons.osu.edu/exhibitions/current-and-upcoming-exhibitions"
     },
     "89aba1c92fee61e4c816d4db": {
-      "date": "2026-12-26T18:21:47.792774+00:00",
+      "date": "2026-12-27T11:26:19.754527+00:00",
       "module": "DOCUMENTS",
       "origine": "https://libguides.mnhs.org/schulz",
       "pertinence": 1,
       "url": "https://libguides.mnhs.org/schulz/primary"
     },
+    "8b63982e5836caed3bb45b53": {
+      "date": "2026-12-27T11:26:19.754527+00:00",
+      "module": "ACTUS",
+      "origine": "https://actualitte.com/rss-main.rss",
+      "pertinence": 8,
+      "url": "https://actualitte.com/article/136057/usages-numeriques/l-editeur-de-chainsaw-man-lance-ses-propres-mangas-avec-amazon"
+    },
     "8d782a320ae4e521a1354c2c": {
-      "date": "2026-12-26T18:21:47.792774+00:00",
+      "date": "2026-12-27T11:26:19.754527+00:00",
       "module": "MANGA",
       "origine": "https://actualitte.com/thematique/70/meilleures-ventes",
       "pertinence": 5,
@@ -1423,9 +1430,9 @@
       "url": "https://tezukaosamu.net/en/manga/401.html"
     },
     "9fab80b02c3b6671be19849c": {
-      "date": "2026-12-24T19:39:55.347178+00:00",
+      "date": "2026-12-27T11:26:19.754527+00:00",
       "module": "DOCUMENTS",
-      "origine": "https://www.tintin.com/fr/news/6500/tintin-reporter-sans-stylo",
+      "origine": "https://www.tintin.com/fr/herge",
       "pertinence": 1,
       "url": "https://www.tintin.com/fr/collectors"
     },
@@ -1437,7 +1444,7 @@
       "url": "https://kyotomm.jp/en/imrc/"
     },
     "a101b273ffa52ccdc11a25c3": {
-      "date": "2026-12-21T12:19:38.305942+00:00",
+      "date": "2026-12-27T11:26:19.754527+00:00",
       "module": "ACTUS",
       "origine": "https://www.palais-portedoree.fr/actualites",
       "pertinence": 3,
@@ -1493,7 +1500,7 @@
       "url": "https://www.acbd.fr/category/prix-de-la-bd-quebecoise/"
     },
     "a718041925941c419b5efbea": {
-      "date": "2026-12-26T18:21:47.792774+00:00",
+      "date": "2026-12-27T11:26:19.754527+00:00",
       "module": "MANGA",
       "origine": "https://actualitte.com/thematique/70/meilleures-ventes",
       "pertinence": 2,
@@ -1689,7 +1696,7 @@
       "url": "https://tezukaosamu.net/en/manga/402.html"
     },
     "e19dd0285512d159e15f3190": {
-      "date": "2026-12-26T18:21:47.792774+00:00",
+      "date": "2026-12-27T11:26:19.754527+00:00",
       "module": "MANGA",
       "origine": "https://actualitte.com/thematique/70/meilleures-ventes",
       "pertinence": 4,
@@ -1780,7 +1787,7 @@
       "url": "https://www.bnf.fr/fr/les-centres-techniques-de-conservation"
     },
     "fb65250120c200f604dc4629": {
-      "date": "2026-12-26T18:21:47.792774+00:00",
+      "date": "2026-12-27T11:26:19.754527+00:00",
       "module": "MANGA",
       "origine": "https://actualitte.com/thematique/70/meilleures-ventes",
       "pertinence": 6,
@@ -1810,12 +1817,12 @@
   },
   "objectifs": {
     "ACTUS@2026-12-28": "A_PREPARER",
+    "ACTUS@2027-01-04": "A_PREPARER",
     "ANECDOTE@2026-12-26": "ECHEANCE_SANS_RECU",
     "ANECDOTE@2026-12-27": "A_PREPARER",
     "ANECDOTE@2026-12-30": "A_PREPARER",
     "ANECDOTE@2027-01-02": "A_PREPARER",
     "ANECDOTE@2027-01-03": "A_PREPARER",
-    "BD@2026-12-25": "ECHEANCE_SANS_RECU",
     "BD@2027-01-01": "A_PREPARER",
     "COMICS_HEBDO@2026-12-31": "A_PREPARER",
     "DOCUMENTS": {
@@ -1831,8 +1838,7 @@
       "manquants": 4,
       "prets": 6
     },
-    "STORY@2026-12-25": "ECHEANCE_SANS_RECU",
-    "STORY@2026-12-26": "A_PREPARER",
+    "STORY@2026-12-26": "ECHEANCE_SANS_RECU",
     "STORY@2026-12-27": "A_PREPARER",
     "STORY@2026-12-28": "A_PREPARER",
     "STORY@2026-12-29": "A_PREPARER",
@@ -1841,6 +1847,7 @@
     "STORY@2027-01-01": "A_PREPARER",
     "STORY@2027-01-02": "A_PREPARER",
     "STORY@2027-01-03": "A_PREPARER",
+    "STORY@2027-01-04": "A_PREPARER",
     "protection_instagram": {
       "compte": "INCONNU",
       "diffusion": false,
@@ -1872,10 +1879,10 @@
         "parent": "ACTUS",
         "tentatives": 2
       },
-      "ANECDOTE@2026-12-12": {
-        "calendrier": "ECHEANCE_SANS_RECU",
+      "ACTUS@2027-01-04": {
+        "calendrier": "A_PREPARER",
         "indicateur": "share",
-        "parent": "ANECDOTE"
+        "parent": "ACTUS"
       },
       "ANECDOTE@2026-12-13": {
         "calendrier": "ECHEANCE_SANS_RECU",
@@ -2017,11 +2024,6 @@
         "parent": "MANGA",
         "tentatives": 2
       },
-      "STORY@2026-12-12": {
-        "calendrier": "ECHEANCE_SANS_RECU",
-        "indicateur": "reach",
-        "parent": "ANECDOTE"
-      },
       "STORY@2026-12-13": {
         "calendrier": "ECHEANCE_SANS_RECU",
         "indicateur": "reach",
@@ -2111,7 +2113,7 @@
         "alertes_protection": [
           "TRANSPARENCE_A_VERIFIER"
         ],
-        "calendrier": "A_PREPARER",
+        "calendrier": "ECHEANCE_SANS_RECU",
         "controle": "DOSSIER_VERIFIE",
         "diffusion": false,
         "indicateur": "reach",
@@ -2180,13 +2182,18 @@
         "calendrier": "A_PREPARER",
         "indicateur": "reach",
         "parent": "ANECDOTE"
+      },
+      "STORY@2027-01-04": {
+        "calendrier": "A_PREPARER",
+        "indicateur": "reach",
+        "parent": "ACTUS"
       }
     }
   },
   "sources": {
     "ACTUS:actualitte.com": {
-      "date": "2026-12-21T12:19:38.305942+00:00",
-      "historique": "0"
+      "date": "2026-12-27T11:26:19.754527+00:00",
+      "historique": "00+0"
     },
     "ACTUS:www.acbd.fr": {
       "date": "2026-12-12T13:52:21.073953+00:00",
@@ -2217,8 +2224,8 @@
       "historique": "++++"
     },
     "ACTUS:www.palais-portedoree.fr": {
-      "date": "2026-12-21T12:19:38.305942+00:00",
-      "historique": "+"
+      "date": "2026-12-27T11:26:19.754527+00:00",
+      "historique": "++"
     },
     "DOCUMENTS:cartoons.osu.edu": {
       "date": "2026-12-26T18:21:47.792774+00:00",
@@ -2229,7 +2236,7 @@
       "historique": "00"
     },
     "DOCUMENTS:collections.hampshireculture.org.uk": {
-      "date": "2026-12-26T18:21:47.792774+00:00",
+      "date": "2026-12-27T11:26:19.754527+00:00",
       "historique": "000000000000"
     },
     "DOCUMENTS:collections.soane.org": {
@@ -2245,23 +2252,27 @@
       "historique": "000+0000+"
     },
     "DOCUMENTS:kyotomm.jp": {
-      "date": "2026-12-26T18:21:47.792774+00:00",
-      "historique": "00000+0+"
+      "date": "2026-12-27T11:26:19.754527+00:00",
+      "historique": "00000+0+0"
     },
     "DOCUMENTS:libguides.mnhs.org": {
-      "date": "2026-12-26T18:21:47.792774+00:00",
+      "date": "2026-12-27T11:26:19.754527+00:00",
       "historique": "++++++++++++"
     },
+    "DOCUMENTS:library.osu.edu": {
+      "date": "2026-12-27T11:26:19.754527+00:00",
+      "historique": "0"
+    },
     "DOCUMENTS:schulzmuseum.org": {
-      "date": "2026-12-26T18:21:47.792774+00:00",
+      "date": "2026-12-27T11:26:19.754527+00:00",
       "historique": "000000000000"
     },
     "DOCUMENTS:tezukaosamu.net": {
-      "date": "2026-12-26T18:21:47.792774+00:00",
-      "historique": "000000+00000"
+      "date": "2026-12-27T11:26:19.754527+00:00",
+      "historique": "00000+000000"
     },
     "DOCUMENTS:www.bnf.fr": {
-      "date": "2026-12-26T18:21:47.792774+00:00",
+      "date": "2026-12-27T11:26:19.754527+00:00",
       "historique": "000000000000"
     },
     "DOCUMENTS:www.cbbd.be": {
@@ -2269,8 +2280,8 @@
       "historique": "00-000000000"
     },
     "DOCUMENTS:www.citebd.org": {
-      "date": "2026-12-26T18:21:47.792774+00:00",
-      "historique": "000---00--00"
+      "date": "2026-12-27T11:26:19.754527+00:00",
+      "historique": "00---00--00-"
     },
     "DOCUMENTS:www.dargaud.com": {
       "date": "2026-12-22T12:04:41.372555+00:00",
@@ -2289,7 +2300,7 @@
       "historique": "---------"
     },
     "DOCUMENTS:www.metmuseum.org": {
-      "date": "2026-12-25T11:47:38.309953+00:00",
+      "date": "2026-12-27T11:26:19.754527+00:00",
       "historique": "------------"
     },
     "DOCUMENTS:www.nasa.gov": {
@@ -2297,24 +2308,24 @@
       "historique": "+00++00+"
     },
     "DOCUMENTS:www.tintin.com": {
-      "date": "2026-12-24T19:39:55.347178+00:00",
-      "historique": "00+0++"
+      "date": "2026-12-27T11:26:19.754527+00:00",
+      "historique": "00+0+++"
     },
     "MANGA:actualitte.com": {
-      "date": "2026-12-26T18:21:47.792774+00:00",
-      "historique": "+++++++"
+      "date": "2026-12-27T11:26:19.754527+00:00",
+      "historique": "++++++++"
     },
     "PHOTOS:api.openverse.org": {
-      "date": "2026-12-26T18:21:47.792774+00:00",
-      "historique": "00+0-0000000"
+      "date": "2026-12-27T11:26:19.754527+00:00",
+      "historique": "0000000+0000"
     },
     "PHOTOS:commons.wikimedia.org": {
-      "date": "2026-12-26T18:21:47.792774+00:00",
-      "historique": "0000+000+000"
+      "date": "2026-12-27T11:26:19.754527+00:00",
+      "historique": "00+000000+00"
     },
     "PHOTOS:www.loc.gov": {
-      "date": "2026-12-26T18:21:47.792774+00:00",
-      "historique": "0-0-00-0----"
+      "date": "2026-12-27T11:26:19.754527+00:00",
+      "historique": "00-0----0---"
     }
   }
 }
