@@ -7,9 +7,9 @@
     "portails_accessibles": 4,
     "index_reutilise": false,
     "pages_tentees": 8,
-    "pages_accessibles": 6,
+    "pages_accessibles": 7,
     "pages_avec_signaux_directs": 4,
-    "candidats": 0,
+    "candidats": 2,
     "recoupements": 0,
     "nouveaux_verifies": 0,
     "rejets_editoriaux": 0,
@@ -19,36 +19,36 @@
     "etat": "TERMINE",
     "nouveaux": 0,
     "pages": 8,
-    "candidats": 0,
+    "candidats": 2,
     "reserve_initiale": 12,
     "erreurs": [
-      "citebd.org: HTTPError_403",
-      "metmuseum.org: HTTPError_429"
+      "osu.edu: ValueError"
     ],
     "automatiques_initiaux": 1,
-    "renvois_institutionnels": 3,
+    "renvois_institutionnels": 6,
     "annuaires": [
-      "https://fr.wikipedia.org/wiki/Charles_Schulz"
+      "https://fr.wikipedia.org/wiki/Charles_M._Schulz",
+      "https://fr.wikipedia.org/wiki/Snoopy"
     ],
-    "accessibles": 6,
+    "accessibles": 7,
     "pages_avec_signaux": 4,
-    "phrases": 310,
+    "phrases": 381,
     "recoupements": 0,
-    "candidats_evenements": 0,
+    "candidats_evenements": 2,
     "organismes_consultes": 8,
     "pistes_croisees_lues": 8,
     "rejets": {
-      "signal_incomplet": 4,
-      "sans_signal": 2,
-      "HTTPError_403": 1,
-      "HTTPError_429": 1,
+      "deja_connu": 1,
+      "signal_incomplet": 3,
+      "ValueError": 1,
+      "sans_signal": 3,
       "seconde_source_absente": 2
     },
     "pistes_a_recouper": 2
   },
   "decouverte_structuree": {
     "jour": "2026-12-27",
-    "tentative_utc": "2026-12-27T11:26:19.754527+00:00",
+    "tentative_utc": "2026-12-27T18:35:46.030237+00:00",
     "nouveaux": 0,
     "pages": 0,
     "offset_suivant": 0,
@@ -56,16 +56,16 @@
     "nouveaux_doublement_confirmes_inutilises": 1,
     "objectif_nouveaux": 30,
     "nouveaux_recoupes_editorialement_inutilises": 11,
-    "requete": "ENSEMBLE",
+    "requete": "P138",
     "accessibles": 0,
     "candidats": 0,
     "rejets": {},
-    "statut": "INDEX_INDISPONIBLE",
-    "cause_index": "ReadTimeout"
+    "pistes_en_attente": 0,
+    "statut": "TERMINE"
   },
-  "nouvelles_pistes": 8,
+  "nouvelles_pistes": 0,
   "total_pistes": 89,
-  "portail_suivant": 0,
+  "portail_suivant": 4,
   "erreurs": [],
-  "controle_date_utc": "2026-12-27T11:26:19.754527+00:00"
+  "controle_date_utc": "2026-12-27T18:35:46.030237+00:00"
 }

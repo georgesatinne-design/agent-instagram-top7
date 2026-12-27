@@ -14,14 +14,14 @@
       "reprise": false
     },
     "DOCUMENTS": {
-      "date": "2026-12-27T11:26:19.754527+00:00",
+      "date": "2026-12-27T18:35:46.030237+00:00",
       "details": {
         "autonomes": 1,
         "creations_inedites": [],
         "faits_verifies_supplementaires": 0,
         "indisponibles": 0,
         "lectures": 2,
-        "pistes": 3,
+        "pistes": 12,
         "pistes_ciblees": 0,
         "recoupement": {
           "candidat": "evt-928a5e0e9072b012f783aef3",
@@ -65,7 +65,7 @@
       "reprise": false
     },
     "PHOTOS": {
-      "date": "2026-12-27T11:26:19.754527+00:00",
+      "date": "2026-12-27T18:35:46.030237+00:00",
       "details": {
         "autonomes": 1,
         "autonomes_illustres": 0,
@@ -852,6 +852,16 @@
         "prets": 6
       },
       "tentatives": 1
+    },
+    "VALIDATION@2026-12-31": {
+      "cause": "ValueError",
+      "date": "2026-12-27T18:36:55.667421+00:00",
+      "etat": "ECHEC",
+      "module": "COMICS_HEBDO",
+      "origine": "historique_editions.py:12",
+      "reprise": false,
+      "stock": null,
+      "tentatives": 1
     }
   },
   "liens": {
@@ -868,6 +878,20 @@
       "origine": "https://tezukaosamu.net/en/manga/656.html",
       "pertinence": 3,
       "url": "https://tezukaosamu.net/en/manga/399.html"
+    },
+    "05cf3667c478ac97ad19ff4a": {
+      "date": "2026-12-27T18:35:46.030237+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://tezukaosamu.net/en/manga/",
+      "pertinence": 4,
+      "url": "https://tezukaosamu.net/en/manga/649.html"
+    },
+    "06ad49a5e811af46e9578dc3": {
+      "date": "2026-12-27T18:35:46.030237+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://tezukaosamu.net/en/manga/",
+      "pertinence": 3,
+      "url": "https://tezukaosamu.net/en/manga/112.html"
     },
     "075cc5fa7388a767c689f902": {
       "date": "2026-12-13T06:48:16.937768+00:00",
@@ -910,6 +934,13 @@
       "origine": "https://cartoons.osu.edu/about",
       "pertinence": 1,
       "url": "https://cartoons.osu.edu/collections-and-research/search-collections"
+    },
+    "1ab0ba4ddc9e165b62e49004": {
+      "date": "2026-12-27T18:35:46.030237+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://tezukaosamu.net/en/manga/",
+      "pertinence": 4,
+      "url": "https://tezukaosamu.net/en/manga/349.html"
     },
     "1c375d1e671e47995a6836be": {
       "date": "2026-12-21T12:19:38.305942+00:00",
@@ -1079,6 +1110,13 @@
       "pertinence": 3,
       "url": "https://www.palais-portedoree.fr/actualites/laura-pozzi-laureate-2026-du-prix-bd-de-la-porte-doree-pour-la-derniere-foret"
     },
+    "3b6cbdf9c43bc6038de939b5": {
+      "date": "2026-12-27T18:35:46.030237+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://tezukaosamu.net/en/manga/",
+      "pertinence": 3,
+      "url": "https://tezukaosamu.net/en/manga/105.html"
+    },
     "3d6172d8d901542603577794": {
       "date": "2026-12-23T19:42:26.487105+00:00",
       "module": "DOCUMENTS",
@@ -1163,6 +1201,13 @@
       "pertinence": 3,
       "url": "https://www.bnf.fr/fr/agenda/la-bande-dessinee-entre-la-presse-et-le-livre-2"
     },
+    "51cffce2d5e46c94ad66acbb": {
+      "date": "2026-12-27T18:35:46.030237+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://tezukaosamu.net/en/manga/",
+      "pertinence": 3,
+      "url": "https://tezukaosamu.net/en/manga/114.html"
+    },
     "5451c9a1eb00b278d9a2831e": {
       "date": "2026-12-27T11:26:19.754527+00:00",
       "module": "MANGA",
@@ -1190,6 +1235,13 @@
       "origine": "https://www.bnf.fr/fr/pour-une-histoire-de-la-bande-dessinee",
       "pertinence": 1,
       "url": "https://www.bnf.fr/fr/les-expositions"
+    },
+    "5e1fed6e616cafc978822db1": {
+      "date": "2026-12-27T18:35:46.030237+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://tezukaosamu.net/en/manga/",
+      "pertinence": 4,
+      "url": "https://tezukaosamu.net/en/manga/190.html"
     },
     "61e6330df651d6a512f8a813": {
       "date": "2026-12-19T14:08:57.396093+00:00",
@@ -1274,6 +1326,13 @@
       "origine": "https://www.lemonde.fr/bande-dessinee/",
       "pertinence": 3,
       "url": "https://www.lemonde.fr/collection-histoire-de-france-en-bd/"
+    },
+    "6fbad7b2c8d360ac81fdef5a": {
+      "date": "2026-12-27T18:35:46.030237+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://tezukaosamu.net/en/manga/",
+      "pertinence": 3,
+      "url": "https://tezukaosamu.net/en/manga/107.html"
     },
     "705fbe54271e41c5abb36a82": {
       "date": "2026-12-18T14:26:09.550464+00:00",
@@ -1513,6 +1572,13 @@
       "pertinence": 3,
       "url": "https://www.acbd.fr/category/prix-comics-acbd-de-la-critique/"
     },
+    "abef9524755c1cceffb18de0": {
+      "date": "2026-12-27T18:35:46.030237+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://tezukaosamu.net/en/manga/",
+      "pertinence": 3,
+      "url": "https://tezukaosamu.net/en/manga/111.html"
+    },
     "ae15e3d30c5bb9e7bb6cede2": {
       "date": "2026-12-19T14:08:57.396093+00:00",
       "module": "DOCUMENTS",
@@ -1583,12 +1649,26 @@
       "pertinence": 1,
       "url": "https://actualitte.com/article/135104/meilleures-ventes/gaston-lagaffe-reste-devant-sarah-knafo-neuf-bd-dans-le-top-20"
     },
+    "b9154a4b4eec5ad6e5d7b1a5": {
+      "date": "2026-12-27T18:35:46.030237+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://tezukaosamu.net/en/manga/",
+      "pertinence": 3,
+      "url": "https://tezukaosamu.net/en/manga/108.html"
+    },
     "ba1de83503ac33a1241f2fde": {
       "date": "2026-12-23T11:48:54.426500+00:00",
       "module": "ACTUS",
       "origine": "https://www.manga-news.com/",
       "pertinence": 2,
       "url": "https://www.manga-news.com/index.php/actus/2026/12/09/Lily-of-the-Valley-tout-premier-girls-love-de-la-collection-Kily"
+    },
+    "ba3009986e73e6876f6a7c99": {
+      "date": "2026-12-27T18:35:46.030237+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://tezukaosamu.net/en/manga/",
+      "pertinence": 4,
+      "url": "https://tezukaosamu.net/en/manga/604.html"
     },
     "bd73ad36508216dfb044d9cc": {
       "date": "2026-12-23T11:48:54.426500+00:00",
@@ -1723,6 +1803,13 @@
       "pertinence": 4,
       "url": "https://cartoons.osu.edu/node/117/"
     },
+    "ec8d0a9c59bda13735211ba8": {
+      "date": "2026-12-27T18:35:46.030237+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://tezukaosamu.net/en/manga/",
+      "pertinence": 4,
+      "url": "https://tezukaosamu.net/en/manga/413.html"
+    },
     "edf4056343b3837643ed8ca4": {
       "date": "2026-12-21T12:19:38.305942+00:00",
       "module": "ACTUS",
@@ -1736,6 +1823,13 @@
       "origine": "https://www.citebd.org/",
       "pertinence": 3,
       "url": "https://www.citebd.org/venir-a-la-cite/la-librairie-de-la-bande-dessinee"
+    },
+    "f3f038d15c46bd12405e4fa3": {
+      "date": "2026-12-27T18:35:46.030237+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://tezukaosamu.net/en/manga/",
+      "pertinence": 3,
+      "url": "https://tezukaosamu.net/en/manga/104.html"
     },
     "f466f0ecea99f730a71f6821": {
       "date": "2026-12-25T19:27:45.502212+00:00",
@@ -1819,7 +1913,7 @@
     "ACTUS@2026-12-28": "A_PREPARER",
     "ACTUS@2027-01-04": "A_PREPARER",
     "ANECDOTE@2026-12-26": "ECHEANCE_SANS_RECU",
-    "ANECDOTE@2026-12-27": "A_PREPARER",
+    "ANECDOTE@2026-12-27": "ECHEANCE_SANS_RECU",
     "ANECDOTE@2026-12-30": "A_PREPARER",
     "ANECDOTE@2027-01-02": "A_PREPARER",
     "ANECDOTE@2027-01-03": "A_PREPARER",
@@ -1833,7 +1927,7 @@
     "PHOTOS": {
       "autonomes": 1,
       "autonomes_illustres": 0,
-      "besoins_huit_jours": 4,
+      "besoins_huit_jours": 3,
       "faits": 23,
       "manquants": 4,
       "prets": 6
@@ -1925,7 +2019,7 @@
         "alertes_protection": [
           "TRANSPARENCE_A_VERIFIER"
         ],
-        "calendrier": "A_PREPARER",
+        "calendrier": "ECHEANCE_SANS_RECU",
         "controle": "DOSSIER_VERIFIE",
         "diffusion": false,
         "indicateur": "share",
@@ -1998,8 +2092,13 @@
       },
       "COMICS_HEBDO@2026-12-31": {
         "calendrier": "A_PREPARER",
+        "cause": "ValueError",
+        "controle": "ECHEC",
+        "diffusion": false,
         "indicateur": "save",
-        "parent": "COMICS_HEBDO"
+        "nouvel_essai_possible_des": "2026-12-28T00:36:55.667421+00:00",
+        "parent": "COMICS_HEBDO",
+        "tentatives": 1
       },
       "MANGA@2026-12-15": {
         "calendrier": "ECHEANCE_SANS_RECU",
@@ -2165,8 +2264,13 @@
       },
       "STORY@2026-12-31": {
         "calendrier": "A_PREPARER",
+        "cause": "ValueError",
+        "controle": "ECHEC",
+        "diffusion": false,
         "indicateur": "reach",
-        "parent": "COMICS_HEBDO"
+        "nouvel_essai_possible_des": "2026-12-28T00:36:55.667421+00:00",
+        "parent": "COMICS_HEBDO",
+        "tentatives": 1
       },
       "STORY@2027-01-01": {
         "calendrier": "A_PREPARER",
@@ -2228,15 +2332,15 @@
       "historique": "++"
     },
     "DOCUMENTS:cartoons.osu.edu": {
-      "date": "2026-12-26T18:21:47.792774+00:00",
-      "historique": "0----+--"
+      "date": "2026-12-27T18:35:46.030237+00:00",
+      "historique": "0----+---"
     },
     "DOCUMENTS:catalogue.bnf.fr": {
       "date": "2026-12-23T11:48:54.426500+00:00",
       "historique": "00"
     },
     "DOCUMENTS:collections.hampshireculture.org.uk": {
-      "date": "2026-12-27T11:26:19.754527+00:00",
+      "date": "2026-12-27T18:35:46.030237+00:00",
       "historique": "000000000000"
     },
     "DOCUMENTS:collections.soane.org": {
@@ -2252,36 +2356,36 @@
       "historique": "000+0000+"
     },
     "DOCUMENTS:kyotomm.jp": {
-      "date": "2026-12-27T11:26:19.754527+00:00",
-      "historique": "00000+0+0"
+      "date": "2026-12-27T18:35:46.030237+00:00",
+      "historique": "00000+0+00"
     },
     "DOCUMENTS:libguides.mnhs.org": {
-      "date": "2026-12-27T11:26:19.754527+00:00",
-      "historique": "++++++++++++"
+      "date": "2026-12-27T18:35:46.030237+00:00",
+      "historique": "+++++++++++0"
     },
     "DOCUMENTS:library.osu.edu": {
       "date": "2026-12-27T11:26:19.754527+00:00",
       "historique": "0"
     },
     "DOCUMENTS:schulzmuseum.org": {
-      "date": "2026-12-27T11:26:19.754527+00:00",
-      "historique": "000000000000"
+      "date": "2026-12-27T18:35:46.030237+00:00",
+      "historique": "00000000000+"
     },
     "DOCUMENTS:tezukaosamu.net": {
-      "date": "2026-12-27T11:26:19.754527+00:00",
-      "historique": "00000+000000"
+      "date": "2026-12-27T18:35:46.030237+00:00",
+      "historique": "00+00000000+"
     },
     "DOCUMENTS:www.bnf.fr": {
       "date": "2026-12-27T11:26:19.754527+00:00",
       "historique": "000000000000"
     },
     "DOCUMENTS:www.cbbd.be": {
-      "date": "2026-12-26T18:21:47.792774+00:00",
-      "historique": "00-000000000"
+      "date": "2026-12-27T18:35:46.030237+00:00",
+      "historique": "0-0000000000"
     },
     "DOCUMENTS:www.citebd.org": {
-      "date": "2026-12-27T11:26:19.754527+00:00",
-      "historique": "00---00--00-"
+      "date": "2026-12-27T18:35:46.030237+00:00",
+      "historique": "0---00--00-0"
     },
     "DOCUMENTS:www.dargaud.com": {
       "date": "2026-12-22T12:04:41.372555+00:00",
@@ -2316,16 +2420,16 @@
       "historique": "++++++++"
     },
     "PHOTOS:api.openverse.org": {
-      "date": "2026-12-27T11:26:19.754527+00:00",
-      "historique": "0000000+0000"
+      "date": "2026-12-27T18:35:46.030237+00:00",
+      "historique": "0+000000+000"
     },
     "PHOTOS:commons.wikimedia.org": {
-      "date": "2026-12-27T11:26:19.754527+00:00",
-      "historique": "00+000000+00"
+      "date": "2026-12-27T18:35:46.030237+00:00",
+      "historique": "0+000+000+00"
     },
     "PHOTOS:www.loc.gov": {
-      "date": "2026-12-27T11:26:19.754527+00:00",
-      "historique": "00-0----0---"
+      "date": "2026-12-27T18:35:46.030237+00:00",
+      "historique": "---0---00-00"
     }
   }
 }
