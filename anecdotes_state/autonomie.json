@@ -14,21 +14,21 @@
       "reprise": false
     },
     "DOCUMENTS": {
-      "date": "2026-12-28T13:40:43.974163+00:00",
+      "date": "2026-12-28T23:30:59.739341+00:00",
       "details": {
         "autonomes": 1,
         "creations_inedites": [],
         "faits_verifies_supplementaires": 0,
-        "indisponibles": 0,
+        "indisponibles": 1,
         "lectures": 2,
-        "pistes": 14,
+        "pistes": 2,
         "pistes_ciblees": 0,
         "recoupement": {
-          "candidat": "evt-2b55b8664d6f373df0e4c2e6",
+          "candidat": "evt-928a5e0e9072b012f783aef3",
           "rejets": {
             "hors_perimetre": 8
           },
-          "requete": "\"Charles Schulz\" \"Art Instruction Schools\"",
+          "requete": "\"Charles Schulz\" \"Walt Kelly\" 1954",
           "resultats": 8,
           "retenus": 0
         }
@@ -65,7 +65,7 @@
       "reprise": false
     },
     "PHOTOS": {
-      "date": "2026-12-28T13:40:43.974163+00:00",
+      "date": "2026-12-28T23:30:59.739341+00:00",
       "details": {
         "autonomes": 1,
         "autonomes_illustres": 0,
@@ -105,10 +105,10 @@
       "reprise": false
     },
     "STORY": {
-      "date": "2026-12-28T13:40:43.974163+00:00",
+      "date": "2026-12-28T23:30:59.739341+00:00",
       "details": {
-        "date": "2026-12-28",
-        "parent": "ACTUS"
+        "date": "2026-12-29",
+        "parent": "MANGA"
       },
       "echecs": 0,
       "etat": "ATTENTE_SOURCE",
@@ -902,6 +902,16 @@
       "reprise": true,
       "stock": null,
       "tentatives": 2
+    },
+    "VALIDATION@2027-01-01": {
+      "cause": "ValueError",
+      "date": "2026-12-28T23:31:15.107391+00:00",
+      "etat": "ECHEC",
+      "module": "BD",
+      "origine": "surveillance_bd.py:36",
+      "reprise": false,
+      "stock": null,
+      "tentatives": 1
     }
   },
   "liens": {
@@ -1130,7 +1140,7 @@
       "url": "https://cartoons.osu.edu/collections-and-research/research-and-reproduction"
     },
     "340a30ec96db75848887a330": {
-      "date": "2026-12-28T13:40:43.974163+00:00",
+      "date": "2026-12-28T23:30:59.739341+00:00",
       "module": "DOCUMENTS",
       "origine": "https://libguides.mnhs.org/schulz",
       "pertinence": 3,
@@ -1452,7 +1462,7 @@
       "url": "https://cartoons.osu.edu/exhibitions/current-and-upcoming-exhibitions"
     },
     "89aba1c92fee61e4c816d4db": {
-      "date": "2026-12-28T13:40:43.974163+00:00",
+      "date": "2026-12-28T23:30:59.739341+00:00",
       "module": "DOCUMENTS",
       "origine": "https://libguides.mnhs.org/schulz",
       "pertinence": 1,
@@ -1950,12 +1960,12 @@
     }
   },
   "objectifs": {
-    "ACTUS@2026-12-28": "A_PREPARER",
+    "ACTUS@2026-12-28": "ECHEANCE_SANS_RECU",
     "ACTUS@2027-01-04": "A_PREPARER",
-    "ANECDOTE@2026-12-27": "ECHEANCE_SANS_RECU",
     "ANECDOTE@2026-12-30": "A_PREPARER",
     "ANECDOTE@2027-01-02": "A_PREPARER",
     "ANECDOTE@2027-01-03": "A_PREPARER",
+    "ANECDOTE@2027-01-06": "A_PREPARER",
     "BD@2027-01-01": "A_PREPARER",
     "COMICS_HEBDO@2026-12-31": "A_PREPARER",
     "DOCUMENTS": {
@@ -1967,13 +1977,12 @@
     "PHOTOS": {
       "autonomes": 1,
       "autonomes_illustres": 0,
-      "besoins_huit_jours": 3,
+      "besoins_huit_jours": 4,
       "faits": 23,
       "manquants": 4,
       "prets": 6
     },
-    "STORY@2026-12-27": "ECHEANCE_SANS_RECU",
-    "STORY@2026-12-28": "A_PREPARER",
+    "STORY@2026-12-28": "ECHEANCE_SANS_RECU",
     "STORY@2026-12-29": "A_PREPARER",
     "STORY@2026-12-30": "A_PREPARER",
     "STORY@2026-12-31": "A_PREPARER",
@@ -1982,6 +1991,7 @@
     "STORY@2027-01-03": "A_PREPARER",
     "STORY@2027-01-04": "A_PREPARER",
     "STORY@2027-01-05": "A_PREPARER",
+    "STORY@2027-01-06": "A_PREPARER",
     "protection_instagram": {
       "compte": "INCONNU",
       "diffusion": false,
@@ -1994,18 +2004,13 @@
       "verification_humaine": true
     },
     "supervision": {
-      "ACTUS@2026-12-14": {
-        "calendrier": "ECHEANCE_SANS_RECU",
-        "indicateur": "share",
-        "parent": "ACTUS"
-      },
       "ACTUS@2026-12-21": {
         "calendrier": "ECHEANCE_SANS_RECU",
         "indicateur": "share",
         "parent": "ACTUS"
       },
       "ACTUS@2026-12-28": {
-        "calendrier": "A_PREPARER",
+        "calendrier": "ECHEANCE_SANS_RECU",
         "cause": "RuntimeError",
         "controle": "ECHEC",
         "diffusion": false,
@@ -2084,29 +2089,30 @@
         "indicateur": "share",
         "parent": "ANECDOTE"
       },
+      "ANECDOTE@2027-01-06": {
+        "calendrier": "A_PREPARER",
+        "indicateur": "share",
+        "parent": "ANECDOTE"
+      },
       "BD@2026-12-18": {
         "calendrier": "ECHEANCE_SANS_RECU",
         "indicateur": "save",
         "parent": "BD"
       },
       "BD@2026-12-25": {
-        "alertes_protection": [
-          "TRANSPARENCE_A_VERIFIER"
-        ],
         "calendrier": "ECHEANCE_SANS_RECU",
-        "controle": "REVUE_REQUISE",
-        "diffusion": false,
         "indicateur": "save",
-        "parent": "BD",
-        "revue": [
-          "periode_a_confirmer"
-        ],
-        "simulation": true
+        "parent": "BD"
       },
       "BD@2027-01-01": {
         "calendrier": "A_PREPARER",
+        "cause": "ValueError",
+        "controle": "ECHEC",
+        "diffusion": false,
         "indicateur": "save",
-        "parent": "BD"
+        "nouvel_essai_possible_des": "2026-12-29T05:31:15.107391+00:00",
+        "parent": "BD",
+        "tentatives": 1
       },
       "COMICS_HEBDO@2026-12-17": {
         "calendrier": "ECHEANCE_SANS_RECU",
@@ -2157,11 +2163,6 @@
         "calendrier": "A_PREPARER",
         "indicateur": "save",
         "parent": "MANGA"
-      },
-      "STORY@2026-12-14": {
-        "calendrier": "ECHEANCE_SANS_RECU",
-        "indicateur": "reach",
-        "parent": "ACTUS"
       },
       "STORY@2026-12-15": {
         "calendrier": "ECHEANCE_SANS_RECU",
@@ -2218,18 +2219,9 @@
         "parent": "COMICS_HEBDO"
       },
       "STORY@2026-12-25": {
-        "alertes_protection": [
-          "TRANSPARENCE_A_VERIFIER"
-        ],
         "calendrier": "ECHEANCE_SANS_RECU",
-        "controle": "REVUE_REQUISE",
-        "diffusion": false,
         "indicateur": "reach",
-        "parent": "BD",
-        "revue": [
-          "periode_a_confirmer"
-        ],
-        "simulation": true
+        "parent": "BD"
       },
       "STORY@2026-12-26": {
         "alertes_protection": [
@@ -2256,7 +2248,7 @@
         "simulation": true
       },
       "STORY@2026-12-28": {
-        "calendrier": "A_PREPARER",
+        "calendrier": "ECHEANCE_SANS_RECU",
         "cause": "RuntimeError",
         "controle": "ECHEC",
         "diffusion": false,
@@ -2299,8 +2291,13 @@
       },
       "STORY@2027-01-01": {
         "calendrier": "A_PREPARER",
+        "cause": "ValueError",
+        "controle": "ECHEC",
+        "diffusion": false,
         "indicateur": "reach",
-        "parent": "BD"
+        "nouvel_essai_possible_des": "2026-12-29T05:31:15.107391+00:00",
+        "parent": "BD",
+        "tentatives": 1
       },
       "STORY@2027-01-02": {
         "calendrier": "A_PREPARER",
@@ -2321,6 +2318,11 @@
         "calendrier": "A_PREPARER",
         "indicateur": "reach",
         "parent": "MANGA"
+      },
+      "STORY@2027-01-06": {
+        "calendrier": "A_PREPARER",
+        "indicateur": "reach",
+        "parent": "ANECDOTE"
       }
     }
   },
@@ -2362,15 +2364,15 @@
       "historique": "+++"
     },
     "DOCUMENTS:cartoons.osu.edu": {
-      "date": "2026-12-28T13:40:43.974163+00:00",
-      "historique": "0----+----"
+      "date": "2026-12-28T23:30:59.739341+00:00",
+      "historique": "0----+-----"
     },
     "DOCUMENTS:catalogue.bnf.fr": {
       "date": "2026-12-23T11:48:54.426500+00:00",
       "historique": "00"
     },
     "DOCUMENTS:collections.hampshireculture.org.uk": {
-      "date": "2026-12-27T18:35:46.030237+00:00",
+      "date": "2026-12-28T23:30:59.739341+00:00",
       "historique": "000000000000"
     },
     "DOCUMENTS:collections.soane.org": {
@@ -2378,8 +2380,8 @@
       "historique": "000+0-00000+"
     },
     "DOCUMENTS:gallica.bnf.fr": {
-      "date": "2026-12-28T13:40:43.974163+00:00",
-      "historique": "--------"
+      "date": "2026-12-28T23:30:59.739341+00:00",
+      "historique": "---------"
     },
     "DOCUMENTS:guides.loc.gov": {
       "date": "2026-12-23T19:42:26.487105+00:00",
@@ -2390,32 +2392,32 @@
       "historique": "00000+0+00"
     },
     "DOCUMENTS:libguides.mnhs.org": {
-      "date": "2026-12-28T13:40:43.974163+00:00",
-      "historique": "+++++++++0++"
+      "date": "2026-12-28T23:30:59.739341+00:00",
+      "historique": "++++++++0+++"
     },
     "DOCUMENTS:library.osu.edu": {
       "date": "2026-12-27T11:26:19.754527+00:00",
       "historique": "0"
     },
     "DOCUMENTS:schulzmuseum.org": {
-      "date": "2026-12-28T13:40:43.974163+00:00",
-      "historique": "0000000000+0"
+      "date": "2026-12-28T23:30:59.739341+00:00",
+      "historique": "000000000+00"
     },
     "DOCUMENTS:tezukaosamu.net": {
-      "date": "2026-12-28T13:40:43.974163+00:00",
-      "historique": "0+00000000+0"
+      "date": "2026-12-28T23:30:59.739341+00:00",
+      "historique": "+00000000+00"
     },
     "DOCUMENTS:www.bnf.fr": {
       "date": "2026-12-27T11:26:19.754527+00:00",
       "historique": "000000000000"
     },
     "DOCUMENTS:www.cbbd.be": {
-      "date": "2026-12-28T13:40:43.974163+00:00",
-      "historique": "-00000000000"
+      "date": "2026-12-28T23:30:59.739341+00:00",
+      "historique": "00000000000-"
     },
     "DOCUMENTS:www.citebd.org": {
-      "date": "2026-12-28T13:40:43.974163+00:00",
-      "historique": "---00--00-0+"
+      "date": "2026-12-28T23:30:59.739341+00:00",
+      "historique": "--00--00-0+0"
     },
     "DOCUMENTS:www.dargaud.com": {
       "date": "2026-12-22T12:04:41.372555+00:00",
@@ -2434,7 +2436,7 @@
       "historique": "----------"
     },
     "DOCUMENTS:www.metmuseum.org": {
-      "date": "2026-12-27T11:26:19.754527+00:00",
+      "date": "2026-12-28T23:30:59.739341+00:00",
       "historique": "------------"
     },
     "DOCUMENTS:www.nasa.gov": {
