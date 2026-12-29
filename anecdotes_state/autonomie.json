@@ -13,22 +13,35 @@
       "priorite": 99,
       "reprise": false
     },
+    "BD": {
+      "date": "2026-12-29T20:57:23.448723+00:00",
+      "details": {
+        "indisponibles": 0,
+        "lectures": 1,
+        "pistes": 1
+      },
+      "echecs": 0,
+      "etat": "PISTES",
+      "limite": 3,
+      "priorite": 67,
+      "reprise": false
+    },
     "DOCUMENTS": {
-      "date": "2026-12-29T13:03:01.728644+00:00",
+      "date": "2026-12-29T20:57:23.448723+00:00",
       "details": {
         "autonomes": 1,
         "creations_inedites": [],
         "faits_verifies_supplementaires": 0,
-        "indisponibles": 1,
+        "indisponibles": 0,
         "lectures": 2,
-        "pistes": 2,
+        "pistes": 5,
         "pistes_ciblees": 0,
         "recoupement": {
-          "candidat": "evt-2b55b8664d6f373df0e4c2e6",
+          "candidat": "evt-928a5e0e9072b012f783aef3",
           "rejets": {
             "hors_perimetre": 8
           },
-          "requete": "\"Charles Schulz\" \"Art Instruction Schools\"",
+          "requete": "\"Charles Schulz\" \"Walt Kelly\" 1954",
           "resultats": 8,
           "retenus": 0
         }
@@ -53,10 +66,10 @@
       "reprise": false
     },
     "MARKETING": {
-      "date": "2026-12-26T18:21:47.792774+00:00",
+      "date": "2026-12-29T20:57:23.448723+00:00",
       "details": {
         "indicateurs": 7,
-        "liens_partages": 0
+        "liens_partages": 6
       },
       "echecs": 0,
       "etat": "ATTENTE_SOURCE",
@@ -65,7 +78,7 @@
       "reprise": false
     },
     "PHOTOS": {
-      "date": "2026-12-29T13:03:01.728644+00:00",
+      "date": "2026-12-29T20:57:23.448723+00:00",
       "details": {
         "autonomes": 1,
         "autonomes_illustres": 0,
@@ -912,6 +925,49 @@
       "reprise": true,
       "stock": null,
       "tentatives": 2
+    },
+    "VALIDATION@2027-01-02": {
+      "date": "2026-12-29T20:58:30.223274+00:00",
+      "details": {
+        "date": "2027-01-02",
+        "diffusion": false,
+        "dossier": "public_media/anecdotes_bd/2027-01-02/asterix-cachets-pilote_10c6268d06af99f33c",
+        "empreintes": [
+          "2739ba709b26452ddf7320749ed5be1915d6e26820d899e5f87ed07c52b088b6",
+          "a8783e1528451f09506850d9d50d188c67ae5e0869561cd9ff600ba1a3a72fb9",
+          "f90568209000edfdd1913d80f7cbbe49065c78dcaac25afe911d4fc202e5659f",
+          "4aed1a92dfb5c7dcce0455c9291eee2986357cd694f2c81cf309eed3cfa4869e",
+          "19ff3be65f9b114c3acfa298be9fe5f083c735638398d549212c3afd063a9789"
+        ],
+        "pages": 5,
+        "protection": {
+          "parent": [
+            "TRANSPARENCE_A_VERIFIER"
+          ],
+          "story": [
+            "TRANSPARENCE_A_VERIFIER"
+          ]
+        },
+        "revision_protection": 2,
+        "source": "https://catalogue.bnf.fr/ark:/12148/cb42609813h",
+        "story": {
+          "parent_sha256": "2739ba709b26452ddf7320749ed5be1915d6e26820d899e5f87ed07c52b088b6",
+          "story_sha256": "d533e93f23d3086cc8f6576906d45e5d949f5700ed7840b392e9efdabd454b9c"
+        },
+        "sujet": "asterix-cachets-pilote"
+      },
+      "etat": "DOSSIER_VERIFIE",
+      "module": "ANECDOTE",
+      "reprise": false,
+      "stock": {
+        "autonomes": 1,
+        "autonomes_illustres": 0,
+        "besoins_huit_jours": 4,
+        "faits": 23,
+        "manquants": 4,
+        "prets": 6
+      },
+      "tentatives": 1
     }
   },
   "liens": {
@@ -1140,7 +1196,7 @@
       "url": "https://cartoons.osu.edu/collections-and-research/research-and-reproduction"
     },
     "340a30ec96db75848887a330": {
-      "date": "2026-12-29T13:03:01.728644+00:00",
+      "date": "2026-12-29T20:57:23.448723+00:00",
       "module": "DOCUMENTS",
       "origine": "https://libguides.mnhs.org/schulz",
       "pertinence": 3,
@@ -1168,7 +1224,7 @@
       "url": "https://tezukaosamu.net/en/manga/105.html"
     },
     "3d6172d8d901542603577794": {
-      "date": "2026-12-23T19:42:26.487105+00:00",
+      "date": "2026-12-29T20:57:23.448723+00:00",
       "module": "DOCUMENTS",
       "origine": "https://guides.loc.gov/american-women-serials/popular-culture/comic-books",
       "pertinence": 1,
@@ -1201,6 +1257,13 @@
       "origine": "https://cartoons.osu.edu/about",
       "pertinence": 1,
       "url": "https://cartoons.osu.edu/collections-and-research"
+    },
+    "47e42faed82d4b1d09bb66dd": {
+      "date": "2026-12-29T20:57:23.448723+00:00",
+      "module": "BD",
+      "origine": "https://www.bdzoom.com/meilleures-ventes/",
+      "pertinence": 6,
+      "url": "https://www.bdzoom.com/217235/meilleures-ventes/zoom-sur-les-meilleures-ventes-de-bd-du-9-decembre-2026/"
     },
     "48f6c7c86b364db3ce66a67e": {
       "date": "2026-12-24T11:56:26.680151+00:00",
@@ -1238,7 +1301,7 @@
       "url": "https://cartoons.osu.edu/archive-and-manuscript-collections"
     },
     "4e84182f9a3394d927dfff2b": {
-      "date": "2026-12-23T19:42:26.487105+00:00",
+      "date": "2026-12-29T20:57:23.448723+00:00",
       "module": "DOCUMENTS",
       "origine": "https://guides.loc.gov/american-women-serials/popular-culture/comic-books",
       "pertinence": 1,
@@ -1278,6 +1341,13 @@
       "origine": "https://www.bnf.fr/fr/pour-une-histoire-de-la-bande-dessinee",
       "pertinence": 1,
       "url": "https://www.bnf.fr/fr/departement-philosophie-histoire-sciences-homme"
+    },
+    "5df33f29a6992c34d796e1a2": {
+      "date": "2026-12-29T20:57:23.448723+00:00",
+      "module": "ACTUS",
+      "origine": "https://www.comicsblog.fr/",
+      "pertinence": 2,
+      "url": "https://www.comicsblog.fr/53166-angouleme_BD_2027__deecouvrez_tous_les_comics_nommees_dans_la_seelection_officielle"
     },
     "5e0e8eb7ffc23bc231afcf90": {
       "date": "2026-12-14T15:35:26.974157+00:00",
@@ -1462,7 +1532,7 @@
       "url": "https://cartoons.osu.edu/exhibitions/current-and-upcoming-exhibitions"
     },
     "89aba1c92fee61e4c816d4db": {
-      "date": "2026-12-29T13:03:01.728644+00:00",
+      "date": "2026-12-29T20:57:23.448723+00:00",
       "module": "DOCUMENTS",
       "origine": "https://libguides.mnhs.org/schulz",
       "pertinence": 1,
@@ -1538,6 +1608,13 @@
       "pertinence": 3,
       "url": "https://tezukaosamu.net/en/manga/401.html"
     },
+    "9d092cb987d3a8a703c0ec1a": {
+      "date": "2026-12-29T20:57:23.448723+00:00",
+      "module": "ACTUS",
+      "origine": "https://www.comicsblog.fr/",
+      "pertinence": 2,
+      "url": "https://www.comicsblog.fr/53231-Lunivers_Marvel_va_massacrer_Deadpool_dans_une_nouvelle_miniseerie_de_Cullen_Bunn_et_Dalibor_Talajic"
+    },
     "9fab80b02c3b6671be19849c": {
       "date": "2026-12-27T11:26:19.754527+00:00",
       "module": "DOCUMENTS",
@@ -1601,6 +1678,13 @@
       "pertinence": 2,
       "url": "https://www.bubblebd.com/9emeart/bd/actualites/angouleme-bd-2027-les-44-albums-de-la-selection-officielle-devoiles"
     },
+    "a6d993d07304ae0526ccecf8": {
+      "date": "2026-12-29T20:57:23.448723+00:00",
+      "module": "ACTUS",
+      "origine": "https://www.comicsblog.fr/",
+      "pertinence": 2,
+      "url": "https://www.comicsblog.fr/53232-une_nouvelle_collection_de_pieces_Batman_e_la_Monnaie_de_Paris"
+    },
     "a70d070668e816efb47be226": {
       "date": "2026-12-12T13:52:21.073953+00:00",
       "module": "ACTUS",
@@ -1614,6 +1698,13 @@
       "origine": "https://actualitte.com/thematique/70/meilleures-ventes",
       "pertinence": 2,
       "url": "https://actualitte.com/article/135514/meilleures-ventes/la-bataille-au-sommet-melenchon-reprend-les-renes-des-ventes"
+    },
+    "aadfb207b6cd213dd1aed559": {
+      "date": "2026-12-29T20:57:23.448723+00:00",
+      "module": "ACTUS",
+      "origine": "https://www.comicsblog.fr/",
+      "pertinence": 2,
+      "url": "https://www.comicsblog.fr/53198-avengers_Doomsday__absolutely_not_cinema"
     },
     "ab3a91dbea5b6080f172c3ef": {
       "date": "2026-12-12T13:52:21.073953+00:00",
@@ -1664,6 +1755,13 @@
       "pertinence": 3,
       "url": "https://www.institut-goscinny.org/fabienne-blanchut-et-catherine-locandro-laureates-du-prix-rene-goscinny-du-jeune-scenariste-2026/"
     },
+    "b0e2e410f65d3aa86c21869d": {
+      "date": "2026-12-29T20:57:23.448723+00:00",
+      "module": "ACTUS",
+      "origine": "https://www.comicsblog.fr/",
+      "pertinence": 2,
+      "url": "https://www.comicsblog.fr/53234-Kevin_Feige_promet_la_fin_du_Multivers_et_une_Terre_unique_du_MCu_apres_avengers__Secret_Wars"
+    },
     "b3280bb5263576a06316b9df": {
       "date": "2026-12-20T05:14:58.730602+00:00",
       "module": "ACTUS",
@@ -1686,7 +1784,7 @@
       "url": "https://www.manga-news.com/index.php/actus/2026/12/17/Une-remise-speciale-shojo-2027-aux-editions-Kana"
     },
     "b638d230765a10a3441f336a": {
-      "date": "2026-12-23T19:42:26.487105+00:00",
+      "date": "2026-12-29T20:57:23.448723+00:00",
       "module": "DOCUMENTS",
       "origine": "https://guides.loc.gov/american-women-serials/popular-culture/comic-books",
       "pertinence": 1,
@@ -1874,6 +1972,13 @@
       "pertinence": 3,
       "url": "https://www.citebd.org/venir-a-la-cite/la-librairie-de-la-bande-dessinee"
     },
+    "f2029552b1bf7573cdad4faf": {
+      "date": "2026-12-29T20:57:23.448723+00:00",
+      "module": "ACTUS",
+      "origine": "https://www.comicsblog.fr/",
+      "pertinence": 2,
+      "url": "https://www.comicsblog.fr/53237-avengers__Doomsday_franchit_les_15_milliards_de_dollars_au_boxoffice_mondial_avec_une_chute_de_68_de_freequentation_aux_uS"
+    },
     "f3f038d15c46bd12405e4fa3": {
       "date": "2026-12-27T18:35:46.030237+00:00",
       "module": "DOCUMENTS",
@@ -1971,7 +2076,7 @@
     "DOCUMENTS": {
       "manquants": 29
     },
-    "MANGA@2026-12-29": "A_PREPARER",
+    "MANGA@2026-12-29": "ECHEANCE_SANS_RECU",
     "MANGA@2027-01-05": "A_PREPARER",
     "MARKETING": "MESURES_ABSENTES_OU_ANCIENNES",
     "PHOTOS": {
@@ -1983,7 +2088,7 @@
       "prets": 6
     },
     "STORY@2026-12-28": "ECHEANCE_SANS_RECU",
-    "STORY@2026-12-29": "A_PREPARER",
+    "STORY@2026-12-29": "ECHEANCE_SANS_RECU",
     "STORY@2026-12-30": "A_PREPARER",
     "STORY@2026-12-31": "A_PREPARER",
     "STORY@2027-01-01": "A_PREPARER",
@@ -2044,16 +2149,9 @@
         "parent": "ANECDOTE"
       },
       "ANECDOTE@2026-12-26": {
-        "alertes_protection": [
-          "TRANSPARENCE_A_VERIFIER"
-        ],
         "calendrier": "ECHEANCE_SANS_RECU",
-        "controle": "DOSSIER_VERIFIE",
-        "diffusion": false,
         "indicateur": "share",
-        "parent": "ANECDOTE",
-        "revue": [],
-        "simulation": true
+        "parent": "ANECDOTE"
       },
       "ANECDOTE@2026-12-27": {
         "alertes_protection": [
@@ -2080,9 +2178,16 @@
         "simulation": true
       },
       "ANECDOTE@2027-01-02": {
+        "alertes_protection": [
+          "TRANSPARENCE_A_VERIFIER"
+        ],
         "calendrier": "A_PREPARER",
+        "controle": "DOSSIER_VERIFIE",
+        "diffusion": false,
         "indicateur": "share",
-        "parent": "ANECDOTE"
+        "parent": "ANECDOTE",
+        "revue": [],
+        "simulation": true
       },
       "ANECDOTE@2027-01-03": {
         "calendrier": "A_PREPARER",
@@ -2146,7 +2251,7 @@
         "parent": "MANGA"
       },
       "MANGA@2026-12-29": {
-        "calendrier": "A_PREPARER",
+        "calendrier": "ECHEANCE_SANS_RECU",
         "cause": "ValueError",
         "controle": "ECHEC",
         "diffusion": false,
@@ -2215,16 +2320,9 @@
         "parent": "BD"
       },
       "STORY@2026-12-26": {
-        "alertes_protection": [
-          "TRANSPARENCE_A_VERIFIER"
-        ],
         "calendrier": "ECHEANCE_SANS_RECU",
-        "controle": "DOSSIER_VERIFIE",
-        "diffusion": false,
         "indicateur": "reach",
-        "parent": "ANECDOTE",
-        "revue": [],
-        "simulation": true
+        "parent": "ANECDOTE"
       },
       "STORY@2026-12-27": {
         "alertes_protection": [
@@ -2248,7 +2346,7 @@
         "tentatives": 2
       },
       "STORY@2026-12-29": {
-        "calendrier": "A_PREPARER",
+        "calendrier": "ECHEANCE_SANS_RECU",
         "cause": "ValueError",
         "controle": "ECHEC",
         "diffusion": false,
@@ -2290,9 +2388,16 @@
         "tentatives": 2
       },
       "STORY@2027-01-02": {
+        "alertes_protection": [
+          "TRANSPARENCE_A_VERIFIER"
+        ],
         "calendrier": "A_PREPARER",
+        "controle": "DOSSIER_VERIFIE",
+        "diffusion": false,
         "indicateur": "reach",
-        "parent": "ANECDOTE"
+        "parent": "ANECDOTE",
+        "revue": [],
+        "simulation": true
       },
       "STORY@2027-01-03": {
         "calendrier": "A_PREPARER",
@@ -2353,16 +2458,20 @@
       "date": "2026-12-28T13:40:43.974163+00:00",
       "historique": "+++"
     },
+    "BD:www.bdzoom.com": {
+      "date": "2026-12-29T20:57:23.448723+00:00",
+      "historique": "+"
+    },
     "DOCUMENTS:cartoons.osu.edu": {
-      "date": "2026-12-29T13:03:01.728644+00:00",
-      "historique": "0----+------"
+      "date": "2026-12-29T20:57:23.448723+00:00",
+      "historique": "----+-------"
     },
     "DOCUMENTS:catalogue.bnf.fr": {
       "date": "2026-12-23T11:48:54.426500+00:00",
       "historique": "00"
     },
     "DOCUMENTS:collections.hampshireculture.org.uk": {
-      "date": "2026-12-29T13:03:01.728644+00:00",
+      "date": "2026-12-29T20:57:23.448723+00:00",
       "historique": "000000000000"
     },
     "DOCUMENTS:collections.soane.org": {
@@ -2374,31 +2483,31 @@
       "historique": "---------"
     },
     "DOCUMENTS:guides.loc.gov": {
-      "date": "2026-12-23T19:42:26.487105+00:00",
-      "historique": "000+0000+"
+      "date": "2026-12-29T20:57:23.448723+00:00",
+      "historique": "000+0000+0+"
     },
     "DOCUMENTS:kyotomm.jp": {
       "date": "2026-12-27T18:35:46.030237+00:00",
       "historique": "00000+0+00"
     },
     "DOCUMENTS:libguides.mnhs.org": {
-      "date": "2026-12-29T13:03:01.728644+00:00",
-      "historique": "+++++++0++++"
+      "date": "2026-12-29T20:57:23.448723+00:00",
+      "historique": "++++++0+++++"
     },
     "DOCUMENTS:library.osu.edu": {
       "date": "2026-12-27T11:26:19.754527+00:00",
       "historique": "0"
     },
     "DOCUMENTS:schulzmuseum.org": {
-      "date": "2026-12-29T13:03:01.728644+00:00",
-      "historique": "00000000+000"
+      "date": "2026-12-29T20:57:23.448723+00:00",
+      "historique": "0000000+0000"
     },
     "DOCUMENTS:tezukaosamu.net": {
-      "date": "2026-12-29T13:03:01.728644+00:00",
-      "historique": "00000000+000"
+      "date": "2026-12-29T20:57:23.448723+00:00",
+      "historique": "0000000+0000"
     },
     "DOCUMENTS:www.bnf.fr": {
-      "date": "2026-12-29T13:03:01.728644+00:00",
+      "date": "2026-12-29T20:57:23.448723+00:00",
       "historique": "000000000000"
     },
     "DOCUMENTS:www.cbbd.be": {
@@ -2406,8 +2515,8 @@
       "historique": "0000000000-0"
     },
     "DOCUMENTS:www.citebd.org": {
-      "date": "2026-12-29T13:03:01.728644+00:00",
-      "historique": "-00--00-0+00"
+      "date": "2026-12-29T20:57:23.448723+00:00",
+      "historique": "00--00-0+000"
     },
     "DOCUMENTS:www.dargaud.com": {
       "date": "2026-12-29T13:03:01.728644+00:00",
@@ -2430,8 +2539,8 @@
       "historique": "------------"
     },
     "DOCUMENTS:www.nasa.gov": {
-      "date": "2026-12-23T11:48:54.426500+00:00",
-      "historique": "+00++00+"
+      "date": "2026-12-29T20:57:23.448723+00:00",
+      "historique": "+00++00++"
     },
     "DOCUMENTS:www.tintin.com": {
       "date": "2026-12-27T11:26:19.754527+00:00",
@@ -2442,16 +2551,16 @@
       "historique": "++++++++++"
     },
     "PHOTOS:api.openverse.org": {
-      "date": "2026-12-29T13:03:01.728644+00:00",
-      "historique": "00+0+0000000"
+      "date": "2026-12-29T20:57:23.448723+00:00",
+      "historique": "0+0000000000"
     },
     "PHOTOS:commons.wikimedia.org": {
-      "date": "2026-12-29T13:03:01.728644+00:00",
-      "historique": "000000+00+00"
+      "date": "2026-12-29T20:57:23.448723+00:00",
+      "historique": "00+00+00+000"
     },
     "PHOTOS:www.loc.gov": {
-      "date": "2026-12-29T13:03:01.728644+00:00",
-      "historique": "-00-000---00"
+      "date": "2026-12-29T20:57:23.448723+00:00",
+      "historique": "-000---00---"
     }
   }
 }
