@@ -27,21 +27,21 @@
       "reprise": false
     },
     "DOCUMENTS": {
-      "date": "2026-12-30T12:16:21.471973+00:00",
+      "date": "2026-12-30T20:26:51.947894+00:00",
       "details": {
         "autonomes": 1,
         "creations_inedites": [],
         "faits_verifies_supplementaires": 0,
         "indisponibles": 0,
         "lectures": 2,
-        "pistes": 14,
+        "pistes": 3,
         "pistes_ciblees": 0,
         "recoupement": {
-          "candidat": "evt-2b55b8664d6f373df0e4c2e6",
+          "candidat": "evt-928a5e0e9072b012f783aef3",
           "rejets": {
             "hors_perimetre": 8
           },
-          "requete": "\"Charles Schulz\" \"Art Instruction Schools\"",
+          "requete": "\"Charles Schulz\" \"Walt Kelly\" 1954",
           "resultats": 8,
           "retenus": 0
         }
@@ -78,7 +78,7 @@
       "reprise": false
     },
     "PHOTOS": {
-      "date": "2026-12-30T12:16:21.471973+00:00",
+      "date": "2026-12-30T20:26:51.947894+00:00",
       "details": {
         "autonomes": 1,
         "autonomes_illustres": 0,
@@ -968,6 +968,49 @@
         "prets": 6
       },
       "tentatives": 1
+    },
+    "VALIDATION@2027-01-03": {
+      "date": "2026-12-30T20:28:08.535530+00:00",
+      "details": {
+        "date": "2027-01-03",
+        "diffusion": false,
+        "dossier": "public_media/anecdotes_bd/2027-01-03/little-nemo-reves-journal_9e6103ae025bf64b41",
+        "empreintes": [
+          "440c4e5da2c58caab7434cdd912ed834ed5a6d1a893ee5f6240ddb603f633393",
+          "4ba40e503bf9de7a87811cc7b93b001ff2bccf77b52b027313079d71d4b5df03",
+          "ee831b150efa30002034e36c988e46bbda94ea24848b66baf6d94d53b54f5ca7",
+          "b9c62f12e79137edab66e2242d00c62eb3e7361507f7683e01a37731b2486b5a",
+          "6ea5603a9aaf9b775df717dc97352f0450c5b63568de4fba0b51968524944880"
+        ],
+        "pages": 5,
+        "protection": {
+          "parent": [
+            "TRANSPARENCE_A_VERIFIER"
+          ],
+          "story": [
+            "TRANSPARENCE_A_VERIFIER"
+          ]
+        },
+        "revision_protection": 2,
+        "source": "https://www.loc.gov/item/2004672673/",
+        "story": {
+          "parent_sha256": "440c4e5da2c58caab7434cdd912ed834ed5a6d1a893ee5f6240ddb603f633393",
+          "story_sha256": "451c89fc00db107d93b960b056f4323b3c928499a5eef949ff3fa6287db848f3"
+        },
+        "sujet": "little-nemo-reves-journal"
+      },
+      "etat": "DOSSIER_VERIFIE",
+      "module": "ANECDOTE",
+      "reprise": false,
+      "stock": {
+        "autonomes": 1,
+        "autonomes_illustres": 0,
+        "besoins_huit_jours": 3,
+        "faits": 23,
+        "manquants": 4,
+        "prets": 6
+      },
+      "tentatives": 1
     }
   },
   "liens": {
@@ -1196,7 +1239,7 @@
       "url": "https://cartoons.osu.edu/collections-and-research/research-and-reproduction"
     },
     "340a30ec96db75848887a330": {
-      "date": "2026-12-30T12:16:21.471973+00:00",
+      "date": "2026-12-30T20:26:51.947894+00:00",
       "module": "DOCUMENTS",
       "origine": "https://libguides.mnhs.org/schulz",
       "pertinence": 3,
@@ -1532,7 +1575,7 @@
       "url": "https://cartoons.osu.edu/exhibitions/current-and-upcoming-exhibitions"
     },
     "89aba1c92fee61e4c816d4db": {
-      "date": "2026-12-30T12:16:21.471973+00:00",
+      "date": "2026-12-30T20:26:51.947894+00:00",
       "module": "DOCUMENTS",
       "origine": "https://libguides.mnhs.org/schulz",
       "pertinence": 1,
@@ -1616,9 +1659,9 @@
       "url": "https://www.comicsblog.fr/53231-Lunivers_Marvel_va_massacrer_Deadpool_dans_une_nouvelle_miniseerie_de_Cullen_Bunn_et_Dalibor_Talajic"
     },
     "9fab80b02c3b6671be19849c": {
-      "date": "2026-12-27T11:26:19.754527+00:00",
+      "date": "2026-12-30T20:26:51.947894+00:00",
       "module": "DOCUMENTS",
-      "origine": "https://www.tintin.com/fr/herge",
+      "origine": "https://www.tintin.com/fr/news/6500/tintin-reporter-sans-stylo",
       "pertinence": 1,
       "url": "https://www.tintin.com/fr/collectors"
     },
@@ -2066,7 +2109,7 @@
   },
   "objectifs": {
     "ACTUS@2027-01-04": "A_PREPARER",
-    "ANECDOTE@2026-12-30": "A_PREPARER",
+    "ANECDOTE@2026-12-30": "ECHEANCE_SANS_RECU",
     "ANECDOTE@2027-01-02": "A_PREPARER",
     "ANECDOTE@2027-01-03": "A_PREPARER",
     "ANECDOTE@2027-01-06": "A_PREPARER",
@@ -2082,13 +2125,13 @@
     "PHOTOS": {
       "autonomes": 1,
       "autonomes_illustres": 0,
-      "besoins_huit_jours": 4,
+      "besoins_huit_jours": 3,
       "faits": 23,
       "manquants": 4,
       "prets": 6
     },
     "STORY@2026-12-29": "ECHEANCE_SANS_RECU",
-    "STORY@2026-12-30": "A_PREPARER",
+    "STORY@2026-12-30": "ECHEANCE_SANS_RECU",
     "STORY@2026-12-31": "A_PREPARER",
     "STORY@2027-01-01": "A_PREPARER",
     "STORY@2027-01-02": "A_PREPARER",
@@ -2154,22 +2197,15 @@
         "parent": "ANECDOTE"
       },
       "ANECDOTE@2026-12-27": {
-        "alertes_protection": [
-          "TRANSPARENCE_A_VERIFIER"
-        ],
         "calendrier": "ECHEANCE_SANS_RECU",
-        "controle": "DOSSIER_VERIFIE",
-        "diffusion": false,
         "indicateur": "share",
-        "parent": "ANECDOTE",
-        "revue": [],
-        "simulation": true
+        "parent": "ANECDOTE"
       },
       "ANECDOTE@2026-12-30": {
         "alertes_protection": [
           "TRANSPARENCE_A_VERIFIER"
         ],
-        "calendrier": "A_PREPARER",
+        "calendrier": "ECHEANCE_SANS_RECU",
         "controle": "DOSSIER_VERIFIE",
         "diffusion": false,
         "indicateur": "share",
@@ -2190,9 +2226,16 @@
         "simulation": true
       },
       "ANECDOTE@2027-01-03": {
+        "alertes_protection": [
+          "TRANSPARENCE_A_VERIFIER"
+        ],
         "calendrier": "A_PREPARER",
+        "controle": "DOSSIER_VERIFIE",
+        "diffusion": false,
         "indicateur": "share",
-        "parent": "ANECDOTE"
+        "parent": "ANECDOTE",
+        "revue": [],
+        "simulation": true
       },
       "ANECDOTE@2027-01-06": {
         "calendrier": "A_PREPARER",
@@ -2320,16 +2363,9 @@
         "parent": "ANECDOTE"
       },
       "STORY@2026-12-27": {
-        "alertes_protection": [
-          "TRANSPARENCE_A_VERIFIER"
-        ],
         "calendrier": "ECHEANCE_SANS_RECU",
-        "controle": "DOSSIER_VERIFIE",
-        "diffusion": false,
         "indicateur": "reach",
-        "parent": "ANECDOTE",
-        "revue": [],
-        "simulation": true
+        "parent": "ANECDOTE"
       },
       "STORY@2026-12-28": {
         "calendrier": "ECHEANCE_SANS_RECU",
@@ -2353,7 +2389,7 @@
         "alertes_protection": [
           "TRANSPARENCE_A_VERIFIER"
         ],
-        "calendrier": "A_PREPARER",
+        "calendrier": "ECHEANCE_SANS_RECU",
         "controle": "DOSSIER_VERIFIE",
         "diffusion": false,
         "indicateur": "reach",
@@ -2395,9 +2431,16 @@
         "simulation": true
       },
       "STORY@2027-01-03": {
+        "alertes_protection": [
+          "TRANSPARENCE_A_VERIFIER"
+        ],
         "calendrier": "A_PREPARER",
+        "controle": "DOSSIER_VERIFIE",
+        "diffusion": false,
         "indicateur": "reach",
-        "parent": "ANECDOTE"
+        "parent": "ANECDOTE",
+        "revue": [],
+        "simulation": true
       },
       "STORY@2027-01-04": {
         "calendrier": "A_PREPARER",
@@ -2463,20 +2506,20 @@
       "historique": "++"
     },
     "DOCUMENTS:cartoons.osu.edu": {
-      "date": "2026-12-30T12:16:21.471973+00:00",
-      "historique": "---+--------"
+      "date": "2026-12-30T20:26:51.947894+00:00",
+      "historique": "--+--------0"
     },
     "DOCUMENTS:catalogue.bnf.fr": {
       "date": "2026-12-23T11:48:54.426500+00:00",
       "historique": "00"
     },
     "DOCUMENTS:collections.hampshireculture.org.uk": {
-      "date": "2026-12-30T12:16:21.471973+00:00",
+      "date": "2026-12-30T20:26:51.947894+00:00",
       "historique": "000000000000"
     },
     "DOCUMENTS:collections.soane.org": {
-      "date": "2026-12-25T11:47:38.309953+00:00",
-      "historique": "000+0-00000+"
+      "date": "2026-12-30T20:26:51.947894+00:00",
+      "historique": "00+0-00000+0"
     },
     "DOCUMENTS:gallica.bnf.fr": {
       "date": "2026-12-28T23:30:59.739341+00:00",
@@ -2491,23 +2534,23 @@
       "historique": "00000+0+00"
     },
     "DOCUMENTS:libguides.mnhs.org": {
-      "date": "2026-12-30T12:16:21.471973+00:00",
-      "historique": "+++++0++++++"
+      "date": "2026-12-30T20:26:51.947894+00:00",
+      "historique": "++++0+++++++"
     },
     "DOCUMENTS:library.osu.edu": {
       "date": "2026-12-27T11:26:19.754527+00:00",
       "historique": "0"
     },
     "DOCUMENTS:schulzmuseum.org": {
-      "date": "2026-12-30T12:16:21.471973+00:00",
-      "historique": "000000+00000"
+      "date": "2026-12-30T20:26:51.947894+00:00",
+      "historique": "00000+000000"
     },
     "DOCUMENTS:tezukaosamu.net": {
-      "date": "2026-12-30T12:16:21.471973+00:00",
-      "historique": "00000+00000+"
+      "date": "2026-12-30T20:26:51.947894+00:00",
+      "historique": "0000+00000+0"
     },
     "DOCUMENTS:www.bnf.fr": {
-      "date": "2026-12-30T12:16:21.471973+00:00",
+      "date": "2026-12-30T20:26:51.947894+00:00",
       "historique": "000000000000"
     },
     "DOCUMENTS:www.cbbd.be": {
@@ -2515,16 +2558,16 @@
       "historique": "0000000000-0"
     },
     "DOCUMENTS:www.citebd.org": {
-      "date": "2026-12-30T12:16:21.471973+00:00",
-      "historique": "0--00-0+0000"
+      "date": "2026-12-30T20:26:51.947894+00:00",
+      "historique": "--00-0+0000-"
     },
     "DOCUMENTS:www.dargaud.com": {
       "date": "2026-12-29T13:03:01.728644+00:00",
       "historique": "000"
     },
     "DOCUMENTS:www.dupuis.com": {
-      "date": "2026-12-21T12:19:38.305942+00:00",
-      "historique": "00+000+0"
+      "date": "2026-12-30T20:26:51.947894+00:00",
+      "historique": "00+000+0-"
     },
     "DOCUMENTS:www.institut-goscinny.org": {
       "date": "2026-12-28T13:40:43.974163+00:00",
@@ -2543,24 +2586,24 @@
       "historique": "+00++00+++"
     },
     "DOCUMENTS:www.tintin.com": {
-      "date": "2026-12-27T11:26:19.754527+00:00",
-      "historique": "00+0+++"
+      "date": "2026-12-30T20:26:51.947894+00:00",
+      "historique": "00+0++++"
     },
     "MANGA:actualitte.com": {
       "date": "2026-12-29T13:03:01.728644+00:00",
       "historique": "++++++++++"
     },
     "PHOTOS:api.openverse.org": {
-      "date": "2026-12-30T12:16:21.471973+00:00",
+      "date": "2026-12-30T20:26:51.947894+00:00",
       "historique": "000000000000"
     },
     "PHOTOS:commons.wikimedia.org": {
-      "date": "2026-12-30T12:16:21.471973+00:00",
-      "historique": "+0000000+000"
+      "date": "2026-12-30T20:26:51.947894+00:00",
+      "historique": "00+0000+0+00"
     },
     "PHOTOS:www.loc.gov": {
-      "date": "2026-12-30T12:16:21.471973+00:00",
-      "historique": "00---00-0-00"
+      "date": "2026-12-30T20:26:51.947894+00:00",
+      "historique": "-00-0-0000-0"
     }
   }
 }
