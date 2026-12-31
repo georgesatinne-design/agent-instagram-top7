@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-24T19:40:31.260428+00:00",
+  "when": "2026-12-31T20:42:03.201924+00:00",
   "results": [
     {
       "provider": "openverse",
@@ -39,19 +39,6 @@
       "creator": "SC Guard",
       "source": "flickr",
       "id": "fa778287-357c-4207-a76c-6ae2c99b1965"
-    },
-    {
-      "provider": "openverse",
-      "title": "Huss.(Jan Hus stake) (from series",
-      "description": "art clouds fire paper people pyre vintage",
-      "meta_text": "Huss.(Jan Hus stake) (from series art clouds fire paper people pyre vintage",
-      "url": "https://images.rawpixel.com/editor_1024/cHJpdmF0ZS9sci9pbWFnZXMvd2Vic2l0ZS8yMDIzLTA2L3dpZW44NzkxNl80LWltYWdlLmpwZw.jpg",
-      "page_url": "https://www.rawpixel.com/image/11690152/image-paper-art-vintage",
-      "license_label": "cc0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "creator": "",
-      "source": "rawpixel",
-      "id": "a48924b8-c89f-499c-80a1-b3cc3fbc5197"
     }
   ]
 }

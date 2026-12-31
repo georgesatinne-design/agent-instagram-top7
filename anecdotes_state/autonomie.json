@@ -27,21 +27,21 @@
       "reprise": false
     },
     "DOCUMENTS": {
-      "date": "2026-12-31T12:42:41.399987+00:00",
+      "date": "2026-12-31T20:41:22.010157+00:00",
       "details": {
         "autonomes": 1,
         "creations_inedites": [],
         "faits_verifies_supplementaires": 0,
-        "indisponibles": 1,
+        "indisponibles": 0,
         "lectures": 2,
-        "pistes": 2,
+        "pistes": 14,
         "pistes_ciblees": 0,
         "recoupement": {
-          "candidat": "evt-2b55b8664d6f373df0e4c2e6",
+          "candidat": "evt-928a5e0e9072b012f783aef3",
           "rejets": {
             "hors_perimetre": 8
           },
-          "requete": "\"Charles Schulz\" \"Art Instruction Schools\"",
+          "requete": "\"Charles Schulz\" \"Walt Kelly\" 1954",
           "resultats": 8,
           "retenus": 0
         }
@@ -78,7 +78,7 @@
       "reprise": false
     },
     "PHOTOS": {
-      "date": "2026-12-31T12:42:41.399987+00:00",
+      "date": "2026-12-31T20:41:22.010157+00:00",
       "details": {
         "autonomes": 1,
         "autonomes_illustres": 0,
@@ -118,10 +118,10 @@
       "reprise": false
     },
     "STORY": {
-      "date": "2026-12-29T13:03:01.728644+00:00",
+      "date": "2026-12-31T20:41:22.010157+00:00",
       "details": {
-        "date": "2026-12-29",
-        "parent": "MANGA"
+        "date": "2026-12-31",
+        "parent": "COMICS_HEBDO"
       },
       "echecs": 0,
       "etat": "ATTENTE_SOURCE",
@@ -1011,6 +1011,18 @@
         "prets": 6
       },
       "tentatives": 1
+    },
+    "VALIDATION@2027-01-04": {
+      "cause": "RuntimeError",
+      "collecte_v44": true,
+      "date": "2026-12-31T20:42:44.002292+00:00",
+      "etat": "ECHEC",
+      "index_complementaires": true,
+      "module": "ACTUS",
+      "origine": "collecte.py:340",
+      "reprise": false,
+      "stock": null,
+      "tentatives": 1
     }
   },
   "liens": {
@@ -1078,7 +1090,7 @@
       "url": "https://collections.soane.org/results?mi_adv_search=yes&ci_search_type=ARCI&mi_search_type=adv&tn=Sketchbooks&sort=7"
     },
     "150093e44eca5be2386d3963": {
-      "date": "2026-12-25T19:27:45.502212+00:00",
+      "date": "2026-12-31T20:41:22.010157+00:00",
       "module": "DOCUMENTS",
       "origine": "https://cartoons.osu.edu/about",
       "pertinence": 1,
@@ -1169,7 +1181,7 @@
       "url": "https://www.manga-news.com/index.php/actus/2026/12/22/Un-nouvel-anime-annonce-pour-Reborn"
     },
     "2aa62f24e92556160e6e7490": {
-      "date": "2026-12-25T19:27:45.502212+00:00",
+      "date": "2026-12-31T20:41:22.010157+00:00",
       "module": "DOCUMENTS",
       "origine": "https://cartoons.osu.edu/about",
       "pertinence": 1,
@@ -1232,14 +1244,14 @@
       "url": "https://www.manga-news.com/index.php/actus/2026/12/19/Interview-video-dIssaka-Galadima-dessinateur-et-co-auteur-de-Clock-Striker"
     },
     "30c934f13c72e93ec0415316": {
-      "date": "2026-12-25T19:27:45.502212+00:00",
+      "date": "2026-12-31T20:41:22.010157+00:00",
       "module": "DOCUMENTS",
       "origine": "https://cartoons.osu.edu/about",
       "pertinence": 1,
       "url": "https://cartoons.osu.edu/collections-and-research/research-and-reproduction"
     },
     "340a30ec96db75848887a330": {
-      "date": "2026-12-31T12:42:41.399987+00:00",
+      "date": "2026-12-31T20:41:22.010157+00:00",
       "module": "DOCUMENTS",
       "origine": "https://libguides.mnhs.org/schulz",
       "pertinence": 3,
@@ -1295,7 +1307,7 @@
       "url": "https://www.citebd.org/agenda/atelier-decouverte-ma-premiere-bande-dessinee"
     },
     "47520d033896b4e571ef4497": {
-      "date": "2026-12-25T19:27:45.502212+00:00",
+      "date": "2026-12-31T20:41:22.010157+00:00",
       "module": "DOCUMENTS",
       "origine": "https://cartoons.osu.edu/about",
       "pertinence": 1,
@@ -1337,7 +1349,7 @@
       "url": "https://www.bnf.fr/fr/departement-sciences-et-techniques"
     },
     "4e76a699af7d634e633f6a75": {
-      "date": "2026-12-25T19:27:45.502212+00:00",
+      "date": "2026-12-31T20:41:22.010157+00:00",
       "module": "DOCUMENTS",
       "origine": "https://cartoons.osu.edu/about",
       "pertinence": 6,
@@ -1519,7 +1531,7 @@
       "url": "https://www.acbd.fr/category/prix-asie-de-la-critique-acbd/"
     },
     "7da84e603c522a47555bad56": {
-      "date": "2026-12-25T19:27:45.502212+00:00",
+      "date": "2026-12-31T20:41:22.010157+00:00",
       "module": "DOCUMENTS",
       "origine": "https://cartoons.osu.edu/about",
       "pertinence": 1,
@@ -1568,14 +1580,14 @@
       "url": "https://www.manga-news.com/index.php/actus/2026/12/11/Fin-annoncee-pour-Kemono-Incidents"
     },
     "85bcb05eb065ba60f4d36680": {
-      "date": "2026-12-25T19:27:45.502212+00:00",
+      "date": "2026-12-31T20:41:22.010157+00:00",
       "module": "DOCUMENTS",
       "origine": "https://cartoons.osu.edu/about",
       "pertinence": 1,
       "url": "https://cartoons.osu.edu/exhibitions/current-and-upcoming-exhibitions"
     },
     "89aba1c92fee61e4c816d4db": {
-      "date": "2026-12-31T12:42:41.399987+00:00",
+      "date": "2026-12-31T20:41:22.010157+00:00",
       "module": "DOCUMENTS",
       "origine": "https://libguides.mnhs.org/schulz",
       "pertinence": 1,
@@ -1617,7 +1629,7 @@
       "url": "https://kyotomm.jp/en/manga-wall/"
     },
     "8fa19a0afb0b9555ae24a894": {
-      "date": "2026-12-25T19:27:45.502212+00:00",
+      "date": "2026-12-31T20:41:22.010157+00:00",
       "module": "DOCUMENTS",
       "origine": "https://cartoons.osu.edu/about",
       "pertinence": 1,
@@ -1785,7 +1797,7 @@
       "url": "https://www.manga-news.com/index.php/actus/2026/12/05/Pika-Edition-lancera-le-label-KASA-avec-trois-series"
     },
     "af90a18b925fbf819ac780d5": {
-      "date": "2026-12-25T19:27:45.502212+00:00",
+      "date": "2026-12-31T20:41:22.010157+00:00",
       "module": "DOCUMENTS",
       "origine": "https://cartoons.osu.edu/about",
       "pertinence": 1,
@@ -1890,7 +1902,7 @@
       "url": "https://kyotomm.jp/en/ee/"
     },
     "cd628d20512002344255c081": {
-      "date": "2026-12-25T19:27:45.502212+00:00",
+      "date": "2026-12-31T20:41:22.010157+00:00",
       "module": "DOCUMENTS",
       "origine": "https://cartoons.osu.edu/about",
       "pertinence": 4,
@@ -1988,7 +2000,7 @@
       "url": "https://www.bnf.fr/fr/agenda/expositions"
     },
     "ec71970278d39e4f41de79e1": {
-      "date": "2026-12-25T19:27:45.502212+00:00",
+      "date": "2026-12-31T20:41:22.010157+00:00",
       "module": "DOCUMENTS",
       "origine": "https://cartoons.osu.edu/about",
       "pertinence": 4,
@@ -2030,7 +2042,7 @@
       "url": "https://tezukaosamu.net/en/manga/104.html"
     },
     "f466f0ecea99f730a71f6821": {
-      "date": "2026-12-25T19:27:45.502212+00:00",
+      "date": "2026-12-31T20:41:22.010157+00:00",
       "module": "DOCUMENTS",
       "origine": "https://cartoons.osu.edu/about",
       "pertinence": 1,
@@ -2115,7 +2127,7 @@
     "ANECDOTE@2027-01-06": "A_PREPARER",
     "BD@2027-01-01": "A_PREPARER",
     "BD@2027-01-08": "A_PREPARER",
-    "COMICS_HEBDO@2026-12-31": "A_PREPARER",
+    "COMICS_HEBDO@2026-12-31": "ECHEANCE_SANS_RECU",
     "COMICS_HEBDO@2027-01-07": "A_PREPARER",
     "DOCUMENTS": {
       "manquants": 29
@@ -2131,7 +2143,7 @@
       "prets": 6
     },
     "STORY@2026-12-30": "ECHEANCE_SANS_RECU",
-    "STORY@2026-12-31": "A_PREPARER",
+    "STORY@2026-12-31": "ECHEANCE_SANS_RECU",
     "STORY@2027-01-01": "A_PREPARER",
     "STORY@2027-01-02": "A_PREPARER",
     "STORY@2027-01-03": "A_PREPARER",
@@ -2168,8 +2180,13 @@
       },
       "ACTUS@2027-01-04": {
         "calendrier": "A_PREPARER",
+        "cause": "RuntimeError",
+        "controle": "ECHEC",
+        "diffusion": false,
         "indicateur": "share",
-        "parent": "ACTUS"
+        "nouvel_essai_possible_des": "2027-01-01T02:42:44.002292+00:00",
+        "parent": "ACTUS",
+        "tentatives": 1
       },
       "ANECDOTE@2026-12-19": {
         "calendrier": "ECHEANCE_SANS_RECU",
@@ -2275,7 +2292,7 @@
         "alertes_protection": [
           "TRANSPARENCE_A_VERIFIER"
         ],
-        "calendrier": "A_PREPARER",
+        "calendrier": "ECHEANCE_SANS_RECU",
         "controle": "DOSSIER_VERIFIE",
         "diffusion": false,
         "indicateur": "save",
@@ -2396,7 +2413,7 @@
         "alertes_protection": [
           "TRANSPARENCE_A_VERIFIER"
         ],
-        "calendrier": "A_PREPARER",
+        "calendrier": "ECHEANCE_SANS_RECU",
         "controle": "DOSSIER_VERIFIE",
         "diffusion": false,
         "indicateur": "reach",
@@ -2439,8 +2456,13 @@
       },
       "STORY@2027-01-04": {
         "calendrier": "A_PREPARER",
+        "cause": "RuntimeError",
+        "controle": "ECHEC",
+        "diffusion": false,
         "indicateur": "reach",
-        "parent": "ACTUS"
+        "nouvel_essai_possible_des": "2027-01-01T02:42:44.002292+00:00",
+        "parent": "ACTUS",
+        "tentatives": 1
       },
       "STORY@2027-01-05": {
         "calendrier": "A_PREPARER",
@@ -2506,15 +2528,15 @@
       "historique": "+++"
     },
     "DOCUMENTS:cartoons.osu.edu": {
-      "date": "2026-12-31T12:42:41.399987+00:00",
-      "historique": "-+--------0-"
+      "date": "2026-12-31T20:41:22.010157+00:00",
+      "historique": "--------0--+"
     },
     "DOCUMENTS:catalogue.bnf.fr": {
-      "date": "2026-12-31T12:42:41.399987+00:00",
-      "historique": "00-"
+      "date": "2026-12-31T20:41:22.010157+00:00",
+      "historique": "00-0"
     },
     "DOCUMENTS:collections.hampshireculture.org.uk": {
-      "date": "2026-12-31T12:42:41.399987+00:00",
+      "date": "2026-12-31T20:41:22.010157+00:00",
       "historique": "000000000000"
     },
     "DOCUMENTS:collections.soane.org": {
@@ -2530,24 +2552,24 @@
       "historique": "000+0000+0+0"
     },
     "DOCUMENTS:kyotomm.jp": {
-      "date": "2026-12-31T12:42:41.399987+00:00",
-      "historique": "00000+0+000"
+      "date": "2026-12-31T20:41:22.010157+00:00",
+      "historique": "00000+0+0000"
     },
     "DOCUMENTS:libguides.mnhs.org": {
-      "date": "2026-12-31T12:42:41.399987+00:00",
-      "historique": "+++0++++++++"
+      "date": "2026-12-31T20:41:22.010157+00:00",
+      "historique": "++0+++++++++"
     },
     "DOCUMENTS:library.osu.edu": {
       "date": "2026-12-27T11:26:19.754527+00:00",
       "historique": "0"
     },
     "DOCUMENTS:schulzmuseum.org": {
-      "date": "2026-12-31T12:42:41.399987+00:00",
-      "historique": "0000+0000000"
+      "date": "2026-12-31T20:41:22.010157+00:00",
+      "historique": "000+00000000"
     },
     "DOCUMENTS:tezukaosamu.net": {
-      "date": "2026-12-31T12:42:41.399987+00:00",
-      "historique": "000+00000+00"
+      "date": "2026-12-31T20:41:22.010157+00:00",
+      "historique": "00+00000+000"
     },
     "DOCUMENTS:www.bnf.fr": {
       "date": "2026-12-30T20:26:51.947894+00:00",
@@ -2558,16 +2580,16 @@
       "historique": "0000000000-0"
     },
     "DOCUMENTS:www.citebd.org": {
-      "date": "2026-12-31T12:42:41.399987+00:00",
-      "historique": "-00-0+0000-0"
+      "date": "2026-12-31T20:41:22.010157+00:00",
+      "historique": "00-0+0000-00"
     },
     "DOCUMENTS:www.dargaud.com": {
       "date": "2026-12-29T13:03:01.728644+00:00",
       "historique": "000"
     },
     "DOCUMENTS:www.dupuis.com": {
-      "date": "2026-12-31T12:42:41.399987+00:00",
-      "historique": "00+000+0--"
+      "date": "2026-12-31T20:41:22.010157+00:00",
+      "historique": "00+000+0---"
     },
     "DOCUMENTS:www.institut-goscinny.org": {
       "date": "2026-12-28T13:40:43.974163+00:00",
@@ -2594,16 +2616,16 @@
       "historique": "++++++++++"
     },
     "PHOTOS:api.openverse.org": {
-      "date": "2026-12-31T12:42:41.399987+00:00",
+      "date": "2026-12-31T20:41:22.010157+00:00",
       "historique": "000000000000"
     },
     "PHOTOS:commons.wikimedia.org": {
-      "date": "2026-12-31T12:42:41.399987+00:00",
-      "historique": "0+0000+0+000"
+      "date": "2026-12-31T20:41:22.010157+00:00",
+      "historique": "+0+00000+000"
     },
     "PHOTOS:www.loc.gov": {
-      "date": "2026-12-31T12:42:41.399987+00:00",
-      "historique": "00-0-0000-00"
+      "date": "2026-12-31T20:41:22.010157+00:00",
+      "historique": "0000-00-0000"
     }
   }
 }

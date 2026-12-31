@@ -1,5 +1,5 @@
 {
-  "position_annuaire": 20,
+  "position_annuaire": 24,
   "visites": {
     "https://www.institut-goscinny.org/bibliographie/asterix-dans-pilote/": {
       "date": "2026-12-16T05:20:09.373111+00:00",
@@ -414,7 +414,7 @@
       "motif": "sans_signal"
     },
     "https://www.dupuis.com/et-si-un-ticket-dor-se-cachait-dans-votre-prochaine-bd/": {
-      "date": "2026-12-31T12:42:41.399987+00:00",
+      "date": "2026-12-31T20:41:22.010157+00:00",
       "erreur": true,
       "motif": "HTTPError_410"
     },
@@ -748,9 +748,15 @@
       "motif": "sans_signal"
     },
     "https://catalogue.bnf.fr/ark:/12148/cb390852481.public": {
-      "date": "2026-12-31T12:42:41.399987+00:00",
-      "erreur": true,
-      "motif": "ReadTimeout"
+      "date": "2026-12-31T20:41:22.010157+00:00",
+      "erreur": false,
+      "phrases": 33,
+      "signaux": {},
+      "rejets": {},
+      "indices": [],
+      "parcours": 1,
+      "pistes": 0,
+      "motif": "sans_signal"
     },
     "https://www.dargaud.com/auteurs/schulz-charles": {
       "date": "2026-12-29T13:03:01.728644+00:00",
@@ -802,7 +808,7 @@
       "motif": "signal_incomplet"
     },
     "https://schulzmuseum.org/celebrating-peanuts-online/": {
-      "date": "2026-12-23T19:42:26.487105+00:00",
+      "date": "2026-12-31T20:41:22.010157+00:00",
       "erreur": false,
       "phrases": 14,
       "signaux": {},
@@ -958,7 +964,7 @@
       "motif": "HTTPError_403"
     },
     "https://tezukaosamu.net/en/manga/14.html": {
-      "date": "2026-12-23T11:48:54.426500+00:00",
+      "date": "2026-12-31T20:41:22.010157+00:00",
       "erreur": false,
       "phrases": 108,
       "signaux": {
@@ -1224,7 +1230,7 @@
       "motif": "sans_signal"
     },
     "https://www.citebd.org/actualites/don-au-musee-de-la-bande-dessinee-le-fonds-annie-goetzinger": {
-      "date": "2026-12-24T19:39:55.347178+00:00",
+      "date": "2026-12-31T20:41:22.010157+00:00",
       "erreur": false,
       "phrases": 6,
       "signaux": {
@@ -1750,7 +1756,7 @@
       "motif": "sans_signal"
     },
     "https://cartoons.osu.edu/node/117/": {
-      "date": "2026-12-31T12:42:41.399987+00:00",
+      "date": "2026-12-31T20:41:22.010157+00:00",
       "erreur": true,
       "motif": "ValueError"
     },
@@ -1794,7 +1800,7 @@
       "motif": "sans_signal"
     },
     "https://kyotomm.jp/en/shop/": {
-      "date": "2026-12-24T19:39:55.347178+00:00",
+      "date": "2026-12-31T20:41:22.010157+00:00",
       "erreur": false,
       "phrases": 25,
       "signaux": {},
@@ -2232,30 +2238,26 @@
       "parcours": 1,
       "pistes": 8,
       "motif": "sans_signal"
+    },
+    "https://collections.hampshireculture.org.uk/index%2ephp/collections-search?identity_number=&keywords=&category=4&page=36": {
+      "date": "2026-12-31T20:41:22.010157+00:00",
+      "erreur": false,
+      "phrases": 6,
+      "signaux": {},
+      "rejets": {},
+      "indices": [],
+      "parcours": 1,
+      "pistes": 8,
+      "motif": "sans_signal"
     }
   },
   "liens": [
-    "https://catalogue.bnf.fr/ark:/12148/cb390852481.public",
+    "https://www.nasa.gov/humans-in-space/snoopy-to-fly-on-nasas-artemis-i-moon-mission/",
+    "https://schulzmuseum.org/celebrating-peanuts-online/",
+    "https://schulzmuseum.org/about-schulz/schulz-biography/",
     "https://schulzmuseum.org/timeline/",
+    "https://catalogue.bnf.fr/ark:/12148/cb390852481.public",
     "https://www.dargaud.com/auteurs/schulz-charles",
-    "https://www.citebd.org/agenda/lgbtqomics-lettres-damour-la-bande-dessinee",
-    "https://www.citebd.org/les-collections-de-la-cite-internationale-de-la-bande-dessinee-et-de-limage",
-    "https://www.citebd.org/actualites/don-au-musee-de-la-bande-dessinee-le-fonds-annie-goetzinger",
-    "https://www.citebd.org/la-carte-de-la-cite",
-    "https://www.citebd.org/venir-a-la-cite/le-musee-de-la-bande-dessinee",
-    "https://www.citebd.org/collections-numerisees",
-    "https://www.citebd.org/expositions",
-    "https://tezukaosamu.net/en/manga/635.html",
-    "https://tezukaosamu.net/en/manga/637.html",
-    "https://tezukaosamu.net/en/manga/638.html",
-    "https://tezukaosamu.net/en/manga/639.html",
-    "https://tezukaosamu.net/en/manga/640.html",
-    "https://tezukaosamu.net/en/manga/a.html",
-    "https://kyotomm.jp/en/shop/",
-    "https://kyotomm.jp/en/cafe/",
-    "https://kyotomm.jp/en/imrc/",
-    "https://kyotomm.jp/en/manga-wall/",
-    "https://kyotomm.jp/en/ee/",
     "https://schulzmuseum.org/collection-highlights/",
     "https://schulzmuseum.org/explore/exhibits/",
     "https://schulzmuseum.org/explore/exhibits/past-exhibitions/",
@@ -2263,14 +2265,45 @@
     "https://schulzmuseum.org/explore/research-center/collections-faq/",
     "https://schulzmuseum.org/traveling-exhibitions/",
     "https://schulzmuseum.org/visit/adult-tours/research-center-tour/",
+    "https://tezukaosamu.net/en/character/21.html",
+    "https://tezukaosamu.net/en/character/563.html",
+    "https://tezukaosamu.net/en/manga/194.html",
+    "https://tezukaosamu.net/en/manga/21.html",
+    "https://tezukaosamu.net/en/manga/31.html",
+    "https://tezukaosamu.net/en/manga/380.html",
+    "https://tezukaosamu.net/en/manga/a.html",
+    "https://kyotomm.jp/en/ee/per-exh_whatsmanga/",
+    "https://kyotomm.jp/en/shop/",
+    "https://kyotomm.jp/en/cafe/",
+    "https://kyotomm.jp/en/imrc/",
+    "https://kyotomm.jp/en/manga-wall/",
+    "https://kyotomm.jp/en/collection/",
+    "https://kyotomm.jp/en/ee/",
+    "https://www.citebd.org/agenda/lgbtqomics-lettres-damour-la-bande-dessinee",
+    "https://www.citebd.org/les-collections-de-la-cite-internationale-de-la-bande-dessinee-et-de-limage",
+    "https://www.citebd.org/venir-a-la-cite/le-musee-de-la-bande-dessinee",
+    "https://www.citebd.org/collections-numerisees",
     "https://collections.hampshireculture.org.uk/collections-search?identity_number=&keywords=&category=4",
+    "https://collections.hampshireculture.org.uk/index%2ephp/collections-search?category=4&identity_number=&keywords=&page=0",
+    "https://collections.hampshireculture.org.uk/index%2ephp/collections-search?category=4&identity_number=&keywords=&page=35",
+    "https://collections.hampshireculture.org.uk/index%2ephp/collections-search?category=4&identity_number=&keywords=&page=36",
+    "https://collections.hampshireculture.org.uk/index%2ephp/collections-search?category=4&identity_number=&keywords=&page=37",
+    "https://collections.hampshireculture.org.uk/index%2ephp/collections-search?category=4&identity_number=&keywords=&page=51",
+    "https://collections.hampshireculture.org.uk/our-collections",
+    "https://collections.hampshireculture.org.uk/topics",
+    "https://www.citebd.org/actualites/don-au-musee-de-la-bande-dessinee-le-fonds-annie-goetzinger",
+    "https://www.citebd.org/la-carte-de-la-cite",
+    "https://www.citebd.org/expositions",
+    "https://tezukaosamu.net/en/manga/635.html",
+    "https://tezukaosamu.net/en/manga/637.html",
+    "https://tezukaosamu.net/en/manga/638.html",
+    "https://tezukaosamu.net/en/manga/639.html",
+    "https://tezukaosamu.net/en/manga/640.html",
     "https://collections.hampshireculture.org.uk/index%2ephp/collections-search?identity_number=&keywords=&category=4&page=0",
     "https://collections.hampshireculture.org.uk/index%2ephp/collections-search?identity_number=&keywords=&category=4&page=36",
     "https://collections.hampshireculture.org.uk/index%2ephp/collections-search?identity_number=&keywords=&category=4&page=37",
     "https://collections.hampshireculture.org.uk/index%2ephp/collections-search?identity_number=&keywords=&category=4&page=38",
     "https://collections.hampshireculture.org.uk/index%2ephp/collections-search?identity_number=&keywords=&category=4&page=51",
-    "https://collections.hampshireculture.org.uk/our-collections",
-    "https://collections.hampshireculture.org.uk/topics",
     "https://cartoons.osu.edu/archive-and-manuscript-collections",
     "https://cartoons.osu.edu/san-francisco-academy-comic-art-collection",
     "https://cartoons.osu.edu/collections-and-research",
@@ -2324,7 +2357,6 @@
     "https://www.nasa.gov/nasa-newsletters/",
     "https://collections.hampshireculture.org.uk/index%2ephp/collections-search?identity_number=&keywords=&category=4&page=40",
     "https://www.nasa.gov/feature/snoopy-to-fly-on-nasas-artemis-i-moon-mission/",
-    "https://schulzmuseum.org/celebrating-peanuts-online/",
     "https://schulzmuseum.org/nte-2/it-was-a-dark-and-stormy-night/",
     "https://tezukaosamu.net/en/about/1960.html",
     "https://tezukaosamu.net/en/anime/63.html",
@@ -2340,7 +2372,6 @@
     "https://tezukaosamu.net/en/manga/index.html",
     "https://tezukaosamu.net/en/anime/37.html",
     "https://tezukaosamu.net/en/manga/14.html",
-    "https://tezukaosamu.net/en/manga/380.html",
     "https://tezukaosamu.net/en/manga/400.html",
     "https://tezukaosamu.net/en/manga/401.html",
     "https://www.bnf.fr/fr/pour-une-histoire-de-la-bande-dessinee",
@@ -2367,11 +2398,9 @@
     "https://www.cbbd.be/fr/animations/les-stages-d-initiation-a-la-bande-dessinee",
     "https://www.cbbd.be/fr/animations/package-visite-guidee-atelier-bd",
     "https://www.cbbd.be/fr/expositions/les-expositions-a-venir",
-    "https://collections.hampshireculture.org.uk/index%2ephp/collections-search?category=4&identity_number=&keywords=&page=0",
     "https://collections.hampshireculture.org.uk/index%2ephp/collections-search?category=4&identity_number=&keywords=&page=40",
     "https://collections.hampshireculture.org.uk/index%2ephp/collections-search?category=4&identity_number=&keywords=&page=41",
     "https://collections.hampshireculture.org.uk/index%2ephp/collections-search?category=4&identity_number=&keywords=&page=42",
-    "https://collections.hampshireculture.org.uk/index%2ephp/collections-search?category=4&identity_number=&keywords=&page=51",
     "https://gallica.bnf.fr/ark:/12148/bpt6k108389g",
     "https://www.metmuseum.org/art/collection/search/399146",
     "https://www.metmuseum.org/art/collection/search/436656?searchField=All&sortBy=relevance&ft=William+Hogarth&offset=0&rpp=20&pos=1",
@@ -2400,8 +2429,6 @@
     "https://www.institut-goscinny.org/fabienne-blanchut-et-catherine-locandro-laureates-du-prix-rene-goscinny-du-jeune-scenariste-2026/",
     "https://www.institut-goscinny.org/geo-histoire-hors-serie-celebre-les-100-ans-de-goscinny/",
     "https://www.institut-goscinny.org/retour-sur-la-ceremonie-dhommage-a-rene-goscinny-a-linstitut-de-france-et-remise-de-prix-rene-goscinny-pour-le-centieme-anniversaire-de-sa-naissance/",
-    "https://www.nasa.gov/humans-in-space/snoopy-to-fly-on-nasas-artemis-i-moon-mission/",
-    "https://schulzmuseum.org/about-schulz/schulz-biography/",
     "https://kyotomm.jp/en/ee/inking-challenge/",
     "https://kyotomm.jp/en/ee/mangapandemic-2025/",
     "https://kyotomm.jp/en/ee/daimangarakuta-14/",
@@ -2440,7 +2467,6 @@
     "https://collections.hampshireculture.org.uk/index%2ephp/collections-search?identity_number=&keywords=&category=4&page=45",
     "https://collections.hampshireculture.org.uk/index%2ephp/collections-search?identity_number=&keywords=&category=4&page=46",
     "https://collections.hampshireculture.org.uk/index%2ephp/collections-search?identity_number=&keywords=&category=4&page=47",
-    "https://kyotomm.jp/en/collection/",
     "https://collections.hampshireculture.org.uk/index%2ephp/collections-search?category=4&identity_number=&keywords=&page=47",
     "https://collections.hampshireculture.org.uk/index%2ephp/collections-search?category=4&identity_number=&keywords=&page=48",
     "https://tezukaosamu.net/en/manga/282.html",
@@ -2453,7 +2479,6 @@
     "https://schulzmuseum.org/timeline/1931/",
     "https://collections.hampshireculture.org.uk/index%2ephp/collections-search?identity_number=&keywords=&category=4&page=49",
     "https://collections.hampshireculture.org.uk/index%2ephp/collections-search?identity_number=&keywords=&category=4&page=50",
-    "https://kyotomm.jp/en/ee/per-exh_whatsmanga/",
     "https://schulzmuseum.org/explore/exhibits/past-exhibitions/main-gallery/",
     "https://schulzmuseum.org/explore/exhibits/past-exhibitions/upstairs-exhibition-gallery/",
     "https://collections.hampshireculture.org.uk/index%2ephp/collections-search?category=4&identity_number=&keywords=&page=50",
@@ -2467,11 +2492,6 @@
     "https://collections.soane.org/results?mi_adv_search=yes&ci_search_type=ARCI&mi_search_type=adv&tn=Sketchbooks&sort=7",
     "https://collections.soane.org/highlights",
     "https://collections.hampshireculture.org.uk/index%2ephp/collections-search?category=4&identity_number=&keywords=&page=49",
-    "https://tezukaosamu.net/en/character/21.html",
-    "https://tezukaosamu.net/en/character/563.html",
-    "https://tezukaosamu.net/en/manga/194.html",
-    "https://tezukaosamu.net/en/manga/21.html",
-    "https://tezukaosamu.net/en/manga/31.html",
     "https://schulzmuseum.org/timeline/1943-1945/",
     "https://schulzmuseum.org/timeline/1960/",
     "https://collections.hampshireculture.org.uk/index%2ephp/collections-search?identity_number=&keywords=&category=4&page=48",
@@ -2481,9 +2501,6 @@
     "https://tezukaosamu.net/en/manga/320.html",
     "https://schulzmuseum.org/timeline/1945/",
     "https://schulzmuseum.org/timeline/1970/",
-    "https://collections.hampshireculture.org.uk/index%2ephp/collections-search?identity_number=&keywords=&category=4&page=4",
-    "https://collections.hampshireculture.org.uk/index%2ephp/collections-search?identity_number=&keywords=&category=4&page=6",
-    "https://www.dupuis.com/collection/les-ondes-marcinelle/",
-    "https://schulzmuseum.org/timeline/1980/"
+    "https://collections.hampshireculture.org.uk/index%2ephp/collections-search?identity_number=&keywords=&category=4&page=4"
   ]
 }
