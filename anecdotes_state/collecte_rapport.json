@@ -4,11 +4,11 @@
   "nouveaux_faits": 0,
   "parcours": {
     "portails_tentes": 4,
-    "portails_accessibles": 4,
+    "portails_accessibles": 3,
     "index_reutilise": false,
     "pages_tentees": 8,
-    "pages_accessibles": 6,
-    "pages_avec_signaux_directs": 3,
+    "pages_accessibles": 5,
+    "pages_avec_signaux_directs": 1,
     "candidats": 0,
     "recoupements": 0,
     "nouveaux_verifies": 0,
@@ -22,32 +22,35 @@
     "candidats": 0,
     "reserve_initiale": 12,
     "erreurs": [
-      "citebd.org: HTTPError_403",
+      "bnf.fr: ReadTimeout",
+      "osu.edu: ValueError",
       "dupuis.com: HTTPError_410"
     ],
     "automatiques_initiaux": 1,
-    "renvois_institutionnels": 0,
-    "annuaires": [],
-    "accessibles": 6,
-    "pages_avec_signaux": 3,
-    "phrases": 277,
+    "renvois_institutionnels": 3,
+    "annuaires": [
+      "https://fr.wikipedia.org/wiki/Charles_Schulz"
+    ],
+    "accessibles": 5,
+    "pages_avec_signaux": 1,
+    "phrases": 63,
     "recoupements": 0,
     "candidats_evenements": 0,
     "organismes_consultes": 8,
-    "pistes_croisees_lues": 4,
+    "pistes_croisees_lues": 6,
     "rejets": {
-      "signal_incomplet": 3,
-      "sans_signal": 2,
-      "HTTPError_403": 1,
-      "sans_texte": 1,
+      "ReadTimeout": 1,
+      "ValueError": 1,
+      "signal_incomplet": 1,
+      "sans_signal": 4,
       "HTTPError_410": 1,
       "seconde_source_absente": 2
     },
     "pistes_a_recouper": 2
   },
   "decouverte_structuree": {
-    "jour": "2026-12-30",
-    "tentative_utc": "2026-12-30T20:26:51.947894+00:00",
+    "jour": "2026-12-31",
+    "tentative_utc": "2026-12-31T12:42:41.399987+00:00",
     "nouveaux": 0,
     "pages": 0,
     "offset_suivant": 0,
@@ -55,16 +58,18 @@
     "nouveaux_doublement_confirmes_inutilises": 1,
     "objectif_nouveaux": 30,
     "nouveaux_recoupes_editorialement_inutilises": 11,
-    "requete": "P138",
+    "requete": "ENSEMBLE",
     "accessibles": 0,
     "candidats": 0,
     "rejets": {},
-    "pistes_en_attente": 0,
-    "statut": "TERMINE"
+    "statut": "INDEX_INDISPONIBLE",
+    "cause_index": "ReadTimeout"
   },
   "nouvelles_pistes": 0,
   "total_pistes": 89,
-  "portail_suivant": 4,
-  "erreurs": [],
-  "controle_date_utc": "2026-12-30T20:26:51.947894+00:00"
+  "portail_suivant": 8,
+  "erreurs": [
+    "www.loc.gov: HTTPError"
+  ],
+  "controle_date_utc": "2026-12-31T12:42:41.399987+00:00"
 }

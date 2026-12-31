@@ -21,10 +21,10 @@
     "scenario_sha256": null
   },
   "tintin-chromos-savoirs": {
-    "statut": "A_REPORTER",
-    "date_controle": "2026-12-30T20:26:51.947894+00:00",
-    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour tintin-chromos-savoirs (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour tintin-chromos-savoirs: 0/3 photographies distinctes ; commons p1: PhotosIndisponibles Statut de réutilisation non établi : public domain | loc p1: ReadTimeout | p1: image pertinente introuvable",
-    "echecs": 0,
+    "statut": "INDISPONIBLE",
+    "date_controle": "2026-12-31T12:42:41.399987+00:00",
+    "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour tintin-chromos-savoirs (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour tintin-chromos-savoirs: 0/3 photographies distinctes ; commons p1: PhotosIndisponibles Statut de réutilisation non établi : public domain | p1: image pertinente introuvable",
+    "echecs": 1,
     "scenario_sha256": null
   },
   "zigpuce-reprise-greg": {

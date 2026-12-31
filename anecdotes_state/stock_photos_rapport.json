@@ -2,10 +2,9 @@
   "creations_inedites": [],
   "parcours": {
     "dossiers_differes": {
-      "apres_echec": 13
+      "apres_echec": 16
     },
     "echecs_tentatives": {
-      "pertinence": 3,
       "droits": 1
     },
     "images_utilisables_en_stock": 18,
@@ -14,7 +13,7 @@
     "images_du_dernier_lot": 0
   },
   "entrees_invalides": [],
-  "date": "2026-12-30T20:26:51.947894+00:00",
+  "date": "2026-12-31T12:42:41.399987+00:00",
   "fichiers_cache_purges": 0,
   "nouveaux_recoupes_editorialement": 11,
   "nouveaux_decouverts_automatiquement": 1,
@@ -25,24 +24,9 @@
   "stock_cible": 10,
   "tentatives": [
     {
-      "fait": "mad-changement-format",
-      "statut": "INDISPONIBLE",
-      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour mad-changement-format (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour mad-changement-format: 0/3 photographies distinctes ; p1: image pertinente introuvable"
-    },
-    {
-      "fait": "phoenix-oeuvre-inachevee",
-      "statut": "INDISPONIBLE",
-      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour phoenix-oeuvre-inachevee (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour phoenix-oeuvre-inachevee: 2/3 photographies distinctes ; p3: image pertinente introuvable"
-    },
-    {
       "fait": "tintin-chromos-savoirs",
-      "statut": "A_REPORTER",
-      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour tintin-chromos-savoirs (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour tintin-chromos-savoirs: 0/3 photographies distinctes ; commons p1: PhotosIndisponibles Statut de réutilisation non établi : public domain | loc p1: ReadTimeout | p1: image pertinente introuvable"
-    },
-    {
-      "fait": "wonderwoman-psychologue",
       "statut": "INDISPONIBLE",
-      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour wonderwoman-psychologue (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour wonderwoman-psychologue: 0/3 photographies distinctes ; p1: image pertinente introuvable"
+      "raison": "Scènes approuvées: Aucun scénario illustré vérifié pour tintin-chromos-savoirs (ne pas utiliser de photo générique) ; recherche 3 sources: Photothèque multi-sources insuffisante pour tintin-chromos-savoirs: 0/3 photographies distinctes ; commons p1: PhotosIndisponibles Statut de réutilisation non établi : public domain | p1: image pertinente introuvable"
     }
   ]
 }
