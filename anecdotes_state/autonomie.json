@@ -14,7 +14,7 @@
       "reprise": false
     },
     "BD": {
-      "date": "2026-12-31T12:42:41.399987+00:00",
+      "date": "2027-01-01T13:11:20.784019+00:00",
       "details": {
         "indisponibles": 0,
         "lectures": 1,
@@ -23,25 +23,25 @@
       "echecs": 0,
       "etat": "PISTES",
       "limite": 3,
-      "priorite": 87,
+      "priorite": 99,
       "reprise": false
     },
     "DOCUMENTS": {
-      "date": "2026-12-31T20:41:22.010157+00:00",
+      "date": "2027-01-01T13:11:20.784019+00:00",
       "details": {
         "autonomes": 1,
         "creations_inedites": [],
         "faits_verifies_supplementaires": 0,
         "indisponibles": 0,
         "lectures": 2,
-        "pistes": 14,
+        "pistes": 8,
         "pistes_ciblees": 0,
         "recoupement": {
-          "candidat": "evt-928a5e0e9072b012f783aef3",
+          "candidat": "evt-2b55b8664d6f373df0e4c2e6",
           "rejets": {
             "hors_perimetre": 8
           },
-          "requete": "\"Charles Schulz\" \"Walt Kelly\" 1954",
+          "requete": "\"Charles Schulz\" \"Art Instruction Schools\"",
           "resultats": 8,
           "retenus": 0
         }
@@ -78,7 +78,7 @@
       "reprise": false
     },
     "PHOTOS": {
-      "date": "2026-12-31T20:41:22.010157+00:00",
+      "date": "2027-01-01T13:11:20.784019+00:00",
       "details": {
         "autonomes": 1,
         "autonomes_illustres": 0,
@@ -118,10 +118,10 @@
       "reprise": false
     },
     "STORY": {
-      "date": "2026-12-31T20:41:22.010157+00:00",
+      "date": "2027-01-01T13:11:20.784019+00:00",
       "details": {
-        "date": "2026-12-31",
-        "parent": "COMICS_HEBDO"
+        "date": "2027-01-01",
+        "parent": "BD"
       },
       "echecs": 0,
       "etat": "ATTENTE_SOURCE",
@@ -1015,14 +1015,14 @@
     "VALIDATION@2027-01-04": {
       "cause": "RuntimeError",
       "collecte_v44": true,
-      "date": "2026-12-31T20:42:44.002292+00:00",
+      "date": "2027-01-01T13:12:31.948777+00:00",
       "etat": "ECHEC",
       "index_complementaires": true,
       "module": "ACTUS",
       "origine": "collecte.py:340",
-      "reprise": false,
+      "reprise": true,
       "stock": null,
-      "tentatives": 1
+      "tentatives": 2
     }
   },
   "liens": {
@@ -1223,9 +1223,9 @@
       "url": "https://www.palais-portedoree.fr/actualites/mariana-alves-et-laura-pozzi-laureates-2026-des-prix-litteraire-et-bd-de-la-porte-doree"
     },
     "2e207dda1c50393e028b43f6": {
-      "date": "2026-12-26T18:21:47.792774+00:00",
+      "date": "2027-01-01T13:11:20.784019+00:00",
       "module": "DOCUMENTS",
-      "origine": "https://kyotomm.jp/en/ee/manga-in-europe-40/",
+      "origine": "https://kyotomm.jp/en/research/",
       "pertinence": 3,
       "url": "https://kyotomm.jp/en/cafe/"
     },
@@ -1251,7 +1251,7 @@
       "url": "https://cartoons.osu.edu/collections-and-research/research-and-reproduction"
     },
     "340a30ec96db75848887a330": {
-      "date": "2026-12-31T20:41:22.010157+00:00",
+      "date": "2027-01-01T13:11:20.784019+00:00",
       "module": "DOCUMENTS",
       "origine": "https://libguides.mnhs.org/schulz",
       "pertinence": 3,
@@ -1314,7 +1314,7 @@
       "url": "https://cartoons.osu.edu/collections-and-research"
     },
     "47e42faed82d4b1d09bb66dd": {
-      "date": "2026-12-31T12:42:41.399987+00:00",
+      "date": "2027-01-01T13:11:20.784019+00:00",
       "module": "BD",
       "origine": "https://www.bdzoom.com/meilleures-ventes/",
       "pertinence": 6,
@@ -1389,6 +1389,13 @@
       "origine": "https://www.manga-news.com/index.php/actus/",
       "pertinence": 3,
       "url": "https://www.manga-news.com/index.php/actus/2026/12/09/La-deuxieme-fournee-de-sorties-de-decembre-des-editions-Hana-arrive"
+    },
+    "5b100e899d70e5722c42cffa": {
+      "date": "2027-01-01T13:11:20.784019+00:00",
+      "module": "DOCUMENTS",
+      "origine": "https://kyotomm.jp/en/research/",
+      "pertinence": 1,
+      "url": "https://kyotomm.jp/en/collection/"
     },
     "5b86b9adb159940c93c5fe38": {
       "date": "2026-12-14T15:35:26.974157+00:00",
@@ -1475,9 +1482,9 @@
       "url": "https://www.citebd.org/agenda/rallyes-bd-decouverte-de-la-salle-de-lecture"
     },
     "6dd2e342113fbbc188738d4e": {
-      "date": "2026-12-26T18:21:47.792774+00:00",
+      "date": "2027-01-01T13:11:20.784019+00:00",
       "module": "DOCUMENTS",
-      "origine": "https://kyotomm.jp/en/ee/manga-in-europe-40/",
+      "origine": "https://kyotomm.jp/en/research/",
       "pertinence": 4,
       "url": "https://kyotomm.jp/en/shop/"
     },
@@ -1587,7 +1594,7 @@
       "url": "https://cartoons.osu.edu/exhibitions/current-and-upcoming-exhibitions"
     },
     "89aba1c92fee61e4c816d4db": {
-      "date": "2026-12-31T20:41:22.010157+00:00",
+      "date": "2027-01-01T13:11:20.784019+00:00",
       "module": "DOCUMENTS",
       "origine": "https://libguides.mnhs.org/schulz",
       "pertinence": 1,
@@ -1622,9 +1629,9 @@
       "url": "https://tezukaosamu.net/en/manga/396.html"
     },
     "8ec19a0f32ea86b076bcaa94": {
-      "date": "2026-12-26T18:21:47.792774+00:00",
+      "date": "2027-01-01T13:11:20.784019+00:00",
       "module": "DOCUMENTS",
-      "origine": "https://kyotomm.jp/en/ee/manga-in-europe-40/",
+      "origine": "https://kyotomm.jp/en/research/",
       "pertinence": 3,
       "url": "https://kyotomm.jp/en/manga-wall/"
     },
@@ -1678,9 +1685,9 @@
       "url": "https://www.tintin.com/fr/collectors"
     },
     "9ff8f855b04cc3d094f6153f": {
-      "date": "2026-12-26T18:21:47.792774+00:00",
+      "date": "2027-01-01T13:11:20.784019+00:00",
       "module": "DOCUMENTS",
-      "origine": "https://kyotomm.jp/en/ee/manga-in-europe-40/",
+      "origine": "https://kyotomm.jp/en/research/",
       "pertinence": 3,
       "url": "https://kyotomm.jp/en/imrc/"
     },
@@ -1895,9 +1902,9 @@
       "url": "https://www.bnf.fr/fr/agenda/les-conferences-leopold-delisle-la-bande-dessinee-entre-la-presse-et-le-livre-1"
     },
     "cb498cec838516eb51f632c1": {
-      "date": "2026-12-26T18:21:47.792774+00:00",
+      "date": "2027-01-01T13:11:20.784019+00:00",
       "module": "DOCUMENTS",
-      "origine": "https://kyotomm.jp/en/ee/manga-in-europe-40/",
+      "origine": "https://kyotomm.jp/en/research/",
       "pertinence": 1,
       "url": "https://kyotomm.jp/en/ee/"
     },
@@ -2121,10 +2128,10 @@
   },
   "objectifs": {
     "ACTUS@2027-01-04": "A_PREPARER",
-    "ANECDOTE@2026-12-30": "ECHEANCE_SANS_RECU",
     "ANECDOTE@2027-01-02": "A_PREPARER",
     "ANECDOTE@2027-01-03": "A_PREPARER",
     "ANECDOTE@2027-01-06": "A_PREPARER",
+    "ANECDOTE@2027-01-09": "A_PREPARER",
     "BD@2027-01-01": "A_PREPARER",
     "BD@2027-01-08": "A_PREPARER",
     "COMICS_HEBDO@2026-12-31": "ECHEANCE_SANS_RECU",
@@ -2137,12 +2144,11 @@
     "PHOTOS": {
       "autonomes": 1,
       "autonomes_illustres": 0,
-      "besoins_huit_jours": 3,
+      "besoins_huit_jours": 4,
       "faits": 23,
       "manquants": 4,
       "prets": 6
     },
-    "STORY@2026-12-30": "ECHEANCE_SANS_RECU",
     "STORY@2026-12-31": "ECHEANCE_SANS_RECU",
     "STORY@2027-01-01": "A_PREPARER",
     "STORY@2027-01-02": "A_PREPARER",
@@ -2152,6 +2158,7 @@
     "STORY@2027-01-06": "A_PREPARER",
     "STORY@2027-01-07": "A_PREPARER",
     "STORY@2027-01-08": "A_PREPARER",
+    "STORY@2027-01-09": "A_PREPARER",
     "protection_instagram": {
       "compte": "INCONNU",
       "diffusion": false,
@@ -2171,12 +2178,8 @@
       },
       "ACTUS@2026-12-28": {
         "calendrier": "ECHEANCE_SANS_RECU",
-        "cause": "RuntimeError",
-        "controle": "ECHEC",
-        "diffusion": false,
         "indicateur": "share",
-        "parent": "ACTUS",
-        "tentatives": 2
+        "parent": "ACTUS"
       },
       "ACTUS@2027-01-04": {
         "calendrier": "A_PREPARER",
@@ -2184,9 +2187,8 @@
         "controle": "ECHEC",
         "diffusion": false,
         "indicateur": "share",
-        "nouvel_essai_possible_des": "2027-01-01T02:42:44.002292+00:00",
         "parent": "ACTUS",
-        "tentatives": 1
+        "tentatives": 2
       },
       "ANECDOTE@2026-12-19": {
         "calendrier": "ECHEANCE_SANS_RECU",
@@ -2254,6 +2256,11 @@
         "indicateur": "share",
         "parent": "ANECDOTE"
       },
+      "ANECDOTE@2027-01-09": {
+        "calendrier": "A_PREPARER",
+        "indicateur": "share",
+        "parent": "ANECDOTE"
+      },
       "BD@2026-12-18": {
         "calendrier": "ECHEANCE_SANS_RECU",
         "indicateur": "save",
@@ -2277,11 +2284,6 @@
         "calendrier": "A_PREPARER",
         "indicateur": "save",
         "parent": "BD"
-      },
-      "COMICS_HEBDO@2026-12-17": {
-        "calendrier": "ECHEANCE_SANS_RECU",
-        "indicateur": "save",
-        "parent": "COMICS_HEBDO"
       },
       "COMICS_HEBDO@2026-12-24": {
         "calendrier": "ECHEANCE_SANS_RECU",
@@ -2323,11 +2325,6 @@
         "calendrier": "A_PREPARER",
         "indicateur": "save",
         "parent": "MANGA"
-      },
-      "STORY@2026-12-17": {
-        "calendrier": "ECHEANCE_SANS_RECU",
-        "indicateur": "reach",
-        "parent": "COMICS_HEBDO"
       },
       "STORY@2026-12-18": {
         "calendrier": "ECHEANCE_SANS_RECU",
@@ -2381,12 +2378,8 @@
       },
       "STORY@2026-12-28": {
         "calendrier": "ECHEANCE_SANS_RECU",
-        "cause": "RuntimeError",
-        "controle": "ECHEC",
-        "diffusion": false,
         "indicateur": "reach",
-        "parent": "ACTUS",
-        "tentatives": 2
+        "parent": "ACTUS"
       },
       "STORY@2026-12-29": {
         "calendrier": "ECHEANCE_SANS_RECU",
@@ -2460,9 +2453,8 @@
         "controle": "ECHEC",
         "diffusion": false,
         "indicateur": "reach",
-        "nouvel_essai_possible_des": "2027-01-01T02:42:44.002292+00:00",
         "parent": "ACTUS",
-        "tentatives": 1
+        "tentatives": 2
       },
       "STORY@2027-01-05": {
         "calendrier": "A_PREPARER",
@@ -2483,6 +2475,11 @@
         "calendrier": "A_PREPARER",
         "indicateur": "reach",
         "parent": "BD"
+      },
+      "STORY@2027-01-09": {
+        "calendrier": "A_PREPARER",
+        "indicateur": "reach",
+        "parent": "ANECDOTE"
       }
     }
   },
@@ -2524,19 +2521,19 @@
       "historique": "+++"
     },
     "BD:www.bdzoom.com": {
-      "date": "2026-12-31T12:42:41.399987+00:00",
-      "historique": "+++"
+      "date": "2027-01-01T13:11:20.784019+00:00",
+      "historique": "++++"
     },
     "DOCUMENTS:cartoons.osu.edu": {
-      "date": "2026-12-31T20:41:22.010157+00:00",
-      "historique": "--------0--+"
+      "date": "2027-01-01T13:11:20.784019+00:00",
+      "historique": "-------0--+-"
     },
     "DOCUMENTS:catalogue.bnf.fr": {
       "date": "2026-12-31T20:41:22.010157+00:00",
       "historique": "00-0"
     },
     "DOCUMENTS:collections.hampshireculture.org.uk": {
-      "date": "2026-12-31T20:41:22.010157+00:00",
+      "date": "2027-01-01T13:11:20.784019+00:00",
       "historique": "000000000000"
     },
     "DOCUMENTS:collections.soane.org": {
@@ -2544,32 +2541,32 @@
       "historique": "00+0-00000+0"
     },
     "DOCUMENTS:gallica.bnf.fr": {
-      "date": "2026-12-28T23:30:59.739341+00:00",
-      "historique": "---------"
+      "date": "2027-01-01T13:11:20.784019+00:00",
+      "historique": "----------"
     },
     "DOCUMENTS:guides.loc.gov": {
       "date": "2026-12-30T12:16:21.471973+00:00",
       "historique": "000+0000+0+0"
     },
     "DOCUMENTS:kyotomm.jp": {
-      "date": "2026-12-31T20:41:22.010157+00:00",
-      "historique": "00000+0+0000"
+      "date": "2027-01-01T13:11:20.784019+00:00",
+      "historique": "0000+0+0000+"
     },
     "DOCUMENTS:libguides.mnhs.org": {
-      "date": "2026-12-31T20:41:22.010157+00:00",
-      "historique": "++0+++++++++"
+      "date": "2027-01-01T13:11:20.784019+00:00",
+      "historique": "+0++++++++++"
     },
     "DOCUMENTS:library.osu.edu": {
       "date": "2026-12-27T11:26:19.754527+00:00",
       "historique": "0"
     },
     "DOCUMENTS:schulzmuseum.org": {
-      "date": "2026-12-31T20:41:22.010157+00:00",
-      "historique": "000+00000000"
+      "date": "2027-01-01T13:11:20.784019+00:00",
+      "historique": "00+000000000"
     },
     "DOCUMENTS:tezukaosamu.net": {
-      "date": "2026-12-31T20:41:22.010157+00:00",
-      "historique": "00+00000+000"
+      "date": "2027-01-01T13:11:20.784019+00:00",
+      "historique": "0+00000+0000"
     },
     "DOCUMENTS:www.bnf.fr": {
       "date": "2026-12-30T20:26:51.947894+00:00",
@@ -2580,24 +2577,24 @@
       "historique": "0000000000-0"
     },
     "DOCUMENTS:www.citebd.org": {
-      "date": "2026-12-31T20:41:22.010157+00:00",
-      "historique": "00-0+0000-00"
+      "date": "2027-01-01T13:11:20.784019+00:00",
+      "historique": "0-0+0000-00-"
     },
     "DOCUMENTS:www.dargaud.com": {
       "date": "2026-12-29T13:03:01.728644+00:00",
       "historique": "000"
     },
     "DOCUMENTS:www.dupuis.com": {
-      "date": "2026-12-31T20:41:22.010157+00:00",
-      "historique": "00+000+0---"
+      "date": "2027-01-01T13:11:20.784019+00:00",
+      "historique": "00+000+0----"
     },
     "DOCUMENTS:www.institut-goscinny.org": {
       "date": "2026-12-28T13:40:43.974163+00:00",
       "historique": "000+0+0-0+00"
     },
     "DOCUMENTS:www.loc.gov": {
-      "date": "2026-12-29T13:03:01.728644+00:00",
-      "historique": "-----------"
+      "date": "2027-01-01T13:11:20.784019+00:00",
+      "historique": "------------"
     },
     "DOCUMENTS:www.metmuseum.org": {
       "date": "2026-12-31T12:42:41.399987+00:00",
@@ -2616,16 +2613,16 @@
       "historique": "++++++++++"
     },
     "PHOTOS:api.openverse.org": {
-      "date": "2026-12-31T20:41:22.010157+00:00",
+      "date": "2027-01-01T13:11:20.784019+00:00",
       "historique": "000000000000"
     },
     "PHOTOS:commons.wikimedia.org": {
-      "date": "2026-12-31T20:41:22.010157+00:00",
-      "historique": "+0+00000+000"
+      "date": "2027-01-01T13:11:20.784019+00:00",
+      "historique": "+00000+00000"
     },
     "PHOTOS:www.loc.gov": {
-      "date": "2026-12-31T20:41:22.010157+00:00",
-      "historique": "0000-00-0000"
+      "date": "2027-01-01T13:11:20.784019+00:00",
+      "historique": "00-00-0000--"
     }
   }
 }

@@ -4,10 +4,10 @@
   "nouveaux_faits": 0,
   "parcours": {
     "portails_tentes": 4,
-    "portails_accessibles": 2,
+    "portails_accessibles": 4,
     "index_reutilise": false,
     "pages_tentees": 8,
-    "pages_accessibles": 6,
+    "pages_accessibles": 3,
     "pages_avec_signaux_directs": 2,
     "candidats": 0,
     "recoupements": 0,
@@ -22,34 +22,37 @@
     "candidats": 0,
     "reserve_initiale": 12,
     "erreurs": [
+      "bnf.fr: HTTPError_403",
+      "loc.gov: HTTPError_403",
       "osu.edu: ValueError",
-      "dupuis.com: HTTPError_410"
+      "dupuis.com: HTTPError_410",
+      "citebd.org: HTTPError_403"
     ],
     "automatiques_initiaux": 1,
-    "renvois_institutionnels": 6,
+    "renvois_institutionnels": 2,
     "annuaires": [
-      "https://fr.wikipedia.org/wiki/Charles_M._Schulz",
-      "https://fr.wikipedia.org/wiki/Snoopy"
+      "https://fr.wikipedia.org/wiki/Little_Nemo"
     ],
-    "accessibles": 6,
+    "accessibles": 3,
     "pages_avec_signaux": 2,
-    "phrases": 192,
+    "phrases": 36,
     "recoupements": 0,
     "candidats_evenements": 0,
     "organismes_consultes": 8,
-    "pistes_croisees_lues": 5,
+    "pistes_croisees_lues": 6,
     "rejets": {
-      "sans_signal": 4,
+      "HTTPError_403": 3,
       "ValueError": 1,
       "signal_incomplet": 2,
       "HTTPError_410": 1,
+      "sans_signal": 1,
       "seconde_source_absente": 2
     },
     "pistes_a_recouper": 2
   },
   "decouverte_structuree": {
-    "jour": "2026-12-31",
-    "tentative_utc": "2026-12-31T20:41:22.010157+00:00",
+    "jour": "2027-01-01",
+    "tentative_utc": "2027-01-01T13:11:20.784019+00:00",
     "nouveaux": 0,
     "pages": 0,
     "offset_suivant": 0,
@@ -57,19 +60,16 @@
     "nouveaux_doublement_confirmes_inutilises": 1,
     "objectif_nouveaux": 30,
     "nouveaux_recoupes_editorialement_inutilises": 11,
-    "requete": "P138",
+    "requete": "ENSEMBLE",
     "accessibles": 0,
     "candidats": 0,
     "rejets": {},
-    "pistes_en_attente": 0,
-    "statut": "TERMINE"
+    "statut": "INDEX_INDISPONIBLE",
+    "cause_index": "ReadTimeout"
   },
   "nouvelles_pistes": 0,
   "total_pistes": 89,
-  "portail_suivant": 12,
-  "erreurs": [
-    "www.loc.gov: HTTPError",
-    "www.loc.gov: HTTPError"
-  ],
-  "controle_date_utc": "2026-12-31T20:41:22.010157+00:00"
+  "portail_suivant": 16,
+  "erreurs": [],
+  "controle_date_utc": "2027-01-01T13:11:20.784019+00:00"
 }
