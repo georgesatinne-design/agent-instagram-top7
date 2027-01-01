@@ -120,9 +120,10 @@ class Evenements(unittest.TestCase):
                 self.assertIn("vars.ILLYADERA_ESSAI_DOCUMENTAIRE != '1'",text)
         self.assertGreaterEqual(len(guards),9)
         pilot=(workflows/'anecdotes_bd_phototheque.yml').read_text()
-        self.assertIn("vars.ILLYADERA_PAUSE_PUBLICATION == '1'",pilot)
-        self.assertIn('python -m autonomie.pilote',pilot)
-        self.assertIn('git add -- anecdotes_state',pilot)
+        self.assertIn('if: false',pilot)
+        self.assertIn('contents: read',pilot)
+        for token in ('git add','git push','autonomie.pilote','schedule:','push:','contents: write'):
+            self.assertNotIn(token,pilot)
         self.assertNotIn('secrets.',pilot)
         self.assertNotIn('--send',pilot)
 

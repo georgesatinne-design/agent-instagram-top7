@@ -1,7 +1,7 @@
 name: Atelier quotidien sans diffusion
 on:
   schedule:
-    - cron: '17 5,14 * * *'
+    - cron: '17 1,9 * * *'
       timezone: Europe/Paris
     - cron: '47 15 * * *'
       timezone: Europe/Paris

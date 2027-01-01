@@ -165,5 +165,5 @@ class Mission45(unittest.TestCase):
         day=dt.date(2027,10,31)
         journal={day.isoformat():{instant(day,5).isoformat():dict(etat='TERMINE'),
                                   instant(day,14).isoformat():dict(etat='EN_COURS')}}
-        self.assertEqual(absences(journal,instant(day,16)),[14])
-        self.assertEqual(absences({},instant(day,16)),[5,14])
+        self.assertEqual(absences(journal,instant(day,16)),[9])
+        self.assertEqual(absences({},instant(day,16)),[1,9])

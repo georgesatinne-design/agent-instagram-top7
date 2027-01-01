@@ -4,7 +4,7 @@ import statistics
 from pathlib import Path
 import requests
 from reseau_illyadera import read_request
-EXPECTED={'anecdotes_bd_auto.yml':36,'anecdotes_bd_phototheque.yml':40,'stories_illyadera.yml':30,
+EXPECTED={'anecdotes_bd_auto.yml':36,'stories_illyadera.yml':30,
           'reels_illyadera.yml':48,'audit_buffer_lecture_seule.yml':18,'manga_top7_collecte.yml':96,
           'hebdomadaire.yml':96,'comics_top7_auto.yml':144,'actus_9e_art.yml':192,
           'audit_manga_sources.yml':96,'marketing_illyadera.yml':192}

@@ -49,3 +49,13 @@ def restore(fact,state,record=None,*,now=None):
         if not pack(fact,paths,proofs,state):return None
         return paths,proofs
     except (KeyError,TypeError,ValueError,OSError):return None
+
+
+def droits_documentes(proofs):
+    """Séparer les maquettes privées des packs libres avec licence identifiée."""
+    from image_policy import open_credit_license
+    return len(proofs)>=3 and all(
+        p.get('droits_verifies') is not False and (
+            p['licence'].casefold().strip().startswith(('domaine public','public domain','cc0'))
+            or open_credit_license(p['licence'],p.get('licence_url'),p.get('auteur')))
+        for p in proofs)

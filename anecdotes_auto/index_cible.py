@@ -92,39 +92,72 @@ def renouveler(memory,*,session=None,search=None,state=STATE,root=ROOT,extractor
     selected=None
     # Alterner recoupement et nouveaux sujets ; même un sujet sans résultat
     # ne peut monopoliser les créneaux suivants.
+    from .notices import croiser, piste, SERIE
+    import preparation_privee as prive
+    # Une seule voie de recherche par tour. Priorité au corpus illustrable.
+    if prive.active() and SERIE not in before and step>=journal.get('prochaine_notice',0):
+        journal['prochaine_notice']=step+6
+        write(cursor_path,journal)
+        try:
+            added=croiser(session,state)
+            report.update(index='BNF_MET',nouveaux_faits=int(added))
+        except (requests.RequestException,ValueError,SyntaxError) as exc:
+            report.update(index='NOTICES_INDISPONIBLES',nouveaux_faits=0,cause_index=type(exc).__name__)
+        journal['dernier']=report
+        write(cursor_path,journal)
+        return report
     if candidates and step%2==0:
         selected=candidates[(step//2)%len(candidates)]
         report['index']='RECOUPEMENT'
     else:
-        cat,prop=RELATIONS[(step//(2 if candidates else 1))%len(RELATIONS)]
-        batch=(step//(len(RELATIONS)*(2 if candidates else 1)))*12%600
+        turn=journal.get('rotation',0)
+        journal['rotation']=turn+1
+        write(cursor_path,journal)
+        provider=('WIKIDATA','MAD','WIKIDATA','GCD')[turn%4]
+        cat,prop=RELATIONS[(turn//2)%len(RELATIONS)]
+        batch=(turn//(2*len(RELATIONS)))*12%600
         try:
-            rows=lire_index(session,cat,prop,batch)
-            pairs=list(dict.fromkeys(names for r in rows if (names:=termes(binding(r,'itemLabel'),binding(r,'targetLabel')))))
-            if pairs:
-                names=pairs[step%len(pairs)]
-                selected=(names,prop,set())
-                # Une notice déjà référencée par l'index économise une recherche.
-                # Elle doit toujours passer les mêmes contrôles documentaires.
-                for row in rows:
-                    url=binding(row,'ref')
-                    if termes(binding(row,'itemLabel'),binding(row,'targetLabel'))==names and documentary_url(url) and url not in urls:
-                        urls.append(url)
-                        memory.remember('DOCUMENTS',url,'https://www.wikidata.org/',10)
-            report['index']='PISTES_STRUCTUREES' if selected else 'INDEX_VIDE'
+            if provider!='WIKIDATA':
+                pair=piste(session,provider,turn//4)
+                if pair:
+                    name,anchor=pair
+                    anchor=('comics '+anchor if provider=='GCD' else anchor.removeprefix('[著]'))
+                    names=termes(name,anchor)
+                    if names:selected=(names,None,set())
+                report['index']=provider if selected else 'INDEX_VIDE'
+            else:
+                rows=lire_index(session,cat,prop,batch)
+                pairs=list(dict.fromkeys(names for r in rows if (names:=termes(binding(r,'itemLabel'),binding(r,'targetLabel')))))
+                if pairs:
+                    names=pairs[step%len(pairs)]
+                    selected=(names,prop,set())
+                    # Une notice déjà référencée par l'index économise une recherche.
+                    # Elle doit toujours passer les mêmes contrôles documentaires.
+                    for row in rows:
+                        url=binding(row,'ref')
+                        if termes(binding(row,'itemLabel'),binding(row,'targetLabel'))==names and documentary_url(url) and url not in urls:
+                            urls.append(url)
+                            memory.remember('DOCUMENTS',url,'https://www.wikidata.org/',10)
+                report['index']='PISTES_STRUCTUREES' if selected else 'INDEX_VIDE'
         except (requests.RequestException,ValueError,TypeError,KeyError) as exc:
             report['index']='INDEX_INDISPONIBLE'
             report['cause_index']=type(exc).__name__
         if not selected and candidates:selected=candidates[step%len(candidates)]
     if selected:
+        origin={'MAD':'https://mediaarts-db.artmuseums.go.jp/','GCD':'https://www.comics.org/'}.get(
+            report['index'],'https://www.wikidata.org/')
         names,prop,excluded=selected
         for query in recherches(names,prop,step,excluded):
             report['recherches']+=1
-            for url,title in search(query)[:8]:
+            try:results=search(query)
+            except (requests.RequestException,ValueError):
+                report['echecs_recherche']=report.get('echecs_recherche',0)+1
+                continue
+            for url,title in results[:8]:
                 if documentary_url(url) and source_organization(url) not in excluded:
                     if url not in urls:
                         urls.append(url)
-                        memory.remember('DOCUMENTS',url,'https://www.wikidata.org/',10)
+                        memory.remember('DOCUMENTS',url,origin,10)
     else:
         # Source ciblée même si l'index structuré ne répond plus.
         report['recherches']=1

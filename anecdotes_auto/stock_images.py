@@ -75,7 +75,7 @@ def preparer_stock(*,limit=5,now=None,resolver=resolve_avance,reprises=None,auto
     now=now or dt.datetime.now(dt.timezone.utc)
     from .recherche_images import reinitialiser_quota
     from .catalogue import CONFIG,independent_proofs
-    from .stock_reutilisable import pack,restore
+    from .stock_reutilisable import pack,restore,droits_documentes
     import preparation_privee as prive
     if not prive.active():reinitialiser_quota(28)
     book=read(STOCK,{})
@@ -119,6 +119,9 @@ def preparer_stock(*,limit=5,now=None,resolver=resolve_avance,reprises=None,auto
         except (ValueError,KeyError,TypeError):age=dt.timedelta(days=1000)
         # A successful set lives in the shared image-cache; refresh on new week.
         if rec.get('statut')=='PRET' and dt.timedelta(0)<=age<dt.timedelta(days=CONFIG.get('stock_validite_jours',21)) and restore(f,STATE,rec,now=now):
+            if prive.active() and not droits_documentes([m['preuve'] for m in rec['medias']]):
+                deferred['revue_droits']+=1
+                continue
             ready_count+=1
             if prive.active() and age>=dt.timedelta(days=CONFIG.get('stock_validite_jours',21)-1):
                 expiring+=1
@@ -148,7 +151,7 @@ def preparer_stock(*,limit=5,now=None,resolver=resolve_avance,reprises=None,auto
         failed=record.get('statut') in ('INDISPONIBLE','A_REPORTER')
         scenario=scenarios.get(key)
         planned=bool(galerie(f)) or (isinstance(scenario,dict) and len(scenario.get('visuels') or [])>=3)
-        return (failed, not independent_proofs(f), not (planned or key in archive_ids), not planned,
+        return (failed, key not in archive_ids and not bool(galerie(f)), not planned, not independent_proofs(f),
                 str(record.get('date_controle') or '') if failed else '', -score(f),key)
     pending.sort(key=priority)
     # Un premier tour par univers avant de réessayer un deuxième sujet du même univers.
@@ -186,7 +189,7 @@ def preparer_stock(*,limit=5,now=None,resolver=resolve_avance,reprises=None,auto
                     if conserver(f,td,pages,record,STATE,now):creations.append(f['id'])
             book[f['id']]={'statut':'PRET','date_controle':now.isoformat(),
                            'photos':len(proofs),'pages_illustrees':[p.get('page') for p in proofs],**packed}
-            ready_count+=1
+            if not prive.active() or droits_documentes(proofs):ready_count+=1
             attempts.append({'fait':f['id'],'statut':'PRET','photos':len(proofs)})
         except (PhotosIndisponibles,ValueError,KeyError,OSError) as exc:
             waiting='Budget de recherches atteint' in str(exc) or 'ReadTimeout' in str(exc) or 'temporairement indisponible' in str(exc)
@@ -234,7 +237,9 @@ def preparer_stock(*,limit=5,now=None,resolver=resolve_avance,reprises=None,auto
             ('timeout','delai'),('httperror','http'),('introuvable','pertinence'),
             ('non vérifiables','integrite'),('sans plan','scenario')) if token in reason),'autre')
         failures[reason_code]+=1
-    ready_count=sum(book.get(f['id'],{}).get('statut')=='PRET' for f in eligible)
+    ready_count=sum(book.get(f['id'],{}).get('statut')=='PRET' and
+                    (not prive.active() or droits_documentes([m['preuve'] for m in book[f['id']]['medias']]))
+                    for f in eligible)
     from .catalogue import curated_proofs
     report={'creations_inedites':creations,'parcours':{'dossiers_differes':dict(deferred),'echecs_tentatives':dict(failures),
               'images_utilisables_en_stock':usable,'dossiers_restaures':len(ready),

@@ -32,7 +32,7 @@ NEMO_ORIGINALS={
     "Little Nemo 1905-11-12.jpg": "8eae9b9e60c695ce5da0bd136231b6a9e9a8abe52dd82d7e6bee379cfe37d20a",
     "Little Nemo 1905-12-10.jpg": "a7bcdb160c5730c766c7ffab577dd994453b42fbc90b0e714a30b90a00aa7c6b"
 }
-FACTS={'little-nemo-reves-journal','mccay-pseudonyme-silas','hokusai-manga-carnets','dore-cinq-cents-gravures'}|set(MET_CORPORA)
+FACTS={'hokusai-fin-posthume','little-nemo-reves-journal','mccay-pseudonyme-silas','hokusai-manga-carnets','dore-cinq-cents-gravures'}|set(MET_CORPORA)
 def commons(title):
     # Standard Wikimedia original path, from the exact file title in the notice.
     name=title.replace(' ','_');key=hashlib.md5(name.encode('utf8')).hexdigest()
@@ -44,8 +44,15 @@ def request(session,url):
     if not safe(url):raise PhotosIndisponibles('Origine interdite')
     # Retry only short transient outages; no hammering a rate-limited provider.
     for i in range(2):
-        options={'allow_redirects':False} if (urlparse(url).hostname.endswith('.nasa.gov') or urlparse(url).hostname in ('tezukaosamu.net','schulzmuseum.org')) else {}
+        met=urlparse(url).hostname=='images.metmuseum.org'
+        options={'allow_redirects':False} if met or (urlparse(url).hostname.endswith('.nasa.gov') or urlparse(url).hostname in ('tezukaosamu.net','schulzmuseum.org')) else {}
         r=session.get(url,headers={'User-Agent':UA},timeout=(8,22),stream=True,**options)
+        if met and r.status_code in (301,302,307,308):
+            # Seul le miroir officiel à chemin identique est admis.
+            mirror=url.replace('https://images.metmuseum.org/','https://images2.metmuseum.org/',1)
+            if r.headers.get('Location')==mirror:
+                r.close()
+                r=session.get(mirror,headers={'User-Agent':UA},timeout=(8,22),stream=True,allow_redirects=False)
         if options and 300<=r.status_code<400:
             r.close()
             raise PhotosIndisponibles('Redirection interdite')
@@ -54,7 +61,7 @@ def request(session,url):
         if i or (delay.isdigit() and int(delay)>8):raise PhotosIndisponibles('Source temporairement indisponible')
         time.sleep(max(1,int(delay)) if delay.isdigit() else 2)
     try:
-        if not safe(r.url):raise PhotosIndisponibles('Redirection interdite')
+        if not safe(r.url) and not (met and r.url==url.replace("https://images.metmuseum.org/","https://images2.metmuseum.org/",1)):raise PhotosIndisponibles('Redirection interdite')
         r.raise_for_status()
         data=bytearray()
         for c in r.iter_content(65536):
@@ -83,7 +90,25 @@ def file_for(session,url,notice,licence,author,label,cache):
           'description':label,'sha256':hashlib.sha256(data).hexdigest(),'illustration_IA':False}
     write(proof,meta);return dest,meta
 def sources(fact_id,session):
-    if fact_id=='little-nemo-reves-journal':
+    if fact_id=='hokusai-fin-posthume':
+        import json
+        for oid,volume in ((57687,10),(57686,9),(57685,8),(57682,4),(57679,1)):
+            endpoint='https://collectionapi.metmuseum.org/public/collection/v1/objects/'+str(oid)
+            try:
+                raw=request(session,endpoint)
+                obj=json.loads(raw)
+                title=obj['title']
+                if (obj['objectID']!=oid or obj['isPublicDomain'] is not True
+                        or obj['artistDisplayName']!='Katsushika Hokusai'
+                        or 'Hokusai manga' not in title
+                        or ('volume '+str(volume)+' ' not in title and not (volume==1 and 'first volume' in title))):continue
+                url=obj['primaryImageSmall']
+                if not safe(url) or urlparse(url).hostname!='images.metmuseum.org':continue
+                prive.conserver(raw,endpoint,nature='licence')
+                yield url,'https://www.metmuseum.org/art/collection/search/'+str(oid),'Domaine public — Met Open Access (CC0)',obj['artistDisplayName'],title
+            except (requests.RequestException,KeyError,ValueError,TypeError,PhotosIndisponibles):
+                continue
+    elif fact_id=='little-nemo-reves-journal':
         for title in NEMO_ORIGINALS:
             notice='https://commons.wikimedia.org/wiki/File:'+title.replace(' ','_')
             yield (commons(title),notice,'Domaine public — planche publiée en 1905, auteur mort en 1934',

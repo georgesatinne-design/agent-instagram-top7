@@ -41,6 +41,8 @@ def subjects(now,video=False):
         if prive.active() and not (independent_proofs(f) or curated_proofs(f)):continue
         assets=restore(f,STATE,stock.get(f['id'],{}),now=now)
         if not assets:continue
+        from anecdotes_auto.stock_reutilisable import droits_documentes
+        if prive.active() and not droits_documentes(assets[1]):continue
         licenses=[p['licence'].lower() for p in assets[1]]
         if video and not prive.active() and not all(s.startswith(('domaine public','public domain','cc0')) for s in licenses):continue
         archive=all(s.startswith(('domaine public','public domain')) for s in licenses)
@@ -73,21 +75,6 @@ def anecdote(now,day,video=False,exclude=(),*,destination=None):
     if prive.active():
         from anecdotes_auto.catalogue import fingerprint
         result.update(diffusion=False,decision='RESERVEE_AU_PROPRIETAIRE',empreinte_fait=fingerprint(fact))
-    if video:
-        from reels_illyadera import render,inspect_video
-        from reel_review import verify_timeline
-        from reel_learning import select_profile
-        target=out/'reel.mp4'
-        render(files,fact,target,select_profile(day,ROOT))
-        timeline=json.loads((out/'montage.json').read_text())
-        verify_timeline(timeline)
-        if digest(out/'cover.png')!=timeline['cover_sha256'] or digest(out/'review.jpg')!=timeline['review']['contact_sheet_sha256']:
-            raise ValueError('Médias du montage modifiés')
-        result['reel']=dict(secondes=inspect_video(target),sha256=digest(target),
-                            mots_alignes=timeline['aligned_words'],mots=timeline['total_words'],
-                            plans=timeline['shots'],archives=timeline['archive_used_count'])
-        from reel_review import sous_titres
-        result['reel']['sous_titres']=sous_titres(timeline,out)
     from protection_instagram import auditer
     auditer(ROOT,result,files,plan['texte_public'],destination=destination)
     atomic_bytes(out/'validation.json',json.dumps(result,ensure_ascii=False,indent=2).encode())
