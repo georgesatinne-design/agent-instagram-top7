@@ -7,8 +7,8 @@
     "portails_accessibles": 3,
     "index_reutilise": false,
     "pages_tentees": 8,
-    "pages_accessibles": 3,
-    "pages_avec_signaux_directs": 2,
+    "pages_accessibles": 6,
+    "pages_avec_signaux_directs": 5,
     "candidats": 0,
     "recoupements": 0,
     "nouveaux_verifies": 0,
@@ -23,37 +23,33 @@
     "reserve_initiale": 12,
     "erreurs": [
       "osu.edu: ValueError",
-      "bnf.fr: HTTPError_403",
-      "metmuseum.org: HTTPError_429",
-      "dupuis.com: HTTPError_410",
-      "citebd.org: HTTPError_403"
+      "dupuis.com: HTTPError_410"
     ],
     "automatiques_initiaux": 1,
-    "renvois_institutionnels": 3,
+    "renvois_institutionnels": 15,
     "annuaires": [
-      "https://fr.wikipedia.org/wiki/William_Hogarth"
+      "https://en.wikipedia.org/wiki/Osamu_Tezuka",
+      "https://en.wikipedia.org/wiki/Peanuts"
     ],
-    "accessibles": 3,
-    "pages_avec_signaux": 2,
-    "phrases": 56,
+    "accessibles": 6,
+    "pages_avec_signaux": 5,
+    "phrases": 354,
     "recoupements": 0,
     "candidats_evenements": 0,
     "organismes_consultes": 8,
-    "pistes_croisees_lues": 6,
+    "pistes_croisees_lues": 3,
     "rejets": {
+      "signal_incomplet": 5,
       "ValueError": 1,
-      "HTTPError_403": 2,
-      "HTTPError_429": 1,
-      "signal_incomplet": 2,
-      "HTTPError_410": 1,
       "sans_signal": 1,
+      "HTTPError_410": 1,
       "seconde_source_absente": 2
     },
     "pistes_a_recouper": 2
   },
   "decouverte_structuree": {
-    "jour": "2027-01-01",
-    "tentative_utc": "2027-01-01T21:00:06.421957+00:00",
+    "jour": "2027-01-02",
+    "tentative_utc": "2027-01-02T11:45:07.591258+00:00",
     "nouveaux": 0,
     "pages": 0,
     "offset_suivant": 0,
@@ -61,18 +57,18 @@
     "nouveaux_doublement_confirmes_inutilises": 1,
     "objectif_nouveaux": 30,
     "nouveaux_recoupes_editorialement_inutilises": 11,
-    "requete": "P138",
+    "requete": "ENSEMBLE",
     "accessibles": 0,
     "candidats": 0,
     "rejets": {},
-    "pistes_en_attente": 0,
-    "statut": "TERMINE"
+    "statut": "INDEX_INDISPONIBLE",
+    "cause_index": "ReadTimeout"
   },
   "nouvelles_pistes": 0,
   "total_pistes": 89,
-  "portail_suivant": 20,
+  "portail_suivant": 0,
   "erreurs": [
-    "www.metmuseum.org: HTTPError"
+    "kyotomm.jp: ConnectionError"
   ],
-  "controle_date_utc": "2027-01-01T21:00:06.421957+00:00"
+  "controle_date_utc": "2027-01-02T11:45:07.591258+00:00"
 }

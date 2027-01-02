@@ -27,22 +27,22 @@
       "reprise": false
     },
     "DOCUMENTS": {
-      "date": "2027-01-01T21:00:06.421957+00:00",
+      "date": "2027-01-02T11:45:07.591258+00:00",
       "details": {
         "autonomes": 1,
         "creations_inedites": [],
         "faits_verifies_supplementaires": 0,
         "indisponibles": 0,
         "lectures": 2,
-        "pistes": 12,
+        "pistes": 3,
         "pistes_ciblees": 0,
         "recoupement": {
           "candidat": "evt-928a5e0e9072b012f783aef3",
           "rejets": {
-            "hors_perimetre": 7
+            "hors_perimetre": 8
           },
           "requete": "\"Charles Schulz\" \"Walt Kelly\" 1954",
-          "resultats": 7,
+          "resultats": 8,
           "retenus": 0
         }
       },
@@ -78,7 +78,7 @@
       "reprise": false
     },
     "PHOTOS": {
-      "date": "2027-01-01T21:00:06.421957+00:00",
+      "date": "2027-01-02T11:45:07.591258+00:00",
       "details": {
         "autonomes": 1,
         "autonomes_illustres": 0,
@@ -87,8 +87,8 @@
       },
       "echecs": 0,
       "etat": "INSUFFISANT",
-      "limite": 6,
-      "priorite": 80,
+      "limite": 8,
+      "priorite": 130,
       "reprise": false
     },
     "REEL": {
@@ -1025,14 +1025,14 @@
       "tentatives": 2
     },
     "VALIDATION@2027-01-05": {
-      "cause": "ValueError",
-      "date": "2027-01-01T21:01:24.324192+00:00",
+      "cause": "EvidenceError",
+      "date": "2027-01-02T11:46:40.900344+00:00",
       "etat": "ECHEC",
       "module": "MANGA",
-      "origine": "validation.py:123",
-      "reprise": false,
+      "origine": "manga_sources_hebdo.py:448",
+      "reprise": true,
       "stock": null,
-      "tentatives": 1
+      "tentatives": 2
     }
   },
   "liens": {
@@ -1261,7 +1261,7 @@
       "url": "https://cartoons.osu.edu/collections-and-research/research-and-reproduction"
     },
     "340a30ec96db75848887a330": {
-      "date": "2027-01-01T21:00:06.421957+00:00",
+      "date": "2027-01-02T11:45:07.591258+00:00",
       "module": "DOCUMENTS",
       "origine": "https://libguides.mnhs.org/schulz",
       "pertinence": 3,
@@ -1604,7 +1604,7 @@
       "url": "https://cartoons.osu.edu/exhibitions/current-and-upcoming-exhibitions"
     },
     "89aba1c92fee61e4c816d4db": {
-      "date": "2027-01-01T21:00:06.421957+00:00",
+      "date": "2027-01-02T11:45:07.591258+00:00",
       "module": "DOCUMENTS",
       "origine": "https://libguides.mnhs.org/schulz",
       "pertinence": 1,
@@ -1688,9 +1688,9 @@
       "url": "https://www.comicsblog.fr/53231-Lunivers_Marvel_va_massacrer_Deadpool_dans_une_nouvelle_miniseerie_de_Cullen_Bunn_et_Dalibor_Talajic"
     },
     "9fab80b02c3b6671be19849c": {
-      "date": "2026-12-30T20:26:51.947894+00:00",
+      "date": "2027-01-02T11:45:07.591258+00:00",
       "module": "DOCUMENTS",
-      "origine": "https://www.tintin.com/fr/news/6500/tintin-reporter-sans-stylo",
+      "origine": "https://www.tintin.com/fr/herge",
       "pertinence": 1,
       "url": "https://www.tintin.com/fr/collectors"
     },
@@ -2142,9 +2142,9 @@
     "ANECDOTE@2027-01-03": "A_PREPARER",
     "ANECDOTE@2027-01-06": "A_PREPARER",
     "ANECDOTE@2027-01-09": "A_PREPARER",
+    "ANECDOTE@2027-01-10": "A_PREPARER",
     "BD@2027-01-01": "ECHEANCE_SANS_RECU",
     "BD@2027-01-08": "A_PREPARER",
-    "COMICS_HEBDO@2026-12-31": "ECHEANCE_SANS_RECU",
     "COMICS_HEBDO@2027-01-07": "A_PREPARER",
     "DOCUMENTS": {
       "manquants": 29
@@ -2154,12 +2154,11 @@
     "PHOTOS": {
       "autonomes": 1,
       "autonomes_illustres": 0,
-      "besoins_huit_jours": 4,
+      "besoins_huit_jours": 5,
       "faits": 23,
       "manquants": 4,
       "prets": 6
     },
-    "STORY@2026-12-31": "ECHEANCE_SANS_RECU",
     "STORY@2027-01-01": "ECHEANCE_SANS_RECU",
     "STORY@2027-01-02": "A_PREPARER",
     "STORY@2027-01-03": "A_PREPARER",
@@ -2169,6 +2168,7 @@
     "STORY@2027-01-07": "A_PREPARER",
     "STORY@2027-01-08": "A_PREPARER",
     "STORY@2027-01-09": "A_PREPARER",
+    "STORY@2027-01-10": "A_PREPARER",
     "protection_instagram": {
       "compte": "INCONNU",
       "diffusion": false,
@@ -2271,10 +2271,10 @@
         "indicateur": "share",
         "parent": "ANECDOTE"
       },
-      "BD@2026-12-18": {
-        "calendrier": "ECHEANCE_SANS_RECU",
-        "indicateur": "save",
-        "parent": "BD"
+      "ANECDOTE@2027-01-10": {
+        "calendrier": "A_PREPARER",
+        "indicateur": "share",
+        "parent": "ANECDOTE"
       },
       "BD@2026-12-25": {
         "calendrier": "ECHEANCE_SANS_RECU",
@@ -2324,27 +2324,17 @@
       },
       "MANGA@2026-12-29": {
         "calendrier": "ECHEANCE_SANS_RECU",
-        "cause": "ValueError",
+        "indicateur": "save",
+        "parent": "MANGA"
+      },
+      "MANGA@2027-01-05": {
+        "calendrier": "A_PREPARER",
+        "cause": "EvidenceError",
         "controle": "ECHEC",
         "diffusion": false,
         "indicateur": "save",
         "parent": "MANGA",
         "tentatives": 2
-      },
-      "MANGA@2027-01-05": {
-        "calendrier": "A_PREPARER",
-        "cause": "ValueError",
-        "controle": "ECHEC",
-        "diffusion": false,
-        "indicateur": "save",
-        "nouvel_essai_possible_des": "2027-01-02T03:01:24.324192+00:00",
-        "parent": "MANGA",
-        "tentatives": 1
-      },
-      "STORY@2026-12-18": {
-        "calendrier": "ECHEANCE_SANS_RECU",
-        "indicateur": "reach",
-        "parent": "BD"
       },
       "STORY@2026-12-19": {
         "calendrier": "ECHEANCE_SANS_RECU",
@@ -2398,12 +2388,8 @@
       },
       "STORY@2026-12-29": {
         "calendrier": "ECHEANCE_SANS_RECU",
-        "cause": "ValueError",
-        "controle": "ECHEC",
-        "diffusion": false,
         "indicateur": "reach",
-        "parent": "MANGA",
-        "tentatives": 2
+        "parent": "MANGA"
       },
       "STORY@2026-12-30": {
         "alertes_protection": [
@@ -2473,13 +2459,12 @@
       },
       "STORY@2027-01-05": {
         "calendrier": "A_PREPARER",
-        "cause": "ValueError",
+        "cause": "EvidenceError",
         "controle": "ECHEC",
         "diffusion": false,
         "indicateur": "reach",
-        "nouvel_essai_possible_des": "2027-01-02T03:01:24.324192+00:00",
         "parent": "MANGA",
-        "tentatives": 1
+        "tentatives": 2
       },
       "STORY@2027-01-06": {
         "calendrier": "A_PREPARER",
@@ -2497,6 +2482,11 @@
         "parent": "BD"
       },
       "STORY@2027-01-09": {
+        "calendrier": "A_PREPARER",
+        "indicateur": "reach",
+        "parent": "ANECDOTE"
+      },
+      "STORY@2027-01-10": {
         "calendrier": "A_PREPARER",
         "indicateur": "reach",
         "parent": "ANECDOTE"
@@ -2545,8 +2535,8 @@
       "historique": "++++"
     },
     "DOCUMENTS:cartoons.osu.edu": {
-      "date": "2027-01-01T21:00:06.421957+00:00",
-      "historique": "------0--+--"
+      "date": "2027-01-02T11:45:07.591258+00:00",
+      "historique": "-----0--+---"
     },
     "DOCUMENTS:catalogue.bnf.fr": {
       "date": "2026-12-31T20:41:22.010157+00:00",
@@ -2573,44 +2563,44 @@
       "historique": "000+0+0000++"
     },
     "DOCUMENTS:libguides.mnhs.org": {
-      "date": "2027-01-01T21:00:06.421957+00:00",
-      "historique": "0+++++++++++"
+      "date": "2027-01-02T11:45:07.591258+00:00",
+      "historique": "++++++++++++"
     },
     "DOCUMENTS:library.osu.edu": {
       "date": "2026-12-27T11:26:19.754527+00:00",
       "historique": "0"
     },
     "DOCUMENTS:schulzmuseum.org": {
-      "date": "2027-01-01T21:00:06.421957+00:00",
-      "historique": "0+0000000000"
+      "date": "2027-01-02T11:45:07.591258+00:00",
+      "historique": "+00000000000"
     },
     "DOCUMENTS:tezukaosamu.net": {
-      "date": "2027-01-01T21:00:06.421957+00:00",
-      "historique": "+00000+00000"
+      "date": "2027-01-02T11:45:07.591258+00:00",
+      "historique": "00000+000000"
     },
     "DOCUMENTS:www.bnf.fr": {
-      "date": "2026-12-30T20:26:51.947894+00:00",
+      "date": "2027-01-02T11:45:07.591258+00:00",
       "historique": "000000000000"
     },
     "DOCUMENTS:www.cbbd.be": {
-      "date": "2026-12-29T13:03:01.728644+00:00",
-      "historique": "0000000000-0"
+      "date": "2027-01-02T11:45:07.591258+00:00",
+      "historique": "000000000-00"
     },
     "DOCUMENTS:www.citebd.org": {
-      "date": "2027-01-01T21:00:06.421957+00:00",
-      "historique": "-0+0000-00--"
+      "date": "2027-01-02T11:45:07.591258+00:00",
+      "historique": "0+0000-00--0"
     },
     "DOCUMENTS:www.dargaud.com": {
       "date": "2026-12-29T13:03:01.728644+00:00",
       "historique": "000"
     },
     "DOCUMENTS:www.dupuis.com": {
-      "date": "2027-01-01T21:00:06.421957+00:00",
-      "historique": "0+000+0-----"
+      "date": "2027-01-02T11:45:07.591258+00:00",
+      "historique": "+000+0------"
     },
     "DOCUMENTS:www.institut-goscinny.org": {
-      "date": "2026-12-28T13:40:43.974163+00:00",
-      "historique": "000+0+0-0+00"
+      "date": "2027-01-02T11:45:07.591258+00:00",
+      "historique": "00+0+0-0+000"
     },
     "DOCUMENTS:www.loc.gov": {
       "date": "2027-01-01T13:11:20.784019+00:00",
@@ -2625,24 +2615,24 @@
       "historique": "+00++00+++"
     },
     "DOCUMENTS:www.tintin.com": {
-      "date": "2026-12-30T20:26:51.947894+00:00",
-      "historique": "00+0++++"
+      "date": "2027-01-02T11:45:07.591258+00:00",
+      "historique": "00+0+++++"
     },
     "MANGA:actualitte.com": {
       "date": "2026-12-29T13:03:01.728644+00:00",
       "historique": "++++++++++"
     },
     "PHOTOS:api.openverse.org": {
-      "date": "2027-01-01T21:00:06.421957+00:00",
+      "date": "2027-01-02T11:45:07.591258+00:00",
       "historique": "000000000000"
     },
     "PHOTOS:commons.wikimedia.org": {
-      "date": "2027-01-01T21:00:06.421957+00:00",
-      "historique": "0+000000+000"
+      "date": "2027-01-02T11:45:07.591258+00:00",
+      "historique": "000000+00000"
     },
     "PHOTOS:www.loc.gov": {
-      "date": "2027-01-01T21:00:06.421957+00:00",
-      "historique": "0-0000---00-"
+      "date": "2027-01-02T11:45:07.591258+00:00",
+      "historique": "0000---00--0"
     }
   }
 }
